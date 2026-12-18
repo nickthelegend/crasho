@@ -7,25 +7,25 @@ meme characters, no real people, no logos, no Pepe the Frog, no Pudgy Penguins l
 
 | # | Name | Coin | Rarity | Base $/s | Funny look | Catchphrase | Pump / dump |
 |---|---|---|---|---|---|---|---|
-| 1 | Wenny Lambo | SOL | Common | 5 | A tomato in rocket boots blasting juice trails, way too fast | "Outage? Still faster." | Boots blast / freezes mid-air, buffering |
+| 1 | Priority Fee Plum | SOL | Common | 5 | A tomato in rocket boots blasting juice trails, way too fast | "Outage? Still faster." | Boots blast / freezes mid-air, buffering |
 | 2 | Sir Bonkalot | BONK | Common | 6 | A breadstick club with googly eyes and a tiny knight helmet | "Bonk to everyone." | Bonks the air / bonks itself |
 | 3 | Hat Wif No Dog | WIF | Common | 7 | A pink knitted beanie walking on two stubby legs, the dog has left | "Hat stays on. Dog left." | Spins / pulls itself over its eyes |
 | 4 | Tooty Liquidation | FARTCOIN | Common | 8 | A green whoopee cushion with a curly moustache and tiny sunglasses | "This is the gas." | Toots a victory lap / deflates with a squeak |
 | 5 | Brain Freeze Huddle | PENGU | Rare | 25 | A penguin made of three stacked ice-cream scoops, always hugging something | "Huddle for warmth. Melting anyway." | Sprinkle burst + group hug / melts a scoop |
-| 6 | Cheesy Bagholder | DOGE | Rare | 30 | A stretchy cheese puppy that stretches longer the more excited it gets | "Much wow, such moon." | Stretches sky-high / flattens to a puddle |
-| 7 | Hop the Dip | PEPE | Rare | 35 | A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog) | "Probably nothing. Feels good." | Hops higher, steams / shades slide off |
+| 6 | Waiting For A Tweet Cheese | DOGE | Rare | 30 | A stretchy cheese puppy that stretches longer the more excited it gets | "Much wow, such moon." | Stretches sky-high / flattens to a puddle |
+| 7 | Ultra Rare Pepper | PEPE | Rare | 35 | A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog) | "Probably nothing. Feels good." | Hops higher, steams / shades slide off |
 | 8 | Sir Uselessalot | USELESS | Rare | 40 | A proud silver spoon full of holes, wearing a monocle | "Most honest coin." | Bows / soup leaks straight through |
-| 9 | Noodle Fees | ETH | Epic | 120 | A ghost of glowing noodles rising from a gas can, holding a tiny invoice | "Ultrasound? Ultrafee." | Swirls brighter / tangles itself |
+| 9 | Foundation Sold Noodles | ETH | Epic | 120 | A ghost of glowing noodles rising from a gas can, holding a tiny invoice | "Ultrasound? Ultrafee." | Swirls brighter / tangles itself |
 | 10 | Octo Leverage | HYPE | Epic | 140 | An octopus barista pouring eight drinks at once, yelling orders | "Fifty x or nothing." | Pours faster / spills everything |
-| 11 | Pastry of Wen | JUP | Epic | 160 | A pastry planet with cream rings and a tiny astronaut who just aped in | "JUP and to the right." | Rings spin / astronaut falls off |
-| 12 | Diamond Meatballs | BTC | Legendary | 600 | A meatball knight in gold-and-diamond armour with a fork lance | "Digital gold, meat edition." | Armour sparkles / shield up, unmoved |
+| 11 | Jupuary Jellyroll | JUP | Epic | 160 | A pastry planet with cream rings and a tiny astronaut who just aped in | "JUP and to the right." | Rings spin / astronaut falls off |
+| 12 | Laser Eyes Meatballs | BTC | Legendary | 600 | A meatball knight in gold-and-diamond armour with a fork lance | "Digital gold, meat edition." | Armour sparkles / shield up, unmoved |
 | 13 | Lasagna Lambo | SOL | Legendary | 700 | A supercar made of lasagna layers, cheese dripping from the wheels | "Wen lambo? Lasagna." | Revs and drifts / stalls in smoke |
-| 14 | Whale of the Dip | BTC | Legendary | 800 | An old whale in a pinstripe suit sipping espresso during the crash | "Buying dips since forever." | Tips hat / smirks and buys |
+| 14 | Still Early Whale | BTC | Legendary | 800 | An old whale in a pinstripe suit sipping espresso during the crash | "Buying dips since forever." | Tips hat / smirks and buys |
 | 15 | Rugzilla | SOL | Mythic | 3000 | A giant flying rug with a sly grin that tries to fly off with other creatures | "Bye bye, liquidity." | Loops / rolls itself up and hides |
 | 16 | Candle King of Crash | ETH | Mythic | 3500 | A king of dripping molten red candlesticks with a flame crown, boss of the street | "Red candles. Bow." | Grows, drips gold / cools to black wax |
 
-Running gag: Wenny Lambo (common tomato) desperately wants to be Lasagna Lambo (legendary). When both are on your base,
-Wenny Lambo stares at it.
+Running gag: Priority Fee Plum (common tomato) desperately wants to be Lasagna Lambo (legendary). When both are on your base,
+Priority Fee Plum stares at it.
 
 Host (not collectible): **Nana Margin Call**, a tiny furious grandma in a tracksuit on a rooftop with a megaphone. She yells
 "MARGIN CALL!" before every wave, "YOU GOT RUGGED!" when someone steals, and "NEXT CYCLE!" on rebirth.
