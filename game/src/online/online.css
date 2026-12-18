@@ -836,3 +836,21 @@ body:has(#net-play) #toast {
     font-size: clamp(19px, 1.7vw, 28px);
   }
 }
+
+/* Medium windows need a dedicated income row and space for the menu. */
+@media (min-width: 701px) and (max-width: 1199px) {
+  #net-bank {
+    display: block;
+    max-width: calc(50vw - 110px);
+    padding: 7px 12px;
+    font-size: clamp(16px, 2.15vw, 24px);
+  }
+  #net-bank img {
+    vertical-align: middle;
+    width: 24px;
+    height: 24px;
+  }
+  .net-help {
+    display: none;
+  }
+}

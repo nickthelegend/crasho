@@ -4,7 +4,7 @@ import { face } from '../ui/hud'
 import { logo } from '../ui/format'
 import { btn } from '../ui/icons'
 import { floorTitle } from '../ui/floors'
-import { sources, settled, xy, fresh, line, income } from './rules'
+import { canRestore, sources, settled, xy, fresh, canSend, line, income } from './rules'
 import { formatPrice } from '../market/oracle'
 import type { Game } from './match'
 const n = (a: number) => a.toLocaleString('en-US')
@@ -157,8 +157,14 @@ export function dashboard(h: HomeState, g?: Game) {
               (swap.length < 3 &&
                 (!picked.length || (!!picked[0] && rules.tier(picked[0]) === c.tier)))),
         )
-    if (!p) out += button('unstore:' + j + ':' + free, 'Restore → #' + (free + 1), at && free >= 0)
-    else if (g) {
+    if (!p && g) {
+      if (free >= 0) out += button('unstore:' + j + ':' + free, 'Restore → #' + (free + 1), at)
+      else {
+        out += '<small>Full house · Exchange with a pad</small>'
+        for (let dst = 0; dst < cap; dst++)
+          out += button('unstore:' + j + ':' + dst, '⇄ #' + (dst + 1), at && canRestore(h, j, dst))
+      }
+    } else if (g) {
       out +=
         button('cold:' + j, 'Store cold', at && ready && h.cold.includes(0)) +
         button(
@@ -169,6 +175,7 @@ export function dashboard(h: HomeState, g?: Game) {
       const value = (px: number, l: number) =>
         '$' + formatPrice(Number(line(BigInt(px || 0), l)) / 10 ** (g.decimals.get(c.coin) ?? 0))
       const live = g.validPrice(c.coin) && fresh(g.market, c.coin, t)
+      const readyToSend = live && canSend(g.market, c.coin, t)
       out +=
         '<small>' +
         logo(c.symbol) +
@@ -177,7 +184,9 @@ export function dashboard(h: HomeState, g?: Game) {
         (p.lev
           ? p.lev + '× Liquidation ' + (g.decimals.has(c.coin) ? value(p.levEntry, p.lev) : '—')
           : live
-            ? 'Send It · Liquidation below'
+            ? readyToSend
+              ? 'Send It · Liquidation below'
+              : 'Refreshing price…'
             : 'Send It needs a live minute') +
         '</small>'
       if (!p.lev)
@@ -186,7 +195,7 @@ export function dashboard(h: HomeState, g?: Game) {
             button(
               'send:' + j + ':' + x + ':' + id,
               x + '×' + (live ? ' ↓ ' + value(g.market.px[c.coin], x) : ''),
-              live && !p.lifted && h.sendReady <= t && !h.pads.some((q) => q.lev),
+              readyToSend && !p.lifted && h.sendReady <= t && !h.pads.some((q) => q.lev),
               'lime',
             ),
           )

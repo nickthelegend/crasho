@@ -19,6 +19,8 @@ import {
   sockets,
   stride,
   settled,
+  canRestore,
+  sweepDue,
   sources,
   live,
   type Market,
@@ -28,7 +30,7 @@ import {
   context,
   length,
   levels,
-  fresh,
+  canSend,
   eligible,
   thiefOf,
   type XY,
@@ -166,7 +168,7 @@ export class Game {
     return this.homes[this.seat]
   }
   get intent() {
-    return context(this.r, this.av, this.seat, now(), this.homes)
+    return context(this.r, this.av, this.seat, now(), this.homes, Date.now())
   }
   get stale() {
     return this.interrupted || Date.now() - this.lastUpdate > 4500
@@ -384,6 +386,14 @@ export class Game {
     )
       return
     if (!this.r || r.status !== this.r.status || r.ticks > this.r.ticks) this.lastUpdate = Date.now()
+    // Private rollup ticks can publish a new runaway without a log
+    // notification. Its id is monotonic and also appears in Liquidated.
+    if (this.live && this.r) {
+      for (const o of r.runaways) {
+        if (o.creature && !this.r.runaways.some((old) => old.id === o.id && old.creature))
+          this.liquidation(o.id, o.from - 1, o.creature)
+      }
+    }
     this.r = r
     if (r.status === 'ended' || r.status === 'settled') {
       this.finish()
@@ -441,6 +451,10 @@ export class Game {
     this.sigs.length = Math.min(this.sigs.length, 5)
     this.dirty = true
   }
+  // The SDK may confirm an already processed transaction if its cached
+  // blockhash and the entire instruction are identical. Proof scrolls off
+  // after five steps, so track gameplay receipts independently for this room.
+  private confirmedActions = new Set<string>()
   private lastAction = 0
   private sendStep(t: number) {
     if (t - this.lastPacket < 124) return
@@ -463,6 +477,13 @@ export class Game {
       this.floor = Math.max(0, this.floor - 1)
       return
     }
+    if (
+      this.me.level !== 4 &&
+      level !== 4 &&
+      dest[1] <= MAP.streetTop &&
+      sweepDue(this.r, this.me.z, Date.now())
+    )
+      return
     const cost = Math.floor(length(dest, this.sent)) + (this.level === level ? 0 : 20)
     if (
       !cost ||
@@ -602,6 +623,11 @@ export class Game {
   private swept(n: number) {
     this.once('swept' + n, () => this.toast('Swept! Back to base.', 'hit'))
   }
+  private liquidation(id: number, seat: number, creature: number) {
+    this.once('liquidated' + id, () =>
+      this.toast('LIQUIDATED · ' + this.names[seat], 'liquid', creature),
+    )
+  }
   private event(name: string, d: any) {
     const i = this.seat,
       k = Number(d.creature || 0)
@@ -637,7 +663,7 @@ export class Game {
         d.owner === i ? 'return' : 'hit',
         k,
       )
-    if (name === 'liquidated') this.toast('LIQUIDATED · ' + this.names[d.seat], 'liquid', k)
+    if (name === 'liquidated') this.liquidation(Number(d.runaway), Number(d.seat), k)
     if (name === 'sentIt' && d.seat === i)
       this.toast('Sent It · ' + d.lev + '×. What could go wrong?', 'send')
     if (name === 'gameOver')
@@ -730,7 +756,7 @@ export class Game {
       case 'collect':
         if (!b.pile) return
         tx = c.collect(s)
-        label = 'Banked ' + b.pile + ' Wen'
+        label = 'Pile collected · Check your bank'
         kind = 'coin'
         break
       case 'sell':
@@ -751,9 +777,9 @@ export class Game {
         label = 'Stored in Cold Wallet'
         break
       case 'unstore':
-        if (!home || !k || id < 12 || arg >= rules.padCap(b.upgrades[2]) || b.pads[arg].creature) return
+        if (!home || !canRestore(b, id, arg)) return
         tx = c.unstore(s, id, arg)
-        label = 'Restored to spot ' + (arg + 1)
+        label = (b.pads[arg].creature ? 'Exchanged with spot ' : 'Restored to spot ') + (arg + 1)
         break
       case 'airdrop':
         if (b.vrfKind || !rules.airdropDue(b)) return
@@ -796,7 +822,7 @@ export class Game {
           b.pads.some((x) => x.lev) ||
           b.sendReady > t ||
           !this.validPrice(rules.creature(k).coin) ||
-          !fresh(this.market, rules.creature(k).coin, t) ||
+          !canSend(this.market, rules.creature(k).coin, t) ||
           ![2, 5, 10].includes(arg)
         )
           return
@@ -819,7 +845,15 @@ export class Game {
     }
     this.busy = this.dirty = true
     try {
-      this.transaction(cmd, await tx)
+      const sig = await tx
+      if (this.confirmedActions.has(sig)) {
+        if (cmd === 'yoink') this.release()
+        this.toast('Already processed · No new transaction. Try again in a moment.', 'deny')
+        void this.poll()
+        return
+      }
+      this.confirmedActions.add(sig)
+      this.transaction(cmd, sig)
       if (cmd === 'upgrade' && id === 2) {
         this.changePanel('')
         this.overview = true

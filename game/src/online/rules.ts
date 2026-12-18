@@ -65,6 +65,10 @@ export function fresh(r: Market, c: number, t: number) {
     )
   )
 }
+// An order arriving one second later must still have a complete window.
+// In particular a new 5 s bucket has no guaranteed sample until observed.
+export const canSend = (r: Market, coin: number, t: number) => fresh(r, coin, t) && fresh(r, coin, t + 1)
+
 export function mood(r: Market, c: number, t: number) {
   if (!fresh(r, c, t)) return 10000
   const prev = r.bucket[c][(Math.floor(t / 5) - 12) % 13],
@@ -109,7 +113,53 @@ export const sources = (h: HomeState) => [
 export const settled = (h: HomeState, j: number) =>
   j >= 12 ||
   (!h.pads[j].claim && !h.pads[j].lifted && (!h.pads[j].lev || h.pads[j].levUntil <= Date.now() / 1000))
-export function context(r: RoomState, av: AvatarState[], i: number, t: number, homes: HomeState[]) {
+// unstore can exchange a stored copy for a settled pad, even in a full Home.
+export function canRestore(h: HomeState, src: number, pad: number) {
+  return (
+    Number.isInteger(src) &&
+    src >= 12 &&
+    !!sources(h)[src] &&
+    Number.isInteger(pad) &&
+    pad >= 0 &&
+    pad < rules.padCap(h.upgrades[2]) &&
+    (!h.pads[pad].creature || settled(h, pad))
+  )
+}
+// ER decisions use whole seconds. A runner advances 29 dm at once, more
+// than twice the grab radius. Do not offer a catch on an expiring position.
+export function catchable(o: RoomState['runaways'][number], pos: XY, ms: number) {
+  const cur = runaway(o, Math.floor(ms / 1000))
+  const landing = runaway(o, Math.floor((ms + 450) / 1000))
+  return (
+    cur.loose &&
+    landing.loose &&
+    rules.within(pos, cur.at, MAP.grabRadius) &&
+    rules.within(pos, landing.at, MAP.grabRadius)
+  )
+}
+
+// A sweep teleports a runner to Home. Avoid sending a street destination
+// across that discontinuity while the authoritative avatar is in flight.
+export function sweepDue(
+  r: Pick<RoomState, 'crashAt' | 'crashEnd' | 'crashKind'>,
+  z: number,
+  ms: number,
+) {
+  if (!r.crashEnd || ms >= r.crashEnd * 1000) return false
+  const travel = rules.arrivalMs(z, r.crashKind)
+  if (travel === null) return false
+  const first = (r.crashAt + MAP.crash.warn + Math.ceil(travel / 1000)) * 1000
+  return ms >= first - 450 && ms < first + MAP.crash.tailMs
+}
+
+export function context(
+  r: RoomState,
+  av: AvatarState[],
+  i: number,
+  t: number,
+  homes: HomeState[],
+  ms = t * 1000,
+) {
   const a = av[i],
     pos = xy(a),
     base = homes[i],
@@ -128,9 +178,7 @@ export function context(r: RoomState, av: AvatarState[], i: number, t: number, h
   }
   if (full) return { cmd: '', label: 'Go home' }
   if (!a.level) {
-    const loose = r.runaways.findIndex(
-      (o) => o.creature && runaway(o, t).loose && rules.within(pos, runaway(o, t).at, MAP.grabRadius),
-    )
+    const loose = r.runaways.findIndex((o) => o.creature && catchable(o, pos, ms))
     if (loose >= 0) return { cmd: 'runaway', label: 'Catch', id: loose }
     if (r.insider.creature && rules.within(pos, [r.insiderX, r.insiderZ], MAP.grabRadius))
       return { cmd: 'grab', label: 'Insider', id: MAP.insiderSlot }

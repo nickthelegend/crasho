@@ -83,6 +83,11 @@ test('Send It requires a complete 13-bucket window in addition to a live price',
   }
   assert(live(market, 0, t))
   assert(fresh(market, 0, t))
+  assert(canSend(market, 0, t))
+  assert(!canSend(market, 0, t + 3))
+  const boundary = { ...market, ts: [t + 4] }
+  assert(fresh(boundary, 0, t + 4))
+  assert(!canSend(boundary, 0, t + 4))
   assert.equal(mood(market, 0, t), 15000)
   market.bucketNo[0][7] -= 13
   assert(!fresh(market, 0, t))
@@ -100,4 +105,21 @@ test('liquidated copies only become loose after crossing the street mouth', () =
   assert(!runaway(a, 13).loose)
   assert.deepEqual(runaway(a, 14), { at: [0, 524], loose: true })
   assert(!runaway(a, 71).loose)
+})
+
+import { canSend, catchable, sweepDue } from '../src/online/rules'
+
+test('catch and sweep guards account for a rollup second crossing in flight', () => {
+  // Room 49, first runaway. Receipt landed on the following second.
+  const o = { start: 1797625207, x: 168, z: 900, id: 1, creature: 12, from: 3 }
+  const here = [0, 273] as const
+  assert.equal(catchable(o, here, 1797625230100), true)
+  assert.equal(catchable(o, here, 1797625230613), false)
+  assert.equal(catchable(o, here, 1797625231000), false)
+  const r = { crashAt: 1797625168, crashEnd: 1797625189, crashKind: 2 }
+  const hit = (r.crashAt + MAP.crash.warn + Math.ceil(rules.arrivalMs(399, 2)! / 1000)) * 1000
+  assert.equal(sweepDue(r, 399, hit - 500), false)
+  assert.equal(sweepDue(r, 399, hit - 100), true)
+  assert.equal(sweepDue(r, 640, hit), false)
+  assert.equal(sweepDue(r, 399, hit + 3000), false)
 })
