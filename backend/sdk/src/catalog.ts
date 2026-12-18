@@ -29,7 +29,7 @@ export const CATALOG = {
   },
   {
    "id": 3,
-   "name": "Tooty Liquidation",
+   "name": "Fartcoin Toot Toot",
    "tier": 0,
    "coin": 11,
    "symbol": "FARTCOIN",
@@ -37,7 +37,7 @@ export const CATALOG = {
   },
   {
    "id": 4,
-   "name": "Ultra Rare Pepper",
+   "name": "Ultra Rare Pepe Pepper",
    "tier": 0,
    "coin": 20,
    "symbol": "PEPE",
@@ -53,7 +53,7 @@ export const CATALOG = {
   },
   {
    "id": 6,
-   "name": "Outage Otter",
+   "name": "Solana Outage Otter",
    "tier": 0,
    "coin": 0,
    "symbol": "SOL",
@@ -61,7 +61,7 @@ export const CATALOG = {
   },
   {
    "id": 7,
-   "name": "Not A Security Ant",
+   "name": "XRP Not-A-Security Ant",
    "tier": 0,
    "coin": 31,
    "symbol": "XRP",
@@ -69,7 +69,7 @@ export const CATALOG = {
   },
   {
    "id": 8,
-   "name": "Roadmap Snail",
+   "name": "Cardano Roadmap Snail",
    "tier": 0,
    "coin": 5,
    "symbol": "ADA",
@@ -85,7 +85,7 @@ export const CATALOG = {
   },
   {
    "id": 10,
-   "name": "Burn Burn Toast",
+   "name": "Shiba Burn Toast",
    "tier": 0,
    "coin": 22,
    "symbol": "SHIB",
@@ -93,7 +93,7 @@ export const CATALOG = {
   },
   {
    "id": 11,
-   "name": "Transparent Address Panda",
+   "name": "Transparent Zcash Panda",
    "tier": 0,
    "coin": 32,
    "symbol": "ZEC",
@@ -101,7 +101,7 @@ export const CATALOG = {
   },
   {
    "id": 12,
-   "name": "Not A Stablecoin Sock",
+   "name": "Ethena Not-A-Stablecoin Sock",
    "tier": 0,
    "coin": 10,
    "symbol": "ENA",
@@ -109,7 +109,7 @@ export const CATALOG = {
   },
   {
    "id": 13,
-   "name": "Diet Bitcoin Soda",
+   "name": "Litecoin Diet Soda",
    "tier": 0,
    "coin": 15,
    "symbol": "LTC",
@@ -125,7 +125,7 @@ export const CATALOG = {
   },
   {
    "id": 15,
-   "name": "Priority Fee Plum",
+   "name": "Solana Priority Fee Plum",
    "tier": 1,
    "coin": 0,
    "symbol": "SOL",
@@ -133,7 +133,7 @@ export const CATALOG = {
   },
   {
    "id": 16,
-   "name": "Brain Freeze Huddle",
+   "name": "Pengu Brain Freeze Huddle",
    "tier": 1,
    "coin": 19,
    "symbol": "PENGU",
@@ -141,7 +141,7 @@ export const CATALOG = {
   },
   {
    "id": 17,
-   "name": "Waiting For A Tweet Cheese",
+   "name": "Doge Waiting For A Tweet",
    "tier": 1,
    "coin": 9,
    "symbol": "DOGE",
@@ -149,7 +149,7 @@ export const CATALOG = {
   },
   {
    "id": 18,
-   "name": "Gas Fee Goat",
+   "name": "Ethereum Gas Fee Goat",
    "tier": 1,
    "coin": 2,
    "symbol": "ETH",
@@ -157,7 +157,7 @@ export const CATALOG = {
   },
   {
    "id": 19,
-   "name": "Subnet Snowman",
+   "name": "Avalanche Subnet Snowman",
    "tier": 1,
    "coin": 6,
    "symbol": "AVAX",
@@ -165,7 +165,7 @@ export const CATALOG = {
   },
   {
    "id": 20,
-   "name": "Unlock Day Walrus",
+   "name": "Sui Unlock Day Walrus",
    "tier": 1,
    "coin": 23,
    "symbol": "SUI",
@@ -173,7 +173,7 @@ export const CATALOG = {
   },
   {
    "id": 21,
-   "name": "Sideways Owl",
+   "name": "Chainlink Sideways Owl",
    "tier": 1,
    "coin": 14,
    "symbol": "LINK",
@@ -181,7 +181,7 @@ export const CATALOG = {
   },
   {
    "id": 22,
-   "name": "Ghost Loan",
+   "name": "Aave Ghost Loan",
    "tier": 1,
    "coin": 4,
    "symbol": "AAVE",
@@ -189,7 +189,7 @@ export const CATALOG = {
   },
   {
    "id": 23,
-   "name": "Boring Yield Turtle",
+   "name": "Ondo Boring Yield Turtle",
    "tier": 1,
    "coin": 18,
    "symbol": "ONDO",
@@ -197,7 +197,7 @@ export const CATALOG = {
   },
   {
    "id": 24,
-   "name": "Still Rendering Gecko",
+   "name": "Still Render-ing Gecko",
    "tier": 1,
    "coin": 21,
    "symbol": "RENDER",
@@ -205,7 +205,7 @@ export const CATALOG = {
   },
   {
    "id": 25,
-   "name": "Hallucinating Squirrel",
+   "name": "TAO Hallucinating Squirrel",
    "tier": 1,
    "coin": 24,
    "symbol": "TAO",
@@ -213,7 +213,7 @@ export const CATALOG = {
   },
   {
    "id": 26,
-   "name": "Shiny Rock Boomer",
+   "name": "Gold Shiny Rock Boomer",
    "tier": 1,
    "coin": 30,
    "symbol": "XAU",
@@ -221,7 +221,7 @@ export const CATALOG = {
   },
   {
    "id": 27,
-   "name": "Foundation Sold Noodles",
+   "name": "Ethereum Foundation Sold Noodles",
    "tier": 2,
    "coin": 2,
    "symbol": "ETH",
@@ -229,7 +229,7 @@ export const CATALOG = {
   },
   {
    "id": 28,
-   "name": "Octo Leverage",
+   "name": "Hyperliquid Octo Leverage",
    "tier": 2,
    "coin": 12,
    "symbol": "HYPE",
@@ -245,7 +245,7 @@ export const CATALOG = {
   },
   {
    "id": 30,
-   "name": "Fee Switch Unicorn",
+   "name": "Uniswap Fee Switch Unicorn",
    "tier": 2,
    "coin": 26,
    "symbol": "UNI",
@@ -253,7 +253,7 @@ export const CATALOG = {
   },
   {
    "id": 31,
-   "name": "SAFU Crab",
+   "name": "BNB SAFU Crab",
    "tier": 2,
    "coin": 7,
    "symbol": "BNB",
@@ -261,7 +261,7 @@ export const CATALOG = {
   },
   {
    "id": 32,
-   "name": "Next Year Self-Driving Eel",
+   "name": "Tesla Self-Driving Eel",
    "tier": 2,
    "coin": 25,
    "symbol": "TSLA",
@@ -269,7 +269,7 @@ export const CATALOG = {
   },
   {
    "id": 33,
-   "name": "Buy More Save More Cheetah",
+   "name": "Nvidia Buy More Save More Cheetah",
    "tier": 2,
    "coin": 17,
    "symbol": "NVDA",
@@ -277,7 +277,7 @@ export const CATALOG = {
   },
   {
    "id": 34,
-   "name": "Back From The Dead Shark",
+   "name": "Zcash Back From The Dead Shark",
    "tier": 2,
    "coin": 32,
    "symbol": "ZEC",
@@ -285,7 +285,7 @@ export const CATALOG = {
   },
   {
    "id": 35,
-   "name": "Banks Are Coming Lobster",
+   "name": "XRP Banks Are Coming Lobster",
    "tier": 2,
    "coin": 31,
    "symbol": "XRP",
@@ -293,7 +293,7 @@ export const CATALOG = {
   },
   {
    "id": 36,
-   "name": "Soon Soon Antelope",
+   "name": "Cardano Soon Soon Antelope",
    "tier": 2,
    "coin": 5,
    "symbol": "ADA",
@@ -301,7 +301,7 @@ export const CATALOG = {
   },
   {
    "id": 37,
-   "name": "Sold The Airdrop Penguin",
+   "name": "Pengu Sold The Airdrop",
    "tier": 2,
    "coin": 19,
    "symbol": "PENGU",
@@ -309,7 +309,7 @@ export const CATALOG = {
   },
   {
    "id": 38,
-   "name": "Laser Eyes Meatballs",
+   "name": "Bitcoin Laser Eyes Meatballs",
    "tier": 3,
    "coin": 1,
    "symbol": "BTC",
@@ -317,7 +317,7 @@ export const CATALOG = {
   },
   {
    "id": 39,
-   "name": "Lasagna Lambo",
+   "name": "Solana Lasagna Lambo",
    "tier": 3,
    "coin": 0,
    "symbol": "SOL",
@@ -325,7 +325,7 @@ export const CATALOG = {
   },
   {
    "id": 40,
-   "name": "Still Early Whale",
+   "name": "Bitcoin Still Early Whale",
    "tier": 3,
    "coin": 1,
    "symbol": "BTC",
@@ -341,7 +341,7 @@ export const CATALOG = {
   },
   {
    "id": 42,
-   "name": "Instant Ramen Validator",
+   "name": "Solana Instant Ramen Validator",
    "tier": 3,
    "coin": 0,
    "symbol": "SOL",
@@ -349,7 +349,7 @@ export const CATALOG = {
   },
   {
    "id": 43,
-   "name": "Liquidation Llama",
+   "name": "Hyperliquidation Llama",
    "tier": 3,
    "coin": 12,
    "symbol": "HYPE",
@@ -357,7 +357,7 @@ export const CATALOG = {
   },
   {
    "id": 44,
-   "name": "Subnet Inside A Burrito",
+   "name": "TAO Burrito Inside A Burrito",
    "tier": 3,
    "coin": 24,
    "symbol": "TAO",
@@ -365,7 +365,7 @@ export const CATALOG = {
   },
   {
    "id": 45,
-   "name": "Sold Out Gorilla",
+   "name": "Nvidia Sold Out Gorilla",
    "tier": 3,
    "coin": 17,
    "symbol": "NVDA",
@@ -373,7 +373,7 @@ export const CATALOG = {
   },
   {
    "id": 46,
-   "name": "Airdrop Bonker",
+   "name": "Bonk Airdrop Bonker",
    "tier": 3,
    "coin": 8,
    "symbol": "BONK",
@@ -381,7 +381,7 @@ export const CATALOG = {
   },
   {
    "id": 47,
-   "name": "Rugzilla",
+   "name": "Solana Rugzilla",
    "tier": 4,
    "coin": 0,
    "symbol": "SOL",
@@ -389,7 +389,7 @@ export const CATALOG = {
   },
   {
    "id": 48,
-   "name": "Candle King of Crash",
+   "name": "Ether Candle King of Crash",
    "tier": 4,
    "coin": 2,
    "symbol": "ETH",
@@ -397,7 +397,7 @@ export const CATALOG = {
   },
   {
    "id": 49,
-   "name": "Such Moon Cheese",
+   "name": "Doge Such Moon Cheese",
    "tier": 4,
    "coin": 9,
    "symbol": "DOGE",
@@ -405,7 +405,7 @@ export const CATALOG = {
   },
   {
    "id": 50,
-   "name": "Settlement Kraken",
+   "name": "XRP Settlement Kraken",
    "tier": 4,
    "coin": 31,
    "symbol": "XRP",
@@ -413,7 +413,7 @@ export const CATALOG = {
   },
   {
    "id": 51,
-   "name": "Zero Knowledge Dumpling",
+   "name": "Zcash Zero Knowledge Dumpling",
    "tier": 4,
    "coin": 32,
    "symbol": "ZEC",
@@ -421,7 +421,7 @@ export const CATALOG = {
   },
   {
    "id": 52,
-   "name": "Flash Loan Phantom",
+   "name": "Aave Flash Loan Phantom",
    "tier": 4,
    "coin": 4,
    "symbol": "AAVE",
@@ -445,7 +445,7 @@ export const CATALOG = {
   },
   {
    "id": 55,
-   "name": "Halving Hamburger",
+   "name": "Bitcoin Halving Hamburger",
    "tier": 5,
    "coin": 1,
    "symbol": "BTC",
@@ -453,7 +453,7 @@ export const CATALOG = {
   },
   {
    "id": 56,
-   "name": "Ultrasound Noodle Dragon",
+   "name": "Ethereum Ultrasound Noodle Dragon",
    "tier": 5,
    "coin": 2,
    "symbol": "ETH",
@@ -469,7 +469,7 @@ export const CATALOG = {
   },
   {
    "id": 58,
-   "name": "TradFi In A Hoodie",
+   "name": "Ondo TradFi In A Hoodie",
    "tier": 5,
    "coin": 18,
    "symbol": "ONDO",
@@ -477,7 +477,7 @@ export const CATALOG = {
   },
   {
    "id": 59,
-   "name": "Dev Is Doing Something",
+   "name": "Useless Dev Is Doing Something",
    "tier": 6,
    "coin": 27,
    "symbol": "USELESS",
@@ -485,7 +485,7 @@ export const CATALOG = {
   },
   {
    "id": 60,
-   "name": "Insider Wallet Weasel",
+   "name": "BNB Insider Wallet Weasel",
    "tier": 6,
    "coin": 7,
    "symbol": "BNB",
@@ -493,7 +493,7 @@ export const CATALOG = {
   },
   {
    "id": 61,
-   "name": "Exit Liquidity Lad",
+   "name": "Shib Exit Liquidity Lad",
    "tier": 6,
    "coin": 22,
    "symbol": "SHIB",
@@ -501,7 +501,7 @@ export const CATALOG = {
   },
   {
    "id": 62,
-   "name": "Probably Nothing",
+   "name": "Avax Probably Nothing",
    "tier": 6,
    "coin": 6,
    "symbol": "AVAX",
@@ -509,7 +509,7 @@ export const CATALOG = {
   },
   {
    "id": 63,
-   "name": "Two Pizzas of Destiny",
+   "name": "Two Bitcoin Pizzas of Destiny",
    "tier": 7,
    "coin": 1,
    "symbol": "BTC",
@@ -517,7 +517,7 @@ export const CATALOG = {
   },
   {
    "id": 64,
-   "name": "Number Go Up God",
+   "name": "Solana Number Go Up God",
    "tier": 7,
    "coin": 0,
    "symbol": "SOL",

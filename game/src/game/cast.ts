@@ -22,7 +22,7 @@ export const cast = [
     mark: 28,
   },
   {
-    name: 'Tooty Liquidation',
+    name: 'Fartcoin Toot Toot',
     coin: 'FARTCOIN',
     tier: 0,
     base: 7,
@@ -32,7 +32,7 @@ export const cast = [
     mark: 11,
   },
   {
-    name: 'Ultra Rare Pepper',
+    name: 'Ultra Rare Pepe Pepper',
     coin: 'PEPE',
     tier: 0,
     base: 8,
@@ -52,7 +52,7 @@ export const cast = [
     mark: 27,
   },
   {
-    name: 'Outage Otter',
+    name: 'Solana Outage Otter',
     coin: 'SOL',
     tier: 0,
     base: 5,
@@ -62,7 +62,7 @@ export const cast = [
     mark: 0,
   },
   {
-    name: 'Not A Security Ant',
+    name: 'XRP Not-A-Security Ant',
     coin: 'XRP',
     tier: 0,
     base: 6,
@@ -72,7 +72,7 @@ export const cast = [
     mark: 31,
   },
   {
-    name: 'Roadmap Snail',
+    name: 'Cardano Roadmap Snail',
     coin: 'ADA',
     tier: 0,
     base: 7,
@@ -92,7 +92,7 @@ export const cast = [
     mark: 16,
   },
   {
-    name: 'Burn Burn Toast',
+    name: 'Shiba Burn Toast',
     coin: 'SHIB',
     tier: 0,
     base: 9,
@@ -102,7 +102,7 @@ export const cast = [
     mark: 22,
   },
   {
-    name: 'Transparent Address Panda',
+    name: 'Transparent Zcash Panda',
     coin: 'ZEC',
     tier: 0,
     base: 6,
@@ -112,7 +112,7 @@ export const cast = [
     mark: 32,
   },
   {
-    name: 'Not A Stablecoin Sock',
+    name: 'Ethena Not-A-Stablecoin Sock',
     coin: 'ENA',
     tier: 0,
     base: 8,
@@ -122,7 +122,7 @@ export const cast = [
     mark: 10,
   },
   {
-    name: 'Diet Bitcoin Soda',
+    name: 'Litecoin Diet Soda',
     coin: 'LTC',
     tier: 0,
     base: 7,
@@ -142,7 +142,7 @@ export const cast = [
     mark: 3,
   },
   {
-    name: 'Priority Fee Plum',
+    name: 'Solana Priority Fee Plum',
     coin: 'SOL',
     tier: 1,
     base: 25,
@@ -152,7 +152,7 @@ export const cast = [
     mark: 0,
   },
   {
-    name: 'Brain Freeze Huddle',
+    name: 'Pengu Brain Freeze Huddle',
     coin: 'PENGU',
     tier: 1,
     base: 28,
@@ -162,7 +162,7 @@ export const cast = [
     mark: 19,
   },
   {
-    name: 'Waiting For A Tweet Cheese',
+    name: 'Doge Waiting For A Tweet',
     coin: 'DOGE',
     tier: 1,
     base: 30,
@@ -172,7 +172,7 @@ export const cast = [
     mark: 9,
   },
   {
-    name: 'Gas Fee Goat',
+    name: 'Ethereum Gas Fee Goat',
     coin: 'ETH',
     tier: 1,
     base: 32,
@@ -182,7 +182,7 @@ export const cast = [
     mark: 2,
   },
   {
-    name: 'Subnet Snowman',
+    name: 'Avalanche Subnet Snowman',
     coin: 'AVAX',
     tier: 1,
     base: 34,
@@ -192,7 +192,7 @@ export const cast = [
     mark: 6,
   },
   {
-    name: 'Unlock Day Walrus',
+    name: 'Sui Unlock Day Walrus',
     coin: 'SUI',
     tier: 1,
     base: 36,
@@ -202,7 +202,7 @@ export const cast = [
     mark: 23,
   },
   {
-    name: 'Sideways Owl',
+    name: 'Chainlink Sideways Owl',
     coin: 'LINK',
     tier: 1,
     base: 38,
@@ -212,7 +212,7 @@ export const cast = [
     mark: 14,
   },
   {
-    name: 'Ghost Loan',
+    name: 'Aave Ghost Loan',
     coin: 'AAVE',
     tier: 1,
     base: 40,
@@ -222,7 +222,7 @@ export const cast = [
     mark: 4,
   },
   {
-    name: 'Boring Yield Turtle',
+    name: 'Ondo Boring Yield Turtle',
     coin: 'ONDO',
     tier: 1,
     base: 41,
@@ -232,7 +232,7 @@ export const cast = [
     mark: 18,
   },
   {
-    name: 'Still Rendering Gecko',
+    name: 'Still Render-ing Gecko',
     coin: 'RENDER',
     tier: 1,
     base: 42,
@@ -242,7 +242,7 @@ export const cast = [
     mark: 21,
   },
   {
-    name: 'Hallucinating Squirrel',
+    name: 'TAO Hallucinating Squirrel',
     coin: 'TAO',
     tier: 1,
     base: 44,
@@ -252,7 +252,7 @@ export const cast = [
     mark: 24,
   },
   {
-    name: 'Shiny Rock Boomer',
+    name: 'Gold Shiny Rock Boomer',
     coin: 'XAU',
     tier: 1,
     base: 45,
@@ -262,7 +262,7 @@ export const cast = [
     mark: 30,
   },
   {
-    name: 'Foundation Sold Noodles',
+    name: 'Ethereum Foundation Sold Noodles',
     coin: 'ETH',
     tier: 2,
     base: 120,
@@ -272,7 +272,7 @@ export const cast = [
     mark: 2,
   },
   {
-    name: 'Octo Leverage',
+    name: 'Hyperliquid Octo Leverage',
     coin: 'HYPE',
     tier: 2,
     base: 130,
@@ -292,7 +292,7 @@ export const cast = [
     mark: 13,
   },
   {
-    name: 'Fee Switch Unicorn',
+    name: 'Uniswap Fee Switch Unicorn',
     coin: 'UNI',
     tier: 2,
     base: 145,
@@ -302,7 +302,7 @@ export const cast = [
     mark: 26,
   },
   {
-    name: 'SAFU Crab',
+    name: 'BNB SAFU Crab',
     coin: 'BNB',
     tier: 2,
     base: 150,
@@ -312,7 +312,7 @@ export const cast = [
     mark: 7,
   },
   {
-    name: 'Next Year Self-Driving Eel',
+    name: 'Tesla Self-Driving Eel',
     coin: 'TSLA',
     tier: 2,
     base: 160,
@@ -322,7 +322,7 @@ export const cast = [
     mark: 25,
   },
   {
-    name: 'Buy More Save More Cheetah',
+    name: 'Nvidia Buy More Save More Cheetah',
     coin: 'NVDA',
     tier: 2,
     base: 170,
@@ -332,7 +332,7 @@ export const cast = [
     mark: 17,
   },
   {
-    name: 'Back From The Dead Shark',
+    name: 'Zcash Back From The Dead Shark',
     coin: 'ZEC',
     tier: 2,
     base: 175,
@@ -342,7 +342,7 @@ export const cast = [
     mark: 32,
   },
   {
-    name: 'Banks Are Coming Lobster',
+    name: 'XRP Banks Are Coming Lobster',
     coin: 'XRP',
     tier: 2,
     base: 180,
@@ -352,7 +352,7 @@ export const cast = [
     mark: 31,
   },
   {
-    name: 'Soon Soon Antelope',
+    name: 'Cardano Soon Soon Antelope',
     coin: 'ADA',
     tier: 2,
     base: 190,
@@ -362,7 +362,7 @@ export const cast = [
     mark: 5,
   },
   {
-    name: 'Sold The Airdrop Penguin',
+    name: 'Pengu Sold The Airdrop',
     coin: 'PENGU',
     tier: 2,
     base: 200,
@@ -372,7 +372,7 @@ export const cast = [
     mark: 19,
   },
   {
-    name: 'Laser Eyes Meatballs',
+    name: 'Bitcoin Laser Eyes Meatballs',
     coin: 'BTC',
     tier: 3,
     base: 600,
@@ -382,7 +382,7 @@ export const cast = [
     mark: 1,
   },
   {
-    name: 'Lasagna Lambo',
+    name: 'Solana Lasagna Lambo',
     coin: 'SOL',
     tier: 3,
     base: 700,
@@ -392,7 +392,7 @@ export const cast = [
     mark: 0,
   },
   {
-    name: 'Still Early Whale',
+    name: 'Bitcoin Still Early Whale',
     coin: 'BTC',
     tier: 3,
     base: 800,
@@ -412,7 +412,7 @@ export const cast = [
     mark: 29,
   },
   {
-    name: 'Instant Ramen Validator',
+    name: 'Solana Instant Ramen Validator',
     coin: 'SOL',
     tier: 3,
     base: 675,
@@ -422,7 +422,7 @@ export const cast = [
     mark: 0,
   },
   {
-    name: 'Liquidation Llama',
+    name: 'Hyperliquidation Llama',
     coin: 'HYPE',
     tier: 3,
     base: 725,
@@ -432,7 +432,7 @@ export const cast = [
     mark: 12,
   },
   {
-    name: 'Subnet Inside A Burrito',
+    name: 'TAO Burrito Inside A Burrito',
     coin: 'TAO',
     tier: 3,
     base: 775,
@@ -442,7 +442,7 @@ export const cast = [
     mark: 24,
   },
   {
-    name: 'Sold Out Gorilla',
+    name: 'Nvidia Sold Out Gorilla',
     coin: 'NVDA',
     tier: 3,
     base: 850,
@@ -452,7 +452,7 @@ export const cast = [
     mark: 17,
   },
   {
-    name: 'Airdrop Bonker',
+    name: 'Bonk Airdrop Bonker',
     coin: 'BONK',
     tier: 3,
     base: 900,
@@ -462,7 +462,7 @@ export const cast = [
     mark: 8,
   },
   {
-    name: 'Rugzilla',
+    name: 'Solana Rugzilla',
     coin: 'SOL',
     tier: 4,
     base: 3000,
@@ -472,7 +472,7 @@ export const cast = [
     mark: 0,
   },
   {
-    name: 'Candle King of Crash',
+    name: 'Ether Candle King of Crash',
     coin: 'ETH',
     tier: 4,
     base: 3500,
@@ -482,7 +482,7 @@ export const cast = [
     mark: 2,
   },
   {
-    name: 'Such Moon Cheese',
+    name: 'Doge Such Moon Cheese',
     coin: 'DOGE',
     tier: 4,
     base: 3250,
@@ -492,7 +492,7 @@ export const cast = [
     mark: 9,
   },
   {
-    name: 'Settlement Kraken',
+    name: 'XRP Settlement Kraken',
     coin: 'XRP',
     tier: 4,
     base: 3750,
@@ -502,7 +502,7 @@ export const cast = [
     mark: 31,
   },
   {
-    name: 'Zero Knowledge Dumpling',
+    name: 'Zcash Zero Knowledge Dumpling',
     coin: 'ZEC',
     tier: 4,
     base: 4000,
@@ -512,7 +512,7 @@ export const cast = [
     mark: 32,
   },
   {
-    name: 'Flash Loan Phantom',
+    name: 'Aave Flash Loan Phantom',
     coin: 'AAVE',
     tier: 4,
     base: 4250,
@@ -542,7 +542,7 @@ export const cast = [
     mark: 30,
   },
   {
-    name: 'Halving Hamburger',
+    name: 'Bitcoin Halving Hamburger',
     coin: 'BTC',
     tier: 5,
     base: 16250,
@@ -552,7 +552,7 @@ export const cast = [
     mark: 1,
   },
   {
-    name: 'Ultrasound Noodle Dragon',
+    name: 'Ethereum Ultrasound Noodle Dragon',
     coin: 'ETH',
     tier: 5,
     base: 17500,
@@ -572,7 +572,7 @@ export const cast = [
     mark: 0,
   },
   {
-    name: 'TradFi In A Hoodie',
+    name: 'Ondo TradFi In A Hoodie',
     coin: 'ONDO',
     tier: 5,
     base: 20000,
@@ -582,7 +582,7 @@ export const cast = [
     mark: 18,
   },
   {
-    name: 'Dev Is Doing Something',
+    name: 'Useless Dev Is Doing Something',
     coin: 'USELESS',
     tier: 6,
     base: 60000,
@@ -592,7 +592,7 @@ export const cast = [
     mark: 27,
   },
   {
-    name: 'Insider Wallet Weasel',
+    name: 'BNB Insider Wallet Weasel',
     coin: 'BNB',
     tier: 6,
     base: 65000,
@@ -602,7 +602,7 @@ export const cast = [
     mark: 7,
   },
   {
-    name: 'Exit Liquidity Lad',
+    name: 'Shib Exit Liquidity Lad',
     coin: 'SHIB',
     tier: 6,
     base: 75000,
@@ -612,7 +612,7 @@ export const cast = [
     mark: 22,
   },
   {
-    name: 'Probably Nothing',
+    name: 'Avax Probably Nothing',
     coin: 'AVAX',
     tier: 6,
     base: 80000,
@@ -622,7 +622,7 @@ export const cast = [
     mark: 6,
   },
   {
-    name: 'Two Pizzas of Destiny',
+    name: 'Two Bitcoin Pizzas of Destiny',
     coin: 'BTC',
     tier: 7,
     base: 250000,
@@ -632,7 +632,7 @@ export const cast = [
     mark: 1,
   },
   {
-    name: 'Number Go Up God',
+    name: 'Solana Number Go Up God',
     coin: 'SOL',
     tier: 7,
     base: 300000,
