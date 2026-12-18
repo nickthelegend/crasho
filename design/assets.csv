@@ -1,50 +1,50 @@
 id,role,type,description,size/ratio,style line ref,source
-C01,Tom Tom Boom · SOL · Common (Green),3D toy kit,"Plump red tomato with chrome rocket boots blasting juice trails. Boots fire, hovers / boots sputter, sits. Base $5/s, sell $200.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V01,Tom Tom Boom,voice,"Boom boom blast! · +5, two percussive booms then a rising jet",mono · 48 kHz,§8,generate
-C02,Bonk Bonk Eyes · BONK · Common,3D toy kit,"Long breadstick club with giant googly eyes that spin when it swings. Bonks the air / droops soft. Base $6/s, sell $240.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V02,Bonk Bonk Eyes,voice,"Bonk bonk yap! · −3, hollow taps and a clipped yap",mono · 48 kHz,§8,generate
-C03,Beanie Stomp Stomp · WIF · Common,3D toy kit,"Pink knitted beanie marching on stubby legs, empty inside. Spins / pulls itself over its eyes. Base $7/s, sell $280.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V03,Beanie Stomp Stomp,voice,"Stomp stomp, no dog! · +6, left-right marching beats, stop on dog",mono · 48 kHz,§8,generate
-C04,Toot Toot Stache · FARTCOIN · Common,3D toy kit,"Green whoopee cushion with a big curly moustache. Inflates proudly / deflates with a squeak. Base $8/s, sell $320.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V04,Toot Toot Stache,voice,"Pfft pfft moon! · −2, two lip bursts then a rising octave",mono · 48 kHz,§8,generate
-C05,Scoopenguin · PENGU · Rare (Yellow),3D toy kit,"Waddling penguin of three stacked ice-cream scoops, cone beak. Sprinkles burst / starts melting. Base $25/s, sell $1000.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V05,Scoopenguin,voice,"Waddle waddle melt! · +4, rocking triplets, melting downward slide",mono · 48 kHz,§8,generate
-C06,Cheesepup · DOGE · Rare,3D toy kit,"Squishy puppy of stretchy yellow cheese that elongates when it runs. Stretches tall / flattens to a puddle. Base $30/s, sell $1200.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V06,Cheesepup,voice,"Stretch stretch moon! · +6, stretch the vowels, squeak up on moon",mono · 48 kHz,§8,generate
-C07,Hop Hop Pepper · PEPE · Rare,3D toy kit,"Red bell pepper in tiny sunglasses, bouncing on tiny legs. Hops higher, steams / shades slide off. Base $35/s, sell $1400.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V07,Hop Hop Pepper,voice,"Hop hop pump! · +4, two bounces, steam pop on pump",mono · 48 kHz,§8,generate
-C08,Holey Spoon · USELESS · Rare,3D toy kit,"Smug shiny spoon full of holes. Bows / soup leaks through its holes. Base $40/s, sell $1600.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V08,Holey Spoon,voice,"Hole hole, still the best! · −4, smug pause after hole two, punch best",mono · 48 kHz,§8,generate
-C09,Noodle Noodle Gas · ETH · Epic (Orange),3D toy kit,"Ghost of glowing noodles rising from a vintage gas can. Swirls brighter / tangles itself. Base $120/s, sell $4800.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V09,Noodle Noodle Gas,voice,"Gas gas fees! · +2, airy double at −16 dB, hiss the final s",mono · 48 kHz,§8,generate
-C10,Octo Octo Pour · HYPE · Epic,3D toy kit,"Octopus barista pouring eight drinks at once, tiny apron. Pours faster / spills everything. Base $140/s, sell $5600.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V10,Octo Octo Pour,voice,"Pour pour, fifty x! · −1, rapid first beats, bark “fifty ex”",mono · 48 kHz,§8,generate
-C11,Pastry Planet · JUP · Epic,3D toy kit,"Round pastry planet with cream rings and a tiny astronaut. Rings spin / rings wobble loose. Base $160/s, sell $6400.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V11,Pastry Planet,voice,"Planet planet cream! · +1, orbiting stereo echo on cream",mono · 48 kHz,§8,generate
-C12,Meatball Knight · BTC · Legendary (Red),3D toy kit,"Meatball in faceted diamond armour with a tiny sword. Armour sparkles / shield up, unmoved. Base $600/s, sell $24000.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V12,Meatball Knight,voice,"Knight knight, never sell! · −6, two helmet knocks, defiant finish",mono · 48 kHz,§8,generate
-C13,Lasagna Lasagna Vroom · SOL · Legendary,3D toy kit,"Supercar made of lasagna layers, cheese dripping from the wheels. Revs and drifts / stalls with smoke. Base $700/s, sell $28000.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V13,Lasagna Lasagna Vroom,voice,"Vroom vroom layers! · −2, two accelerating trills then a bright shout",mono · 48 kHz,§8,generate
-C14,Whale Whale Sip · BTC · Legendary,3D toy kit,"Old whale in a pinstripe suit sipping espresso mid-crash. Tips hat / buys the dip with a smirk. Base $800/s, sell $32000.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V14,Whale Whale Sip,voice,"Sip sip, buy the dip! · −5, tiny sip between beats, relaxed low finish",mono · 48 kHz,§8,generate
-C15,Rug Rug Fly · SOL · Mythic (Rug Vault),3D toy kit,"Colourful flying rug with a sly winking face kicking up dust. Loops in the air / rolls itself up and hides. Base $3000/s, sell $120000.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V15,Rug Rug Fly,voice,"Fly fly, bye bags! · +3, two glides, farewell drops a fifth",mono · 48 kHz,§8,generate
-C16,Candle King · ETH · Mythic (Rug Vault),3D toy kit,"Towering king of dripping molten red candlesticks, flame crown. Grows taller, drips gold / cools to black wax. Base $3500/s, sell $140000.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V16,Candle King,voice,"Bow to the crash! · −7, measured downbeats with a quiet unison double",mono · 48 kHz,§8,generate
-H01,Crash Nana,3D host rig,"Rooftop, tracksuit, megaphone, sharp inhale and three call poses",1.25 m,§8–9,generate
+C01,Solablast · SOL · Common,3D toy kit,"A tomato in rocket boots blasting juice trails, way too fast. Boots blast / freezes mid-air, buffering. Base 5 Wen/s, sell 200 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V01,Solablast,voice,"Outage? Still faster. · +5, breathless boast, pause like a buffering call",mono · 48 kHz,§8,generate
+C02,Bonkalot · BONK · Common,3D toy kit,"A breadstick club with googly eyes and a tiny knight helmet. Bonks the air / bonks itself. Base 6 Wen/s, sell 240 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V02,Bonkalot,voice,"Bonk to everyone. · −3, cheerful roll call with a hollow helmet tap",mono · 48 kHz,§8,generate
+C03,Hatstay · WIF · Common,3D toy kit,"A pink knitted beanie walking on two stubby legs, the dog has left. Spins / pulls itself over its eyes. Base 7 Wen/s, sell 280 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V03,Hatstay,voice,"Hat stays on. Dog left. · +4, solemn first sentence, tiny disappointed second",mono · 48 kHz,§8,generate
+C04,Tootinator · FARTCOIN · Common,3D toy kit,"A green whoopee cushion with a curly moustache and tiny sunglasses. Toots a victory lap / deflates with a squeak. Base 8 Wen/s, sell 320 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V04,Tootinator,voice,"This is the gas. · −2, smug whisper followed by a lip trill",mono · 48 kHz,§8,generate
+C05,Huddlescoop · PENGU · Rare,3D toy kit,"A penguin made of three stacked ice-cream scoops, always hugging something. Sprinkle burst + group hug / melts a scoop. Base 25 Wen/s, sell 1000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V05,Huddlescoop,voice,"Huddle for warmth. · +5, shivering onset, warm sustained ending",mono · 48 kHz,§8,generate
+C06,Muchwow · DOGE · Rare,3D toy kit,"A stretchy cheese puppy that stretches longer the more excited it gets. Stretches sky-high / flattens to a puddle. Base 30 Wen/s, sell 1200 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V06,Muchwow,voice,"Much wow, such moon. · +6, stretch both vowels and land softly",mono · 48 kHz,§8,generate
+C07,Pepperfeels · PEPE · Rare,3D toy kit,"A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog). Hops higher, steams / shades slide off. Base 35 Wen/s, sell 1400 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V07,Pepperfeels,voice,"Feels good, man. · +2, lazy upward glide behind a grin",mono · 48 kHz,§8,generate
+C08,Spoonothing · USELESS · Rare,3D toy kit,"A proud silver spoon full of holes, wearing a monocle. Bows / soup leaks straight through. Base 40 Wen/s, sell 1600 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V08,Spoonothing,voice,"Most honest coin. · −4, polished announcer with a monocle ping",mono · 48 kHz,§8,generate
+C09,Gasnoodle · ETH · Epic,3D toy kit,"A ghost of glowing noodles rising from a gas can, holding a tiny invoice. Swirls brighter / tangles itself. Base 120 Wen/s, sell 4800 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V09,Gasnoodle,voice,"Ultrasound? Ultrafee. · +3, airy question, clipped invoice thump on fee",mono · 48 kHz,§8,generate
+C10,Octoleverage · HYPE · Epic,3D toy kit,"An octopus barista pouring eight drinks at once, yelling orders. Pours faster / spills everything. Base 140 Wen/s, sell 5600 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V10,Octoleverage,voice,"Fifty x or nothing. · −1, eight-beat patter ending in a bark",mono · 48 kHz,§8,generate
+C11,Jupright · JUP · Epic,3D toy kit,"A planet made of pastry with cream rings and a tiny astronaut who just aped in. Rings spin / astronaut falls off. Base 160 Wen/s, sell 6400 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V11,Jupright,voice,"JUP and to the right. · +1, pitch climbs in three steps, orbit echo",mono · 48 kHz,§8,generate
+C12,Meatgold · BTC · Legendary,3D toy kit,"A knight made of meatball in gold-and-diamond armour with a fork lance. Armour sparkles / shield up, unmoved. Base 600 Wen/s, sell 24000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V12,Meatgold,voice,"Digital gold, meat edition. · −6, armour resonance then deadpan punchline",mono · 48 kHz,§8,generate
+C13,Lambolasagna · SOL · Legendary,3D toy kit,"A supercar made of lasagna layers, cheese dripping from the wheels. Revs and drifts / stalls in smoke. Base 700 Wen/s, sell 28000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V13,Lambolasagna,voice,"Wen lambo? Lasagna. · −2, rev on the question, wet layered landing",mono · 48 kHz,§8,generate
+C14,Dipboomer · BTC · Legendary,3D toy kit,"An old whale in a pinstripe suit sipping espresso during the Crash. Tips hat / smirks and buys. Base 800 Wen/s, sell 32000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V14,Dipboomer,voice,"Buying dips since forever. · −5, relaxed drawl broken by a tiny sip",mono · 48 kHz,§8,generate
+C15,Rugzilla · SOL · Mythic,3D toy kit,"A giant flying rug with a sly grin that tries to fly off with other creatures. Loops / rolls itself up and hides. Base 3000 Wen/s, sell 120000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V15,Rugzilla,voice,"Bye bye, liquidity. · +3, breezy farewell with a sliding tail",mono · 48 kHz,§8,generate
+C16,Crashking · ETH · Mythic,3D toy kit,"A king of dripping molten red candlesticks with a flame crown, boss of the street. Grows, drips gold / cools to black wax. Base 3500 Wen/s, sell 140000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V16,Crashking,voice,"Red candles. Bow. · −7, two deep pulses, absolute silence after Bow",mono · 48 kHz,§8,generate
+H01,Nana,3D host rig,"Rooftop, tracksuit, megaphone, sharp inhale and three call poses",1.25 m,§8–9,generate
 P00,Player,3D runner rig,"Blue hoodie, shared locomotion, carry, crouch, tag, chase and crash poses",1.65 m,"§3, §8–9",generate
-B01,Leverage Lou,3D runner variant,"Orange racing jacket, full send gesture",1.65 m,"§6, §9",generate
-B02,Stable Sid,3D runner variant,"Oversized mint hood, whisper and guard",1.65 m,"§6, §9",generate
-B03,Bag Benny,3D runner variant,"Padded gloves, hugs smoking stack",1.65 m,"§6, §9",generate
-B04,Copy Cat,3D runner variant,"Offset mirrored visor, copy gesture",1.65 m,"§6, §9",generate
-B05,Diamond Dan,3D runner variant,Crystal wristwatch and lock tap,1.65 m,"§6, §9",generate
-B06,Airdrop Andy,3D runner variant,"Gift-box backpack, counts on fingers",1.65 m,"§6, §9",generate
-B07,Short Sally,3D runner variant,"Red high-tops, wave surf and stealth pose",1.65 m,"§6, §9",generate
+B01,Larry100x,3D runner variant,"Orange racing jacket, panic at liquidation",1.65 m,"§6, §9",generate
+B02,Stablesid,3D runner variant,"Oversized mint hood, whisper and guard",1.65 m,"§6, §9",generate
+B03,Bagbenny,3D runner variant,"Padded gloves, hugs smoking stack",1.65 m,"§6, §9",generate
+B04,Copycarl,3D runner variant,"Offset mirrored visor, copy gesture",1.65 m,"§6, §9",generate
+B05,Diamonddan,3D runner variant,Crystal wristwatch and lock tap,1.65 m,"§6, §9",generate
+B06,Airdropandy,3D runner variant,"Gift-box backpack, counts on fingers",1.65 m,"§6, §9",generate
+B07,Shortsally,3D runner variant,"Red high-tops, wave surf and stealth pose",1.65 m,"§6, §9",generate
 SET01,Plaza,modular 3D set,"64 × 48, eight garages, striped entrance and clear court",metres per survey,"§2, §9",generate
 SET02,Green,modular 3D set,"28 × 60, fountain top and fruit stall roofs",metres per survey,"§2, §9",generate
 SET03,Yellow,modular 3D set,"28 × 60, clock tower stairs and food trucks",metres per survey,"§2, §9",generate
 SET04,Orange,modular 3D set,"28 × 60, scaffold towers and rooftop stands",metres per survey,"§2, §9",generate
-SET05,Red,modular 3D set,"28 × 60, bridge arches, Crash Nana rooftop and maintenance decks",metres per survey,"§2, §9",generate
+SET05,Red,modular 3D set,"28 × 60, bridge arches, Nana rooftop and maintenance decks",metres per survey,"§2, §9",generate
 SET06,Rug Vault,modular 3D set,"28 × 24, steel roofs, keyhole and split end wall",metres per survey,"§2, §9",generate
 SET07,Refuge,modular 3D set,"10 × 6, rise 4.6, ramp, chevrons and shield",metres per survey,"§2, §9",generate
 SET08,Degen Street,modular 3D set,"20 m facade chunk, signs, truck and stall dressing",metres per survey,"§2, §9",generate
@@ -57,18 +57,18 @@ LOT04,Candy,3D garage finish,"Twelve sockets, 4 m doorway, exterior stripe, term
 LOT05,Vault steel,3D garage finish,"Twelve sockets, 4 m doorway, exterior stripe, terminal and skin surfaces",16 × 10 m,"§2, §5, §9",generate
 PROP01,Listing disc,3D prop,Glowing tier rim and ticket flip,metres per survey,"§2–5, §9",generate
 PROP02,Earning pad,3D prop,"Pedestal, cap, price flag and return outline",metres per survey,"§2–5, §9",generate
-PROP03,Dump Shack,3D prop,"Counter, till and receipt printer",metres per survey,"§2–5, §9",generate
+PROP03,Pawn Shop,3D prop,"Counter, till and receipt printer",metres per survey,"§2–5, §9",generate
 PROP04,Rug Vault door,3D prop,Retracting slab and timer,metres per survey,"§2–5, §9",generate
 PROP05,Pressure plate,3D prop,Shared plate mesh and hold ring,metres per survey,"§2–5, §9",generate
 PROP06,Standings pole,3D prop,Eight rows with clock states,metres per survey,"§2–5, §9",generate
 PROP07,Bench,3D prop,Overflow storage and pinned asset marker,metres per survey,"§2–5, §9",generate
-PROP08,5 Min Freebie,3D prop,Spring-loaded parcel and ribbon,metres per survey,"§2–5, §9",generate
-PROP09,Candle Crash,3D prop,"28 m wide wave, wax skirt, wicks and trailing edge",metres per survey,"§2–5, §9",generate
-PROP10,Locky Lock,3D prop,"Laser bars, countdown sign and door rails",metres per survey,"§2–5, §9",generate
+PROP08,Airdrop,3D prop,Spring-loaded parcel and ribbon,metres per survey,"§2–5, §9",generate
+PROP09,Crash,3D prop,"28 m wide wave, wax skirt, wicks and trailing edge",metres per survey,"§2–5, §9",generate
+PROP10,Diamond Lock,3D prop,"Laser bars, countdown sign and door rails",metres per survey,"§2–5, §9",generate
 PROP11,Cash pile,3D prop,Scalable gold token stack and magnetic pickup ring,metres per survey,"§2–5, §9",generate
 FX01,Footwork,pooled geometry,Sneaker dust and landing puffs,240 desktop / 96 phone shared,§8–9,generate
 FX02,Stock,pooled geometry,Tier stars and listing flip,240 desktop / 96 phone shared,§8–9,generate
-FX03,Wave,pooled geometry,"Flame sparks, wax drops and smoke rings",240 desktop / 96 phone shared,§8–9,generate
+FX03,Crash,pooled geometry,"Flame sparks, wax drops and smoke rings",240 desktop / 96 phone shared,§8–9,generate
 FX04,Cash,pooled geometry,"Coin arcs, pickup stream, stamp and receipt",240 desktop / 96 phone shared,§8–9,generate
 FX05,Mood,pooled geometry,Personal rain clouds and green pump glints,240 desktop / 96 phone shared,§8–9,generate
 FX06,Celebrate,pooled geometry,"Paint chips, glitter, nuts and confetti",240 desktop / 96 phone shared,§8–9,generate
@@ -77,21 +77,21 @@ FX08,Cast,pooled geometry,"Juice trails, steam, drips, sprinkles and spills",240
 FX09,Yoink,pooled geometry,"Magenta glow, broken chain, double trail and tag rings",240 desktop / 96 phone shared,§8–9,generate
 FX10,Gates,pooled geometry,Laser squares and denied entry sparks,240 desktop / 96 phone shared,§8–9,generate
 FX11,Return,pooled geometry,Elastic flight ribbon and socket glints,240 desktop / 96 phone shared,§8–9,generate
-UI01,Wordmark,responsive layout kit,Original CANDLE CRASH DASH stacked lettering,1440 × 900 / 390 × 844,§7–9,generate
+UI01,Wordmark,responsive layout kit,Original CRASHO single-line lettering,1440 × 900 / 390 × 844,§7–9,generate
 UI02,Panels,responsive layout kit,"Price stickers, tabs, cards and stamps",1440 × 900 / 390 × 844,§7–9,generate
-UI03,Controls,responsive layout kit,"Desktop, controller, stick, jump, Yoink, Collect and Locky Lock",1440 × 900 / 390 × 844,§7–9,generate
-UI04,HUD,responsive layout kit,"Bank, pile, rate, rank, stars, Freebie, clocks, Auto, cargo and depth",1440 × 900 / 390 × 844,§7–9,generate
+UI03,Controls,responsive layout kit,"Desktop, controller, stick, jump, Yoink, Collect and Diamond Lock",1440 × 900 / 390 × 844,§7–9,generate
+UI04,HUD,responsive layout kit,"Bank, pile, rate, rank, stars, Airdrop, clocks, Auto, cargo and depth",1440 × 900 / 390 × 844,§7–9,generate
 UI05,Collection,responsive layout kit,"16 model portraits, silhouettes, turntable and times yoinked",1440 × 900 / 390 × 844,§7–9,generate
 UI06,Market,responsive layout kit,"Ticker, faces, prices, change and unavailable strip",1440 × 900 / 390 × 844,§7–9,generate
-UI07,Dump Shack,responsive layout kit,"Sell tags, Swap Swap reels, sockets and receipt",1440 × 900 / 390 × 844,§7–9,generate
-UI08,Crash report,responsive layout kit,"Crash Nana inset, warning, arrows, outcome and returned faces",1440 × 900 / 390 × 844,§7–9,generate
+UI07,Pawn Shop,responsive layout kit,"Sell tags, Moonswap reels, sockets and receipt",1440 × 900 / 390 × 844,§7–9,generate
+UI08,Crash report,responsive layout kit,"Nana inset, warning, arrows, outcome and returned faces",1440 × 900 / 390 × 844,§7–9,generate
 UI09,How to play,responsive layout kit,Four in-engine poses and control glyphs,1440 × 900 / 390 × 844,§7–9,generate
 UI10,Garage,responsive layout kit,"Twelve-pad board, Bench, six skin previews and five upgrade tracks",1440 × 900 / 390 × 844,§7–9,generate
 UI11,Menus,responsive layout kit,"Settings, bindings, standings, pause, error and restore",1440 × 900 / 390 × 844,§7–9,generate
-UI12,Theft,responsive layout kit,"Hold ring, YOINKED! alert, pursuit HUD, chaser distance and outcome",1440 × 900 / 390 × 844,§7–9,generate
-UI13,Locky Lock,responsive layout kit,"All eight projected clocks, cool-down and ready states",1440 × 900 / 390 × 844,§7–9,generate
-UI14,Reboom,responsive layout kit,"Ten requirement cards, reset list, hold control and multiplier",1440 × 900 / 390 × 844,§7–9,generate
-UI15,Asset tags,responsive layout kit,"Projected and live $/s, base, mood and fixed sale prices",1440 × 900 / 390 × 844,§7–9,generate
+UI12,Theft,responsive layout kit,"Hold ring, YOU GOT RUGGED! alert, pursuit HUD, chaser distance and outcome",1440 × 900 / 390 × 844,§7–9,generate
+UI13,Diamond Lock,responsive layout kit,"All eight projected clocks, cool-down and ready states",1440 × 900 / 390 × 844,§7–9,generate
+UI14,Next Cycle,responsive layout kit,"Ten requirement cards, reset list, hold control and multiplier",1440 × 900 / 390 × 844,§7–9,generate
+UI15,Asset tags,responsive layout kit,"Projected and live Wen/s, base, mood and fixed sale prices",1440 × 900 / 390 × 844,§7–9,generate
 MUS01,Exit Velocity lead,original WebAudio stem,"Rubber FM lead and synth stabs, 120 BPM",16 bars · 32 s,§8,generate
 MUS02,Exit Velocity bass,original WebAudio stem,808 bass and kick,16 bars · 32 s,§8,generate
 MUS03,Exit Velocity percussion,original WebAudio stem,"Snare, swung hats and depth hats",16 bars · 32 s,§8,generate
@@ -100,16 +100,40 @@ SFX01,Move,WebAudio cue bank,"Sneakers, cloth, skid, whistle and landing",48 kHz
 SFX02,Interface,WebAudio cue bank,"Click, refusal, fold and compass",48 kHz nominal,§8,generate
 SFX03,Grab,WebAudio cue bank,Suction pop and tier notes,48 kHz nominal,§8,generate
 SFX04,City,WebAudio cue bank,"Fountain, clock chime, scaffolding, bridge and crowd",48 kHz nominal,§8,generate
-SFX05,Listings and vault,WebAudio cue bank,"Roll, ratchet, bolt and clunk",48 kHz nominal,§8,generate
-SFX06,Wave,WebAudio cue bank,"Siren, megaphone and wax roar",48 kHz nominal,§8,generate
+SFX05,Listings and Rug Vault,WebAudio cue bank,"Roll, ratchet, bolt and clunk",48 kHz nominal,§8,generate
+SFX06,Crash,WebAudio cue bank,"Siren, megaphone and wax roar",48 kHz nominal,§8,generate
 SFX07,Outcome,WebAudio cue bank,"Shield pings, breath, splash and trombone",48 kHz nominal,§8,generate
 SFX08,Home,WebAudio cue bank,"Pad clack, cash arcs, collection zip and mood notes",48 kHz nominal,§8,generate
-SFX09,Dump Shack,WebAudio cue bank,"Drawer, reels, stamp and receipt",48 kHz nominal,§8,generate
-SFX10,Progress,WebAudio cue bank,"Wrench, skin sweep, unlock, rank, Freebie and Reboom",48 kHz nominal,§8,generate
+SFX09,Pawn Shop,WebAudio cue bank,"Drawer, reels, stamp and receipt",48 kHz nominal,§8,generate
+SFX10,Progress,WebAudio cue bank,"Wrench, skin sweep, unlock, rank, Airdrop and Next Cycle",48 kHz nominal,§8,generate
 SFX11,Oracle and captions,WebAudio cue bank,Status ticks and character chirps,48 kHz nominal,§8,generate
 SFX12,Yoink,WebAudio cue bank,"Rising hold, double knock, cancellation, tape rip and heartbeat",48 kHz nominal,§8,generate
 SFX13,Tag and settle,WebAudio cue bank,"Palm slap, return zip, win and loss pair",48 kHz nominal,§8,generate
-SFX14,Locky Lock,WebAudio cue bank,"Electric chord, buzz, countdown and hiss",48 kHz nominal,§8,generate
-VO01,Crash Nana,voice,CANDLE CRASH! · original megaphone call and caption,mono · 48 kHz,§8,generate
-VO02,Crash Nana,voice,YOINKED! · original megaphone call and caption,mono · 48 kHz,§8,generate
-VO03,Crash Nana,voice,REBOOM! · original megaphone call and caption,mono · 48 kHz,§8,generate
+SFX14,Diamond Lock,WebAudio cue bank,"Electric chord, buzz, countdown and hiss",48 kHz nominal,§8,generate
+VO01,Nana,voice,MARGIN CALL! · original megaphone call and caption,mono · 48 kHz,§8,generate
+VO02,Nana,voice,YOU GOT RUGGED! · original megaphone call and caption,mono · 48 kHz,§8,generate
+VO03,Nana,voice,NEXT CYCLE! · original megaphone call and caption,mono · 48 kHz,§8,generate
+PROP12,Cold Wallet,3D prop,Two frosted bays with half-rate readouts and slide-out drawers,2 bays per lot,"§5, §8",generate
+PROP13,Rug Insurance,3D prop,Foldout policy umbrella and expiry dial,one per insured ID,"§5, §8",generate
+PROP14,Bounty,3D prop,Floating crown with rate and bonus plate,one per town,§5,generate
+SET10,Mega Crash,3D modular set,"Telescoping ramps and 9.2 m roof extensions for all 26 refuges, hydraulic bridge",2× ordinary height,"§2, §4",generate
+PROP15,Green Candle Rain,3D prop,Shared green Wen pickup with block-specific denomination,100 per event,§4,generate
+FX12,Send It,pooled geometry,"Risk line, 2x / 5x / 10x ticks, sweat and liquidation receipt fragments",shared pool,"§4, §8",generate
+FX13,Runaway,rig action,"All species jump the gate and flee, with back glances and catch pose",0.60 s launch,"§4, §8",generate
+FX14,Revenge and cover,pooled geometry,"Crown bounce, umbrella, shield expiry, ice chips and reversal marker",shared pool,"§5, §8",generate
+FX15,Solablast stare,rig action,"Look toward Lambolasagna, angle boots like wheels, rev and drip",12 s gag,§8,generate
+EVT01,Huddlescoop,limited 3D edition,"Ice bath paddled by three scoops, tiny thermal blankets",Rare · 48 px portrait,§7–9,generate
+EVT02,Muchwow,limited 3D edition,"Suspension bridge with bouncing ticket holders, four jumping legs",Rare · 48 px portrait,§7–9,generate
+CARD01,YOU GOT RUGGED!,local export design,"Thief and face, rate, loss, policy, net, practice footer",1080 × 1350,§7,generate
+CARD02,Base value,local export design,"Garage snapshot, top face, value, Wen/s, Collection, times rugged, practice footer",1200 × 630,§7,generate
+UI16,Send It,responsive layout kit,"Risk selection, trigger line, suspended state, LIQUIDATED and return arrow",desktop and phone,"§4, §7",generate
+UI17,Protection,responsive layout kit,"Shield, placement timer, Diamond Lock, auto-lock, bounty, revenge and policy clocks",desktop and phone,"§3, §5, §7",generate
+UI18,Cold Wallet and Rug Insurance,responsive layout kit,"Half-rate quote, two bays, premium, exclusion, claim and expiry",desktop and phone,"§5, §7",generate
+UI19,Coin Wars,responsive layout kit,"Local 12-row ranking, prior week and per-species split",desktop and phone,§7,generate
+UI20,Dev is doing something,responsive layout kit,"UTC flag, odds, limited pages and time left",desktop and phone,§7,generate
+UI21,Market events,responsive layout kit,"SOL 300 s history, Mega Crash safety, next listing bonus and rain countdown",desktop and phone,"§4, §7",generate
+UI22,Share preview,responsive layout kit,"Card preview, cancel, share, export and copy states",desktop and phone,§7,generate
+SFX15,Send It and liquidation,WebAudio cues,"Leverage ladder, screech per species, scratch, footfalls and gasping sprint",48 kHz nominal,§8,generate
+SFX16,Mega Crash and rain,WebAudio cues,"Hydraulics, doubled low siren, five green glass notes",48 kHz nominal,§8,generate
+SFX17,Protection and crown,WebAudio cues,"Timer tick, paper snap, freezer seal, crown flam, reversal",48 kHz nominal,§8,generate
+SFX18,Community,WebAudio cues,"Flag modem, scoreboard whistle, card printer and shutter",48 kHz nominal,§8,generate

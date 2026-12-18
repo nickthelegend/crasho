@@ -72,7 +72,7 @@ How the market drives the game (and stays fair):
   the moment it drops. Bots use it too (Diamond Dan locks constantly; Short Sally raids during waves).
 - **Upgrades** (Wen): run Speed, Carry (1 -> 3 creatures, yoinked ones always count as 1 each), Base pads
   (4 -> 12 slots), Lock time, Magnet (auto-collect radius).
-- **Next Cycle (rebirth):** needs Wen plus specific creatures on a Next Cycle card (e.g. "1 Muchwow + 1 Gasnoodle"); resets Wen, upgrades and pads; keeps the Collection; x1.5 income per Next Cycle. Nana yells "NEXT CYCLE!".
+- **Next Cycle (rebirth):** needs Wen plus specific creatures on a Next Cycle card (e.g. "1 Cheesy Bagholder + 1 Noodle Fees"); resets Wen, upgrades and pads; keeps the Collection; x1.5 income per Next Cycle. Nana yells "NEXT CYCLE!".
 - **Airdrop:** one free creature on first join, then a random one every 5 minutes (weighted by rarity).
 - **Score + leaderboards:** score from every action; in-match board (8 players) and an all-time local top 50.
 - **Base skins** unlock with score (graffiti, gold, neon, candy, vault steel). **Collection** book of all 16, as
