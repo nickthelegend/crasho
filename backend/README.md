@@ -61,7 +61,7 @@ season points. The Home is delegated into each match and comes back afterwards.
 | `Config`, `Keeper` | settings; a delegated PDA that signs and pays both cranks |
 
 ## Anti-cheat on chain
-- **Speed:** each step spends running credit that refills at run speed (rollup slots elapsed × `slot_ms`). Changing
+- **Speed:** run speed is 8 m/s plus 12% per Speed level, and **75% while carrying stolen loot**. Each step spends running credit that refills at run speed (rollup slots elapsed × `slot_ms`). Changing
   height costs credit. Floors are allowed only inside a base, and green candles only standing on one.
 - **Reach:** grab, place, yoink, tag, sell and Moonswap check distances and height on chain. The Rug Vault wall
   refuses steps while the door is shut.
@@ -74,8 +74,16 @@ season points. The Home is delegated into each match and comes back afterwards.
 - **Fair stealing:**
   - shields: the new-player shield (600 s of live play), the fresh-brainrot shield and the robbed-base lock;
   - holds: 1.5 s (+0.75 s per floor up), and pads are reserved, never destroyed;
-  - Diamond Lock with a cooldown;
+  - Diamond Lock with a cooldown; it lasts 60 s + 30 s per extra floor + 30 s per Lock level, so a bigger base
+    stays shut longer;
   - Owned copies (hold-to-own) can't be stolen.
+
+## Bear waves
+Every 48 s a bear-candle wave rolls up the street. It comes in three speeds: **Slow** (65% of base speed), **Medium**
+(100%) and **Fast** (150%). The room's secret RNG picks the kind at the siren, with odds set by the market: calm
+markets mostly send Slow waves, wild ones mostly Fast (60/30/10, 25/50/25, 10/30/60 by volatility band), and a Mega
+wave is always Fast. The kind is stored as `Room.crash_kind` and sent in the `CrashSiren` event so clients can show it
+and time the arrival (`waveSpeed`, `arrivalMs` in the SDK).
 
 ## Run
 ```bash
@@ -97,14 +105,23 @@ Server env:
 
 Missing setup fails loudly with `Setup required: ...`.
 
+Networking: in Node each `CrashoClient` (and each `fork()`) has its own HTTP/1.1 connection pool. Node's global
+fetch served one process's rollup requests one at a time (~100 ms each), which stalled room lifecycles behind bot
+traffic for 20 s; with the pools, 300 concurrent requests take 0.7 s.
+
 Dev tools in `scripts/dev/`:
 - `market.ts`: every feed's last price and its age on the rollup.
 - `market-crank.ts`: schedules or tops up the market crank.
 - `recover-room.ts <id>`: brings a room abandoned by a crashed server home (the server also runs this itself when a
-  room fails). A room that never started frees its Homes 600 s after it was created.
+  room fails). A room that never started is aborted on the rollup (`abort_room`), its Homes released and the room
+  closed; without that, its Homes free themselves 600 s after it was created.
 - `escrow.ts [--top-up SOL]`: the keeper's and host's Magic Action escrows (they pay for the settle action on
   Solana; `setup.ts` funds them).
 - `peek-rooms.ts <from> [to]`: each room's status on Solana and on the rollup.
+- `program-check.ts`: does devnet run `target/deploy/crasho.so`, and does the rollup know v2's instructions? The server
+  runs the rollup check at startup and every minute, and refuses to start rooms on a wrong build (any deploy from
+  another checkout to the same program id replaces this one).
+- `tx-logs.ts <address>`: recent Solana transactions and logs for an account, including Magic Action settlements.
 - `er-logs.ts`, `feeds.ts`, `slot-rate.ts`.
 
 ## Matchmaking protocol (ws `/mm`)
