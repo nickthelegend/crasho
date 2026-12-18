@@ -42,7 +42,21 @@ const host = new Host(c, hostKp);
 await host.ensureWeeks();
 log('market crank', await host.ensureMarketCrank());
 // the market crank is scheduled for 24 h at a time: top it up when SOL goes stale
+await host.checkProgramBuild();
+setInterval(() => host.checkProgramBuild().catch((e) => log(`PROGRAM BUILD: ${(e as Error).message}`)), 60_000);
 setInterval(() => host.ensureMarketCrank().catch((e) => log(`market crank: ${(e as Error).message.split('\n')[0]}`)), 60_000);
+// CRASHO_DEBUG: every 5 s, event-loop lag and rollup latency on the host's client vs a fresh one
+if (process.env.CRASHO_DEBUG) {
+  const probe = await c.fork();
+  let last = Date.now();
+  setInterval(async () => {
+    const lag = Date.now() - last - 5_000;
+    last = Date.now();
+    const time = async (cl: CrashoClient) => { const t = Date.now(); try { await cl.er.getLatestBlockhash(); return Date.now() - t; } catch { return -1; } };
+    const [mine, fresh] = await Promise.all([time(c), time(probe)]);
+    if (lag > 200 || mine > 1_000 || fresh > 1_000) log(`probe: loop lag ${lag} ms, rollup host client ${mine} ms, fresh client ${fresh} ms`);
+  }, 5_000);
+}
 setInterval(() => host.ensureWeeks().catch((e) => log(`weeks: ${(e as Error).message.split('\n')[0]}`)), 3_600_000);
 
 type Ticket = { ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };

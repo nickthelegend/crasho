@@ -519,7 +519,7 @@ export class CrashoClient {
    * Sends on the rollup (gasless: the first signer pays nothing on MagicBlock) and, unless `confirm` is false, polls
    * for the result (the rollup's websocket confirmations are unreliable). Throws with the program logs on failure.
    */
-  async sendEr(tx: Transaction, signers: Keypair[], o: { confirm?: boolean } = {}): Promise<string> {
+  async sendEr(tx: Transaction, signers: Keypair[], o: { confirm?: boolean; timeoutMs?: number } = {}): Promise<string> {
     tx.feePayer = signers[0].publicKey;
     tx.recentBlockhash = await this.erBlockhash();
     tx.sign(...signers);
@@ -531,7 +531,7 @@ export class CrashoClient {
       throw new Error(`rollup rejected the transaction: ${(e as Error).message}\n${(x.logs ?? []).join('\n')}`);
     }
     if (o.confirm === false) return sig;
-    await confirm(this.er, sig);
+    await confirm(this.er, sig, o.timeoutMs);
     return sig;
   }
 

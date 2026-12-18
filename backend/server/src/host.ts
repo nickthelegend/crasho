@@ -52,7 +52,8 @@ export class Host {
     return this.c.sendBase(new Transaction().add(...ixs), [this.host]);
   }
   private er(ixs: TransactionInstruction[]) {
-    return this.c.sendEr(new Transaction().add(...ixs), [this.host]);
+    // lifecycle transactions get a long confirmation window: a slow confirm must not fail a room whose tx landed
+    return this.c.sendEr(new Transaction().add(...ixs), [this.host], { timeoutMs: 90_000 });
   }
 
   async ensureProfiles(players: PublicKey[], names: Record<string, string> = {}) {
@@ -118,6 +119,25 @@ export class Host {
     }, 1000);
     log('market crank scheduled on the rollup (3 parts, 1 Hz, 24 h)');
     return { fresh: false, solAge: now - solTs };
+  }
+
+/**
+   * Guard: the rollup must run a program build that knows this server's instructions (another checkout deploying an
+   * older build to the same program id silently breaks every live room). Simulates abort_room against an empty
+   * address: a matching build fails on the accounts, an older one doesn't recognise the instruction at all.
+   */
+  async checkProgramBuild() {
+    const ix = await this.em.abortRoom().accountsPartial({
+      host: this.host.publicKey, config: P.config, room: Keypair.generate().publicKey, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
+    }).instruction();
+    const tx = new Transaction().add(ix);
+    tx.feePayer = this.host.publicKey;
+    tx.recentBlockhash = (await this.c.er.getLatestBlockhash()).blockhash;
+    tx.sign(this.host);
+    const sim = await this.c.er.simulateTransaction(tx);
+    if ((sim.value.logs ?? []).some((l) => /InstructionFallbackNotFound|Fallback functions are not supported/.test(l))) {
+      throw new Error('Setup required: the rollup runs a program build without this server\'s instructions (an older deploy replaced it). Redeploy this build: scripts/build-v3.sh && scripts/deploy-devnet.sh');
+    }
   }
 
   async nextId(): Promise<number> {
