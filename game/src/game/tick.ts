@@ -1,0 +1,150 @@
+import {accrue,award,collect,deliver,lock,observe} from './economy'
+import {atHome,calendar,cast,dist,empty,free,gift,home,lot,names,note,own,pad,point,radius,rate,refresh,score,shop,wen,type Input,type Item,type Player,type State} from './state'
+import {canTag,context,eta,front,gateOpen,loaded,move,safe,stepTo} from './physics'
+import {ai} from './bots'
+import {rv,type Feed} from '../market/oracle'
+function restore(s:State,a:Item){
+ const v=s.ps[a.from]
+ v.items.push(a);a.from=-1;a.safe=s.t+1800
+ note(s,'return','Recovered · transaction reversed',a.k,v.i)
+}
+function hit(s:State,p:Player){
+ p.result='washed';p.washed=p.bag.map(a=>({...a}));p.hold=null;p.stun=s.t+72
+ for(const a of p.bag)if(a.from>=0)restore(s,a)
+ p.bag=[];p.raid=-1
+ Object.assign(p,home(p.i),{y:0,vy:0,vx:0,vd:0,ground:true,yaw:p.i%2?-.95:.95})
+ note(s,'hit','Washed! Your bags went swimming.',p.washed[0]?.k,p.i)
+}
+function waves(s:State){
+ const w=s.wave
+ if(!w.active&&(s.t>=w.launch-300||s.pending&&s.feed.SOL?.length>=301&&s.t>=w.launch-2700+1462)){
+  const v=Math.min(1,Math.round(rv(s.feed.SOL)/.006*10000)/10000)
+  w.mega=s.pending&&s.feed.SOL?.length>=301
+  if(w.mega)s.pending=false
+  w.launch=s.t+300;w.speed=14*(1+v*.5);w.h=2.1*(1+v)*(w.mega?2:1);w.active=true
+  for(const p of s.ps){p.result='';p.washed=[];p.saved=0}
+  note(s,'warning','MARGIN CALL!')
+ }
+ if(s.t===w.launch)note(s,'crash','The Crash')
+ s.rise=Math.min(4.6,Math.max(0,s.rise+(w.active&&w.mega?1:-1)*4.6/45))
+ if(w.active&&eta(s,home(0))<=-2.5){
+  for(const p of s.ps)if(p.result==='safe')score(p,35+15*p.saved+(w.mega?50:0))
+  const p=s.ps[0]
+  s.report=(p.result==='safe'?'Safe! +'+(35+15*p.saved+(w.mega?50:0))+' pts':p.result==='washed'?'Washed! '+p.washed.length+' dropped':'Stayed home')+' · '+s.ps.filter(p=>p.result!=='washed').length+'/8 survived'
+  note(s,'clear',s.report)
+  w.active=false;w.launch+=2880
+ }
+}
+function plates(s:State,p:Player){
+ const near=Math.hypot(p.x,Math.min(Math.abs(p.d-234),Math.abs(p.d-246)))<=1.6
+ if(!near)p.plateUsed=false
+ if(!near||!p.ground||p.plateUsed||s.t<s.shut){p.plate=0;return}
+ if(++p.plate>=36){
+  p.plateUsed=true;p.plate=0;s.gate=s.t+498;s.shut=s.gate+108
+  if(p.opened!==Math.floor(s.t/3600)){p.opened=Math.floor(s.t/3600);score(p,20)}
+  note(s,'vault','Rug Vault · 8 seconds',0,p.i)
+ }
+}
+function hazards(s:State){
+ const live=s.feed.SOL?.length>=301
+ if(live){
+  s.coins=s.coins.filter(c=>{
+   if(--c.life<=0)return false
+   if(c.life>159)return true
+   const p=s.ps.find(p=>p.y<.65&&dist(c,p)<1.4)
+   if(p){p.bank+=wen(c.value);score(p,1);note(s,'coin','+'+c.value+' Wen',0,p.i)}
+   return !p
+  })
+ }
+ s.loose=s.loose.filter(o=>{
+  const age=s.t-o.start
+  if(age<36){Object.assign(o,stepTo(o,home(o.owner),dist(o,home(o.owner))/(36-age)));return true}
+  if(o.d>=231.99)o.back=true
+  const target=o.d< -2||Math.abs(o.x)>.001?point(0,-2):point(0,o.back?0:232)
+  Object.assign(o,stepTo(o,target,5/60))
+  return age<3636&&!(o.d>=0&&eta(s,o)<=0&&eta(s,o)>-2.5)
+ })
+}
+function interact(s:State,p:Player,i:Input){
+ if(p.stun>s.t)return
+ if(i.press&&!p.hold&&s.t>=p.lastE){
+  const c=context(s,p)
+  if(c.verb==='Yoink'&&i.e){
+   const v=lot(p)
+   p.hold={victim:v,uid:c.id,start:s.t,crown:v===s.crown}
+   note(s,'hold',names[p.i]+' is raiding · Lock now!',0,v)
+  }else if(c.verb==='Grab'&&c.id){
+   const list=s.stock.some(o=>o.item.uid===c.id)?s.stock:s.loose
+   const a=list.splice(list.findIndex(o=>o.item.uid===c.id),1)[0].item
+   p.bag.push(a);p.lastE=s.t+15;if(!a.rescued)score(p,5)
+   note(s,'grab',a.rescued?'Position reopened. By hand.':cast[a.k].line,a.k,p.i)
+  }else if(c.verb==='Place all'){
+   for(const a of p.bag){
+    const k=a.k;let slot=free(s,p)
+    for(let j=0;j<4+p.up[2];j++)if(dist(p,pad(p.i,j))<=1.8&&!p.items.some(v=>v.slot===j)&&!s.ps.some(x=>x.bag.some(v=>v.from===p.i&&v.slot===j)))slot=j
+    own(s,p,a,slot);score(p,a.rescued?25:[20,45,95,190,400][cast[k].tier])
+    if(!a.rescued)p.deliveries++
+    note(s,'place',cast[k].name+(a.slot<0?' · On the Bench':' · Printing Wen'),k,p.i)
+   }
+   p.bag=[]
+  }else if(!p.i&&['Home','Inspect','Pawn Shop','Standings'].includes(c.verb))note(s,'open',c.verb,c.id)
+ }
+ const hold=p.hold
+ if(!hold)return
+ const v=s.ps[hold.victim],a=v.items.find(o=>o.uid===hold.uid)
+ if(!a||!p.ground||!i.e||lot(p)!==v.i||dist(p,pad(v.i,a.slot))>1.6){p.hold=null;return}
+ if(s.t-hold.start>=89){
+  a.lostRate=rate(s,v,a);a.from=v.i;a.crown=hold.crown
+  p.bag.push(a);v.items.splice(v.items.indexOf(a),1);p.hold=null;p.raid=-1
+  note(s,'rug','YOU GOT RUGGED! '+names[p.i],a.k,v.i)
+  note(s,'lift','Get home · −25% speed',a.k,p.i)
+ }
+}
+function tags(s:State,p:Player){
+ if(!p.hold&&!loaded(p))return
+ for(const v of s.ps){
+  if(v===p||!canTag(p,v))continue
+  if(p.hold?.victim===v.i){
+   p.hold=null;p.ban[v.i]=s.t+480;award(s,v,'hold'+p.i,25);note(s,'tag','Hold cancelled · caught red-handed',0,p.i)
+  }
+  const a=p.bag.find(a=>a.from===v.i)
+  if(a){
+   p.bag.splice(p.bag.indexOf(a),1);restore(s,a);p.ban[v.i]=s.t+480;v.tags++
+   award(s,v,'tag'+p.i,80);note(s,'tag','Tagged! Bags returned.',a.k,p.i)
+  }
+ }
+}
+export function tick(s:State,input:Input=empty(),feed?:Feed,utc?:number){
+ s.t++
+ accrue(s)
+ if(utc!==undefined)calendar(s,utc)
+ if(feed)observe(s,feed)
+ if(!(s.t%3600)){s.lastRank=Object.keys(s.wars).sort((a,b)=>Number(s.wars[b].sum-s.wars[a].sum));refresh(s)}
+ if(!(s.t%18000))for(const p of s.ps)gift(s,p)
+ waves(s)
+ if(s.gate===s.t)for(const p of s.ps)if(Math.abs(p.d-240)<=.4)p.d=p.d>240?240.41:239.59
+ const order=Array.from({length:8},(_,j)=>s.ps[(s.t+j)%8])
+ for(const p of order){
+  if(!p.i&&!s.auto)p.think={...input}
+  else if(s.t%12===p.i||p.hold||p.stun===s.t||p.route==='Shelter'&&s.t%3===0)p.think=ai(s,p)
+  else p.think.press=false
+  if(p.think.lock&&!lock(s,p)&&!p.i)note(s,'deny',p.bank<wen(500)?'Need 500 banked Wen':'Diamond Lock cooling down')
+ }
+ for(const p of order){
+  const old=eta(s,p)+1/60
+  move(s,p,p.think);plates(s,p)
+  if(p.d>=0&&p.result!=='washed'&&eta(s,p)<=0&&old> -2.5){
+   if(!safe(s,p))hit(s,p)
+   else if(!p.result){p.result='safe';p.saved=p.bag.length}
+  }
+ }
+ hazards(s)
+ for(const p of order){
+  tags(s,p)
+  if(loaded(p)&&atHome(p))deliver(s,p)
+ }
+ for(const p of order){
+  interact(s,p,p.think)
+  if(p.think.collect||dist(home(p.i),p)<=radius[p.up[4]])collect(s,p,p.think.collect)
+ }
+}

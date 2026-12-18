@@ -1,0 +1,7 @@
+import {cast,locked,type State,type Player} from '../game/state'
+export const short=(n:number)=>n>=1e9?+(n/1e9).toFixed(2)+'B':n>=1e6?+(n/1e6).toFixed(2)+'M':n>=10000?+(n/1000).toFixed(1)+'k':n.toLocaleString('en-US',{maximumFractionDigits:2})
+export const time=(ticks:number)=>{const t=Math.max(0,Math.ceil(ticks/60));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+export const art=(k:number)=>'./art/'+(k?'creature-'+('0'+k).slice(-2)+'-'+cast[k].art:'nana-margin-call')+'.webp'
+export const clock=(s:State,p:Player)=>locked(s,p)?'Locked '+time(Math.max(p.manual,p.robbed)-s.t):p.ready>s.t?'Open · '+time(p.ready-s.t):'Open · ready'
+export const usd=(n?:number)=>n?'USD '+n.toLocaleString('en-US',n>=1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumSignificantDigits:4}):'USD —'
+export const pct=(n:number|null)=>n===null?'—':(n>0?'+':'')+n.toFixed(2)+'%'

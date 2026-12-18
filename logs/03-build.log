@@ -1351,3 +1351,1874 @@ EOF' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
  succeeded in 0ms:
 hook: PostToolUse
 hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; wc -l /private/tmp/crasho-prices.ndjson; date -u; cat > src/game/economy.ts <<'EOF'
+import {active,amt,atHome,cardCost,cast,caps,contested,dist,drop,free,groups,home,incoming,locked,lot,make,names,needed,note,own,pad,price,printed,rate,roll,sale,score,shop,thresholds,tracks,U,wen,type Item,type Player,type State,zone,point} from './state'
+import {ratio,type Feed} from '../market/oracle'
+
+export function collect(s:State,p:Player,manual=false){
+ if("'!p.pile)return
+ p.remainder+=p.pile;p.bank+=p.pile
+ score(p,Number(p.remainder/(U*5000n)));p.remainder%=U*5000n
+ if(manual)note(s,'"'coin','Collected '+Math.floor(amt(p.pile)).toLocaleString('en-US')+' Wen',0,p.i)
+ p.pile=0n
+}
+export function secure(s:State,p:Player){
+ for(const a of s.ps){
+  if(a.hold?.victim===p.i)a.hold=null
+  if(a"'!==p&&lot(a)===p.i)Object.assign(a,home(p.i),{vx:0,vd:0})
+ }
+}
+export function lock(s:State,p:Player){
+ if(p.ready>s.t||locked(s,p)||p.bank<wen(500))return false
+ p.bank-=wen(500);p.manual=s.t+(60+p.up[3]*15)*60;p.ready=p.manual+7200
+ secure(s,p);score(p,20);note(s,'"'lock','Diamond Lock · keys swallowed',0,p.i);return true
+}
+export function finishOrder(s:State,p:Player){p.order=null;p.sendReady=s.t+7200;s.dirty=true}
+export function observe(s:State,feed:Feed){
+ s.feed=feed
+ for(const p of s.ps){
+  const order=p.order;if("'!order)continue
+  const q=feed[order.coin],a=p.items.find(a=>a.uid===order.uid)
+  if(!a||!q||q.length<61)continue
+  const last=q.at(-1)!
+  if(ratio(last,order.entry,-100/order.lev)<=0){
+   const msg=order.lev+'"'× '+order.coin+' '+((last.price/order.entry.price-1)*100).toFixed(3)+'% · LIQUIDATED"'!'"'
+   p.items.splice(p.items.indexOf(a),1)
+   for(const other of s.ps)if(other.hold?.uid===a.uid)other.hold=null
+   a.policy=0;a.rescued=true;s.loose.push(drop(pad(p.i,a.slot),a,p.i,s.t));finishOrder(s,p)
+   note(s,'liquid',msg,a.k,p.i)
+  }else if(--order.left<=0){finishOrder(s,p);score(p,40);note(s,'success','Send It survived. Somehow.',a.k,p.i)}
+ }
+ const sol=feed.SOL
+ if("'!sol||sol.length<301)return
+ const now=sol.at(-1)!,old=sol[0]
+ const down=ratio(now,old,-100)<0,up=ratio(now,old,100)>0
+ if(s.cool>0)s.cool--
+ if(!up&&!down)s.reset=true
+ if(s.reset&&!s.cool&&(up||down)&&s.trigger!==now.time){
+  s.cool=300;s.reset=false;s.trigger=now.time
+  if(up){s.rain=20;note(s,'"'rain','Green Candle Rain · 20s')}
+  else{s.pending=true;s.bonus=true;note(s,'mega','Blood in the streets · Rare listings ×2')}
+ }
+ if(s.rain>0){
+  for(let z=0;z<5;z++){
+   const pads=s.stock.filter(o=>zone(o)===z)
+   const d=pads.length?pads[roll(s,'rain',pads.length)].d:z===4?252:z*60+30
+   s.coins.push({...point(s.rain%2?1.5:-1.5,d),life:180,value:50*2**z})
+  }
+  s.rain--
+ }
+}
+export const fee=(a:Item[])=>10n*U*BigInt(a.reduce((v,o)=>v+printed(o),0))/3n
+export function canCycle(s:State,p:Player){
+ const pool=p.items.filter(a=>"'!a.edition).map(a=>a.k)
+ return p.r<10&&atHome(p)&&!p.bag.length&&!p.hold&&!incoming(s,p)&&p.bank>=wen(cardCost[p.r])&&needed(p).every(k=>{const j=pool.indexOf(k);if(j<0)return false;pool.splice(j,1);return true})
+}
+export function action(s:State,p:Player,cmd:string,id=0,n=0,ids:number[]=[]):boolean{
+ const done=(msg:string,k=0)=>{note(s,cmd,msg,k,p.i);return true}
+ if(p.stun>s.t)return false
+ if(cmd==='"'collect'){collect(s,p,true);return true}
+ if(cmd==='lock')return lock(s,p)
+ const list=(cmd==='swap'?ids:[id]).map(id=>p.items.find(v=>v.uid===id)"'!)
+ const a=list[0]
+ const allowed=(v:Item)=>v&&!contested(s,v)&&!active(p,v)
+ if(cmd==='"'sell'||cmd==='swap'){
+  if(dist(p,shop)>2.2||"'!list.every(v=>allowed(v)&&v.slot!==-2))return false
+  if(cmd==='"'sell'){
+   p.bank+=wen(sale(a));p.items.splice(p.items.indexOf(a),1);score(p,10);return done('Sold for '+sale(a)+' Wen. Paper hands.',a.k)
+  }
+  const tier=cast[a.k]?.tier
+  if(ids.length"'!==3||new Set(ids).size!==3||tier>=3||list.some(v=>cast[v.k].tier!==tier)||p.bank<fee(list))return false
+  const group=groups[tier+1],k=group[roll(s,'"'swap'+p.i,group.length)]
+  p.bank-=fee(list);p.items=p.items.filter(v=>"'!list.includes(v));own(s,p,make(s,k));score(p,60)
+  return done('"'Moonswap · '+cast[k].name,k)
+ }
+ if("'!atHome(p))return false
+ if(cmd==='"'cycle'&&canCycle(s,p)){
+  if(p.manual>s.t)p.ready=s.t+7200
+  if(p.order)finishOrder(s,p)
+  Object.assign(p,{manual:0,up:[0,0,0,0,0],items:[],bank:0n,pile:0n,stored:false,covered:false})
+  p.r++;score(p,1000*p.r);return done('NEXT CYCLE"'! ×'"'+(1.5**p.r).toFixed(2))
+ }
+ if(cmd==='upgrade'&&p.up[id]<caps[id]&&p.bank>=wen(price(p,id))){
+  p.bank-=wen(price(p,id));p.up[id]++;score(p,[30,75,50,40,25][id]);return done(tracks[id]+' upgraded"'!'"')
+ }
+ if(cmd==='skin'&&p.total>=thresholds[id]){p.skin=id;return done('New fit. Same bags.')}
+ if("'!a||contested(s,a))return false
+ if(cmd==='"'insure'&&a.slot>=0&&a.policy<=s.t&&p.bank>=wen(printed(a)*8)){
+  p.bank-=wen(printed(a)*8);a.policy=s.t+18000;if("'!p.covered)score(p,10);p.covered=true;return done('"'Rug Insurance · 5:00',a.k)
+ }
+ if("'!allowed(a))return false
+ if(cmd==='"'send'&&a.slot>=0&&"'!p.order&&p.sendReady<=s.t&&[2,5,10].includes(n)){
+  const coin=cast[a.k].coin,q=s.feed[coin];if(!q||q.length<61)return false
+  p.order={uid:id,lev:n,left:120,entry:q.at(-1)!,coin};p.lastLev=n
+  return done(coin+'"' · '+n+'× · It has legs.',a.k)
+ }
+ if(cmd==='store'&&a.slot>=0&&p.items.filter(b=>b.slot===-2).length<2){
+  a.slot=-2;if("'!p.stored)score(p,10);p.stored=true;return done('"'Cold Wallet · Half yield. Full nap.',a.k)
+ }
+ if(cmd==='move'&&a.slot<0){
+  const b=p.items.find(v=>v.uid===n)
+  if(b){if(b.slot<0||"'!allowed(b))return false;[a.slot,b.slot]=[b.slot,a.slot]}
+  else{const slot=free(s,p);if(slot===-1)return false;a.slot=slot}
+  if(!a.safe)a.safe=s.t+1800
+  return done('"'Back on payroll.',a.k)
+ }
+ return false
+}
+export function deliver(s:State,p:Player){
+ const stolen=p.bag.filter(a=>a.from>=0)
+ p.bag=p.bag.filter(a=>a.from===-1)
+ for(const a of stolen){
+  const v=s.ps[a.from],pay=a.policy>s.t?sale(a):0,revenge=p.revenge[v.i]>s.t
+  v.bank+=wen(pay);v.losses++;v.revenge[p.i]=s.t+5400;v.robbed=s.t+1200
+  if(v.order?.uid===a.uid)finishOrder(s,v)
+  if("'!v.i){s.receipts.unshift({i:p.i,k:a.k,rate:a.lostRate,tick:s.t,pay});s.receipts.length=Math.min(10,s.receipts.length)}
+  const bonus=sale(a)*((revenge?2:0)+(a.crown?.25:0))
+  if(revenge){delete p.revenge[v.i];score(p,60)}
+  if(a.crown)score(p,40)
+  p.bank+=wen(bonus);p.steals++;p.yoinks[a.k]=(p.yoinks[a.k]||0)+1
+  award(s,p,'"'win'+v.i,[50,90,150,250,450][cast[a.k].tier])
+  own(s,p,a);secure(s,v)
+  note(s,'stolen',names[p.i]+' got away"'! '"'+(pay?pay+' covered.':'Get revenge.'),a.k,v.i)
+  note(s,'win','Yoink banked"'! '"'+(bonus?'+'+bonus+' Wen':'Hostile acquisition.'),a.k,p.i)
+ }
+}
+export function award(s:State,p:Player,key:string,n:number){
+ if("'!(p.awards[key]>s.t)){score(p,n);p.awards[key]=s.t+3600}
+}
+export function accrue(s:State){
+ let best=0,winner=-1
+ for(const p of s.ps){
+  let sum=0
+  for(const a of p.items){
+   const r=rate(s,p,a);if(!r)continue
+   sum+=r
+   const coin=cast[a.k].coin,unit=BigInt(Math.round(r*61440))
+   const w=s.wars[coin]??={sum:0n,mine:0n,seats:0,by:{}}
+   w.sum+=unit;w.by[a.k]=(w.by[a.k]||0n)+unit;w.seats|=1<<p.i
+   if(!p.i)w.mine+=unit
+   p.pile+=unit
+  }
+  if(sum>best||sum&&sum===best&&s.crown===p.i){winner=p.i;best=sum}
+ }
+ s.crown=winner
+}
+EOF' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+     167 /private/tmp/crasho-prices.ndjson
+Fri Dec 18 06:36:55 UTC 2026
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+The economy now tracks individual creatures through storage, sales, Moonswap, theft and liquidation. I’m wiring those rules into movement and bot decisions next, including the race between a tag, a gate closing and a thief reaching home.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > src/game/physics.ts <<'EOF'
+import {atHome,cast,decks,dist,home,incoming,locked,lot,pad,point,side,shop,type Input,type Item,type Player,type Point,type State} from './state'
+export const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x))
+export const nearDeck=(d:number)=>decks.reduce((a,b)=>Math.abs(a-d)<=Math.abs(b-d)?a:b)
+export const groundedHeight=(s:State,p:Point)=>p.d>=0&&Math.abs(nearDeck(p.d)-p.d)<=3?clamp((Math.abs(p.x)-4)/6,0,1)*(4.6+s.rise):0
+export const loaded=(p:Player)=>p.bag.some(a=>a.from>=0)
+export const speed=(p:Player)=>(7+p.up[0]*.7)*(loaded(p)?.75:1-.08*p.bag.length)
+export const front=(s:State)=>264+(s.wave.launch-s.t)*s.wave.speed/60
+export const eta=(s:State,p:Point)=>(front(s)-Math.max(p.d,0))/s.wave.speed
+export const safe=(s:State,p:Player)=>p.d<0||p.y>=s.wave.h
+export const gateOpen=(s:State)=>s.gate>s.t&&s.t>=s.gate-480
+export const stepTo=(p:Point,q:Point,r:number)=>{const l=Math.max(dist(p,q),.001),k=Math.min(r,l)/l;return point(p.x+(q.x-p.x)*k,p.d+(q.d-p.d)*k)}
+export function route(s:State,p:Player,target:Point):Point{
+ const here=lot(p),there=lot(target)
+ if(here>=0&&here"'!==there)return Math.abs(p.d-home(here).d)>1.1?point(p.x,home(here).d):point(side(here)*13,home(here).d)
+ if(there>=0&&here!==there&&(Math.abs(p.d-home(there).d)>1.1||Math.abs(p.x)<13||p.x*target.x<0))return point(side(there)*13.8,home(there).d)
+ if((p.d-240)*(target.d-240)<0&&!gateOpen(s))return point(0,p.d>240?246:234)
+ if(p.d>=0&&Math.abs(p.x)>3.9&&Math.abs(target.d-p.d)>3)return point(Math.sign(p.x)*3.3,p.d)
+ if(p.d<0&&target.d>=0&&Math.abs(p.x)>4)return point(Math.sign(p.x)*3,-1)
+ if(p.d>=0&&target.d<0&&Math.abs(target.x)>4)return point(Math.sign(target.x)*3,-1)
+ return target
+}
+export function refuge(p:Player){
+ const d=p.d>240?252:Math.min(230,nearDeck(p.d)),x=p.x<0?-1:1
+ return Math.abs(p.d-d)>2.5?point(x*3.75,d):point(x*11,d)
+}
+export function canTag(p:Player,b:Player){
+ return dist(p,b)<=1.65&&Math.abs(p.y-b.y)<=1.3&&(lot(p)===lot(b)||Math.abs(p.d-home(Math.max(lot(p),lot(b))).d)<1.9&&Math.abs(b.d-home(Math.max(lot(p),lot(b))).d)<1.9)
+}
+export function eligible(s:State,p:Player,b:Player,a:Item){
+ return b!==p&&a.slot>=0&&a.safe<=s.t&&(b.i!==0||s.t>=36000)&&!(p.ban[b.i]>s.t)&&!locked(s,b)&&!incoming(s,b)&&!canTag(p,b)
+}
+export const closest=<T extends Point>(p:Point,arr:T[],max=Infinity)=>{let r:T|undefined;for(const a of arr){const n=dist(p,a);if(n<=max&&(!r||n<max)){max=n;r=a}}return r}
+export function context(s:State,p:Player){
+ const i=lot(p),b=s.ps[i],room=p.bag.length<=p.up[1]
+ if(p.hold)return {verb:'"'Yoink',id:p.hold.uid}
+ if(p.stun>s.t)return {verb:'Washed',id:0}
+ if(atHome(p)&&p.bag.length)return {verb:'Place all',id:0}
+ if(room&&p.ground&&p.y<.65){
+  const a=closest(p,[...s.loose.filter(o=>o.d>=0),...s.stock].filter(o=>gateOpen(s)||(o.d>=240)===(p.d>=240)),1.8)
+  if(a)return {verb:'Grab',id:a.item.uid}
+  if(b&&b"'!==p){
+   const o=closest(p,b.items.filter(a=>eligible(s,p,b,a)).map(a=>({...pad(i,a.slot),id:a.uid})),1.6)
+   if(o)return {verb:'"'Yoink',id:o.id}
+  }
+ }
+ if(dist(p,shop)<=2.2)return {verb:'Pawn Shop',id:0}
+ if(dist(p,point(0,-32))<=1.8)return {verb:'Standings',id:0}
+ if(atHome(p)){
+  const item=closest(p,p.items.filter(a=>a.slot>=0).map(a=>({...pad(i,a.slot),id:a.uid})),1.8)
+  return {verb:item?'Inspect':'Home',id:item?.id||0}
+ }
+ return {verb:"'!room?'"'Full stack':b?'Protected':'Grab',id:0}
+}
+function allowed(s:State,p:Player,q:Point){
+ const a=lot(p),b=lot(q)
+ if(q.d< -47.65||q.d>263.65||Math.abs(q.x)>31.65)return false
+ if(q.d>=0){
+  if(Math.abs(q.x)>13.65||Math.abs(q.d-240)<.35&&("'!gateOpen(s)||Math.abs(q.x)>2.65))return false
+  if(groundedHeight(s,q)>Math.max(p.y,groundedHeight(s,p))+.24)return false
+ }
+ if(b>=0&&Math.abs(q.d-home(b).d)>4.65)return false
+ if(a!==b){
+  const id=Math.max(a,b)
+  if(Math.abs(q.d-home(id).d)>1.65||b>=0&&locked(s,s.ps[b]))return false
+ }
+ return true
+}
+const quant=(n:number)=>Math.sign(n)*Math.round(Math.abs(n)*1e6)/1e6
+export function move(s:State,p:Player,i:Input){
+ if(p.stun>s.t)return
+ const v=speed(p)/Math.max(1,Math.hypot(i.x,i.d)),dx=i.x*v-p.vx,dd=i.d*v-p.vd
+ const scale=Math.min(1,(p.ground?i.x||i.d?32:42:14)/60/Math.max(.00001,Math.hypot(dx,dd)))
+ p.vx=quant(p.vx+dx*scale);p.vd=quant(p.vd+dd*scale)
+ if(i.jump)p.jump=s.t+7
+ if(p.jump>=s.t&&(p.ground||p.coyote>=s.t)){p.vy=7;p.jump=p.coyote=-1;p.ground=false}
+ const x=quant(p.x+p.vx/60),d=quant(p.d+p.vd/60)
+ if(allowed(s,p,point(x,p.d)))p.x=x;else p.vx=0
+ if(allowed(s,p,point(p.x,d)))p.d=d;else p.vd=0
+ if(Math.hypot(p.vx,p.vd)>.1){
+  const diff=Math.atan2(p.vx,p.vd)-p.yaw
+  p.yaw+=clamp(Math.atan2(Math.sin(diff),Math.cos(diff)),-Math.PI/15,Math.PI/15)
+ }
+ const floor=groundedHeight(s,p)
+ p.vy=quant(Math.max(-24,p.vy-22/60))
+ const y=p.y+p.vy/60
+ p.ground=y<=floor||(p.ground&&p.y-floor<.35)
+ p.y=quant(p.ground?floor:y)
+ if(p.ground){p.coyote=s.t+6;p.vy=0}
+}
+EOF
+cat > src/game/bots.ts <<'"'EOF'
+import {action,canCycle,lock} from './economy'
+import {atHome,cardCost,cast,dist,empty,free,home,incoming,locked,needed,pad,pinned,point,price,printed,ranking,shop,wen,zone,type Player,type Point,type State} from './state'
+import {closest,context,eligible,eta,loaded,refuge,route,speed} from './physics'
+import {mood} from '../market/oracle'
+const margins=[2,-1.5,5,.2,.5,2,1.25,.75],delays=[0,48,12,24,36,12,36,24]
+const quips=['','My stop loss is a pair of shoes.',\"I'm just watching.\",'Added to the family office.','I was doing that.','Keys? I swallowed them.','Generational dust.','Great weather for withdrawals.']
+function manage(s:State,p:Player){
+ const i=p.i;if("'!i)return
+ if(canCycle(s,p)){action(s,p,'"'cycle');return}
+ const items=p.items.filter(a=>a.slot>=0).sort((a,b)=>printed(b)-printed(a))
+ const first=items[0],low=items.at(-1)
+ if(first){
+  if(i===3||i===6&&cast[first.k].tier>=2)action(s,p,'insure',first.uid)
+  if(i===1)action(s,p,'send',first.uid,10)
+  if(i===7&&low&&mood(s.feed[cast[low.k].coin])>1)action(s,p,'send',low.uid,5)
+  if(i===4)action(s,p,'send',low"'!.uid,ranking(s).find(b=>b!==p)!.lastLev)
+  if((i===2||i===5)&&!locked(s,p)&&p.ready>s.t)action(s,p,'"'store',first.uid)
+ }
+ for(const a of p.items.filter(a=>a.slot<0&&(a.slot===-1||locked(s,p))).sort((a,b)=>printed(b)-printed(a))){
+  if(free(s,p)>=0)action(s,p,'move',a.uid)
+  else if(low&&printed(a)>printed(low)&&low.slot>=0)action(s,p,'move',a.uid,low.uid)
+ }
+ if(p.r===10||p.bank<wen(cardCost[p.r]*.7)){
+  for(let j=0;j<5;j++){
+   const n=[0,2,1,3,4][p.build++%5]
+   if(i===5&&p.bank<wen(price(p,n)+500))continue
+   if(action(s,p,'upgrade',n))break
+  }
+ }
+ if(i"'!==3&&s.t>=p.shopAt&&p.items.length>=4){p.shopTrip=true;p.shopAt=s.t+3600}
+}
+function shopBot(s:State,p:Player){
+ const list=p.items.filter(a=>a.slot!==-2&&!pinned(p,a)).sort((a,b)=>printed(b)-printed(a))
+ for(let z=2;z>=0;z--){
+  const triple=list.filter(a=>cast[a.k].tier===z).slice(0,3)
+  if([1,4,5].includes(p.i)&&(p.i!==5||z===2)&&triple.length===3&&action(s,p,'"'swap',0,0,triple.map(a=>a.uid)))return
+ }
+ if(list.length&&[2,4,6,7].includes(p.i))action(s,p,'sell',(p.i===7?list[0]:list.at(-1)"'!).uid)
+}
+export function ai(s:State,p:Player){
+ const i=p.i,h=home(i),b=incoming(s,p),out=loaded(p),t=s.t
+ const input=empty()
+ const go=(goal:Point,label:string)=>{
+  p.target=goal;p.route=label
+  const a=route(s,p,goal),l=dist(p,a)
+  if(l>.18){input.x=(a.x-p.x)/Math.max(l,.6);input.d=(a.d-p.d)/Math.max(l,.6)}
+  return input
+ }
+ if(t<i*21||p.stun>t)return input
+ if(i&&p.ready<=t&&!locked(s,p)&&p.bank>=wen(500)){
+  if(i===5||i===2&&s.ps.some(v=>v!==p&&dist(v,h)<6)||i===6&&t%18000>=17880||i===3&&p.items.length>=4||i===1&&s.stock.some(o=>o.d>=240)||i===4&&ranking(s)[0].manual>t+60)lock(s,p)
+ }
+ if(p.hold){input.e=true;return input}
+ const time=eta(s,p),unsafe=p.d>=0&&time>=-2.75&&time<(dist(p,refuge(p))+7)/speed(p)+margins[i]+.7
+ if(unsafe&&p.result!=='"'washed'){
+  if(p.d<10&&time>p.d/speed(p)+.4)return go(h,'Dry ground')
+  return go(refuge(p),'Shelter')
+ }
+ if(out)return go(h,'Get home')
+ if(b&&("'!b.hold||t-b.hold.start>=delays[i])){
+  if(i&&b.hold&&lock(s,p))return input
+  const goal=b.hold?b:home(b.i),k=b.hold?0:Math.min(.85,dist(p,b)/Math.max(1,dist(b,goal))*speed(b)/speed(p))
+  return go(point(b.x+(goal.x-b.x)*k,b.d+(goal.d-b.d)*k),'"'Intercept '+b.i)
+ }
+ if(p.bag.length&&atHome(p)){input.press=true;p.wasHome=false;p.wait=t+30;return input}
+ if("'!atHome(p))p.wasHome=false
+ else if(!p.wasHome){
+  p.wasHome=true;manage(s,p)
+  if(i&&s.banter<=t){s.banter=t+480;p.chat=quips[i];p.chatEnd=t+120}
+ }
+ if(p.wait>t)return input
+ if(i===7&&t>=s.wave.launch-300&&s.wave.launch+1200>t&&p.raidAt<=t&&p.d<0){p.raidAt=s.wave.launch+2580;p.raid=-2}
+ if(i!==7&&i&&t>=p.raidAt&&p.d<0){p.raidAt=t+([0,75,600,120,60,100,300,75][i]*60);if(i!==2)p.raid=-2}
+ if(p.raid===-2&&!p.bag.length){
+  p.raid=-1;let best=0
+  for(const v of s.ps)for(const a of v.items){
+   if(!eligible(s,p,v,a)||dist(v,pad(v.i,a.slot))<2.5||i===1&&cast[a.k].tier<3||i===3&&p.seen.includes(a.k)||i===4&&ranking(s)[0].lastRaid<t-3600||i===5&&printed(a)<=Math.min(...p.items.map(printed)))continue
+   const weight=(p.revenge[v.i]>t?10000:needed(p).includes(a.k)?10:1)*(v.i===s.crown?1.25:1)*printed(a)/(dist(p,home(v.i))+dist(home(v.i),h)/.75+10)
+   if(weight>best){best=weight;p.raid=a.uid}
+  }
+  if(i===7&&p.raid>0)lock(s,p)
+ }
+ if(p.raid>0){
+  const v=s.ps.find(v=>v.items.some(a=>a.uid===p.raid)),a=v?.items.find(a=>a.uid===p.raid)
+  if(a&&v&&eligible(s,p,v,a)&&dist(v,pad(v.i,a.slot))>=2.5){
+   if(context(s,p).verb==='"'Yoink'){input.e=input.press=true;p.lastRaid=t;return input}
+   return go(pad(v.i,a.slot),'Yoink')
+  }
+  p.raid=-1
+ }
+ if(p.bag.length>p.up[1])return go(h,'Place all')
+ if(p.shopTrip){if(dist(p,shop)<2){p.shopTrip=false;shopBot(s,p)}else return go(shop,'Pawn Shop')}
+ if(i===2&&t>=s.wave.launch-480&&eta(s,h)>-2.75||i===6&&t%18000>=17280||i===7&&t>=s.wave.launch-1020&&t<s.wave.launch-300)return go(h,'Guard')
+ const runaway=closest(p,s.loose.filter(o=>o.d>=0),i===1?300:12)
+ const rain=closest(p,s.coins.filter(o=>o.life<=159),3)
+ if(rain)return go(rain,'Green Candle Rain')
+ const wanted=needed(p).filter(k=>"'!p.items.some(a=>a.k===k))
+ const leader=i===4?ranking(s).find(a=>a!==p)!:p
+ let top=-Infinity,goal=runaway
+ if(!goal)for(const o of s.stock){
+  const z=zone(o),k=o.item.k,d=dist(p,o)
+  if(p.bag.length&&d>speed(p)*4||i===2&&z>0||i===3&&z>2||i===5&&z>3||i===7&&z>3)continue
+  let w=-d
+  if(i===0)w=printed(o.item)/(d+dist(o,h)+1)*100+(wanted.includes(k)?10000:0)
+  if(i===1)w=o.d
+  if(i===3||i===6)w+=p.seen.includes(k)?0:500
+  if(i===4)w+=z===(zone(leader)<0?1:zone(leader))?500:0
+  if(i===5)w+=z*350+(k===12?150:0)
+  if(i===7)w+=mood(s.feed[cast[k].coin])<1?800:z===2?500:0
+  if(w>top){top=w;goal=o}
+ }
+ if(!goal||p.d<0&&eta(s,p)<3+margins[i]&&eta(s,p)>-2.75)return go(h,'"'Home')
+ if(dist(p,goal)<1.65&&p.ground){input.press=true;return input}
+ return go(goal,cast[goal.item.k].name)
+}
+EOF" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > src/game/tick.ts <<'EOF'
+import {accrue,award,collect,deliver,lock,observe} from './economy'
+import {atHome,calendar,cast,dist,empty,free,gift,home,lot,names,note,own,pad,point,radius,rate,refresh,score,shop,wen,type Input,type Item,type Player,type State} from './state'
+import {canTag,context,eta,front,gateOpen,loaded,move,safe,stepTo} from './physics'
+import {ai} from './bots'
+import {rv,type Feed} from '../market/oracle'
+function restore(s:State,a:Item){
+ const v=s.ps[a.from]
+ v.items.push(a);a.from=-1;a.safe=s.t+1800
+ note(s,'return','Recovered · transaction reversed',a.k,v.i)
+}
+function hit(s:State,p:Player){
+ p.result='washed';p.washed=p.bag.map(a=>({...a}));p.hold=null;p.stun=s.t+72
+ for(const a of p.bag)if(a.from>=0)restore(s,a)
+ p.bag=[];p.raid=-1
+ Object.assign(p,home(p.i),{y:0,vy:0,vx:0,vd:0,ground:true,yaw:p.i%2?-.95:.95})
+ note(s,'hit','Washed"'! Your bags went swimming.'"',p.washed[0]?.k,p.i)
+}
+function waves(s:State){
+ const w=s.wave
+ if("'!w.active&&(s.t>=w.launch-300||s.pending&&s.feed.SOL?.length>=301&&s.t>=w.launch-2700+1462)){
+  const v=Math.min(1,Math.round(rv(s.feed.SOL)/.006*10000)/10000)
+  w.mega=s.pending&&s.feed.SOL?.length>=301
+  if(w.mega)s.pending=false
+  w.launch=s.t+300;w.speed=14*(1+v*.5);w.h=2.1*(1+v)*(w.mega?2:1);w.active=true
+  for(const p of s.ps){p.result='"'';p.washed=[];p.saved=0}
+  note(s,'warning','MARGIN CALL"'!'"')
+ }
+ if(s.t===w.launch)note(s,'crash','The Crash')
+ s.rise=Math.min(4.6,Math.max(0,s.rise+(w.active&&w.mega?1:-1)*4.6/45))
+ if(w.active&&eta(s,home(0))<=-2.5){
+  for(const p of s.ps)if(p.result==='safe')score(p,35+15*p.saved+(w.mega?50:0))
+  const p=s.ps[0]
+  s.report=(p.result==='safe'?'Safe"'! +'"'+(35+15*p.saved+(w.mega?50:0))+' pts':p.result==='washed'?'Washed"'! '"'+p.washed.length+' dropped':'Stayed home')+' · '+s.ps.filter(p=>p.result"'!=='"'washed').length+'/8 survived'
+  note(s,'clear',s.report)
+  w.active=false;w.launch+=2880
+ }
+}
+function plates(s:State,p:Player){
+ const near=Math.hypot(p.x,Math.min(Math.abs(p.d-234),Math.abs(p.d-246)))<=1.6
+ if("'!near)p.plateUsed=false
+ if(!near||!p.ground||p.plateUsed||s.t<s.shut){p.plate=0;return}
+ if(++p.plate>=36){
+  p.plateUsed=true;p.plate=0;s.gate=s.t+498;s.shut=s.gate+108
+  if(p.opened!==Math.floor(s.t/3600)){p.opened=Math.floor(s.t/3600);score(p,20)}
+  note(s,'"'vault','Rug Vault · 8 seconds',0,p.i)
+ }
+}
+function hazards(s:State){
+ const live=s.feed.SOL?.length>=301
+ if(live){
+  s.coins=s.coins.filter(c=>{
+   if(--c.life<=0)return false
+   if(c.life>159)return true
+   const p=s.ps.find(p=>p.y<.65&&dist(c,p)<1.4)
+   if(p){p.bank+=wen(c.value);score(p,1);note(s,'coin','+'+c.value+' Wen',0,p.i)}
+   return "'!p
+  })
+ }
+ s.loose=s.loose.filter(o=>{
+  const age=s.t-o.start
+  if(age<36){Object.assign(o,stepTo(o,home(o.owner),dist(o,home(o.owner))/(36-age)));return true}
+  if(o.d>=231.99)o.back=true
+  const target=o.d< -2||Math.abs(o.x)>.001?point(0,-2):point(0,o.back?0:232)
+  Object.assign(o,stepTo(o,target,5/60))
+  return age<3636&&!(o.d>=0&&eta(s,o)<=0&&eta(s,o)>-2.5)
+ })
+}
+function interact(s:State,p:Player,i:Input){
+ if(p.stun>s.t)return
+ if(i.press&&!p.hold&&s.t>=p.lastE){
+  const c=context(s,p)
+  if(c.verb==='"'Yoink'&&i.e){
+   const v=lot(p)
+   p.hold={victim:v,uid:c.id,start:s.t,crown:v===s.crown}
+   note(s,'hold',names[p.i]+' is raiding · Lock now"'!'"',0,v)
+  }else if(c.verb==='Grab'&&c.id){
+   const list=s.stock.some(o=>o.item.uid===c.id)?s.stock:s.loose
+   const a=list.splice(list.findIndex(o=>o.item.uid===c.id),1)[0].item
+   p.bag.push(a);p.lastE=s.t+15;if("'!a.rescued)score(p,5)
+   note(s,'"'grab',a.rescued?'Position reopened. By hand.':cast[a.k].line,a.k,p.i)
+  }else if(c.verb==='Place all'){
+   for(const a of p.bag){
+    const k=a.k;let slot=free(s,p)
+    for(let j=0;j<4+p.up[2];j++)if(dist(p,pad(p.i,j))<=1.8&&"'!p.items.some(v=>v.slot===j)&&!s.ps.some(x=>x.bag.some(v=>v.from===p.i&&v.slot===j)))slot=j
+    own(s,p,a,slot);score(p,a.rescued?25:[20,45,95,190,400][cast[k].tier])
+    if(!a.rescued)p.deliveries++
+    note(s,'"'place',cast[k].name+(a.slot<0?' · On the Bench':' · Printing Wen'),k,p.i)
+   }
+   p.bag=[]
+  }else if("'!p.i&&['"'Home','Inspect','Pawn Shop','Standings'].includes(c.verb))note(s,'open',c.verb,c.id)
+ }
+ const hold=p.hold
+ if("'!hold)return
+ const v=s.ps[hold.victim],a=v.items.find(o=>o.uid===hold.uid)
+ if(!a||!p.ground||!i.e||lot(p)!==v.i||dist(p,pad(v.i,a.slot))>1.6){p.hold=null;return}
+ if(s.t-hold.start>=89){
+  a.lostRate=rate(s,v,a);a.from=v.i;a.crown=hold.crown
+  p.bag.push(a);v.items.splice(v.items.indexOf(a),1);p.hold=null;p.raid=-1
+  note(s,'"'rug','YOU GOT RUGGED"'! '"'+names[p.i],a.k,v.i)
+  note(s,'lift','Get home · −25% speed',a.k,p.i)
+ }
+}
+function tags(s:State,p:Player){
+ if("'!p.hold&&!loaded(p))return
+ for(const v of s.ps){
+  if(v===p||!canTag(p,v))continue
+  if(p.hold?.victim===v.i){
+   p.hold=null;p.ban[v.i]=s.t+480;award(s,v,'"'hold'+p.i,25);note(s,'tag','Hold cancelled · caught red-handed',0,p.i)
+  }
+  const a=p.bag.find(a=>a.from===v.i)
+  if(a){
+   p.bag.splice(p.bag.indexOf(a),1);restore(s,a);p.ban[v.i]=s.t+480;v.tags++
+   award(s,v,'tag'+p.i,80);note(s,'tag','Tagged"'! Bags returned.'"',a.k,p.i)
+  }
+ }
+}
+export function tick(s:State,input:Input=empty(),feed?:Feed,utc?:number){
+ s.t++
+ accrue(s)
+ if(utc"'!==undefined)calendar(s,utc)
+ if(feed)observe(s,feed)
+ if(!(s.t%3600)){s.lastRank=Object.keys(s.wars).sort((a,b)=>Number(s.wars[b].sum-s.wars[a].sum));refresh(s)}
+ if(!(s.t%18000))for(const p of s.ps)gift(s,p)
+ waves(s)
+ if(s.gate===s.t)for(const p of s.ps)if(Math.abs(p.d-240)<=.4)p.d=p.d>240?240.41:239.59
+ const order=Array.from({length:8},(_,j)=>s.ps[(s.t+j)%8])
+ for(const p of order){
+  if(!p.i&&!s.auto)p.think={...input}
+  else if(s.t%12===p.i||p.hold||p.stun===s.t||p.route==='"'Shelter'&&s.t%3===0)p.think=ai(s,p)
+  else p.think.press=false
+  if(p.think.lock&&"'!lock(s,p)&&!p.i)note(s,'"'deny',p.bank<wen(500)?'Need 500 banked Wen':'Diamond Lock cooling down')
+ }
+ for(const p of order){
+  const old=eta(s,p)+1/60
+  move(s,p,p.think);plates(s,p)
+  if(p.d>=0&&p.result"'!=='"'washed'&&eta(s,p)<=0&&old> -2.5){
+   if("'!safe(s,p))hit(s,p)
+   else if(!p.result){p.result='"'safe';p.saved=p.bag.length}
+  }
+ }
+ hazards(s)
+ for(const p of order){
+  tags(s,p)
+  if(loaded(p)&&atHome(p))deliver(s,p)
+ }
+ for(const p of order){
+  interact(s,p,p.think)
+  if(p.think.collect||dist(home(p.i),p)<=radius[p.up[4]])collect(s,p,p.think.collect)
+ }
+}
+EOF
+npx --no-install tsc --noEmit 2>&1 | head; wc -l /private/tmp/crasho-prices.ndjson; date -u" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 854ms:
+     305 /private/tmp/crasho-prices.ndjson
+Fri Dec 18 06:39:13 UTC 2026
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > tests/browser.mjs <<'EOF'
+import { chromium } from 'playwright'
+import { existsSync,globSync } from 'node:fs'
+const cached=globSync(process.env.HOME+'/Library/Caches/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell').at(-1)
+export const launch=()=>chromium.launch({headless:true,...("'!existsSync(chromium.executablePath())&&cached?{executablePath:cached}:{}),args:['"'--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+EOF
+node --input-type=module <<'JS'
+import {launch} from './tests/browser.mjs'
+const b=await launch(),p=await b.newPage();console.log(await p.evaluate(()=>"'!!document.createElement('"'canvas').getContext('webgl2')));await b.close()
+JS
+node --import tsx --input-type=module <<'JS'
+import {create,empty} from './src/game/state.ts';import {tick} from './src/game/tick.ts'
+let s=create(42,Date.now());s.auto=true
+for(let j=0;j<36000;j++){tick(s);if("'!(j%3600))console.log(j/60,s.ps.map(p=>[p.i,p.x.toFixed(0),p.d.toFixed(0),p.items.length,p.route].join('"':')).join(' '))}
+console.log(s.notices.filter(o=>o.kind==='rug'))
+JS" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 580ms:
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/jaibajrang/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --enable-unsafe-swiftshader --use-angle=swiftshader --user-data-dir=/var/folders/tp/gcpvr1451r350sq27v4csrq40000gn/T/playwright_chromiumdev_profile-m3YKIi --remote-debugging-pipe --no-startup-window
+<launched> pid=49242
+[pid=49242][err] [1218/103923.561671:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=49242][err] [1218/103923.577097:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=49242][err] [1218/103923.584244:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.49242: Permission denied (1100)
+Call log:
+[2m  - <launching> /Users/jaibajrang/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --enable-unsafe-swiftshader --use-angle=swiftshader --user-data-dir=/var/folders/tp/gcpvr1451r350sq27v4csrq40000gn/T/playwright_chromiumdev_profile-m3YKIi --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=49242[22m
+[2m  - [pid=49242][err] [1218/103923.561671:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=49242][err] [1218/103923.577097:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=49242][err] [1218/103923.584244:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.49242: Permission denied (1100)[22m
+[2m  - [pid=49242] <gracefully close start>[22m
+[2m  - [pid=49242] <kill>[22m
+[2m  - [pid=49242] <will force kill>[22m
+[2m  - [pid=49242] exception while trying to kill process: Error: kill EPERM[22m
+[2m  - [pid=49242] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=49242] starting temporary directories cleanup[22m
+[2m  - [pid=49242] finished temporary directories cleanup[22m
+[2m  - [pid=49242] <gracefully close end>[22m
+
+    at launch (/Volumes/Extreme SSD/Projects/grokbot/projects/scappa/game/tests/browser.mjs:4:34)
+    at /Volumes/Extreme SSD/Projects/grokbot/projects/scappa/game/[eval1]:2:15
+    at async node:internal/modules/esm/loader:226:26 {
+  log: [
+    '  - <launching> /Users/jaibajrang/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --enable-unsafe-swiftshader --use-angle=swiftshader --user-data-dir=/var/folders/tp/gcpvr1451r350sq27v4csrq40000gn/T/playwright_chromiumdev_profile-m3YKIi --remote-debugging-pipe --no-startup-window',
+    '  - <launched> pid=49242',
+    '  - [pid=49242][err] [1218/103923.561671:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9',
+    '  - [pid=49242][err] [1218/103923.577097:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.',
+    '  - [pid=49242][err] [1218/103923.584244:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.49242: Permission denied (1100)',
+    '  - [pid=49242] <gracefully close start>',
+    '  - [pid=49242] <kill>',
+    '  - [pid=49242] <will force kill>',
+    '  - [pid=49242] exception while trying to kill process: Error: kill EPERM',
+    '  - [pid=49242] <process did exit: exitCode=null, signal=SIGTRAP>',
+    '  - [pid=49242] starting temporary directories cleanup',
+    '  - [pid=49242] finished temporary directories cleanup',
+    '  - [pid=49242] <gracefully close end>'
+  ]
+}
+
+Node.js v26.5.0
+0 0:-15:-6:1: 1:15:-6:1: 2:-15:-18:1: 3:15:-18:1: 4:-15:-30:1: 5:15:-30:1: 6:-15:-42:1: 7:15:-42:1:
+60 0:-11:30:2:Shelter 1:3:18:1:Place all 2:-15:-18:5:Guard 3:13:-16:5:Sir Uselessalot 4:-14:-28:3:Place all 5:11:90:0:Shelter 6:-14:-40:3:Place all 7:14:-30:2:Get home
+120 0:-12:7:3:Whale of the Dip 1:12:7:2:Lasagna Lambo 2:-3:11:6:Place all 3:2:6:6:Place all 4:-0:11:6:Tooty Liquidation 5:2:163:1:Lasagna Lambo 6:-4:-5:4:Sir Uselessalot 7:2:83:3:Octo Leverage
+180 0:-10:-4:3:Place all 1:3:4:1:Place all 2:-15:-19:9:Place all 3:2:133:9:Place all 4:-1:32:7:Octo Leverage 5:4:-2:3:Octo Leverage 6:-7:-17:4:Place all 7:14:-42:3:Guard
+240 0:-3:124:4:Place all 1:3:69:2:Place all 2:-15:-15:11:Guard 3:14:-34:8:Intercept 7 4:-3:17:8:Brain Freeze Huddle 5:3:54:3:Place all 6:-2:92:5:Pastry of Wen 7:14:-36:3:Get home
+300 0:-3:110:6:Lasagna Lambo 1:-2:180:5:Place all 2:-15:-15:14:Guard 3:10:-12:11:Place all 4:-12:-25:10:Place all 5:-2:171:5:Octo Leverage 6:-9:-22:7:Guard 7:-2:143:4:Octo Leverage
+360 0:2:63:7:Place all 1:-0:86:7:Lasagna Lambo 2:1:25:15:Hat Wif No Dog 3:11:-13:19:Place all 4:-1:22:13:Brain Freeze Huddle 5:8:-6:7:Yoink 6:-2:18:6:Place all 7:-2:83:5:Noodle Fees
+420 0:-10:-4:9:Whale of the Dip 1:3:5:6:Place all 2:-3:38:17:Place all 3:3:8:32:Place all 4:-7:-12:13:Place all 5:11:-27:9:Pawn Shop 6:-9:-24:6:Tooty Liquidation 7:3:25:5:Place all
+480 0:-12:-5:9:Place all 1:2:32:8:Place all 2:-15:-21:19:Guard 3:-1:33:44:Place all 4:-8:-13:18:Place all 5:3:10:8:Place all 6:-3:-0:6:Place all 7:0:28:7:Tooty Liquidation
+540 0:-7:11:10:Shelter 1:4:23:0:Whale of the Dip 2:-13:-18:20:Guard 3:9:-9:59:Hop the Dip 4:-3:23:25:Shelter 5:-2:119:8:Cheesy Bagholder 6:-2:120:7:Place all 7:11:50:8:Shelter
+[
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Short Sally', k: 1, i: 5 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Short Sally', k: 3, i: 6 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Forever Bag Benny', k: 7, i: 7 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Diamond Dan', k: 4, i: 1 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Short Sally', k: 7, i: 3 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Short Sally', k: 9, i: 3 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Airdrop Andy', k: 4, i: 2 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Short Sally', k: 9, i: 3 },
+  {
+    kind: 'rug',
+    msg: 'YOU GOT RUGGED! Forever Bag Benny',
+    k: 13,
+    i: 1
+  },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Copy Cat Carl', k: 9, i: 6 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! 100x Larry', k: 10, i: 3 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Short Sally', k: 13, i: 5 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Diamond Dan', k: 11, i: 6 },
+  { kind: 'rug', msg: 'YOU GOT RUGGED! Short Sally', k: 12, i: 5 }
+]
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; sed -i '' \"s/args:\\[/args:['--single-process','--no-zygote','--in-process-gpu',/\" tests/browser.mjs
+node --input-type=module <<'JS' 2>&1 | grep -E 'FATAL|"'^true|false|Error:'"' | cut -c1-225 | head -5
+import {launch} from './tests/browser.mjs'
+const b=await launch(),p=await b.newPage();console.log(await p.evaluate(()=>"'!!document.createElement('"'canvas').getContext('webgl2')));await b.close()
+JS
+which firefox; ls /Applications |grep -Ei 'firefox|chrom|safari'; ls /private/tmp | grep -iE 'chrome|playwright|browser' | head" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 431ms:
+false
+firefox not found
+Chrome Remote Desktop Host Uninstaller.app
+Firefox.app
+Google Chrome.app
+Safari.app
+claude-mcp-browser-bridge-jaibajrang
+codex-browser-use
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > tests/probe.mjs <<'EOF'
+import {chromium} from 'playwright'
+import {globSync} from 'node:fs'
+for (let angle of ['swiftshader','swiftshader-webgl','default','gl','metal']) {
+try{
+ const b=await chromium.launch({executablePath:globSync(process.env.HOME+'/Library/Caches/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0],args:['--single-process','--in-process-gpu','--no-zygote','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl','--use-gl=angle','--use-angle='+angle,'--enable-gpu']})
+ const p=await b.newPage();console.log(angle,await p.evaluate(()=>{const c=document.createElement('canvas');let m;c.addEventListener('webglcontextcreationerror',e=>m=e.statusMessage);return ["'!!c.getContext('"'webgl2'),m]}));await b.close()
+}catch(e){console.log(e.message.slice(0,150))}
+}
+EOF
+node tests/probe.mjs" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 425ms:
+swiftshader [ false, 'Failed to create WebGL2RenderingContext.' ]
+swiftshader-webgl [ true, undefined ]
+browser.newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/jaibajrang/Library/Caches/ms-playwright/chromium_he
+browser.newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/jaibajrang/Library/Caches/ms-playwright/chromium_he
+browser.newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/jaibajrang/Library/Caches/ms-playwright/chromium_he
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; sed -i '' \"s/'--use-angle=swiftshader'/'--use-angle=swiftshader-webgl','--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--enable-webgl'/\" tests/browser.mjs
+rm tests/probe.mjs
+cat > src/render/kit.ts <<'EOF'
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+export const PI=Math.PI,C={red:0xf51e35,berry:0xa50932,orange:0xff7428,lime:0xa5e600,leaf:0x579420,green:0x39ff58,yellow:0xffe32d,gold:0xffb914,honey:0xbc600b,sky:0x32bfff,blue:0x1876d4,violet:0xa727ed,plum:0x571083,pink:0xff61ab,rose:0xc61562,cream:0xffe8c2,white:0xfff5e3,ink:0x31243c,eye:0x28151d,silver:0xc6d4e7,cyan:0x53e7ff,skin:0xffac73}
+export const colors=[C.lime,C.sky,C.violet,C.gold,C.red]
+const geo=new Map<string,T.BufferGeometry>()
+const cached=(id:string,build:()=>T.BufferGeometry)=>{if("'!geo.has(id))geo.set(id,build());return geo.get(id)!}
+const mat=new Map<number,T.MeshBasicMaterial>()
+export function put<TP extends T.Object3D>(p:T.Object3D,m:TP,x=0,y=0,z=0){m.position.set(x,y,z);p.add(m);return m}
+export const group=(p:T.Object3D,x=0,y=0,z=0)=>put(p,new T.Group(),x,y,z)
+export function shape(p:T.Object3D,g:T.BufferGeometry,c:number,x=0,y=0,z=0){
+ if(!mat.has(c))mat.set(c,new T.MeshBasicMaterial({color:c}))
+ return put(p,new T.Mesh(g,mat.get(c)!),x,y,z)
+}
+export function ball(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h=w,d=w,n=10){
+ const m=shape(p,cached('"'s'+n,()=>new T.SphereGeometry(.5,n,Math.max(4,Math.floor(n*.65)))),c,x,y,z);m.scale.set(w,h,d);return m
+}
+export function box(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number,r=0){
+ const m=shape(p,r?cached([w,h,d,r].join(','),()=>new RoundedBoxGeometry(w,h,d,1,r)):cached('box',()=>new T.BoxGeometry()),c,x,y,z)
+ if("'!r)m.scale.set(w,h,d);return m
+}
+export function cyl(p:T.Object3D,c:number,x:number,y:number,z:number,r:number,h:number,r2=r,n=14){
+ const m=shape(p,cached('"'c'+r2/r+':'+n,()=>new T.CylinderGeometry(1,r2/r,1,n)),c,x,y,z);m.scale.set(r,h,r);return m
+}
+export function ring(p:T.Object3D,c:number,x:number,y:number,z:number,r:number,t:number,n=16){
+ const m=shape(p,cached('r'+t/r+':'+n,()=>new T.TorusGeometry(1,t/r,5,n)),c,x,y,z);m.scale.setScalar(r);return m
+}
+export function lathe(p:T.Object3D,c:number,x:number,y:number,z:number,profile:number[][],n=16){
+ return shape(p,new T.LatheGeometry(profile.map(([a,b])=>new T.Vector2(a,b)),n),c,x,y,z)
+}
+export function tube(p:T.Object3D,c:number,r:number,pts:number[][],n=7){
+ return shape(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([x,y,z])=>new T.Vector3(x,y,z))),n,r,5,false),c)
+}
+export function cut(p:T.Object3D,c:number,x:number,y:number,z:number,pts:number[][],depth=.05,bevel=.012,holes:number[][]=[]){
+ const contour=new T.Shape(pts.map(([a,b])=>new T.Vector2(a,b)))
+ for(const [a,b,r] of holes){const path=new T.Path();path.absarc(a,b,r,0,2*PI,true);contour.holes.push(path)}
+ return shape(p,new T.ExtrudeGeometry(contour,{depth,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2,curveSegments:6,steps:1,bevelEnabled:"'!!bevel}),c,x,y,z)
+}
+export const vinyl=new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.08,side:T.DoubleSide})
+export const solid=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+export function bake(p:T.Object3D,material:T.Material=vinyl){
+ p.updateMatrixWorld(true)
+ const items:T.BufferGeometry[]=[],v=new T.Vector3()
+ p.traverse(m=>{
+  if(!(m instanceof T.Mesh))return
+  const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()
+  g.applyMatrix4(m.matrixWorld)
+  const a=g.getAttribute('"'normal'),tint=m.material.color as T.Color,data=new Float32Array(a.count*3)
+  for(let j=0;j<a.count;j++){
+   const b=.91+.09*v.fromBufferAttribute(a,j).y
+   data.set([tint.r*b,tint.g*b,tint.b*b],j*3)
+  }
+  g.setAttribute('color',new T.BufferAttribute(data,3));g.deleteAttribute('uv');items.push(g)
+ })
+ const geometry=mergeGeometries(items);geometry.computeBoundingBox()
+ return new T.Mesh(geometry,material)
+}
+export function stamp(parent:T.Object3D,prototype:T.Mesh,poses:number[][]){
+ const mesh=new T.InstancedMesh(prototype.geometry,prototype.material,poses.length),temp=new T.Object3D()
+ poses.forEach(([x,y,z,a=0,s=1],i)=>{temp.position.set(x,y,z);temp.rotation.y=a;temp.scale.setScalar(s);temp.updateMatrix();mesh.setMatrixAt(i,temp.matrix)})
+ parent.add(mesh);return mesh
+}
+export function canvasMap(w:number,h:number){
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
+ const ctx=canvas.getContext('2d')"'!,map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ return {canvas,ctx,map}
+}
+EOF' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > src/render/toys.ts <<'EOF'
+import * as T from 'three'
+import {C,PI,ball,bake,box,cut,cyl,group,lathe,ring,shape,tube} from './kit'
+const {red,berry,orange,lime,leaf,yellow,gold,honey,sky,blue,violet,plum,pink,rose,cream,white,ink,eye,silver,cyan}=C
+const pair=[-1,1]
+function face(p:T.Object3D,y:number,z:number,w:number,angry=true,style='grin'){
+ const f=group(p,0,y,z);f.scale.setScalar(w)
+ for(const j of pair){
+  const x=j*.137,b=style==='goofy'&&j>0?.75:1
+  ball(f,white,x,0,0,.26*b,.301*b,.149)
+  ball(f,eye,x-j*.017,.005,.061,.156*b,.194*b,.069)
+  ball(f,0xffffff,x-.032,.05,.094,.051,.056,.022,7)
+  ball(f,0xffffff,x+.023,.019,.095,.023,.023,.014,6)
+  if(angry)ball(f,style==='fang'?berry:eye,x,.128,.052,.30,.074,.077,8).rotation.z=j*.38
+ }
+ if(style==='smug'||style==='mad'){
+  tube(f,eye,.016,[[-.115,-.17,.04],[0,style==='mad'?-.14:-.205,.052],[.12,-.15,.04]],5)
+ }else if(style==='beak'){
+  ball(f,orange,0,-.14,.077,.14,.1,.135)
+ }else{
+  const mouth=group(f,0,-.209,.024)
+  mouth.scale.setScalar(style==='small'?.62:1)
+  ball(mouth,0x67102b,0,0,0,style==='yell'?.18:.343,.204,.076)
+  ball(mouth,pink,.014,-.045,.027,.16,.098,.038)
+  if(style"'!=='"'yell')ball(mouth,white,0,.054,.034,.282,.076,.036)
+  if(style==='goofy')for(const j of pair)box(mouth,white,.04*j,.025,.05,.078,.095,.048,.012)
+  if(style==='fang')for(const j of pair)cyl(mouth,white,.092*j,.013,.05,.038,.11,.002,6)
+ }
+ return f
+}
+function shades(p:T.Object3D,y:number,z:number,w:number){
+ for(const j of pair){
+  const m=ball(p,ink,j*w*.14,y,z,w*.265,w*.117,.066,8);m.rotation.z=j*.19
+  box(p,plum,j*.14*w,y+.041*w,z+.024,.29*w,.024,.03).rotation.z=j*.19
+  ball(p,0xb69dfb,j*.14*w-.045,y+.015,z+.035,.044,.017,.01,6).rotation.z=.5
+ }
+ box(p,ink,0,y+.028,z,.064,.025,.025)
+}
+function boot(p:T.Object3D,x:number,y:number,z:number,c:number,jet=false){
+ const g=group(p,x,y,z)
+ if(jet){
+  lathe(g,silver,0,0,0,[[0,0],[.135,.02],[.13,.15],[.082,.24],[0,.24]],12)
+  for(const yy of [.04,.176])ring(g,yy>.1?gold:lime,0,yy,0,.122,.019,12).rotation.x=PI/2
+  cut(g,sky,Math.sign(x)*.11,.1,-.04,[[0,0],[Math.sign(x)*.103,.07],[0,.099]],.04)
+  tube(g,red,.034,[[0,.018,0],[0,-.07,-.05],[.03,-.09,-.21]])
+ }else{
+  box(g,white,0,.045,.04,.236,.083,.32,.035)
+  ball(g,c,0,.109,.04,.248,.19,.332)
+  for(const a of [0,.059])box(g,yellow,0,.195-a*.46,a+.074,.126,.018,.025)
+ }
+}
+function helmet(p:T.Object3D,c:number,y:number){
+ ball(p,c,0,y,0,.74,.44,.67)
+ for(let j=-2;j<=2;j++)box(p,ink,j*.091,y+.064,.306-Math.abs(j)*.022,.043,.119,.018)
+ ring(p,gold,0,y-.01,0,.362,.025).rotation.x=PI/2
+ cyl(p,gold,0,y+.212,0,.08,.095)
+ for(let j=0;j<3;j++)ball(p,red,.08+j*.063,y+.305,-.07*j,.18,.238,.32).rotation.z=.8
+}
+function gem(p:T.Object3D,x:number,y:number,z:number,r:number){
+ shape(p,new T.OctahedronGeometry(r),cyan,x,y,z)
+}
+function icing(p:T.Object3D,c:number,y:number,r:number){
+ for(let i=0;i<7;i++){
+  const x=(i-3)*r*.27
+  ball(p,c,x,y-.026*(i%3),r*Math.cos(x/r),.10,.14+.048*(i%3),.10,7)
+ }
+}
+function sprinkles(p:T.Object3D,y:number,r:number){
+ for(let j=0;j<15;j++){
+  const a=j*2.4,b=(j%4)*.22+.15
+  ball(p,[red,lime,gold,sky,pink][j%5],Math.sin(a)*r*Math.cos(b),y+r*Math.sin(b),Math.cos(a)*r*Math.cos(b),.076,.026,.031,6).rotation.z=j*.9
+ }
+}
+export function toy(k:number,edition=false){
+ const p=new T.Group()
+ switch(k){
+ case 1:
+  for(let i=-1;i<=1;i++)ball(p,red,i*.207,.628,0,.587,.69-.09*Math.abs(i),.7-.08*Math.abs(i),14)
+  for(let j=0;j<6;j++){const a=j*PI/3;const g=group(p,0,.92,0);g.rotation.y=a;ball(g,lime,.14,.043,0,.42,.105,.153).rotation.z=-.29}
+  tube(p,leaf,.037,[[0,.93,0],[0,1.08,0],[.093,1.134,0]])
+  for(const j of pair){ball(p,red,j*.185,.36,0,.143,.29,.15);boot(p,j*.2,.11,j*.072,silver,true)}
+  face(p,.705,.317,1.14);break
+ case 2:{
+  const b=group(p,-.17,.07,0);b.rotation.z=-.22
+  lathe(b,0xe28a2a,0,0,0,[[0,-.04],[.11,0],[.1,.355],[.17,.48],[.31,.65],[.32,.8],[.235,.95],[0,.99]])
+  for(let i=0;i<15;i++)ball(b,cream,Math.sin(i*4.1)*.09,.099+i*.028,.086+i*.003,.051,.018,.02,6).rotation.z=i
+  for(let i=0;i<3;i++)ball(b,cream,.003,.21+i*.105,.109,.18,.034,.055,7).rotation.z=.47
+  helmet(b,silver,.921);face(b,.76,.296,.906,false,'goofy');break}
+ case 3:
+  for(const j of pair){cyl(p,plum,j*.16,.295,0,.062,.218);boot(p,j*.16,0,.03,pink)}
+  lathe(p,pink,0,0,0,[[0,.36],[.432,.407],[.4,.727],[.306,.925],[.12,1.042],[0,1.067]])
+  for(let i=0;i<15;i++){const g=group(p);g.rotation.y=i*PI*2/15;tube(g,0xff94ca,.027,[[0,.57,.401],[.041,.733,.39],[-.023,.842,.342],[0,1.03,.144]],5)}
+  cyl(p,rose,0,.527,0,.45,.266,.478,20)
+  for(let j=0;j<17;j++)ball(p,pink,.08*Math.cos(j*2.4),1.104+.059*Math.sin(j),.07*Math.sin(j*2.4),.178,.179,.16,6)
+  face(p,.561,.441,1,true,'small');break
+ case 4:
+  ball(p,lime,0,.546,0,1.07,1.07,.66,16);ring(p,0x8bc400,0,.54,0,.515,.032,26)
+  cyl(p,lime,-.308,1.035,0,.119,.24,.07).rotation.z=.56
+  face(p,.631,.295,1.1,true,'grin');shades(p,.576,.41,1.12)
+  for(const j of pair)tube(p,eye,.054,[[0,.475,.431],[j*.192,.424,.448],[j*.344,.43,.412],[j*.362,.521,.401]])
+  break
+ case 5:
+  for(const j of pair)ball(p,orange,j*.163,.067,.07,.212,.13,.266)
+  for(let i=0;i<3;i++){ball(p,[pink,sky,0x6632a8][i],0,.276+.315*i,0,.72-i*.045,.55,.623);if("'!i||i===2)sprinkles(p,.256+.315*i,.313)}
+  for(const j of pair){ball(p,white,j*.085,.906,.233,.315,.328,.16);ball(p,ink,j*.233,.587,.214,.137,.405,.188).rotation.z=-j*.76}
+  face(p,.92,.315,.732,false,'"'beak')
+  cut(p,yellow,0,.51,.333,[[0,0],[-.149,.122],[-.121,.197],[-.067,.21],[0,.16],[.083,.21],[.14,.17],[.141,.116]],.048)
+  if(edition){cyl(p,cyan,0,.17,0,.52,.32,.4);for(const j of pair){ball(p,sky,.36*j,.49,0,.28);face(p,.52,.15,.34,false,'beak').position.x=.36*j;box(p,cream,j*.411,.328,.28,.16,.17,.09,.03)}}
+  break
+ case 6:{
+  const g=group(p);g.rotation.y=.82
+  ball(g,yellow,0,.402,0,.426,.38,.86);ball(g,yellow,0,.63,.374,.588,.556,.515)
+  for(const j of pair){
+   ball(g,orange,j*.285,.598,.376,.209,.412,.265).rotation.z=j*.38
+   for(const a of pair)ball(g,gold,j*.151,.192,a*.282,.16,.34,.202)
+   for(let a=0;a<3;a++)ball(g,honey,j*.204,.413+(a%2)*.05,a*.162-.17,.041,.083,.086,7)
+  }
+  tube(g,yellow,.057,[[0,.4,-.32],[0,.731,-.55],[0,.78,-.449]])
+  face(g,.671,.586,.878,false);ball(g,eye,0,.583,.692,.14,.094,.088)
+  ball(g,pink,0,.397,.65,.111,.177,.046)
+  if(edition){g.scale.z=1.35;for(const j of pair){tube(g,red,.015,[[j*.2,.76,-.4],[j*.2,.58,0],[j*.2,.76,.38]]);ball(g,white,0,.665,j*.12,.166);ball(g,blue,0,.763,j*.12,.136)}}
+  break}
+ case 7:
+  for(const j of pair){ball(p,red,j*.16,.307,0,.121,.35,.125);boot(p,j*.188,0,0,violet)}
+  for(let j=-1;j<=1;j++)ball(p,0xe82917,j*.218,.673,0,.45,.67-.038*Math.abs(j),.605)
+  tube(p,leaf,.062,[[0,.94,0],[.025,1.104,0],[.152,1.145,0]])
+  face(p,.749,.293,1,true,'smug');shades(p,.699,.41,1.07);break
+ case 8:{
+  cut(p,silver,0,.03,0,[[-.075,0],[.075,0],[.04,.54],[-.04,.54]],.07,.029)
+  ball(p,red,0,.173,.076,.115,.22,.04)
+  const pts=Array.from({length:28},(_,j)=>[.292*Math.sin(j*PI/14),.342*Math.cos(j*PI/14)])
+  cut(p,silver,0,.852,-.014,pts,.065,.01,[[0,.238,.046],[-.204,.095,.044],[.204,.095,.044],[-.114,-.217,.041],[.114,-.217,.041]])
+  face(p,.844,.065,.7,true,'smug');ring(p,gold,.106,.848,.151,.117,.012)
+  tube(p,gold,.008,[[.215,.843,.16],[.205,.66,.14],[.165,.739,.13]])
+  break}
+ case 9:
+  box(p,red,0,.198,0,.55,.393,.276,.069);box(p,berry,-.099,.425,0,.244,.08,.16,.021)
+  cyl(p,lime,.161,.401,0,.086,.053)
+  for(let j=0;j<3;j++)tube(p,[white,cream,0xffeca6][j],.043,Array.from({length:19},(_,i)=>[.149-i*.01+.013*i*Math.cos(.91*i+j*.51),.42+i*.041,.013*i*Math.sin(i*.91+j*.51)]),32)
+  ball(p,cream,0,.913,0,.525,.462,.455);face(p,.974,.221,.83,true,'yell')
+  for(const j of pair){tube(p,cream,.035,[[j*.184,.811,0],[j*.338,.778,0],[j*.424,.902,0]]);ball(p,white,j*.422,.916,0,.128)}
+  cut(p,white,.432,.901,.02,[[-.086,.018],[.086,.018],[.09,-.22],[.047,-.187],[0,-.22],[-.045,-.18],[-.09,-.22]],.01,.002)
+  break
+ case 10:
+  ball(p,violet,0,.622,0,.678,.643,.64,14);face(p,.644,.31,1.023,true,'yell')
+  cyl(p,lime,0,.208,0,.153,.416,.27)
+  for(const j of pair){
+   ball(p,gold,j*.081,.286,.174,.057)
+   for(let i=0;i<4;i++){
+    const y=.187+i*.219
+    tube(p,violet,.045,[[j*.124,.157+i*.149,-.04],[j*.405,y-.066,-.067],[j*.556,y+.061,-.012],[j*.622,y,.054]])
+    for(let u=0;u<3;u++)ball(p,pink,j*(.385+.064*u),y-.096+.045*u,-.038,.048,.039,.028,6)
+    const cup=group(p,j*.627,y,.083);cup.rotation.z=-j*.56
+    cyl(cup,cream,0,0,0,.068,.132,.058,8);cyl(cup,honey,0,.067,0,.057,.008,.057,8);cyl(cup,red,0,-.049,0,.061,.038,.059,8)
+   }
+  }
+  break
+ case 11:{
+  ball(p,0xdb7522,0,.47,0,.879,.874,.862,18);sprinkles(p,.442,.418)
+  const g=group(p,0,.465,0);g.rotation.z=.27
+  ring(g,white,0,0,0,.526,.093,26).rotation.x=PI/2
+  for(let i=0;i<17;i++)ball(g,[pink,gold,lime,sky][i%4],.55*Math.cos(i*2.4),.074,.55*Math.sin(i*2.4),.084,.03,.052,6)
+  face(p,.596,.39,1.04,false)
+  for(const j of pair){gem(p,j*.125,.588,.502,.034);ball(p,white,j*.129,.979,0,.068,.238,.08).rotation.z=-j*.72;ball(p,blue,j*.06,.91,.097,.078)}
+  ball(p,white,0,.957,0,.176,.215,.152);ball(p,white,0,1.126,0,.256);ball(p,ink,0,1.128,.09,.195,.176,.091);ring(p,gold,0,1.129,.107,.094,.014)
+  break}
+ case 12:
+  for(const j of pair){boot(p,j*.159,0,0,gold);ball(p,gold,j*.249,.371,0,.211,.318,.192)}
+  cyl(p,gold,0,.365,0,.22,.387,.301);gem(p,0,.387,.254,.121)
+  ball(p,0xa74120,0,.708,0,.675,.643,.666,14);helmet(p,gold,.874);face(p,.714,.297,.97,true,'mad')
+  cyl(p,gold,-.456,.531,.18,.026,.901)
+  ball(p,gold,-.445,.462,.171,.169)
+  for(const j of [-1,0,1])cyl(p,silver,-.456+.075*j,1.018,.18,.009,.278,.024,6)
+  ball(p,silver,-.456,.893,.177,.203,.071,.057)
+  ball(p,violet,.381,.421,.232,.473,.5,.094);ring(p,gold,.381,.421,.268,.23,.045);gem(p,.381,.415,.277,.149);break
+ case 13:{
+  const g=group(p);g.rotation.y=-.62
+  for(let j=0;j<6;j++)box(g,[red,gold,cream][j%3],0,.165+j*.065,0,.816,.11,1.236,.047)
+  for(let j=0;j<10;j++)for(const side of pair)ball(g,gold,.402*side,.476-j%3*.022,.544-.12*j,.092,.124+j%3*.038,.152,7)
+  box(g,sky,0,.563,-.057,.688,.353,.668,.122);box(g,gold,0,.746,-.072,.731,.089,.613,.043)
+  for(const j of pair){
+   box(g,violet,.21*j,.54,-.547,.048,.27,.068)
+   for(const b of pair){const wheel=group(g,.423*j,.204,b*.398);wheel.rotation.z=PI/2;cyl(wheel,ink,0,0,0,.198,.129);cyl(wheel,violet,0,-j*.068,0,.135,.027);cyl(wheel,lime,0,-j*.082,0,.064,.032)}
+   ball(g,leaf,j*.067,.524,.467,.209,.056,.097).rotation.y=j*.45
+  }
+  box(g,yellow,0,.691,-.583,.89,.089,.168,.04)
+  face(g,.592,.259,1.069,true,'smug');ball(g,eye,0,.298,.61,.404,.223,.088);ball(g,white,0,.35,.646,.339,.066,.034);ball(g,pink,0,.244,.643,.209,.069,.042)
+  break}
+ case 14:
+  ball(p,0x202653,0,.419,0,1.009,.846,.778,14);ball(p,0x3676ce,0,.825,0,.996,.722,.806,16);ball(p,cream,0,.682,.153,.901,.426,.623)
+  for(let j=-3;j<=3;j++)box(p,0x6677aa,.107*j,.297,.37-.019*Math.abs(j),.009,.43,.015)
+  for(const j of pair){
+   ball(p,blue,.473*j,.511,.265,.22,.43,.23).rotation.z=j*.84
+   ball(p,silver,j*.196,1.012,.298,.236,.072,.06).rotation.z=j*.27
+   ring(p,gold,j*.139,.875,.467,.124,.012)
+   ball(p,blue,.585+.119*j,.84,-.292,.228,.394,.16).rotation.z=-j*.69
+  }
+  face(p,.882,.356,1.05,false,'smug')
+  cyl(p,ink,.117,1.153,0,.235,.053);cyl(p,ink,.117,1.237,0,.159,.141);cyl(p,violet,.117,1.193,0,.165,.047)
+  gem(p,0,.399,.402,.096).material=new T.MeshBasicMaterial({color:red})
+  cyl(p,white,-.438,.678,.46,.089,.114,.061);cyl(p,honey,-.438,.738,.46,.079,.005)
+  ball(p,gold,.564,.203,.361,.382);for(let j=-1;j<=1;j++)ring(p,cream,.564,.203,.361,.196,.013).rotation.y=j*.89;break
+ case 15:{
+  const path=(a:number)=>.33*Math.cos(a*PI*2)
+  for(let j=0;j<18;j++){
+   const a=j/18,b=(j+1)/18,z=(path(a)+path(b))/2,l=Math.hypot(.061,path(a)-path(b))
+   const g=group(p,0,.072+1.08*(a+b)/2,z);g.rotation.x=Math.atan2(path(b)-path(a),.06)
+   box(g,berry,0,0,0,.962,l+.025,.041)
+   for(const i of pair){
+    box(g,gold,.446*i,0,0,.064,l+.024,.057)
+    box(g,j%2?sky:white,.387*i,0,0,.076,l+.012,.064)
+   }
+   if(j%3===1){box(g,gold,0,0,0,.191,.191,.063).rotation.z=PI/4;box(g,violet,0,0,0,.112,.112,.071).rotation.z=PI/4}
+  }
+  for(const y of [.035,1.185])for(let i=-7;i<=7;i++)ball(p,gold,i*.064,y,.338,.064,.138,.081,6)
+  face(p,1.013,.321,1.14,true);break}
+ case 16:
+  ball(p,berry,0,.373,-.1,.953,.707,.464)
+  for(const j of pair){
+   tube(p,cream,.045,[[j*.186,.631,.038],[j*.361,.519,.074],[j*.484,.098,0]])
+   tube(p,red,.054,[[j*.194,.521,.149],[j*.357,.392,.18],[j*.236,.306,.213]])
+   ball(p,red,j*.223,.315,.223,.138)
+  }
+  lathe(p,red,0,0,0,[[0,0],[.43,.026],[.26,.112],[.246,.634],[.28,.931],[0,.931]])
+  for(let i=0;i<10;i++)ball(p,red,.374*Math.cos(i*.628),.041,.364*Math.sin(i*.628),.201,.083,.203,7)
+  icing(p,red,.883,.254);face(p,.736,.244,.912,true,'fang')
+  cyl(p,red,0,.971,0,.028,.129);cyl(p,gold,0,1.054,0,.305,.129,.258)
+  for(let i=-1;i<=1;i++){gem(p,i*.201,1.078,.28-.069*Math.abs(i),.044);ball(p,orange,i*.208,1.191,0,.139,.24-.06*Math.abs(i),.116);ball(p,yellow,i*.205,1.181,.046,.082,.148,.066)}
+  gem(p,0,.439,.264,.076);break
+ }
+ const mesh=bake(p),g=mesh.geometry,b=g.boundingBox"'!,v=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3())
+ g.translate(-v.x,-b.min.y,-v.z)
+ const s=([13,14,15].includes(k)?1.55:1.2)/Math.max(size.x,size.y,size.z)
+ g.scale(s,s,s);g.computeBoundingBox();return mesh
+}
+EOF
+npx --no-install tsc --noEmit 2>&1 | head' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 665ms:
+src/render/toys.ts(199,27): error TS2339: Property 'material' does not exist on type 'void'.
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+All 16 creatures have distinct 3D models now. I also ran a ten-minute rules simulation and saw bots collect, trade, raid and defend. Playwright’s first Chromium launch hit a macOS permission error, but I found a headless configuration that successfully creates a WebGL 2 context.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; sed -i '' 's/"'^ shape(p,new T.Octahedron/ return shape(p,new T.Octahedron/'"' src/render/toys.ts
+cat > src/render/runner.ts <<'EOF'
+import * as T from 'three'
+import {C,PI,ball,bake,box,cyl,group,lathe,put,ring,tube} from './kit'
+export const coats=[C.sky,C.orange,0x32dcbb,C.violet,0x4169df,0x29303c,C.yellow,C.red]
+export function runner(i:number){
+ const root=new T.Group(),body=group(root),m=new T.Group(),c=coats[i],skin=[C.skin,0x9b5529,0xffc59a,0xe88953][i%4]
+ const hair=0x492530,cap=[C.yellow,0xd22017,0x299e7e,0x9222ab,C.cream,C.sky,C.red,0xff74b4][i]
+ ball(m,c,0,.824,0,.638,.694,.478,14)
+ cyl(m,c,0,.592,0,.276,.12,.25)
+ ball(m,C.ink,0,.511,0,.537,.254,.387)
+ ball(m,0x10569b,0,1,-.156,.692,.311,.453)
+ ball(m,c,0,1.028,-.149,.69,.32,.459)
+ ball(m,skin,0,1.284,.02,.714,.701,.651,18)
+ ball(m,hair,0,1.365,-.101,.766,.578,.647,14)
+ for(const j of [-1,1]){
+  ball(m,skin,j*.345,1.271,0,.112,.152,.101)
+  ball(m,C.white,j*.127,1.299,.321,.161,.188,.069)
+  ball(m,C.eye,j*.124,1.299,.351,.092,.132,.045)
+  ball(m,0xffffff,j*.122-.017,1.331,.375,.029)
+  ball(m,hair,j*.127,1.405,.303,.161,.037,.044).rotation.z=.25*j
+  tube(m,C.white,.012,[[j*.08,1.064,.17],[j*.096,.966,.209],[j*.129,.829,.235]])
+  ball(m,hair,j*.302,1.394,.16,.166,.191,.17)
+ }
+ for(let j=0;j<6;j++)ball(m,hair,.294*Math.cos(j*.595),1.239,-.259*Math.sin(j*.595)-.04,.183,.224,.176)
+ ball(m,C.eye,0,1.166,.332,.152,.092,.024);ball(m,C.white,0,1.186,.347,.128,.03,.013)
+ ball(m,cap,0,1.514,-.015,.81,.371,.786,18)
+ ball(m,cap,0,1.461,-.33,.703,.08,.599,16)
+ ball(m,cap,0,1.701,0,.078,.052,.078)
+ box(m,hair,0,1.464,.357,.195,.106,.03,.015)
+ box(m,cap,0,1.433,.371,.213,.041,.02)
+ if(i===4)box(m,C.cyan,0,1.32,.357,.471,.125,.048,.022)
+ if(i===6){box(m,C.red,0,.823,-.31,.431,.412,.255,.066);box(m,C.yellow,0,.823,-.446,.065,.412,.04)}
+ if(i===5)for(const j of [-1,1])ball(m,C.cyan,.39*j,.81,.094,.127)
+ body.add(bake(m))
+ const limbs=[-1,1].flatMap(j=>[false,true].map(leg=>{
+  const pivot=group(body,j*(leg?.142:.328),leg?.548:.98,0)
+  const part=new T.Group()
+  if(leg){
+   ball(part,C.ink,0,-.083,0,.259,.358,.286)
+   cyl(part,skin,0,-.299,0,.083,.224);cyl(part,C.white,0,-.374,0,.087,.108)
+   box(part,C.white,0,-.451,.062,.224,.168,.357,.067)
+   box(part,i===7?C.red:C.lime,0,-.43,.035,.228,.054,.179,.018)
+   box(part,0xd19c64,0,-.524,.057,.221,.042,.349,.018)
+  }else{
+   ball(part,c,0,-.158,0,.242,.498,.263)
+   ball(part,c,0,-.292,.072,.218,.253,.342).rotation.x=.541
+   ball(part,skin,0,-.297,.231,.195,.214,.201)
+   ball(part,skin,-j*.077,-.254,.237,.088,.094,.095)
+  }
+  pivot.add(bake(part));return pivot
+ }))
+ return {root,pose(t:number,moving:number,jump:boolean){
+  body.position.y=(.012+moving*.052)*Math.abs(Math.sin(t));body.rotation.x=moving*.16
+  limbs.forEach((l,j)=>{l.rotation.x=(j===1||j===2?1:-1)*(jump?.9:Math.sin(t)*moving*.91);if("'!(j%2))l.rotation.z=(j===0?-1:1)*(jump?1.19:.124)})
+ }}
+}
+export function nana(){
+ const p=new T.Group()
+ ball(p,C.violet,0,.554,0,.68,.786,.522)
+ for(const j of [-1,1]){
+  ball(p,C.violet,j*.174,.266,0,.289,.376,.313)
+  ball(p,C.cream,j*.177,.084,.059,.294,.172,.411)
+  ball(p,C.violet,j*.334,.72,0,.291,.706,.29).rotation.z=-j*.827
+  ball(p,C.skin,j*.553,.961,0,.224)
+ }
+ ball(p,C.silver,0,1.251,-.059,.919,.91,.846)
+ ball(p,C.skin,0,1.118,.093,.853,.79,.701)
+ ball(p,C.lime,0,1.652,0,.385,.16,.373)
+ ball(p,C.silver,0,1.787,0,.46,.39,.45)
+ for(const j of [-1,1]){
+  ball(p,C.white,j*.15,1.228,.398,.221,.246,.139);ball(p,C.eye,j*.135,1.214,.467,.111,.148,.044)
+  ball(p,C.silver,j*.159,1.364,.432,.327,.088,.071).rotation.z=.38*j
+  ring(p,C.gold,j*.142,1.145,.503,.134,.016)
+ }
+ ball(p,C.berry,0,.987,.402,.262,.266,.108)
+ lathe(p,C.red,-.477,.986,.058,[[0,0],[.077,.01],[.083,.238],[.226,.503],[.198,.521],[.062,.318],[0,.312]]).rotation.x=PI/2
+ return bake(p)
+}
+EOF
+node --import tsx --input-type=module <<'"'JS'
+import {toy} from './src/render/toys.ts';for(let i=1;i<=16;i++)console.log(i,toy(i).geometry.attributes.position.count/3)
+JS
+cat tests/browser.mjs; wc -l /private/tmp/crasho-prices.ndjson" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 176ms:
+1 3402
+2 2638
+3 3162
+4 1964
+5 2728
+6 2178
+7 2004
+8 2180
+9 2636
+10 3556
+11 3504
+12 2958
+13 3742
+14 3090
+15 3288
+16 3230
+import { chromium } from 'playwright'
+import { existsSync,globSync } from 'node:fs'
+const cached=globSync(process.env.HOME+'/Library/Caches/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell').at(-1)
+export const launch=()=>chromium.launch({headless:true,...(!existsSync(chromium.executablePath())&&cached?{executablePath:cached}:{}),args:['--single-process','--no-zygote','--in-process-gpu','--enable-unsafe-swiftshader','--use-angle=swiftshader-webgl','--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--enable-webgl']})
+     522 /private/tmp/crasho-prices.ndjson
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > src/render/town.ts <<'EOF'
+import * as T from 'three'
+import {C,PI,bake,ball,box,canvasMap,cut,cyl,group,lathe,put,ring,shape,solid,stamp,tube} from './kit'
+import {home,pad,side,decks,cast,groups,type State} from '../game/state'
+import {coins} from '../market/accounts'
+import {change} from '../market/oracle'
+import {nana} from './runner'
+const {red,orange,green,leaf,cream,white,gold,yellow,honey,blue,sky,violet,plum,ink,lime,silver,cyan}=C
+const roofs=[red,lime,gold,sky,violet,red,lime,gold]
+function tile(plaza=false){
+ const {ctx,map}=canvasMap(512,512)
+ ctx.fillStyle='white';ctx.fillRect(0,0,512,512)
+ const step=plaza?128:256
+ for(let i=0;i<512;i+=step)for(let j=0;j<512;j+=step){
+  ctx.fillStyle='#dacfd1';ctx.fillRect(i,j,step,step)
+  ctx.fillStyle=plaza?(i+j)%256?'#f9f3eb':'#fffaf5':'#fdfcf5'
+  ctx.beginPath();ctx.roundRect(i+2,j+2,step-4,step-4,8);ctx.fill()
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke()
+ }
+ map.wrapS=map.wrapT=T.RepeatWrapping;return map
+}
+function ground(p:T.Object3D,w:number,d:number,z:number,c:number,plaza=false){
+ const map=tile(plaza);map.repeat.set(w/4,d/4)
+ put(p,new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map,color:c})),0,0,z).rotation.x=-PI/2
+}
+function arrow(p:T.Object3D,x:number,y:number,z:number,s:number){
+ const a=cut(p,white,x,y,z,[[-.6,-.38],[0,0],[.6,-.38],[.6,-.12],[0,.3],[-.6,-.12]],.014,0);a.rotation.x=-PI/2;a.scale.setScalar(s)
+}
+function awning(p:T.Object3D,c:number,w:number,y:number,z:number,n=7){
+ for(let j=0;j<n;j++){
+  const x=w*((j+.5)/n-.5)
+  box(p,j%2?white:c,x,y,z,w/n,.136,1.42).rotation.x=.33
+  ball(p,j%2?white:c,x,y-.204,z+.665,w/n+.013,.54,.188,7)
+ }
+}
+function building(col:number,kind:number){
+ const p=new T.Group(),h=6+kind*1.47
+ box(p,kind%2?0xffcd85:0xffdfa5,0,h/2,0,7.92,h,6)
+ for(const y of [3.15,h-.41,h])box(p,white,0,y,0,8.23,.271,6.34)
+ for(const x of [-2.53,0,2.53]){
+  for(let y=4.34;y<h-1;y+=2.91){
+   for(const size of [1.68,1.335]){
+    const z=size>1.4?3.046:3.104,c=size>1.4?white:0x317fa0
+    box(p,c,x,y,z,size,1.55,.09)
+    ball(p,c,x,y+.747,z,size,size*.91,.096,10)
+   }
+   box(p,cream,x,y,3.197,.072,1.883,.05)
+   box(p,col,x,y-.732,3.203,1.94,.354,.44)
+  }
+ }
+ box(p,col,0,h+.214,0,7.83,.411,5.94)
+ if(kind%2){cyl(p,cream,0,h+.666,0,2.21,1.04);ball(p,col,0,h+1.266,0,4.69,3.51,4.69,14);ball(p,gold,0,h+3,0,.601)}
+ awning(p,col,7.92,2.788,3.638,11)
+ return bake(p,solid)
+}
+function tree(){
+ const p=new T.Group()
+ cyl(p,0x9b5025,0,1,0,.21,2,.35,7)
+ for(const [x,y,z,r] of [[0,3.4,0,2.5],[.92,2.7,.2,1.76],[-.87,2.4,.3,1.91],[0,2.45,-.67,1.76]])ball(p,y>3?0x98d832:0x58b333,x,y,z,r,r*1.04,r,8)
+ return bake(p,solid)
+}
+function tower(){
+ const p=new T.Group()
+ box(p,cream,0,6,0,4.84,12,4.84)
+ for(const y of [3,7.5,11.8,15.36])box(p,white,0,y,0,5.46,.4,5.46)
+ for(const j of [-1,1])for(const k of [-1,1])cyl(p,cream,j*1.93,13.56,k*1.93,.381,3.5)
+ for(let i=0;i<4;i++){
+  const q=group(p);q.rotation.y=PI*i/2
+  ball(q,white,0,9.7,2.41,3.6,3.6,.4);ring(q,gold,0,9.7,2.551,1.82,.124,32)
+  box(q,ink,.443,9.7,2.653,1.11,.125,.09);box(q,ink,-.31,10.1,2.667,.14,1.07,.09).rotation.z=.58
+ }
+ lathe(p,gold,0,12.466,0,[[0,0],[1.417,0],[1.463,.177],[1.05,.48],[.926,1.751],[.56,2.102],[0,2.32]])
+ ball(p,red,0,15.47,0,5.83,4,5.83,18);ball(p,gold,0,17.67,0,.78)
+ return bake(p,solid)
+}
+function market(){
+ const p=new T.Group()
+ box(p,0xce6430,0,.53,0,4.5,1.06,1.69,.073)
+ for(const j of [-1,1])cyl(p,honey,j*2.1,1.65,-.571,.079,3.3)
+ for(let i=0;i<10;i++)for(let j=0;j<2;j++)ball(p,[red,orange,lime,violet][Math.floor(i/3)],(i-4.5)*.435,1.234+.124*j,j*.46,.57,.563,.544,6)
+ awning(p,red,4.956,3.14,0)
+ return bake(p,solid)
+}
+function base(i:number,color:number){
+ const p=new T.Group(),sg=side(i),z=-home(i).d
+ box(p,cream,sg*23,.012,z,16,.024,9.968)
+ for(const j of [-1,1]){
+  box(p,color,sg*23,.382,z+j*4.937,16,.764,.184)
+  box(p,white,sg*23,.814,z+j*4.937,16,.128,.235)
+  box(p,color,sg*15,.484,z+j*3.5,.31,.966,3)
+  cyl(p,white,sg*15,1.359,z+j*2,.215,2.718,.234)
+  cyl(p,ink,sg*15,1.358,z+j*2,.236,2.108,.236)
+  cyl(p,lime,sg*15,1.358,z+j*2,.241,1.82,.241)
+  ball(p,gold,sg*15,2.785,z+j*2,.54)
+  for(const x of [17,30])cyl(p,cream,sg*x,2.02,z+j*4.62,.244,4.04)
+ }
+ box(p,color,sg*30.93,1.866,z,.34,3.74,9.8)
+ for(let l=0;l<11;l++){
+  const a=(l-5)*.231
+  const roof=box(p,color,sg*25,3.433+Math.cos(a)*2.27,z+Math.sin(a)*5,12,.216,1.242)
+  roof.rotation.x=.49*a
+ }
+ for(const x of [18.96,30.98])tube(p,white,.186,Array.from({length:17},(_,j)=>[sg*x,3.433+Math.cos((j-8)*.155)*2.27,z+Math.sin((j-8)*.155)*5]),16)
+ box(p,sky,sg*14.5,.031,z,1,.044,4)
+ for(let j=0;j<12;j++){
+  const a=pad(i,j)
+  cyl(p,ink,a.x,.063,-a.d,1,.11,1)
+  cyl(p,silver,a.x,.126,-a.d,.903,.044)
+ }
+ return bake(p,solid)
+}
+function stairs(){
+ const p=new T.Group()
+ for(let j=0;j<16;j++){
+  const y=(j+1)*4.6/16,x=4+(j+.5)*.375
+  box(p,j%2?0xffd697:0xffc685,x,y/2,0,.376,y,5.96)
+  box(p,white,x-.13,y+.011,0,.114,.026,5.975)
+ }
+ for(const j of [-1,1]){
+  box(p,sky,7,2.438,j*2.95,7.61,.195,.198).rotation.z=.654
+  for(const x of [4,10]){cyl(p,cream,x,x===4?.29:2.56,j*2.88,.176,x===4?.58:5.12);ball(p,gold,x,x===4?.65:5.24,j*2.88,.416)}
+ }
+ box(p,cream,12,4.35,0,4,.5,6)
+ box(p,0x28b5ba,12,4.617,0,3.755,.044,5.75)
+ for(const j of [-1,1]){box(p,white,12,4.642,j*2.72,4,.035,.207);cyl(p,cream,13.6,2,j*2.49,.276,4)}
+ for(let j=0;j<3;j++){
+  const a=group(p,10.6+j*.776,4.652,0);a.rotation.y=-PI/2;arrow(a,0,0,0,1.27)
+ }
+ return bake(p,solid)
+}
+function floatSign(p:T.Object3D,x:number,y:number,z:number,a:number,title:string,bg:string,w:number){
+ const {ctx,map}=canvasMap(640,126)
+ ctx.fillStyle='#fff2d2';ctx.beginPath();ctx.roundRect(0,0,640,126,28);ctx.fill()
+ ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(6,6,628,114,24);ctx.fill()
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 76px \"Lilita One\",sans-serif';ctx.fillText(title,320,89,602)
+ const sign=put(p,new T.Mesh(new T.PlaneGeometry(w,w*.197),new T.MeshBasicMaterial({map,transparent:true})),x,y,z)
+ sign.rotation.y=a;return sign
+}
+export function town(world:T.Scene){
+ const skyGeo=new T.SphereGeometry(316,24,16)
+ const skyDome=new T.Mesh(skyGeo,new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying float h;void main(){h=normalize(position).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:"'`varying float h;void main(){gl_FragColor=vec4(mix(vec3(.68,.91,1.),vec3(.035,.439,1.),smoothstep(-.08,.48,h)),1.);
+ #include <colorspace_fragment>
+ }`}))
+ world.add(skyDome)
+ const deco=new T.Group(),greenery:number[][]=[],markets:number[][]=[]
+ ground(world,64,48,24,0xffdfb6,true)
+ for(let i=0;i<5;i++){
+  const length=i===4?24:60,z=-60*i
+  ground(world,28,length,z-length/2,[0x9bdc65,0xffda61,0xff994e,0xe05d4f,0x614078][i])
+  for(const j of [-1,1]){
+   box(deco,cream,j*14,-.01,z-length/2,.32,.354,length)
+   for(let t=0;t<length;t+=3)box(deco,white,j*4,.012,z-t-1,.095,.016,1.64)
+  }
+  for(let d=0;d<length;d+=10){arrow(deco,0,.022,z-d-2.6,1.22);arrow(deco,0,.022,z-d-3.27,1.22)}
+ }
+ for(let j=-14;j<14;j++)for(let y=0;y<2;y++)box(deco,(j+y)%2?white:ink,j+.5,.02,y*.56-.29,1,.033,.56)
+ for(let k=0;k<5;k++){
+  const poses:number[][]=[]
+  for(let z=-264;z<=40;z+=8)for(const j of [-1,1]){
+   if((Math.abs(z/8+8*j)+6)%5!==k)continue
+   const x=z<=0?20:39
+   poses.push([j*x,0,z,-j*PI/2])
+   if(z<0&&!(z%16))greenery.push([j*15.72,0,z+3,0,1.4])
+   if(z>=0)poses.push([z-20,0,54,PI])
+  }
+  stamp(world,building(roofs[k],k),poses)
+ }
+ for(let j=0;j<12;j++)greenery.push([(j-6)*5,0,48,0,1.13])
+ for(const j of [-1,1]){
+  for(let t=0;t<7;t++)markets.push([j*11.96,0,-t*40-10,-j*PI/2])
+  for(let t=0;t<6;t++){
+   const z=-20-40*t
+   box(deco,ink,j*12,3.182,z,.29,6.375,.276)
+   box(deco,ink,j*12,6.97,z,4.985,2.585,.303,.145).rotation.y=-j*.64
+  }
+  for(const z of [-30,-90]){
+   cyl(deco,cream,12*j,1.93,z,1.82,3.88)
+   for(let t=0;t<3;t++)cyl(deco,t%2?cyan:white,12*j,.48+t*1.21,z,2.01-t*.23,.411)
+  }
+  for(const z of [-70,-110]){
+   box(deco,blue,12*j,1.921,z,3.81,3.79,5.411,.271)
+   box(deco,sky,12*j,2.412,z+2.664,3.326,1.531,.268,.13)
+   for(const k of [-1,1])ball(deco,yellow,12*j+k*1.18,1.111,z+2.68,.562,.56,.272)
+  }
+  for(const z of [-150,-190,-230,-252]){
+   for(const k of [-1,1]){box(deco,gold,12*j,2,z+k*2.48,5.4,.193,.19).rotation.z=.828*k;box(deco,silver,12*j,2,z+k*2.48,5.4,.192,.187).rotation.z=-.828*k}
+  }
+ }
+ stamp(world,market(),markets);stamp(world,tree(),greenery)
+ const rise=new T.Group();world.add(rise)
+ stamp(rise,stairs(),decks.flatMap(d=>[[0,0,-d],[0,0,-d,PI]]))
+ const bell=tower();stamp(world,bell,[[-15,0,-86,0,1.33],[-17,0,-3,0,1.13],[18,0,45,0,1.22]])
+ const arch=new T.Group()
+ for(const z of [-210,-208]){
+  tube(arch,cream,1.01,Array.from({length:19},(_,j)=>[Math.cos(j*PI/18)*14,Math.sin(j*PI/18)*7,z]),24)
+  box(arch,cream,0,7.92,z,32,1.82,1.63)
+  box(arch,red,0,8.978,z,32,.353,1.87)
+ }
+ rise.add(bake(arch,solid));put(rise,nana(),-9.5,9.22,-207).scale.setScalar(1.7)
+ box(deco,plum,0,7.65,-265,34,15.3,2)
+ for(const j of [-1,1]){box(deco,violet,8.5*j,4.8,-240,11,9.6,.53);box(deco,gold,3.22*j,4.42,-240,.37,8.84,.786)}
+ for(const d of [234,246])cyl(deco,gold,0,.038,-d,1.6,.076)
+ box(deco,plum,0,10.22,-240,29,3.54,1)
+ floatSign(world,0,10.131,-239.47,0,'"'RUG VAULT','#762bd2',11)
+ const door=new T.Group()
+ box(door,ink,0,4.276,0,6,8.55,.311);ring(door,gold,0,4,.236,2.58,.214,24);ring(door,honey,0,4,.266,1.373,.24)
+ for(let j=0;j<4;j++)box(door,gold,0,4,.421,.25,4.2,.236).rotation.z=j*PI/4
+ ball(door,gold,0,4,.441,1.43,1.43,.6)
+ const gate=put(world,bake(door),0,0,-240)
+ const desk=new T.Group()
+ for(const j of [-1,1])cyl(desk,honey,2.426*j,1.83,0,.088,3.66)
+ box(desk,violet,0,.418,0,4.92,.836,.71,.132);box(desk,gold,0,.913,0,5.175,.163,.932,.069)
+ awning(desk,violet,5.512,3.382,0,9)
+ put(world,bake(desk,solid),0,0,18)
+ for(const j of [-1,1])floatSign(world,0,3.966,18+j*.505,j<0?PI:0,'PAWN SHOP','#7b229b',5.085)
+ world.add(bake(deco,solid))
+ const clouds=new T.Group()
+ for(let i=0;i<6;i++)ball(clouds,white,(i-3)*2,Math.sin(i*3)*.76,0,6+i%3,4+i%3,5,7)
+ stamp(world,bake(clouds,solid),Array.from({length:36},(_,j)=>[Math.sin(j*4.7)*60,17+(j%6)*4,55-j*10,0,1.2+j%3]))
+ const bases=roofs.map((c,i)=>{const b=base(i,c);world.add(b);return b})
+ let lastSkin=0
+ const lasers=roofs.map((_,i)=>{
+  const g=new T.Group()
+  for(let j=0;j<5;j++)box(g,cyan,side(i)*15,.33+j*.524,-home(i).d,.093,.126,4.16)
+  return put(world,bake(g,new T.MeshBasicMaterial({color:cyan})))
+ })
+ const bills=coins.map((coin,i)=>{
+  const {ctx,map}=canvasMap(512,256),j=side(i),angle=-j*.64
+  const b=put(world,new T.Mesh(new T.PlaneGeometry(4.73,2.392),new T.MeshBasicMaterial({map,side:T.DoubleSide})),j*12+Math.sin(angle)*.18,6.97,-20-Math.floor(i/2)*40+Math.cos(angle)*.18)
+  b.rotation.y=angle
+  return {coin,ctx,map}
+ })
+ let lastFeed:State['feed']|null=null
+ return (s:State,cam:T.Camera)=>{
+  skyDome.position.copy(cam.position)
+  if(lastSkin"'!==s.ps[0].skin){
+   lastSkin=s.ps[0].skin;world.remove(bases[0]);bases[0].geometry.dispose()
+   bases[0]=base(0,[red,violet,gold,green,C.pink,silver][lastSkin]);world.add(bases[0])
+  }
+  const f=Math.min(1,(s.gate-s.t+18)/18,(s.t-s.gate+498)/18)
+  gate.position.y=s.gate?Math.max(0,f)*9:0
+  rise.scale.y=1+s.rise/4.6
+  lasers.forEach((a,i)=>a.visible=Math.max(s.ps[i].manual,s.ps[i].robbed)>s.t)
+  if(lastFeed===s.feed)return
+  lastFeed=s.feed
+  for(const {coin,ctx,map} of bills){
+   const q=s.feed[coin]||[],delta=change(q),price=q.at(-1)?.price
+   ctx.fillStyle='"'#221933';ctx.fillRect(0,0,512,256)
+   ctx.fillStyle='#fff5dc';ctx.font='44px \"Lilita One\"';ctx.fillText(coin,24,57)
+   ctx.font='bold 38px Nunito';ctx.fillText(price?'USD '+price.toLocaleString('en-US',{maximumSignificantDigits:7}):'USD —',24,109)
+   ctx.fillStyle=delta===null?'#ffc537':delta>=0?'#84ff59':'#ff565d'
+   ctx.fillText(delta===null?q.length+'/60':(delta>0?'+':'')+delta.toFixed(2)+'%',336,57)
+   const slice=q.slice(-60).map(a=>a.price),lo=Math.min(...slice),hi=Math.max(...slice)
+   const h=(v:number)=>226-(v-lo)/Math.max(1e-15,hi-lo)*94
+   for(let j=0;j+4<slice.length;j+=5){
+    const v=slice.slice(j,j+5),x=34+7.9*j
+    ctx.fillStyle=v[4]>=v[0]?'#9cff40':'#ff3454'
+    ctx.fillRect(x,h(Math.max(...v)),3,Math.max(2,h(Math.min(...v))-h(Math.max(...v))))
+    ctx.fillRect(x-10,h(Math.max(v[0],v[4])),23,Math.max(3,Math.abs(h(v[0])-h(v[4]))))
+   }
+   map.needsUpdate=true
+  }
+ }
+}
+EOF
+npx --no-install tsc --noEmit | head; wc -l /private/tmp/crasho-prices.ndjson" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 484ms:
+     632 /private/tmp/crasho-prices.ndjson
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > src/render/view.ts <<'EOF'
+import * as T from 'three'
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
+import {C,PI,bake,box,canvasMap,cyl,put,ring,shape,stamp} from './kit'
+import {runner} from './runner'
+import {toy} from './toys'
+import {town} from './town'
+import {cast,dist,home,lot,names,pad,point,rate,side,zone,ranking,amt,type Point,type State,type Item} from '../game/state'
+import {front,clamp} from '../game/physics'
+import {mood} from '../market/oracle'
+import {short,time,art,clock} from '../ui/format'
+export type Options={low:boolean,reduce:boolean,shake:boolean}
+function crash(){
+ const g=new T.Group()
+ box(g,0xcf1023,0,.483,-.5,28,.968,1)
+ for(let i=0;i<28;i++){
+  const x=i-13.5,y=.85+.13*Math.cos(i*17)
+  box(g,[0xff2537,0xff551f,0xff1826][i%3],x,y/2,.014,.98,y,.035,.016)
+  box(g,0xffb234,x,y,.026,.93,.048,.03)
+  box(g,0x9d0b25,x,y+.04,.01,.104,.32,.01)
+  for(const z of [.054,.021]){
+   const j=(z>.04?.35:.69)+.141*Math.sin(i*.9)
+   box(g,0xa00822,x,j,z,.079,.588,.013)
+   box(g,0xfc1643,x,j,z+.01,.579,.366,.018)
+   box(g,0xff7e26,x-.242,j,z+.023,.055,.31,.003)
+  }
+ }
+ return bake(g)
+}
+function disc(){
+ const g=new T.Group()
+ cyl(g,0x3c3256,0,.044,0,.789,.088)
+ cyl(g,0x786886,0,.1,0,.752,.059)
+ ring(g,0xc6ff4e,0,.141,0,.699,.056,22).rotation.x=PI/2
+ return bake(g)
+}
+function pool(world:T.Scene,m:T.Mesh,n:number){
+ const mesh=put(world,new T.InstancedMesh(m.geometry,m.material,n));mesh.frustumCulled=false;mesh.count=0
+ const tmp=new T.Object3D()
+ return {mesh,add(x:number,y:number,z:number,a=0,w=1,h=w,d=w,rx=0,rz=0,color?:number){
+  if(mesh.count>=n)return
+  tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(rx,a,rz,'YXZ');tmp.updateMatrix()
+  if(color"'!==undefined)mesh.setColorAt(mesh.count,new T.Color(color))
+  mesh.setMatrixAt(mesh.count++,tmp.matrix)
+ }}
+}
+export function createView(){
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'"'high-performance'})
+ const canvas=renderer.domElement;document.querySelector('#world')"'!.append(canvas)
+ const world=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.08,340)
+ world.background=new T.Color(0x96ddff);world.fog=new T.Fog(0xa6e1ff,38,155)
+ renderer.outputColorSpace=T.SRGBColorSpace
+ const sun=put(world,new T.DirectionalLight(0xffe1b0,2.4),-4,6,3)
+ world.add(new T.HemisphereLight(0xc1e7ff,0xffca9f,1.64))
+ const pm=new T.PMREMGenerator(renderer),env=new RoomEnvironment()
+ world.environment=pm.fromScene(env,.04).texture;world.environmentIntensity=.62;pm.dispose();env.dispose()
+ const updateTown=town(world)
+ const players=names.map((_,i)=>{const m=runner(i);world.add(m.root);return m})
+ const toys=cast.slice(1).map((_,j)=>pool(world,toy(j+1),112)),special=[pool(world,toy(5,true),4),pool(world,toy(6,true),4)]
+ const props=pool(world,disc(),160)
+ const coin=pool(world,new T.Mesh(new T.CylinderGeometry(.16,.16,.058,12),new T.MeshStandardMaterial({color:C.gold,roughness:.24,metalness:.43})),470)
+ const halo=pool(world,new T.Mesh(new T.TorusGeometry(.59,.034,5,24),new T.MeshBasicMaterial()),200)
+ const {ctx,map}=canvasMap(64,64),grad=ctx.createRadialGradient(32,32,0,32,32,31)
+ grad.addColorStop(0,'"'#2a102ab0');grad.addColorStop(.56,'#2a102a87');grad.addColorStop(1,'#2a102a00');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64)
+ const shadow=pool(world,new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})),190)
+ const spark=pool(world,new T.Mesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial()),500)
+ const wave=put(world,crash())
+ const pools=[...toys,...special,props,coin,halo,shadow,spark]
+ const fx:{x:number,y:number,z:number,v:number,w:number,c:number,end:number,dur:number}[]=[]
+ let shakeEnd=0,shakeSize=0,focus=new T.Vector3(),first=true,aspect='',lastLabels='',lastTime=0
+ const labels=document.getElementById('labels')"'!,proj=new T.Vector3(),eye=new T.Vector3()
+ let html='"'',labelRects:number[][]=[]
+ function label(pt:Point,y:number,text:string,cls:string,action='',wide=110){
+  proj.set(pt.x,y,-pt.d).project(cam)
+  if(Math.abs(proj.x)>1||Math.abs(proj.y)>1||proj.z>1||proj.z<0)return
+  const x=Math.round((proj.x+1)*innerWidth/2),h=Math.round((1-proj.y)*innerHeight/2)
+  if(x<wide*.3||x>innerWidth-wide*.3||h<45||h>innerHeight-48)return
+  if(labelRects.some(([a,b,w])=>Math.abs(x-a)<(wide+w)/2&&Math.abs(h-b)<39))return
+  labelRects.push([x,h,wide])
+  html+='<div class=\"float '+cls+'\" style=\"left:'+x+'px;top:'+h+'px\" '+(action?'data-go=\"'+action+'\"':'')+'>'+text+'</div>'
+ }
+ function burst(pt:Point,y:number,n:number,c:number,clock:number){
+  for(let j=0;j<n;j++)fx.push({x:pt.x,y,z:-pt.d,v:Math.random()*6.28,w:1+Math.random()*2,c:c||[C.red,C.lime,C.sky,C.yellow,C.violet][j%5],end:clock+(c?.6:1.8),dur:c?.6:1.8})
+ }
+ function draw(s:State,t:number,yaw:number,pitch:number,opt:Options,title=false){
+  const p=s.ps[0],phone=innerWidth<768
+  const size=innerWidth+'-'+innerHeight+'-'+opt.low
+  if(aspect"'!==size){
+   renderer.setPixelRatio(opt.low?Math.min(1,devicePixelRatio):Math.min(1.5,devicePixelRatio))
+   renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;aspect=size
+  }
+  for(const a of pools)a.mesh.count=0
+  const dt=Math.min(.1,t-lastTime);lastTime=t
+  const dx=Math.sin(yaw),dz=-Math.cos(yaw),boom=(phone?7.4:6.4)+p.bag.length*.35
+  eye.set(p.x+dx*.6,p.y+1.25+p.bag.length*.15,-p.d+dz*.6)
+  if(title){
+   const d=opt.reduce?14:12+(t*5)%157
+   cam.position.set(5*Math.sin(t*.34),8+Math.sin(t*.54),-d+14)
+   cam.lookAt(0,2,-d-6);cam.fov=53;first=true
+  }else{
+   if(first||opt.reduce||focus.distanceTo(eye)>6)focus.copy(eye)
+   else focus.lerp(eye,1-Math.pow(.5,dt/.075))
+   first=false
+   cam.position.copy(focus).add(new T.Vector3(-dx*Math.cos(pitch),Math.sin(pitch),-dz*Math.cos(pitch)).multiplyScalar(boom))
+   if(lot(p)>=0)cam.position.x=clamp(cam.position.x,-30.39,30.39)
+   if(p.d>0&&Math.abs(cam.position.x)>13.9)cam.position.x=clamp(cam.position.x,-13.9,13.9)
+   if(p.d>=0&&Math.abs(cam.position.x)>4&&Math.abs(p.x)<4)cam.position.y+=Math.min(3,(Math.abs(cam.position.x)-4)*.8)
+   if(p.d>=0&&p.d<240&&cam.position.z< -239.6)cam.position.z=-239.6
+   if(!opt.reduce&&opt.shake&&t<shakeEnd)cam.position.x+=Math.sin(t*107)*shakeSize
+   cam.lookAt(focus);cam.fov=phone?65:58
+  }
+  cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  updateTown(s,cam)
+  const centre=title?point(cam.position.x,-cam.position.z):p
+  const range=opt.low?32:56
+  html='"'';labelRects=[]
+  function toyAt(a:Item,x:number,y:number,d:number,yaw:number,w:number,body?:number){
+   const k=a.k,mod=opt.reduce?0:1,phase=t*3.49+a.uid*1.81
+   const moodNow=mood(s.feed[cast[k].coin]),pump=moodNow>1,dump=moodNow<1
+   const bounce=mod*(.024*Math.sin(phase)+(pump?.2:0)*Math.abs(Math.sin(phase*1.4)))
+   const tilt=mod*(k===2?.147:k===7?.111:.051)*Math.sin(phase*.72)
+   const h=w*(1+mod*.029*Math.sin(phase)-(dump?.12:0))
+   if(body===undefined)shadow.add(x,y+.013,-d,0,w*1.34,1.12*w,1,-PI/2)
+   const turn=k===13?-.38:k===6?-.38:k===11?.18*Math.sin(t):0
+   const pose=pump&&(k===3||k===15)?t*3:turn
+   const model=a.edition?special[k-5]:toys[k-1]
+   model.add(x,y+Math.max(0,bounce)+(k===7?.078*Math.abs(Math.sin(phase*1.7))*mod:0),-d,yaw+pose,w,h,w,0,tilt)
+   if(a.from>=0){
+    for(let j=0;j<2;j++)halo.add(x,y+.23+j*.23,-d,t,.93,.93,1,PI/2,.13*j,0xff29af)
+    for(let j=0;j<5;j++)spark.add(x-.12*j*Math.sin(yaw),y+.3+.11*Math.sin(j+t*12),-d-j*.12*Math.cos(yaw),0,.055,.064,.055,0,0,0xff29af)
+   }
+   if(pump||dump)for(let j=0;j<(pump?5:3);j++)spark.add(x+.54*Math.cos(j*3+t),y+(pump?.32+((t+j*.21)%1):1.41-(t+j*.28)%1),-d+.5*Math.sin(j*3+t),0,.047,pump?.072:.115,.047,0,0,pump?C.green:C.sky)
+  }
+  const nearDrops=[...s.stock,...s.loose].sort((a,b)=>dist(a,centre)-dist(b,centre))
+  if("'!title){
+   label(point(0,-18),2.2,'"'Pawn Shop','shop','pawn',96)
+   label(point(0,-32),1.8,'Standings','shop','scores',102)
+   if(p.d>218)label(point(0,237),3,gateOpenText(s),'shop','',110)
+  }
+  for(const b of s.ps){
+   const i=b.i,distB=dist(b,centre),m=players[i],h=home(i)
+   m.root.visible=distB<range&&b.stun<=s.t
+   if(m.root.visible){
+    const moving=Math.min(1,Math.hypot(b.vx,b.vd)/5)
+    m.root.position.set(b.x,b.y+.03,-b.d);m.root.rotation.y=PI-b.yaw
+    m.pose(t*(moving?12:3)+i,moving,"'!!b.vy)
+    shadow.add(b.x,b.ground?b.y+.061:.042,-b.d,0,1.29,.94,1,-PI/2)
+    if(!i)halo.add(b.x,b.y+.075,-b.d,0,.97,.97,1,PI/2,0,0xffffff)
+    b.bag.forEach((a,j)=>toyAt(a,b.x,b.y+1.9+.78*j,-m.root.position.z,Math.PI-b.yaw+PI,.58,i))
+    if(i&&distB<20)label(b,2.06+b.bag.length*.74,b.chatEnd>s.t?b.chat:names[i]+'"' · '+b.score,'bot','',108)
+   }
+   if(dist(h,centre)>range)continue
+   const own=i===0
+   label(h,3.43,(s.crown===i?'♛ ':'')+(i?names[i]:'Your base')+'<small>'+clock(s,b)+'</small>',own?'mine':'base','base:'+i,122)
+   if(own)label(h,.93,short(amt(b.pile))+' Wen','cash','collect',85)
+   for(let j=0;j<Math.min(14,Math.floor(amt(b.pile)/50));j++)coin.add(h.x,.094+.063*j,-h.d,0,1.6,1,1.6)
+   const car=b.items.find(a=>a.k===13&&a.slot>=0)
+   for(let j=0;j<4+b.up[2];j++){
+    const pt=pad(i,j)
+    halo.add(pt.x,.161,-pt.d,0,1.42,1.42,1,PI/2,0,C.lime)
+   }
+   for(const a of b.items){
+    if(a.slot<0)continue
+    const q=pad(i,a.slot),look=a.k===1&&car?pad(i,car.slot):null
+    if(dist(q,centre)>range)continue
+    toyAt(a,q.x,.176,q.d,look?Math.atan2(look.x-q.x,q.d-look.d):-side(i)*PI/2,1)
+    if(dist(p,q)<13)label(q,1.823,short(rate(s,b,a))+' Wen/s'+(s.t<a.safe?' ◆':''),'cash',own?'item:'+a.uid:'base:'+i,87)
+    const k=(t+a.uid*.215)%1/.65
+    if(k<1&&dist(q,centre)<24)coin.add(q.x+(h.x-q.x)*k,1.42*(1-k)+Math.sin(k*PI)*1.55+.322,-q.d+(q.d-h.d)*k,t*5,1,1,1,PI/2)
+   }
+  }
+  for(const o of nearDrops){
+   const a=o.item,l=dist(o,centre)
+   if(l>range)continue
+   const loose=o.owner>=0,y=loose?Math.max(0,Math.sin(Math.min(1,(s.t-o.start)/36)*PI)*4):.157
+   if("'!loose)props.add(o.x,.014,-o.d)
+   toyAt(a,o.x,y,o.d,Math.atan2(centre.x-o.x,o.d-centre.d),1)
+   if(l<10&&!title)label(o,y+1.55,cast[a.k].name+'"'<small>'+cast[a.k].base+' Wen/s</small>',loose?'bad':'drop','pin:'+a.k,114)
+  }
+  const f=front(s),end=Math.min(264,f+2.5*s.wave.speed)
+  wave.visible=s.wave.active&&f<=264&&end>=0
+  if(wave.visible){
+   wave.position.z=-Math.max(f,0);wave.scale.set(1,s.wave.h,Math.max(.01,end-Math.max(f,0)))
+   for(let j=0;j<64;j++)spark.add(j%28-13.5,s.wave.h+Math.sin(t*5+j)*.33,-Math.max(0,f)-.23,0,.113,.164,.113,0,0,j%2?C.orange:C.gold)
+  }
+  for(const c of s.coins)coin.add(c.x,.45+Math.max(0,(c.life-159)*.3),-c.d,t*4,1.6,1.6,1.6,PI/2,0,C.green)
+  for(let i=fx.length-1;i>=0;i--){
+   const a=fx[i],k=1-(a.end-t)/a.dur
+   if(k>=1){fx.splice(i,1);continue}
+   const l=a.w*k
+   spark.add(a.x+l*Math.sin(a.v),a.y+Math.sin(k*PI)*a.w,a.z+l*Math.cos(a.v),t*4,.067,.115,.036,k*9,0,a.c)
+  }
+  if(title)html=''
+  if(html"'!==lastLabels){labels.innerHTML=html;lastLabels=html}
+  for(const a of pools){
+   a.mesh.visible=!!a.mesh.count
+   if(a.mesh.count){a.mesh.instanceMatrix.needsUpdate=true;if(a.mesh.instanceColor)a.mesh.instanceColor.needsUpdate=true}
+  }
+  renderer.render(world,cam)
+ }
+ return {draw,burst,canvas,renderer,shake(t:number,v:number){shakeEnd=t+.23;shakeSize=v}}
+}
+function gateOpenText(s:State){const p=s.ps[0];return s.gate>s.t?'"'Open · '+time(s.gate-s.t):p.plate?'Plate · '+Math.round(p.plate/36*100)+'%':'Stand on gold'}
+EOF
+cat > src/ui/format.ts <<'EOF'
+import {cast,locked,type State,type Player} from '../game/state'
+export const short=(n:number)=>n>=1e9?+(n/1e9).toFixed(2)+'B':n>=1e6?+(n/1e6).toFixed(2)+'M':n>=10000?+(n/1000).toFixed(1)+'k':n.toLocaleString('en-US',{maximumFractionDigits:2})
+export const time=(ticks:number)=>{const t=Math.max(0,Math.ceil(ticks/60));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+export const art=(k:number)=>'./art/'+(k?'creature-'+('0'+k).slice(-2)+'-'+cast[k].art:'nana-margin-call')+'.webp'
+export const clock=(s:State,p:Player)=>locked(s,p)?'Locked '+time(Math.max(p.manual,p.robbed)-s.t):p.ready>s.t?'Open · '+time(p.ready-s.t):'Open · ready'
+export const usd=(n?:number)=>n?'USD '+n.toLocaleString('en-US',n>=1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumSignificantDigits:4}):'USD —'
+export const pct=(n:number|null)=>n===null?'—':(n>0?'+':'')+n.toFixed(2)+'%'
+EOF
+npx --no-install tsc --noEmit | head" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 511ms:
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > src/main.ts <<'EOF'
+import '@fontsource/lilita-one/latin-400.css'
+import '@fontsource/nunito/latin-900.css'
+import {createView} from './render/view'
+import {create} from './game/state'
+document.body.style.margin='0'
+await document.fonts.ready
+const view=createView(),s=create(12,Date.now())
+let t=performance.now()
+function draw(){view.draw(s,performance.now()/1000,.97,.38,{reduce:false,low:false,shake:true});requestAnimationFrame(draw)}
+draw()
+EOF
+npm run dev -- --host 127.0.0.1" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; cat > tests/peek.mjs <<'EOF'
+import {launch} from './browser.mjs'
+const b=await launch()
+const p=await b.newPage({viewport:{width:+process.argv[2]||1300,height:+process.argv[3]||800}})
+p.on('console',m=>{if(m.type()"'!=='"'debug')console.log(m.type(),m.text().slice(0,240))});p.on('pageerror',console.error)
+await p.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'})
+await p.waitForTimeout(1600)
+if(process.argv[4]){await p.locator('[data-go=play]').click();await p.waitForTimeout(1350)}
+console.log((await p.locator('body').innerText()).slice(0,320))
+await p.screenshot({path:'/private/tmp/crasho-game.png',timeout:20000})
+await b.close()
+EOF
+node tests/peek.mjs" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 3146ms:
+warning [.WebGL-0x11400d28400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning [.WebGL-0x11400d28400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning [.WebGL-0x11400d28400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+Your baseOpen · ready
+0 Wen
+100x LarryOpen · ready
+warning [.WebGL-0x11400d28400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+The game is rendering in headless Chromium. The first screenshot showed flat lighting and a base post too close to the camera. I’ll adjust the shadows and sightlines while I build the HUD and touch controls.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; wc -l /private/tmp/crasho-prices.ndjson; date -u; ls node_modules/lucide/dist; cat node_modules/lucide/package.json | head -25; sed -n '1,35p' node_modules/lucide/dist/esm/createElement.js; git status --short|tail -8" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+     756 /private/tmp/crasho-prices.ndjson
+Fri Dec 18 06:46:45 UTC 2026
+cjs
+esm
+lucide.d.ts
+umd
+{
+  "name": "lucide",
+  "description": "A Lucide icon library package for web and javascript applications.",
+  "version": "0.545.0",
+  "license": "ISC",
+  "homepage": "https://lucide.dev",
+  "bugs": "https://github.com/lucide-icons/lucide/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lucide-icons/lucide.git",
+    "directory": "packages/lucide"
+  },
+  "keywords": [
+    "Lucide",
+    "HTML",
+    "Feather",
+    "Icons",
+    "Icon",
+    "SVG",
+    "Feather Icons",
+    "Fontawesome",
+    "Font Awesome"
+  ],
+  "amdName": "lucide",
+  "source": "src/lucide.js",
+/**
+ * @license lucide v0.545.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+import defaultAttributes from './defaultAttributes.js';
+
+const createSVGElement = ([tag, attrs, children]) => {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.keys(attrs).forEach((name) => {
+    element.setAttribute(name, String(attrs[name]));
+  });
+  if (children?.length) {
+    children.forEach((child) => {
+      const childElement = createSVGElement(child);
+      element.appendChild(childElement);
+    });
+  }
+  return element;
+};
+const createElement = (iconNode, customAttrs = {}) => {
+  const tag = "svg";
+  const attrs = {
+    ...defaultAttributes,
+    ...customAttrs
+  };
+  return createSVGElement([tag, attrs, iconNode]);
+};
+
+export { createElement as default };
+//# sourceMappingURL=createElement.js.map
+?? src/game/economy.ts
+?? src/game/physics.ts
+?? src/game/tick.ts
+?? src/main.ts
+?? src/render/
+?? src/ui/
+?? tests/browser.mjs
+?? tests/peek.mjs
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game; git status -sb | head -40; ls -la; git log -2 --oneline; cat > tests/find-trace.mjs <<'EOF'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {coins} from '../src/market/accounts.ts'
+import {decode,ratio} from '../src/market/oracle.ts'
+const all=readFileSync('/private/tmp/crasho-prices.ndjson','utf8').trim().split('\\n').map(JSON.parse)
+for(const [idx,coin] of coins.entries()){
+ let history=[],found=false
+ for(let i=0;i<all.length;i++){
+  const q=decode(all[i][idx+2])
+  if(q.time<Math.floor(all[i][0]/1000)-3||i&&all[i][0]-all[i-1][0]>1700){history=[];continue}
+  if(history.length>=61){
+   const ref=history.findIndex((o,j)=>j>=60&&ratio(q,o,-10)<=0)
+   if(ref>=0){
+    const rows=all.slice(i-history.length+ref-60,i+1).map(row=>[row[0],row[1],row[idx+2]])
+    console.log(coin,rows.length,history[ref].price,q.price)
+    if(process.argv[2]===coin)writeFileSync('tests/trace.json',JSON.stringify({coin,rows}))
+    found=true;break
+   }
+  }
+  history.push(q);if(history.length>180)history.shift()
+ }
+ if("'!found)console.log(coin,'"'no crossing')
+}
+EOF
+node tests/find-trace.mjs" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ exited 1 in 0ms:
+## main
+ M ../logs/03-build.log
+?? src/game/bots.ts
+?? src/game/economy.ts
+?? src/game/physics.ts
+?? src/game/tick.ts
+?? src/main.ts
+?? src/render/
+?? src/ui/
+?? tests/browser.mjs
+?? tests/peek.mjs
+total 120
+drwxr-xr-x@ 12 jaibajrang  staff    384 Dec 18 10:34 .
+drwxr-xr-x@ 20 jaibajrang  staff    640 Dec 18 10:36 ..
+-rw-r--r--@  1 jaibajrang  staff    572 Dec 18 10:34 index.html
+drwxr-xr-x@ 32 jaibajrang  staff   1024 Dec 18 10:46 node_modules
+-rw-r--r--@  1 jaibajrang  staff  42301 Dec 18 10:34 package-lock.json
+-rw-r--r--@  1 jaibajrang  staff    466 Dec 18 10:33 package.json
+drwxr-xr-x@  4 jaibajrang  staff    128 Dec 18 10:34 public
+drwxr-xr-x@  2 jaibajrang  staff     64 Dec 18 10:33 qa
+drwxr-xr-x@  7 jaibajrang  staff    224 Dec 18 10:46 src
+drwxr-xr-x@  6 jaibajrang  staff    192 Dec 18 10:46 tests
+-rw-r--r--@  1 jaibajrang  staff    269 Dec 18 10:34 tsconfig.json
+-rw-r--r--@  1 jaibajrang  staff     61 Dec 18 10:34 vite.config.ts
+fb31929 Crasho: 64-brainrot roster in 8 tiers on 33 live feeds, steal-hold-own earning plan, token after win
+aa9b72c Build prompt: switch to multi-word names before building
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Volumes/Extreme SSD/Projects/grokbot/projects/scappa/game/src/market/accounts' imported from /Volumes/Extreme SSD/Projects/grokbot/projects/scappa/game/src/market/oracle.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+    at #resolve (node:internal/modules/esm/loader:690:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:389:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Volumes/Extreme%20SSD/Projects/grokbot/projects/scappa/game/src/market/accounts'
+}
+
+Node.js v26.5.0
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'cd game; node --import tsx tests/find-trace.mjs; head -2 ../CHARACTERS.md; ls ..' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+SOL 89 55.63422402 55.56911524
+BTC 84 44765.57238281 44715.1420746
+ETH 84 1428.06994366 1426.54034929
+BONK no crossing
+WIF 181 0.11263991 0.11249683
+PENGU 146 0.00325804 0.00325459
+JUP 87 0.19219923 0.19198878
+DOGE 90 0.04568291 0.04562908
+PEPE 90 0.0000037421 0.0000037381
+HYPE 88 63.20819063 63.13759453
+FARTCOIN 63 0.06797526 0.0678913
+USELESS 164 0.09329183 0.09319552
+# CRASHO: the cast (v5, Dec 18: game name is ONE word; creature names are funny multi-word names that fit each coin's vibe)
+
+BRIEF.md
+BUSINESS.md
+CHARACTERS.md
+EARNING.md
+ECONOMY.md
+FEEDS.md
+GAME_DESIGN.md
+ROSTER.md
+art
+design
+game
+logs
+prompts
+qa
+run-chain.sh
+run-rest.sh
+
+hook: PostToolUse
+hook: PostToolUse Completed
