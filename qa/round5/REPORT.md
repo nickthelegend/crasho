@@ -6,20 +6,22 @@
 
 ## Opening
 
-The [transparent wordmark](../../art/brand/logo-source.png) reads CRASHO. Nana has the silver bun, lime tie, gold glasses, violet jacket, raised fist and red megaphone from [her portrait](../../art/concept/nana-margin-call.png). The [icon](../../art/brand/icon-source.png) supplies the favicons. [Prompts and exports](../../art/brand/README.md) are recorded alongside the art. Nana's yell uses synthesized syllables with the exact line in a caption.
+The new [transparent wordmark](../../art/brand/logo-source.png) retains the original CRASHO lettering. The Crash Bear rides in on a red candlestick and reappears as a 3D surfer during the wave. The [icon](../../art/brand/icon-source.png) supplies the favicons. [Prompts and exports](../../art/brand/README.md) are recorded alongside the art.
+
+The loading, landing, title, warning, attract and drain frames below were recaptured for the Crash Bear with the matchmaker offline. The [latest browser checks](bear.json) cover 1440, 390 and reduced-motion 375 px widths. Reproduce them with `node tests/title5.mjs brand` in game/ against the production preview on port 4183. The [siren](bear-siren.png) and [wave-front silhouette](bear-wave.png) were captured in the local Practice replay using movement input and accelerated ticks. The exact call is captioned, with a lower synthesized voice. The prior devnet runs, in-match captures, menu screenshots and performance table below predate this mascot change. No new online match was started for the art pass.
 
 | Frame | 1440 × 900 | 390 × 844 |
 |---|---|---|
 | Lava fill | [Loading](loading-1440.png) | [Loading](loading-390.png) |
 | Drop and bounce | [Landing](landing-1440.png) | [Landing](landing-390.png) |
 | Idle | [Title](title-1440.png) | [Title](title-390.png) |
-| Nana calls the wave | [Warning](warning-1440.png) | [Warning](warning-390.png) |
+| Crash Bear calls the wave | [Warning](warning-1440.png) | [Warning](warning-390.png) |
 | Attract wave | [Surge](attract-1440.png) | [Surge](attract-390.png) |
 | Retreat | [Drain](drain-1440.png) | [Drain](drain-390.png) |
 | Menu | [Leaderboard](leaders-1440.png) | [Settings](settings-390.png) |
 | Offline mode | [Practice](practice-1440.png) | [Practice](practice-390.png) |
 
-The [375 px reduced-motion title](title-375.png) stays still. Document widths matched each viewport in [the layout measurements](title.json). The last production smoke test opened the leaderboard, did the [dive](dive.png) to the PvP wallet picker, cancelled, launched Practice and ran forward.
+The [375 px reduced-motion title](title-375.png) stays still. Document widths matched each viewport in [the layout measurements](bear.json). The last production smoke test opened the leaderboard, did the [dive](dive.png) to the PvP wallet picker, cancelled, launched Practice and ran forward.
 
 ## Solo · room 37
 

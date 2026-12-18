@@ -361,6 +361,10 @@ export async function arena() {
     const high = height(pos) + floor * storey + 0.11
     const [ox, oz] = MAP.bases[seat].map((v) => v / 10)
     const alarm = clock < room.crashEnd
+    const w = band(room, clock)
+    const gap = w ? z - w[0] / 10 : 0
+    const lift =
+      !store.prefs.reduce && gap > 0 ? Math.max(0, Math.min(1, (82 - gap) / 32, gap / 12, -dz * 2)) : 0
     ;(world.fog as T.Fog).far = alarm ? 195 : 102
     ;(world.fog as T.Fog).near = alarm ? 62 : 31
     ;(world.background as T.Color).set(alarm ? 0xffb080 : 0x91dbff)
@@ -375,7 +379,7 @@ export async function arena() {
       5.69 + rise + tremor * Math.cos(t * 45),
       z - dz * follow,
     )
-    cam.lookAt(x + dx * 2.65, 1.14 + rise, z + dz * 2.65)
+    cam.lookAt(x + dx * 2.65, 1.14 + rise + lift * 2.6, z + dz * 2.65)
     if (overview) {
       const sign = oz > 95 ? -1 : 1
       cam.position.set(ox + (phone ? 6.5 : 7.5), phone ? 11.9 : 10.6, oz + sign * (phone ? 24 : 17.4))
@@ -386,7 +390,7 @@ export async function arena() {
         8.1 + rise + tremor * Math.cos(t * 45),
         z - dz * 10.5,
       )
-      cam.lookAt(x + dx * 5, 2.45 + rise, z + dz * 5)
+      cam.lookAt(x + dx * 5, 2.45 + rise + lift * 2.9, z + dz * 5)
     }
     cam.updateMatrixWorld()
     count = 0
@@ -531,7 +535,6 @@ export async function arena() {
         open ? 'Open · ' + (room.vaultOpenUntil - sec) + 's' : 'Rug Vault · Step on gold',
         'roof',
       )
-    const w = band(room, clock)
     lava(
       t,
       w ? w[0] / 10 : null,

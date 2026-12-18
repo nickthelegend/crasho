@@ -3,7 +3,7 @@ import '@fontsource/nunito/latin-900.css'
 import './style.css'
 import './online/online.css'
 import './opening.css'
-import { CATALOG, type WeekState } from '@crasho/sdk'
+import { CATALOG } from '@crasho/sdk'
 import { restore, store, save } from './save'
 import { Sound } from './audio'
 import { btn, ico, icon } from './ui/icons'
@@ -15,6 +15,7 @@ import {
   wallets,
   connect,
   read,
+  server,
   escape,
   reason,
   short,
@@ -41,7 +42,10 @@ const link = (key: string, label: string, symbol: Parameters<typeof icon>[0]) =>
 const ui = () =>
   (root.innerHTML = `<div id="opening">
 <header><div class="dev"><i></i> SOLANA DEVNET</div><div>${ico('sound', 'Toggle sound', pref.mute ? 'VolumeX' : 'Volume2')}${btn('wallet', icon('Wallet', 19) + '<span id="identity">' + (owner ? escape(short(owner)) : 'Guest') + '</span>' + icon('ChevronRight', 16))}</div></header>
-<section id="hero"><div class="landing"><div class="mark"><img src="./brand/logo.webp" alt="CRASHO" draggable="false"/><div class="nana-head"><img src="./brand/logo.webp" alt=""><img class="fist" src="./brand/logo.webp" alt=""></div><span class="call">MARGIN CALL!</span><i></i><b></b></div></div>
+<section id="hero"><div class="landing"><div class="mark">
+<img class="letters" src="./brand/wordmark.webp" alt="CRASHO" draggable="false">
+<div class="breaker"><div class="rider"><img src="./brand/surfer.webp" alt="Crash Bear" draggable="false"><i></i><b></b></div></div>
+<span class="call">MARGIN CALL!</span></div></div>
 <div class="motto">Steal brainrots. <em>Dodge the lava.</em></div>
 <nav>${mode('pvp', 'Play online (PvP)', 'Users')}${mode('bots', 'Solo vs 7 bots', 'Rocket')}${mode('practice', 'Practice', 'Play')}</nav>
 <div class="shortcuts">${link('base', 'My Base', 'House')}${link('leaders', 'Leaderboard', 'Trophy')}${link('settings', 'Settings', 'Settings')}</div>
@@ -56,29 +60,40 @@ function pop(title: string, html: string) {
     html +
     '</div></article></section>'
 }
-async function strip() {
-  try {
-    const [rooms, week] = await Promise.all([
-      read('/rooms'),
-      read('/week').catch(() => null) as Promise<WeekState | null>,
-    ])
-    const live = rooms.live.filter((r: any) => r.status === 'live')
-    const people = new Set(live.flatMap((r: any) => r.players)).size
-    const max = week && Math.max(...week.coinWen)
-    const symbol = week && max ? CATALOG.coins[week.coinWen.indexOf(max)].symbol : ''
+function watchLobby() {
+  const status = new Worker(new URL('./liveStrip.worker.ts', import.meta.url), { type: 'module' })
+  status.onmessage = ({ data }) => {
+    if (!data) {
+      byId('live').textContent = 'Game server offline'
+      return
+    }
+    const { people, rooms, coinWen } = data
+    const max = coinWen && Math.max(...coinWen)
+    const symbol = max ? CATALOG.coins[coinWen.indexOf(max)]?.symbol : ''
     byId('live').innerHTML =
       '<span><i></i>' +
       people +
       ' online</span><span>' +
-      live.length +
+      rooms +
       ' rooms live</span><span>' +
       icon('Trophy', 16) +
       ' Coin Wars ' +
-      (symbol ? logo(symbol) + symbol : week ? '· Open' : '· Unavailable') +
+      (symbol ? logo(symbol) + symbol : coinWen ? '· Open' : '· Unavailable') +
       '</span>'
-  } catch {
-    byId('live').textContent = 'Game server offline'
   }
+  const poll = () => status.postMessage(server)
+  poll()
+  const timer = setInterval(poll, 12000)
+  addEventListener(
+    'pagehide',
+    (e) => {
+      if (!e.persisted) {
+        clearInterval(timer)
+        status.terminate()
+      }
+    },
+    { once: true },
+  )
 }
 function settings() {
   pop(
@@ -214,23 +229,31 @@ export async function openTitle() {
   document.body.classList.add('dusk')
   document.body.classList.toggle('still', reduced())
   const loader = byId('loading')
-  loader.style.setProperty('--p', '48%')
+  const loadingStart = performance.now()
+  loader.style.setProperty('--p', '42%')
+  const layers = ['wordmark', 'surfer'].map((name) => {
+    const img = new Image()
+    img.src = './brand/' + name + '.webp'
+    return img.decode()
+  })
   await Promise.all([
     document.fonts.load('32px "Lilita One"'),
     document.fonts.load('16px Nunito'),
     (document.querySelector('#loading img') as HTMLImageElement).decode(),
   ])
   loader.style.setProperty('--p', '74%')
+  await Promise.all(layers)
   const draw = marquee()
   draw(0, 0)
+  if (!reduced())
+    await new Promise((r) => setTimeout(r, Math.max(0, 620 - (performance.now() - loadingStart))))
   loader.style.setProperty('--p', '100%')
-  await new Promise((r) => setTimeout(r, 180))
+  await new Promise((r) => setTimeout(r, reduced() ? 100 : 340))
   ui()
   controls()
   loader.remove()
   const start = performance.now()
-  void strip()
-  setInterval(strip, 12000)
+  watchLobby()
   setInterval(() => {
     if (audio.ctx && audio.ctx.state === 'running') audio.schedule()
   }, 45)

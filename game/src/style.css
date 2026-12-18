@@ -2491,3 +2491,18 @@ body:has(#hud.overview) #toast {
     top: 65%;
   }
 }
+
+/* Leave the street horizon open when the bear is approaching. */
+@media (min-width: 1060px) {
+  #hud.storm #alerts {
+    left: auto;
+    right: 20px;
+    transform: none;
+    top: 146px;
+    justify-items: end;
+    max-width: min(32vw, 425px);
+  }
+  #hud.storm .danger {
+    font-size: 18px;
+  }
+}

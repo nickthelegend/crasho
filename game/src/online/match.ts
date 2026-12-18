@@ -525,7 +525,7 @@ export class Game {
   private siren(at: number, mega: boolean, kind: number) {
     this.once('wave' + at, () => {
       this.toast(
-        (mega ? 'MEGA CRASH · ' : 'Nana · MARGIN CALL! ') + WAVE.names[kind] + ' bear wave',
+        'MARGIN CALL! ' + (mega ? 'MEGA CRASH · ' : '') + WAVE.names[kind] + ' bear wave',
         'warning',
       )
       if (kind === 2) this.sound.event({ kind: 'hit', msg: '', k: 0, i: this.seat })

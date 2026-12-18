@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { crashBear } from './crashBear'
 import { box, cyl, ring, group, bake, solid, C } from './kit'
 
 // The collision circle's outer edge is also the first accessible ledge.
@@ -26,9 +27,11 @@ export function bull(parent: T.Object3D, x: number, z: number, r: number) {
   }
 }
 // The +Z face of every body and the lava volume stop at the same frontier.
-export function bearWave(world: T.Scene, width: number) {
+export function bearWave(world: T.Scene, width: number, opening = false) {
   const crest = group(world),
     unit = new T.Group()
+  const rider = crashBear(!opening)
+  world.add(rider)
   box(unit, 0x990222, 0, 2, -0.83, 1.62, 4, 1.58, 0.13)
   box(unit, 0xff1732, 0, 2, -0.16, 1.57, 3.91, 0.27, 0.099)
   box(unit, 0xff7646, -0.63, 2.08, -0.015, 0.106, 3.28, 0.025)
@@ -79,7 +82,7 @@ export function bearWave(world: T.Scene, width: number) {
       wasMega = mega
     }
     const drain = front === null ? Math.min(1, (t - retreat) / 0.78) : 0
-    crest.visible = sea.visible = drain < 1 && retreat >= 0
+    crest.visible = sea.visible = rider.visible = drain < 1 && retreat >= 0
     if (!crest.visible) return
     const z = tail + (back - tail) * drain * drain
     crest.position.z = z
@@ -88,6 +91,15 @@ export function bearWave(world: T.Scene, width: number) {
     sea.scale.set(1, h, Math.max(0.01, z - back))
     sea.position.set(0, h / 2 - 0.04, (z + back) / 2)
     const clock = reduced ? 0 : t * [0.54, 1, 1.68][kind]
+    const lean = Math.sin(2.8 * clock)
+    const size = opening ? (innerWidth < 750 ? 0.86 : 1.05) : wasMega ? 2.35 : 1.7
+    rider.scale.setScalar(size * (1 - drain))
+    rider.position.set(
+      opening ? 0.68 * lean : Math.min(6, width * 0.16) * Math.sin(clock * 1.25),
+      (4.35 * [0.81, 1, 1.59][kind] + 0.23 * Math.sin(clock * 5)) * crest.scale.y,
+      z + 0.22,
+    )
+    rider.rotation.set(-0.04, 0.17 * lean, 0.09 + 0.085 * Math.sin(clock * 4))
     fire.uniforms.tm.value = clock
     fire.uniforms.mega.value = +wasMega
     for (let i = 0; i < n * 2; i++) {

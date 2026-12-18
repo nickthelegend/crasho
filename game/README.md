@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite. Choose **Practice** for the local game. The title shows a dusk view of the town. Nana calls a wave every twelve seconds. Reduced motion keeps this view still.
+Open the URL printed by Vite. Choose **Practice** for the local game. The title shows a dusk view of the town. The Crash Bear surfs a wave every twelve seconds. Reduced motion keeps this view still.
 
 For a production build, run the following from this directory.
 
@@ -49,7 +49,7 @@ The default matchmaker is `http://localhost:8787`. Set `VITE_CRASHO_SERVER` to t
 ## Practice first run
 
 1. Leave your blue garage and cross the checker stripe into Green. Get close to a toy, tap **E** and follow the blue marker home. Crossing your gate banks the delivery. **F** collects the income pile.
-2. When Nana Margin Call sounds the siren, follow the arrows up the steps of a green candle. Stay there until the bear-candle lava drains. The plaza stays dry. The Crash washes away street cargo, leaving your placed toys and bank intact.
+2. When the Crash Bear sounds the siren, follow the arrows up the steps of a green candle. Stay there until the bear-candle lava drains. The plaza stays dry. The Crash washes away street cargo, leaving your placed toys and bank intact.
 3. Buy Speed at home, then try Yellow, Orange and Red. Stand on the centre pressure plate for 0.6 seconds to open the Rug Vault for eight seconds. There is another plate on the inside. Listings refresh every minute.
 4. Open **Next Cycle** to see the required copies and Wen. The first card needs 975,000 Wen, Waiting For A Tweet Cheese and Foundation Sold Noodles. At home, hold the confirmation for one second to trade the current base for a permanent income multiplier.
 
@@ -140,7 +140,7 @@ The [33-account capture](tests/feed-snapshot.json) is from devnet slot 108216398
 ## Source and credits
 
 - [Rules](src/game/) use a fixed 60 Hz step and seeded random streams. [Rendering](src/render/) builds solid Three.js toys and scenery. [UI](src/ui/) handles the HUD, panels and export cards. [Audio](src/audio.ts) synthesizes the music, effects and stylized vocal syllables. Captions carry the precise lines.
-- [Roster](../ROSTER.md), [feed manifest](../FEEDS.md), [earning rules](../EARNING.md) and [portrait placements](../art/logo/README.md) extend the [design](../GAME_DESIGN.md). Run `npm run assets` from this directory to regenerate the cast, addresses, WebP portraits from [the composited originals](../art/logo-composited/), circle-cropped logos and Three.js decal atlas. The generated WebP files ship with the build. Nana retains her original host portrait.
+- [Roster](../ROSTER.md), [feed manifest](../FEEDS.md), [earning rules](../EARNING.md) and [portrait placements](../art/logo/README.md) extend the [design](../GAME_DESIGN.md). Run `npm run assets` from this directory to regenerate the cast, addresses, WebP portraits from [the composited originals](../art/logo-composited/), circle-cropped logos and Three.js decal atlas. The generated WebP files ship with the build. The [Crash Bear](../art/brand/README.md) rides the wave in the opening and in both game modes.
 - The [3D gallery](../qa/round2/toys-64.png) uses shared parts, species-specific proportions and props, and one mapped enamel material. The [portrait sheet](../qa/round2/portraits-64.png) shows the baked 2D versions.
 - Vite, TypeScript, Three.js, meshoptimizer, Lucide, Lilita One and Nunito via Fontsource, and Playwright. Market data via MagicBlock and Pyth Lazer.
 

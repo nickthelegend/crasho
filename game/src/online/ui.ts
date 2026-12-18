@@ -288,8 +288,8 @@ export function hud(g: Game) {
           : !sec
             ? 'Waiting for the final crank…'
             : alarm
-              ? '<img class="siren-nana" src="./brand/favicon-64.png" alt="Nana Margin Call"><span>' +
-                ' ' +
+              ? '<img class="siren-bear" src="./brand/favicon-64.png" alt="Crash Bear"><span>' +
+                (t < r.crashAt + MAP.crash.warn ? 'MARGIN CALL!<br>' : '') +
                 (r.crashMega ? 'MEGA CRASH · ' : '') +
                 WAVE.names[r.crashKind].toUpperCase() +
                 ' BEAR WAVE<br>' +

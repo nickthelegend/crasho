@@ -129,6 +129,7 @@ export class Sound {
       l: [420, 1170, 2290],
       uh: [600, 1210, 2440],
     }
+    const bear = kind === 'warning'
     const parts =
       kind === 'warning'
         ? 'm80 a165 r90 !65 i115 m62 _80 !45 o299 l124'
@@ -145,8 +146,11 @@ export class Sound {
           o = c.createOscillator(),
           gain = c.createGain()
         o.type = 'sawtooth'
-        o.frequency.setValueAtTime(243 + Math.sin(7 * t) * 47, st)
-        o.frequency.linearRampToValueAtTime(269 + Math.sin(7 * (t + d)) * 52, st + d)
+        o.frequency.setValueAtTime((bear ? 132 : 243) + Math.sin(7 * t) * (bear ? 29 : 47), st)
+        o.frequency.linearRampToValueAtTime(
+          (bear ? 143 : 269) + Math.sin(7 * (t + d)) * (bear ? 34 : 52),
+          st + d,
+        )
         gain.gain.setValueAtTime(0, st)
         gain.gain.linearRampToValueAtTime(0.64, st + 0.012)
         gain.gain.linearRampToValueAtTime(0.6, st + d - 0.01)
@@ -154,7 +158,7 @@ export class Sound {
         for (const freq of vowels[ph]) {
           const f = c.createBiquadFilter()
           f.type = 'bandpass'
-          f.frequency.value = freq * 1.12
+          f.frequency.value = freq * (bear ? 0.91 : 1.12)
           f.Q.value = 6
           o.connect(f).connect(gain)
         }

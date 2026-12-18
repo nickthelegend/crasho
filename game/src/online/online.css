@@ -802,7 +802,7 @@ body:has(#net-play) #toast {
 #candles .lit {
   color: #067a48;
 }
-.siren-nana {
+.siren-bear {
   width: 47px;
   height: 47px;
   border: 2px solid #fff5d7;
@@ -828,7 +828,7 @@ body:has(#net-play) #toast {
   #net-alarm {
     width: max-content;
   }
-  .siren-nana {
+  .siren-bear {
     height: 35px;
     width: 35px;
   }
@@ -850,5 +850,18 @@ body:has(#net-play) #toast {
   #net-alarm.mega {
     font-size: 16px;
     white-space: normal;
+  }
+}
+
+@media (min-width: 1060px) {
+  #net-play.wave-moving #net-alarm {
+    left: auto;
+    right: 18px;
+    transform: none;
+    max-width: 32vw;
+    white-space: normal;
+  }
+  #net-play.wave-moving #net-alarm.mega {
+    font-size: clamp(19px, 1.7vw, 28px);
   }
 }

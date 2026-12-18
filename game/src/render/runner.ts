@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { C, PI, ball, bake, box, cyl, group, lathe, put, ring, tube } from './kit'
+import { C, ball, bake, box, cyl, group, lathe, ring, tube } from './kit'
 export const coats = [C.sky, C.orange, 0x32dcbb, C.violet, 0x4169df, 0x29303c, C.yellow, C.red]
 export function runner(i: number) {
   const root = new T.Group(),
@@ -114,35 +114,4 @@ export function runner(i: number) {
       })
     },
   }
-}
-export function nana() {
-  const p = new T.Group()
-  ball(p, C.violet, 0, 0.554, 0, 0.68, 0.786, 0.522)
-  for (const j of [-1, 1]) {
-    ball(p, C.violet, j * 0.174, 0.266, 0, 0.289, 0.376, 0.313)
-    ball(p, C.cream, j * 0.177, 0.084, 0.059, 0.294, 0.172, 0.411)
-    ball(p, C.violet, j * 0.334, 0.72, 0, 0.291, 0.706, 0.29).rotation.z = -j * 0.827
-    ball(p, C.skin, j * 0.553, 0.961, 0, 0.224)
-  }
-  ball(p, C.silver, 0, 1.251, -0.059, 0.919, 0.91, 0.846)
-  ball(p, C.skin, 0, 1.118, 0.093, 0.853, 0.79, 0.701)
-  ball(p, C.lime, 0, 1.652, 0, 0.385, 0.16, 0.373)
-  ball(p, C.silver, 0, 1.787, 0, 0.46, 0.39, 0.45)
-  for (const j of [-1, 1]) {
-    ball(p, C.white, j * 0.15, 1.228, 0.398, 0.221, 0.246, 0.139)
-    ball(p, C.eye, j * 0.135, 1.214, 0.467, 0.111, 0.148, 0.044)
-    ball(p, C.silver, j * 0.159, 1.364, 0.432, 0.327, 0.088, 0.071).rotation.z = 0.38 * j
-    ring(p, C.gold, j * 0.142, 1.145, 0.503, 0.134, 0.016)
-  }
-  ball(p, C.berry, 0, 0.987, 0.402, 0.262, 0.266, 0.108)
-  lathe(p, C.red, -0.477, 0.986, 0.058, [
-    [0, 0],
-    [0.077, 0.01],
-    [0.083, 0.238],
-    [0.226, 0.503],
-    [0.198, 0.521],
-    [0.062, 0.318],
-    [0, 0.312],
-  ]).rotation.x = PI / 2
-  return bake(p)
 }

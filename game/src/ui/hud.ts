@@ -39,7 +39,7 @@ export const face = (k: number, c = '') =>
   '<img draggable="false" class="face ' +
   c +
   '" alt="' +
-  (cast[k]?.name || 'Nana Margin Call') +
+  (cast[k]?.name || 'Crash Bear') +
   '" src="' +
   art(k) +
   '">'
@@ -244,7 +244,8 @@ export function updateHud(s: State, yaw: number, overview = false) {
       '<div class="danger ' +
       (protectedNow ? 'dry' : '') +
       '">' +
-      '<img class="face" src="./brand/favicon-64.png" alt="Nana Margin Call" style="border-radius:50%"><div>' +
+      '<img class="face" src="./brand/favicon-64.png" alt="Crash Bear" style="border-radius:50%"><div>' +
+      (warn ? 'MARGIN CALL!<br>' : '') +
       (s.wave.mega ? 'MEGA CRASH · ' : '') +
       WAVE.names[s.wave.kind].toUpperCase() +
       ' BEAR WAVE · ' +

@@ -13,7 +13,7 @@ export const time = (ticks: number) => {
   return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')
 }
 export const art = (k: number) =>
-  './art/' + (k ? 'creature-' + ('0' + k).slice(-2) + '-' + cast[k].art : 'nana-margin-call') + '.webp'
+  k ? './art/creature-' + ('0' + k).slice(-2) + '-' + cast[k].art + '.webp' : './brand/icon.png'
 export const clock = (s: State, p: Player) =>
   locked(s, p)
     ? 'Locked ' + time(Math.max(p.manual, p.robbed) - s.t)

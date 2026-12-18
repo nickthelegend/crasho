@@ -289,7 +289,14 @@ export function createView() {
         cam.position.x = clamp(cam.position.x, -10.25, 10.25)
         cam.position.y = Math.max(cam.position.y, sy + 4.6)
       }
-      cam.lookAt(focus)
+      // Keep the rider in frame above the approaching candles, fading the
+      // extra headroom when looking away or once the wave has passed.
+      const gap = front(s) - p.d
+      const lift =
+        s.wave.active && !opt.reduce && !falling
+          ? clamp((82 - gap) / 32, 0, 1) * clamp(gap / 12, 0, 1) * clamp(-dz * 2, 0, 1)
+          : 0
+      cam.lookAt(focus.x, focus.y + lift * (phone ? 1.65 : 1.4), focus.z)
       cam.fov = phone ? 65 : 58
     }
     if (opt.overview && !title) {

@@ -3,7 +3,7 @@ import { bearWave } from './candles'
 import { building, tree, tower, ground, arrow } from './town'
 import { toy, rigId } from './toys'
 import { animate, stageTime } from './acting'
-import { C, box, cyl, ring, ball, bake, solid, stamp, group, tube } from './kit'
+import { box, cyl, ring, ball, bake, solid, stamp, group, tube } from './kit'
 
 // A real stretch of the town, staged from the plaza at sunset.
 export function marquee() {
@@ -56,8 +56,8 @@ export function marquee() {
       box(blocks, 0x00824e, x, h / 2, z, 2.54, h, 2.65, 0.26)
       box(lanterns, 0x00ee76, x, h / 2, z + 1.27, 2.36, h - 0.2, 0.24, 0.1)
       box(lanterns, 0xaaff66, x, h, z, 2.6, 0.24, 2.72, 0.12)
-      box(blocks, 0x00783f, x, h + 0.76, z, 0.28, 1.64, 0.28, 0.09)
-      ball(lanterns, 0xe3ff69, x, h + 1.6, z, 0.42)
+      box(blocks, 0x00783f, x + side * 1.02, h + 0.76, z - 0.92, 0.28, 1.64, 0.28, 0.09)
+      ball(lanterns, 0xe3ff69, x + side * 1.02, h + 1.6, z - 0.92, 0.42)
       for (const a of [-1, 1])
         box(lanterns, 0xe2ff9f, x + a * 0.36, h * 0.66, z + 1.42, 0.93, 0.21, 0.06).rotation.z =
           -a * 0.69
@@ -96,7 +96,7 @@ export function marquee() {
   }
   stamp(scene, tree(), trees)
   scene.add(bake(blocks, solid), bake(lanterns, neon))
-  const lava = bearWave(scene, 19)
+  const lava = bearWave(scene, 19, true)
   const skyGlow = new T.PointLight(0xff4500, 330, 28)
   skyGlow.position.set(0, 4, -29)
   scene.add(skyGlow)
@@ -140,14 +140,16 @@ export function marquee() {
     const q = t % 12,
       phase = Math.max(0, Math.min(1, (q - 7.1) / 2.04))
     stageTime.value = t
-    const front = phase > 0 && q < 10.92 ? -48 + 54 * phase : null
+    const show = Math.max(0, Math.min(1, (q - 7.1) / 0.88, (11.9 - q) / 0.85))
+    const focus = show * show * (3 - 2 * show)
+    const front = phase > 0 && q < 10.92 ? -48 + 45 * phase : null
     lava(t, front, -49, false, false, 1)
     camera.position.set(
       Math.sin(t * 0.41) * 0.22,
-      5.18 + 0.08 * Math.sin(t * 0.78) - 2.8 * dive,
-      13.6 + (phone ? 4 : 0) - dive * 35,
+      5.18 + focus * (phone ? 2.7 : 2.1) + 0.08 * Math.sin(t * 0.78) - 2.8 * dive,
+      13.6 + (phone ? 4 + focus * 1.45 : 0) - dive * 35,
     )
-    camera.lookAt(0, 3.55 - dive * 2, -27 - dive * 30)
+    camera.lookAt(0, 3.55 + focus * (phone ? -1.84 : 1.12) - dive * 2, -27 + focus * 26 - dive * 30)
     leads.forEach(({ side, base, mesh }, i) => {
       const far = i > 1
       const z = far ? -10 : phone ? 7.72 : 1
@@ -157,16 +159,19 @@ export function marquee() {
       base.position.set(x, 0, z)
       base.scale.setScalar(size / 3.05)
       mesh.position.set(
-        T.MathUtils.lerp(x, side * (phone ? 4.54 : 5.62), jump),
-        (0.54 * size) / 3.05 + 0.135 * Math.sin(t * 3 + i) + jump * 4.61 + Math.sin(jump * Math.PI) * 2,
-        T.MathUtils.lerp(z, far ? -13 : -3, jump),
+        T.MathUtils.lerp(x, side * (phone ? 4.57 : 5.62), jump),
+        ((0.54 * size) / 3.05) * (1 - jump) +
+          0.135 * Math.sin(t * 3 + i) +
+          jump * (far ? 5.61 : 4.61) +
+          Math.sin(jump * Math.PI) * 2,
+        T.MathUtils.lerp(z, far ? -12.5 : -2.5, jump),
       )
       mesh.rotation.set(
         0.04 * Math.cos(t * 2 + i),
         -side * 0.34 + 0.17 * Math.sin(t * 1.97 + i) + side * 1.7 * Math.sin(jump * Math.PI),
         0.07 * Math.cos(t * 2 + i),
       )
-      mesh.scale.setScalar(size * (1 - 0.28 * jump))
+      mesh.scale.setScalar(size * (1 + (phone && !far ? 0.21 : -0.28) * jump))
     })
     coins.forEach((m, i) => {
       m.position.set(

@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#27baff" />
+    <meta name="theme-color" content="#2a0d42" />
     <link rel="apple-touch-icon" href="./brand/apple.png" />
     <link rel="icon" sizes="1024x1024" href="./brand/icon.png" />
     <style>
@@ -17,24 +17,64 @@
         display: grid;
         place-items: center;
         z-index: 999;
-        background: radial-gradient(#642567, #150931);
+        background: radial-gradient(ellipse at 50% 47%, #a02a45, #441449 41%, #150931 85%);
       }
       #loading div {
         position: relative;
-        width: min(75vw, 490px);
+        width: min(90vw, 76vh, 600px);
       }
       #loading img {
         width: 100%;
-        filter: grayscale(1);
-        opacity: 0.26;
+        display: block;
+      }
+      /* Fill the illustrated curl itself, following the contour up from the board. */
+      #loading .curl {
+        position: absolute;
+        inset: 1.014% auto auto 20.3125%;
+        width: 50.78125%;
+        clip-path: polygon(0 0, 35% 0, 35% 32%, 39% 43%, 27% 54%, 23% 69%, 34% 84%, 29% 100%, 0 100%);
+      }
+      #loading .curl img {
+        filter: grayscale(1) brightness(0.62) sepia(0.5);
+        clip-path: inset(0 0 var(--p) 0);
+        transition: clip-path 0.3s ease-out;
+      }
+      #loading .track {
+        display: block;
+        position: relative;
+        width: 68%;
+        height: clamp(12px, 2vh, 21px);
+        margin: 4vh auto 0;
+        background: #210b31;
+        border: 3px solid #2d082d;
+        box-shadow:
+          0 2px 0 #ffae7666,
+          inset 0 3px 4px #0008;
+        border-radius: 40px;
       }
       #loading .fill {
         position: absolute;
-        inset: 0;
-        filter: none;
-        opacity: 1;
-        clip-path: inset(calc(100% - var(--p)) 0 0);
-        transition: clip-path 0.28s;
+        inset: 0 auto 0 0;
+        width: var(--p);
+        background: linear-gradient(#ffed70, #ff7a0a 40%, #fe1926 80%, #bd0a20);
+        border-radius: inherit;
+        transition: width 0.3s ease-out;
+      }
+      #loading .fill::after {
+        content: '';
+        position: absolute;
+        right: -15px;
+        bottom: -2px;
+        height: 225%;
+        aspect-ratio: 1.75;
+        background: url(/brand/surfer.webp) left bottom/100% auto no-repeat;
+        clip-path: polygon(0 0, 37% 0, 38% 47%, 26% 69%, 36% 100%, 0 100%);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loading .fill,
+        #loading .curl img {
+          transition: none;
+        }
       }
     </style>
     <title>CRASHO · Degen Street</title>
@@ -45,7 +85,8 @@
     <div id="loading" role="status">
       <div>
         <img src="./brand/logo.webp" alt="Loading CRASHO" />
-        <img class="fill" src="./brand/logo.webp" alt="" />
+        <span class="curl"><img src="./brand/surfer.webp" alt="" /></span>
+        <span class="track"><span class="fill"></span></span>
       </div>
     </div>
     <main id="world"></main>
