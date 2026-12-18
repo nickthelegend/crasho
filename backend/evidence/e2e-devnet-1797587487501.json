@@ -1,0 +1,155 @@
+{
+  "at": "2026-12-18T09:51:27.500Z",
+  "program": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+  "baseUrl": "https://rpc.magicblock.app/devnet",
+  "erUrl": "https://devnet-tee.magicblock.app",
+  "results": [
+    {
+      "name": "alice",
+      "wallet": "2tXMqLS4wScuS9eGJgKUwqq62RaAfgY4g8dPVFw9CZ9r",
+      "mode": "pvp",
+      "steps": 84,
+      "rejectedSteps": 0,
+      "resyncs": 0,
+      "grabs": 3,
+      "places": 3,
+      "errors": [],
+      "matchedInMs": 27404,
+      "roomId": 16,
+      "room": "Fu2KsktmtqXzV3SFHJmXQ7x2VUfWJDrhtdrrT1ASqzGL",
+      "seat": 0,
+      "sessionSig": "created",
+      "over": {
+        "type": "over",
+        "roomId": 16,
+        "winner": 0,
+        "settledBy": "by hand"
+      },
+      "profile": {
+        "games": 1,
+        "wins": 1,
+        "bestWorth": "1009",
+        "totalWorth": "1009",
+        "yoinks": 0
+      }
+    },
+    {
+      "name": "bob",
+      "wallet": "FEbmevokEU9URtgzGdH3kHoP1Asm7RZAKky2mRZfpP3h",
+      "mode": "pvp",
+      "steps": 88,
+      "rejectedSteps": 0,
+      "resyncs": 0,
+      "grabs": 3,
+      "places": 2,
+      "errors": [],
+      "matchedInMs": 27405,
+      "roomId": 16,
+      "room": "Fu2KsktmtqXzV3SFHJmXQ7x2VUfWJDrhtdrrT1ASqzGL",
+      "seat": 1,
+      "sessionSig": "created",
+      "over": {
+        "type": "over",
+        "roomId": 16,
+        "winner": 0,
+        "settledBy": "by hand"
+      },
+      "profile": {
+        "games": 1,
+        "wins": 0,
+        "bestWorth": "795",
+        "totalWorth": "795",
+        "yoinks": 0
+      }
+    },
+    {
+      "name": "carol",
+      "wallet": "9YkJSYerf1neyqyXru2PqZsKcmF6ErwJVyUVXr1oyR4P",
+      "mode": "bots",
+      "steps": 62,
+      "rejectedSteps": 0,
+      "resyncs": 0,
+      "grabs": 3,
+      "places": 3,
+      "errors": [
+        "rollup rejected the transaction: Simulation failed. "
+      ],
+      "matchedInMs": 12095,
+      "roomId": 15,
+      "room": "5pXX2aBRDrNhgCJWR23n8RkcVYRiSAcPMWnZpJd2N6U9",
+      "seat": 0,
+      "sessionSig": "created",
+      "over": {
+        "type": "over",
+        "roomId": 15,
+        "winner": 0,
+        "settledBy": "by hand"
+      },
+      "profile": {
+        "games": 1,
+        "wins": 1,
+        "bestWorth": "1681",
+        "totalWorth": "1681",
+        "yoinks": 0
+      }
+    }
+  ],
+  "rooms": {
+    "live": [],
+    "recent": [
+      {
+        "id": 16,
+        "room": "Fu2KsktmtqXzV3SFHJmXQ7x2VUfWJDrhtdrrT1ASqzGL",
+        "mode": "pvp",
+        "players": [
+          "2tXMqLS4wScuS9eGJgKUwqq62RaAfgY4g8dPVFw9CZ9r",
+          "FEbmevokEU9URtgzGdH3kHoP1Asm7RZAKky2mRZfpP3h"
+        ],
+        "status": "closed",
+        "startedAt": 1797587364,
+        "endsAt": 1797587424,
+        "vrf": {
+          "seedMs": 24262,
+          "reseeds": 0,
+          "reseedErrors": []
+        },
+        "settledBy": "by hand",
+        "winner": 0
+      },
+      {
+        "id": 15,
+        "room": "5pXX2aBRDrNhgCJWR23n8RkcVYRiSAcPMWnZpJd2N6U9",
+        "mode": "bots",
+        "players": [
+          "9YkJSYerf1neyqyXru2PqZsKcmF6ErwJVyUVXr1oyR4P"
+        ],
+        "status": "closed",
+        "startedAt": 1797587320,
+        "endsAt": 1797587380,
+        "vrf": {
+          "seedMs": 11963,
+          "reseeds": 0,
+          "reseedErrors": [
+            "rollup rejected the transaction: Simulation failed. "
+          ]
+        },
+        "settledBy": "by hand",
+        "winner": 0
+      }
+    ]
+  },
+  "closed": [
+    {
+      "room": "Fu2KsktmtqXzV3SFHJmXQ7x2VUfWJDrhtdrrT1ASqzGL",
+      "onSolana": false
+    },
+    {
+      "room": "Fu2KsktmtqXzV3SFHJmXQ7x2VUfWJDrhtdrrT1ASqzGL",
+      "onSolana": false
+    },
+    {
+      "room": "5pXX2aBRDrNhgCJWR23n8RkcVYRiSAcPMWnZpJd2N6U9",
+      "onSolana": false
+    }
+  ]
+}
