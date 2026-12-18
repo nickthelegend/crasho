@@ -671,3 +671,44 @@ body:has(#net-play) #toast {
     top: 31%;
   }
 }
+#net-house {
+  position: absolute;
+  right: 18px;
+  top: 132px;
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  pointer-events: auto;
+}
+#net-house button {
+  min-height: 36px;
+  font: 16px var(--heavy);
+  padding: 5px 12px;
+}
+.net-label.roof {
+  background: #006525;
+  border-color: #cfff45;
+  color: #d6ff64;
+}
+.net-label.spot {
+  background: #24123eeb;
+  color: #c6ff42;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#net-alarm {
+  text-align: center;
+}
+@media (max-width: 767px) {
+  #net-house {
+    top: 184px;
+    right: 8px;
+    gap: 4px;
+  }
+  #net-house button {
+    font-size: 12px;
+    min-height: 31px;
+    padding: 4px 8px;
+  }
+}

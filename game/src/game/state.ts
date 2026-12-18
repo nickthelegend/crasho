@@ -1,3 +1,5 @@
+import { rules } from '@crasho/sdk'
+import { spotXZ, nearestSpot } from './home'
 import { cast } from './cast'
 import { mood, type Feed, type Quote } from '../market/oracle'
 export { cast }
@@ -52,9 +54,9 @@ export const cards = [
   [11, 11, 14, 14, 15, 16, 16],
   [12, 13, 14, 15, 15, 16, 16],
 ].map((row) => row.map((k) => legacy[k]))
-export const tracks = ['Speed', 'Carry', 'Base pads', 'Diamond Lock', 'Magnet'],
-  caps = [6, 2, 8, 4, 4],
-  prices = [400, 8000, 5000, 3000, 250],
+export const tracks = ['Speed', 'Carry', 'Home floors', 'Diamond Lock', 'Magnet'],
+  caps = [6, 2, rules.upgradeMax[2], 4, 4],
+  prices = [400, 8000, rules.upgradeCost(2, 0), 3000, 250],
   radius = [0.9, 2, 4, 7, 12]
 export const skins = ['Concrete', 'Graffiti', 'Gold', 'Neon', 'Candy', 'Vault steel'],
   thresholds = [0, 500, 1500, 4000, 7500, 12000]
@@ -66,8 +68,19 @@ export const point = (x = 0, d = 0) => ({ x, d }),
   side = (i: number) => (i % 2 ? 1 : -1)
 export const home = (i: number) => point(side(i) * 14.5, -6 - 12 * Math.floor(i / 2)),
   shop = point(0, -18)
-export const pad = (i: number, j: number) =>
-  point(side(i) * (20 + (j % 4) * 3), home(i).d + 3 * (Math.floor(j / 4) - 1))
+export const houseLocal = (i: number, p: Point): [number, number] => [
+  ((home(i).d - p.d) * side(i)) / 0.77,
+  23 - p.x * side(i),
+]
+export const housePoint = (i: number, x: number, z: number) =>
+  point(side(i) * (23 - z), home(i).d - 0.77 * x * side(i))
+export const pad = (i: number, j: number) => housePoint(i, ...spotXZ(j))
+export const reserved = (s: State, p: Player, j: number) =>
+  p.items.some((a) => a.slot === j) ||
+  s.ps.some((b) => b.bag.some((a) => a.from === p.i && a.slot === j))
+export const preferred = (s: State, p: Player) =>
+  nearestSpot(p.up[2], (j) => reserved(s, p, j), ...houseLocal(p.i, p), p.floor)
+
 export const dist = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.d - q.d)
 export const lot = (p: Point) =>
   p.d < 0 && Math.abs(p.x) > 15 ? 2 * Math.floor(-p.d / 12) + (p.x > 0 ? 1 : 0) : -1
@@ -95,6 +108,7 @@ export const empty = () => ({
   d: 0,
   jump: false,
   e: false,
+  spot: -1,
   press: false,
   lock: false,
   collect: false,
@@ -103,6 +117,7 @@ export type Input = ReturnType<typeof empty>
 export const player = (i: number) => ({
   i,
   ...home(i),
+  floor: 0,
   y: 0,
   vx: 0,
   vd: 0,
@@ -175,7 +190,7 @@ export type Notice = { kind: string; msg: string; k: number; i: number }
 export type War = { sum: bigint; mine: bigint; seats: number; by: Record<number, bigint> }
 export function initial(seed: number, utc: number) {
   return {
-    version: 2,
+    version: 3,
     seasonId: -1,
     lastSeason: [] as number[],
     solOpen: null as Quote | null,
@@ -194,7 +209,7 @@ export function initial(seed: number, utc: number) {
     crown: -1,
     gate: 0,
     shut: 0,
-    wave: { launch: 2700, speed: 14, h: 2.1, mega: false, active: false },
+    wave: { launch: 2700, speed: 64, h: 2.1, mega: false, active: false },
     rise: 0,
     report: '',
     pending: false,
@@ -391,7 +406,8 @@ export function refresh(s: State) {
       }
     }
 }
-export const price = (p: Player, j: number) => Math.round(prices[j] * 1.6 ** p.up[j])
+export const price = (p: Player, j: number) =>
+  j === 2 ? rules.upgradeCost(2, p.up[2]) : Math.round(prices[j] * 1.6 ** p.up[j])
 export const score = (p: Player, n: number) => {
   p.score += n
   p.total += n
@@ -404,7 +420,7 @@ export const active = (p: Player, a: Item) => p.order?.uid === a.uid
 export const printed = (a: Item) => cast[a.k].base
 export const sale = (a: Item) => printed(a) * 40
 export const free = (s: State, p: Player) =>
-  Array.from({ length: 4 + p.up[2] }, (_, i) => i).find(
+  Array.from({ length: rules.padCap(p.up[2]) }, (_, i) => i).find(
     (j) =>
       !p.items.some((a) => a.slot === j) &&
       !s.ps.some((b) => b.bag.some((a) => a.from === p.i && a.slot === j)),

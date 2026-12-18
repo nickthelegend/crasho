@@ -1,3 +1,7 @@
+import { bearWave, bull, candleHeight } from '../render/candles'
+import { makeHouse } from '../render/homes'
+import { spotXZ, walkFloor, storey } from '../game/home'
+import { income } from './rules'
 import * as T from 'three'
 import { MAP, rules, type RoomState, type AvatarState } from '@crasho/sdk'
 import { C, group, ball, cyl, box, ring, bake, solid, colors, stamp } from '../render/kit'
@@ -11,20 +15,6 @@ import { length, xy, type Pos, type XY } from './rules'
 
 const { cream, ink, gold, white, lime, red, sky } = C
 const pi = Math.PI
-const teal = 0x00a997
-const trim = 0xbaff31
-const deckNames = [
-  'Market roof',
-  'Awning',
-  'Balcony',
-  'Market roof',
-  'Fountain',
-  'Clock tower',
-  'Awning',
-  'Lighthouse',
-  'Balcony',
-  'Bridge arch',
-]
 function buildTown(world: T.Scene) {
   const g = new T.Group()
   ground(world, 120, 225, 12.5, 0xffdeb1, true)
@@ -84,7 +74,7 @@ function buildTown(world: T.Scene) {
     cyl(g, [sky, red, gold, lime][i % 4], x, y, 55, 0.56, 0.75, 0.003, 3)
   }
   const lockGates: T.Mesh[] = []
-  const padPositions: XY[][] = []
+  const homes = MAP.bases.map(([x, z], i) => makeHouse(world, x / 10, z / 10, coats[i]))
   for (const [i, [x, z]] of MAP.bases.entries()) {
     const b = group(g, x / 10, 0, z / 10)
     const hue = coats[i]
@@ -96,15 +86,6 @@ function buildTown(world: T.Scene) {
         cyl(b, hue, j * 5.45, 0.595, k * 5.45, 0.149, 1.19)
         ball(b, gold, j * 5.45, 1.23, k * 5.45, 0.425)
       }
-    const pads: XY[] = []
-    for (let k = 0; k < 8; k++) {
-      const dx = (k % 2 ? 1 : -1) * 4.12,
-        dz = 3.9 - Math.floor(k / 2) * 2.6
-      pads.push([x / 10 + dx, z / 10 + dz])
-      cyl(b, ink, dx, 0.21, dz, 1.02, 0.22, 1.04, 20)
-      cyl(b, hue, dx, 0.34, dz, 0.94, 0.1, 0.94, 20)
-    }
-    padPositions.push(pads)
     const bars = group(new T.Group())
     for (let j = 0; j < 3; j++)
       ring(bars, 0x1feaff, 0, 0.4 + j * 0.55, 0, 8, 0.061, 48).rotation.x = pi / 2
@@ -136,95 +117,13 @@ function buildTown(world: T.Scene) {
     box(doorGroup, gold, 0, 3.4, 0.424, 0.23, 4.25, 0.22).rotation.z = (pi * k) / 6
   const door = bake(doorGroup, solid)
   world.add(door)
-  for (const [i, [x, z, r]] of MAP.highGround.entries()) {
-    const d = group(g, x / 10, 0, z / 10),
-      rr = r / 10
-    // Concentric steps are wholly within the program's high-ground disk.
-    for (let j = 0; j < 6; j++) {
-      const radius = rr * (1 - j * 0.088)
-      cyl(d, j % 2 ? 0x087a87 : teal, 0, 0.233 + j * 0.455, 0, radius, 0.46, radius, 32)
-      ring(
-        d,
-        j === 0 || j === 5 ? trim : white,
-        0,
-        0.445 + j * 0.454,
-        0,
-        radius - 0.045,
-        0.064,
-        32,
-      ).rotation.x = pi / 2
-    }
-    if (i === 4) {
-      ring(d, sky, 0, 2.68, 0, rr * 0.47, 0.11, 30).rotation.x = pi / 2
-      for (let j = 0; j < 10; j++)
-        ball(
-          d,
-          sky,
-          Math.sin(j * 2.51) * 1.53,
-          2.93 + 0.29 * Math.cos(j),
-          Math.cos(j * 2.51) * 1.53,
-          0.178,
-        )
-    } else if (i === 5) {
-      const clock = tower()
-      clock.scale.setScalar(0.44)
-      clock.position.set(x / 10 - 3.44, 0, z / 10)
-      world.add(clock)
-    } else if (i === 7) {
-      for (let j = 0; j < 6; j++)
-        cyl(d, j % 2 ? white : red, -3.34, 0.63 + 1.2 * j, 0, 1 - j * 0.052, 1.21, 1.052 - j * 0.052)
-      ball(d, gold, -3.34, 7.49, 0, 1.48)
-      cyl(d, red, -3.34, 8.35, 0, 0.04, 0.99, 1.22)
-    } else if (i === 9) {
-      ring(d, cream, 0, 2.5, 0, 3.1, 0.32, 34)
-    } else {
-      for (const j of [-1, 1]) cyl(d, gold, j * rr * 0.59, 2.14, -rr * 0.46, 0.12, 3.36)
-      for (let j = -4; j <= 4; j++)
-        box(
-          d,
-          j % 2 ? white : teal,
-          j * rr * 0.137,
-          3.73,
-          -rr * 0.46,
-          rr * 0.14,
-          0.22,
-          1.46,
-        ).rotation.x = 0.17
-    }
+  for (const [x, z, r] of MAP.highGround) bull(g, x / 10, z / 10, r / 10)
+  for (let i = -59; i < 60; i += 2) {
+    box(g, ink, i, 0.04, -98.5, 1.98, 0.08, 3)
+    box(g, gold, i, 0.13, -98.5, 0.34, 0.14, 3)
   }
   world.add(bake(g, solid))
-  return { door, lockGates, padPositions }
-}
-function wave() {
-  const g = new T.Group()
-  box(g, 0xd40732, 0, 0.78, -1, 120, 1.56, 2)
-  for (let j = -60; j < 60; j++) {
-    const h = 2.18 + Math.cos(9 * j) * 0.4
-    box(g, [0xff1c36, 0xff4431, 0xce1033][(j + 60) % 3], j + 0.5, h / 2, 0, 0.98, h, 1.4)
-    box(g, gold, j + 0.5, h, 0.04, 0.98, 0.11, 1.5)
-    box(g, 0x991320, j + 0.5, h, 0.49, 0.122, 1.22, 0.146)
-    box(g, 0xffbc51, j + 0.5, h * 0.5, 0.714, 0.57, 0.85, 0.06)
-  }
-  return bake(g, solid)
-}
-function lava() {
-  const tile = document.createElement('canvas')
-  tile.width = tile.height = 512
-  const ctx = tile.getContext('2d')!
-  ctx.fillStyle = '#d9163b'
-  ctx.fillRect(0, 0, 512, 512)
-  for (let i = 0; i < 52; i++) {
-    const x = (i * 179) % 512,
-      z = (i * 419) % 512
-    ctx.fillStyle = ['#ff5030', '#ff8335', '#fc2750', '#b80d36'][i % 4]
-    ctx.fillRect(x, z, 28 + (i % 9) * 3, 5 + (i % 7))
-    ctx.fillStyle = i % 3 ? '#ff4960' : '#ffbd60'
-    ctx.fillRect(x + 5, z + 13, 16, 3)
-  }
-  const tex = new T.CanvasTexture(tile)
-  tex.wrapS = tex.wrapT = T.RepeatWrapping
-  tex.colorSpace = T.SRGBColorSpace
-  return new T.Mesh(new T.BoxGeometry(120, 1, 1), new T.MeshBasicMaterial({ map: tex }))
+  return { door, lockGates, homes }
 }
 export async function arena() {
   await prepareLOD
@@ -237,10 +136,8 @@ export async function arena() {
   const sun = new T.DirectionalLight(0xffe2b7, 2.18)
   sun.position.set(-4, 8, 4)
   world.add(sun, new T.HemisphereLight(0xd8efff, 0xffd89a, 1.95))
-  const { door, lockGates, padPositions } = buildTown(world)
-  const front = wave(),
-    sea = lava()
-  world.add(front, sea)
+  const { door, lockGates, homes } = buildTown(world)
+  const lava = bearWave(world, 120)
   const team = MAP.bases.map((pt, i) => {
     const model = runner(i)
     world.add(model.root)
@@ -250,7 +147,7 @@ export async function arena() {
     )
     shadow.rotation.x = -pi / 2
     world.add(shadow)
-    return { ...model, shadow, x: pt[0], z: pt[1], respawns: -1 }
+    return { ...model, shadow, x: pt[0], z: pt[1], respawns: -1, floor: 0 }
   })
   const pointer = new T.Mesh(
     new T.RingGeometry(0.74, 0.86, 32),
@@ -349,7 +246,7 @@ export async function arena() {
   function height(p: XY) {
     for (const [x, z, r] of MAP.highGround) {
       const q = length(p, [x, z]) / r
-      if (q <= 1) return 0.46 * Math.min(6, 1 + Math.floor((1 - q) / 0.088))
+      if (q <= 1) return candleHeight(q)
     }
     return 0.126
   }
@@ -364,6 +261,8 @@ export async function arena() {
     yaw: number,
     jump: number,
     goal: XY | null,
+    floor: number,
+    overview: boolean,
   ) {
     const dt = Math.min(0.12, t - last)
     last = t
@@ -386,7 +285,13 @@ export async function arena() {
       sec = Math.floor(clock),
       dx = Math.sin(yaw),
       dz = -Math.cos(yaw)
-    const high = height(pos)
+    const high = height(pos) + floor * storey + 0.11
+    const [ox, oz] = MAP.bases[seat].map((v) => v / 10)
+    const alarm =
+      !!room.crashTop && clock < room.crashAt + MAP.crash.warn + MAP.crash.rise + MAP.crash.hold
+    ;(world.fog as T.Fog).far = alarm ? 195 : 102
+    ;(world.fog as T.Fog).near = alarm ? 62 : 31
+    ;(world.background as T.Color).set(alarm ? 0xffb080 : 0x91dbff)
     const tremor =
       room.crashTop && store.prefs.shake && !store.prefs.reduce ? (room.mega ? 0.11 : 0.051) : 0
     rise += (high - rise) * (1 - Math.exp(-dt * 18))
@@ -398,6 +303,18 @@ export async function arena() {
       z - dz * follow,
     )
     cam.lookAt(x + dx * 2.65, 1.14 + rise, z + dz * 2.65)
+    if (overview) {
+      const sign = oz > 95 ? -1 : 1
+      cam.position.set(ox + (phone ? 6.5 : 7.5), phone ? 11.9 : 10.6, oz + sign * (phone ? 24 : 17.4))
+      cam.lookAt(ox, 4.36, oz)
+    } else if (alarm && z > 5 && Math.abs(yaw) < 0.9) {
+      cam.position.set(
+        x - dx * 10.5 + tremor * Math.sin(t * 71),
+        8.1 + rise + tremor * Math.cos(t * 45),
+        z - dz * 10.5,
+      )
+      cam.lookAt(x + dx * 5, 2.45 + rise, z + dz * 5)
+    }
     cam.updateMatrixWorld()
     count = 0
     n = 0
@@ -418,7 +335,18 @@ export async function arena() {
       const d = length(pos, xy(b)) / 10
       b.root.visible = b.shadow.visible = d < 58
       if (!b.root.visible) continue
-      const groundY = height(xy(b)),
+      const site = MAP.bases.findIndex((_, k) => rules.atBase(xy(b), k))
+      b.floor = own
+        ? floor
+        : site < 0
+          ? 0
+          : walkFloor(
+              (b.x - MAP.bases[site][0]) / 10,
+              (b.z - MAP.bases[site][1]) / 10,
+              room.bases[site].upgrades[2],
+              b.floor,
+            )
+      const groundY = height(xy(b)) + 0.11 + b.floor * storey,
         y = groundY + (own ? jump : 0),
         speed = Math.min(1, Math.hypot(b.x - px, b.z - pz) / Math.max(0.01, dt * 55))
       b.root.position.set(b.x / 10, y, b.z / 10)
@@ -441,17 +369,35 @@ export async function arena() {
       const b = room.bases[i],
         d = length(pos, [bx, bz]) / 10
       lockGates[i].visible = b.lockUntil > sec
-      if (d > 47) continue
+      const house = homes[i]
+      const cut = overview ? 2 : d < 7.7 ? Math.floor(floor + 0.02) : 2
+      house.root.visible = d < 64
+      if (!house.root.visible) continue
+      house.update(b.upgrades[2], t, cut, cam, store.prefs.reduce)
       for (const [j, p] of b.pads.entries()) {
-        const [ax, az] = padPositions[i][j]
-        if (p.creature) show(p.creature, ax, 0.47, az, 1.54, t, -yaw, d)
+        const f = rules.floorOf(j)
+        if (!p.creature || f > cut) continue
+        const [px, pz] = spotXZ(j),
+          ax = bx / 10 + px,
+          az = bz / 10 + pz
+        show(p.creature, ax, 0.51 + house.height(f), az, 1.38, t, overview ? 0 : -yaw, d)
+        if (d < 16) {
+          const c = rules.creature(p.creature)
+          label(
+            ax,
+            2.52 + house.height(f),
+            az,
+            logo(c.symbol) + ' $' + income(room, p, sec) + '/s',
+            'spot',
+          )
+        }
       }
-      if (d < (phone ? 23 : 43) && d > 8)
+      if (!overview && d < (phone ? 23 : 34) && d > 8)
         label(
           bx / 10,
-          3.25,
+          9.1,
           bz / 10,
-          (i === seat ? 'Your base' : names[i]) +
+          (i === seat ? 'Your home' : names[i]) +
             ' · ' +
             (b.lockUntil > sec ? 'Locked ' + (b.lockUntil - sec) + 's' : 'Open'),
           i === seat ? 'home' : 'base',
@@ -462,7 +408,12 @@ export async function arena() {
         d = length(pos, pt) / 10
       if (!id) continue
       show(id, pt[0] / 10, 0.45, pt[1] / 10, 1.65, t, -yaw, d)
-      if (d < (phone ? 15 : 21) && (i !== MAP.vaultSlot || room.vaultOpenUntil > sec || z < -74)) {
+      if (
+        !(alarm && phone) &&
+        !overview &&
+        d < (phone ? 15 : 21) &&
+        (i !== MAP.vaultSlot || room.vaultOpenUntil > sec || z < -74)
+      ) {
         const c = rules.creature(id)
         label(
           pt[0] / 10,
@@ -475,7 +426,7 @@ export async function arena() {
     }
     MAP.highGround.forEach(([hx, hz, r], i) => {
       if (length(pos, [hx, hz]) < (phone ? 174 : 300) && !rules.within(pos, [hx, hz], r))
-        label(hx / 10, 4.55, hz / 10, '↑ ' + deckNames[i], 'roof')
+        label(hx / 10, 5.22, hz / 10, '↑ Green candle', 'roof')
     })
     const open = sec < room.vaultOpenUntil
     door.position.set(0, open ? 7.3 : 0, -74)
@@ -488,16 +439,7 @@ export async function arena() {
         'roof',
       )
     const w = rules.waveFront(room.crashAt, room.crashTop, clock)
-    front.visible = sea.visible = w !== null
-    if (w !== null) {
-      front.position.z = w / 10
-      front.scale.y = room.mega ? 1.38 : 1
-      sea.scale.z = Math.max(0.01, 100 + w / 10)
-      sea.position.set(0, 0.73, w / 20 - 50)
-      const map = sea.material.map!
-      map.repeat.set(10, sea.scale.z / 12)
-      map.offset.set(0.05 * Math.sin(2 * t), t * 0.46)
-    }
+    lava(t, w === null ? null : w / 10, MAP.crash.floor / 10, room.mega, store.prefs.reduce)
     drops.visible = room.rainUntil > sec
     if (drops.visible) {
       const o = new T.Object3D()

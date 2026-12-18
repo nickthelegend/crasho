@@ -1,3 +1,4 @@
+import { formatPrice } from '../market/oracle'
 import { owned, ownTicks, type Item, cast, locked, type State, type Player } from '../game/state'
 export const short = (n: number) =>
   n >= 1e9
@@ -19,16 +20,7 @@ export const clock = (s: State, p: Player) =>
     : p.ready > s.t
       ? 'Open · ' + time(p.ready - s.t)
       : 'Open · ready'
-export const usd = (n?: number) =>
-  n
-    ? 'USD ' +
-      n.toLocaleString(
-        'en-US',
-        n >= 1
-          ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-          : { maximumSignificantDigits: 4 },
-      )
-    : 'USD —'
+export const usd = (n?: number) => (n ? 'USD ' + formatPrice(n) : 'Market closed')
 export const pct = (n: number | null) => (n === null ? '—' : (n > 0 ? '+' : '') + n.toFixed(2) + '%')
 
 export const logo = (coin: string) => '<img class="markCoin" alt="" src="./art/logos/' + coin + '.png">'

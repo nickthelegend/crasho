@@ -2,7 +2,8 @@ import { P, MAP, rules, CATALOG, type RoomState, type AvatarState } from '@crash
 import { PublicKey } from '@solana/web3.js'
 import { Sound } from '../audio'
 import { names } from '../game/state'
-import { decode } from '../market/oracle'
+import { nearestSpot, walkFloor } from '../game/home'
+import { decode, sensible } from '../market/oracle'
 import { escape, now, short, reason, type Access, type Match, type Over } from './network'
 import { xy, limited, loot, context, length, levels, fresh, eligible, thiefOf, type XY } from './rules'
 import { face } from '../ui/hud'
@@ -18,6 +19,62 @@ export class Game {
   sigs: { name: string; sig: string }[] = []
   xy = { x: 0, z: 0 }
   yaw = 0
+  floor = 0
+  overview = false
+  holdMs = 1500
+  private credit = 0
+  references = new Map<number, number>()
+  get previousLayout() {
+    return this.base.pads.length < rules.padCap(rules.upgradeMax[2])
+  }
+  get preferred() {
+    if (this.previousLayout) return this.base.pads.slice(0, 4).findIndex((p) => !p.creature)
+    const [x, z] = MAP.bases[this.seat]
+    return nearestSpot(
+      this.base.upgrades[2],
+      (j) => !!this.base.pads[j].creature,
+      (this.xy.x - x) / 10,
+      (this.xy.z - z) / 10,
+      this.floor,
+    )
+  }
+  async oracle() {
+    const er = this.access.client.er
+    try {
+      const keys = CATALOG.coins.map((c) => new PublicKey(c.feed))
+      const rows = await er.getMultipleAccountsInfo(keys)
+      const sol = await er.getAccountInfo(keys[0])
+      for (const [i, row] of rows.entries()) {
+        try {
+          if (!row) throw Error()
+          const q = decode(row.data.toString('base64'))
+          const second = i === 0 && sol ? decode(sol.data.toString('base64')) : q
+          if (
+            !sensible(CATALOG.coins[i].symbol, q.price, second.price) ||
+            q.exp !== second.exp ||
+            (!i && (!sol || Math.abs(now() - second.time) > 12))
+          )
+            throw Error()
+          this.decimals.set(i, q.exp)
+          this.references.set(i, second.price)
+        } catch {
+          this.decimals.delete(i)
+          this.references.delete(i)
+        }
+      }
+    } catch {
+      this.decimals.clear()
+      this.references.clear()
+    }
+  }
+  validPrice(i: number) {
+    const exp = this.decimals.get(i)
+    return (
+      exp !== undefined &&
+      sensible(CATALOG.coins[i].symbol, Number(this.r.coinPrice[i]) / 10 ** exp, this.references.get(i))
+    )
+  }
+
   keys = new Set<string>()
   stick = [0, 0]
   jump = 0
@@ -36,6 +93,7 @@ export class Game {
   dirty = true
   private watch?: () => Promise<void>
   private pollId = 0
+  private oracleTimer = 0
   private cleanup = () => {}
   private seen = new Set<string>()
   private lastPacket = 0
@@ -67,7 +125,7 @@ export class Game {
     return this.r.bases[this.seat]
   }
   get intent() {
-    return context(this.r, this.av, this.seat, now())
+    return context(this.r, this.av, this.seat, now(), this.floor)
   }
   get stale() {
     return Date.now() - this.lastUpdate > 4500
@@ -78,11 +136,11 @@ export class Game {
       pos = xy(this.xy),
       thief = thiefOf(this.av, this.seat)
     if (thief) return { at: xy(thief), label: 'Catch ' + this.names[thief.seat] }
-    if (r.crashTop && pos[1] < r.crashTop) {
+    if (r.crashTop) {
       const p = [...MAP.highGround].sort(
         (a, b) => length(pos, [a[0], a[1]]) - length(pos, [b[0], b[1]]),
       )[0]
-      return { at: [p[0], p[1]], label: a.high ? 'High ground · Safe' : 'Climb to safety' }
+      return { at: [p[0], p[1]], label: a.high ? 'High ground · Safe' : 'Nearest green candle' }
     }
     const rival = MAP.bases.findIndex((_, i) => i !== this.seat && rules.atBase(xy(a), i))
     if (rival >= 0 && !a.carrying) {
@@ -120,17 +178,8 @@ export class Game {
     this.reset()
     this.update(r)
     if (this.ended) return
-    void client.er
-      .getMultipleAccountsInfo(CATALOG.coins.map((c) => new PublicKey(c.feed)))
-      .then((rows) =>
-        rows.forEach((row, i) => {
-          if (row)
-            try {
-              this.decimals.set(i, decode(row.data.toString('base64')).exp)
-            } catch {}
-        }),
-      )
-      .catch(() => {})
+    void this.oracle()
+    this.oracleTimer = window.setInterval(() => void this.oracle(), 7500)
     this.watch = client.watch(
       this.key,
       (s) => {
@@ -246,6 +295,8 @@ export class Game {
   }
   private reset() {
     this.xy = { x: this.me.x, z: this.me.z }
+    this.floor = 0
+    this.credit = 0
     this.sent = xy(this.me)
     this.pending = []
     this.lastAck = performance.now()
@@ -266,6 +317,9 @@ export class Game {
       this.reset()
       return
     }
+    const lvl = this.base.upgrades[0],
+      stolen = loot(this.me)
+    this.credit = rules.spendStride(this.credit, 0, dt, lvl, stolen) ?? 0
     const dest = limited(this.sent, xy(this.xy), dt, this.base.upgrades[0], loot(this.me))
     if (!length(dest, this.sent)) return
     // Even if an earlier packet was dropped, stay within the smallest
@@ -275,6 +329,9 @@ export class Game {
       length(xy(this.me), dest) > 0.8 * rules.maxStep(100, this.base.upgrades[0], loot(this.me))
     )
       return
+    const left = rules.spendStride(this.credit, Math.floor(length(dest, this.sent)), 0, lvl, stolen)
+    if (left === null) return
+    this.credit = left
     if (!this.pending.length) this.lastAck = t
     this.sent = dest
     this.pending.push(dest)
@@ -320,12 +377,28 @@ export class Game {
         Math.min(maxZ, this.xy.z + s * (h * Math.sin(this.yaw) - v * Math.cos(this.yaw))),
       )
       if (length(xy(a), [x, z]) < 62) this.xy = { x, z }
+      const here = MAP.bases.findIndex((_, i) => rules.atBase(xy(this.xy), i))
+      this.floor =
+        here < 0
+          ? 0
+          : walkFloor(
+              (this.xy.x - MAP.bases[here][0]) / 10,
+              (this.xy.z - MAP.bases[here][1]) / 10,
+              this.r.bases[here].upgrades[2],
+              this.floor,
+            )
+      if (h || v || this.r.crashTop) this.overview = false
       this.sendStep(t)
-      if (this.holdStart && this.held && !this.finishing && t - this.holdStart >= 1500) {
+      if (this.holdStart && this.held && !this.finishing && t - this.holdStart >= this.holdMs) {
         const j = this.me.yoinkSeat - 1
-        if (j >= 0 && rules.atBase(xy(this.me), j) && eligible(this.r, j, this.me.yoinkPad, now()))
+        if (
+          j >= 0 &&
+          Math.abs(this.floor - rules.floorOf(this.me.yoinkPad)) < 0.05 &&
+          rules.atBase(xy(this.me), j) &&
+          eligible(this.r, j, this.me.yoinkPad, now())
+        )
           void this.act('finish')
-        else if (t - this.holdStart > 2300) {
+        else if (t - this.holdStart > this.holdMs + 800) {
           this.release()
           this.toast('Yoink interrupted. Check the pad.', 'deny')
         }
@@ -341,6 +414,8 @@ export class Game {
       this.yaw,
       this.jump > t ? Math.sin(((this.jump - t) * Math.PI) / 570) * 1.18 : 0,
       this.goal?.at ?? null,
+      this.floor,
+      this.overview,
     )
     if (t - this.lastUi > 90 || this.dirty) {
       this.drawUI()
@@ -364,7 +439,7 @@ export class Game {
   }
   private siren(at: number, mega: boolean) {
     this.once('wave' + at, () =>
-      this.toast(mega ? 'MEGA CRASH! Get high!' : 'Crash incoming! Find high ground.', 'warning'),
+      this.toast(mega ? 'MARGIN CALL! · MEGA CRASH' : 'Nana · MARGIN CALL!', 'warning'),
     )
   }
   private rain(t: number) {
@@ -411,7 +486,7 @@ export class Game {
     const c = this.intent
     if (!c.cmd) return
     this.held = performance.now()
-    void this.act(c.cmd, c.id, c.pad)
+    void this.act(c.cmd, c.cmd === 'place' ? this.preferred : c.id, c.pad)
   }
   async act(cmd: string, id = 0, arg = 0) {
     if (!this.live || this.busy || this.ended || this.stale || now() >= this.r.endsAt) return
@@ -443,11 +518,16 @@ export class Game {
       case 'place':
         if (this.intent.cmd !== cmd) return
         icon = this.me.carry[this.me.carrying - 1]
-        tx = c.place(key, i, s)
-        label = 'Placed · Printing Wen!'
+        if (id !== 255 && (id >= rules.padCap(b.upgrades[2]) || p?.creature)) return
+        if (this.previousLayout && id !== this.preferred) return
+        tx = c.place(key, i, s, id)
+        label =
+          'Placed · ' +
+          (id === 255 ? 'First free' : 'Floor ' + (1 + rules.floorOf(id)) + ' · Spot ' + (id + 1))
         break
       case 'yoink':
         if (this.intent.cmd !== cmd || !eligible(r, id, arg, t)) return
+        this.holdMs = rules.yoinkHoldMs(arg)
         tx = c.yoinkStart(key, i, id, arg, s)
         label = 'Keep holding to Yoink'
         kind = 'hold'
@@ -470,17 +550,24 @@ export class Game {
         icon = k
         break
       case 'send':
-        if (!k || p.levUntil > t || !fresh(r, rules.creature(k).coin, t) || ![2, 5, 10].includes(arg))
+        if (
+          !k ||
+          p.levUntil > t ||
+          !this.validPrice(rules.creature(k).coin) ||
+          !fresh(r, rules.creature(k).coin, t) ||
+          ![2, 5, 10].includes(arg)
+        )
           return
         tx = c.sendIt(key, i, id, arg as 2 | 5 | 10, k, s)
         label = 'Sent It · ' + arg + '×'
         icon = k
         break
       case 'upgrade':
+        if (id === 2 && this.previousLayout) return
         if (b.upgrades[id] >= levels[id] || b.cash < BigInt(rules.upgradeCost(id, b.upgrades[id])))
           return
         tx = c.upgrade(key, i, id, s)
-        label = 'Upgrade confirmed'
+        label = id === 2 ? 'Floor ' + (b.upgrades[2] + 2) + ' built!' : 'Upgrade confirmed'
         break
       default:
         return
@@ -488,6 +575,11 @@ export class Game {
     this.busy = this.dirty = true
     try {
       this.transaction(cmd, await tx)
+      if (cmd === 'upgrade' && id === 2) {
+        this.changePanel('')
+        this.overview = true
+        this.sound.fanfare()
+      }
       this.lastAction = Date.now()
       if (cmd === 'yoink') {
         if (!hold || this.held !== hold) return
@@ -536,6 +628,7 @@ export class Game {
         }
         if (this.panel) return
         this.keys.add(e.code)
+        if (e.code === 'KeyH') this.overview = !this.overview
         if (e.code === 'KeyE') this.interact()
         if (e.code === 'KeyL') void this.act('lock')
         if (e.code === 'Space') {
@@ -637,6 +730,7 @@ export class Game {
   }
   stop() {
     clearInterval(this.pollId)
+    clearInterval(this.oracleTimer)
     this.cleanup()
     void this.watch?.().catch(() => {})
     this.watch = undefined

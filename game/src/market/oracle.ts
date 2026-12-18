@@ -11,9 +11,15 @@ export type Feed = Record<string, Quote[]>
 export function decode(data: string): Quote {
   const bytes = Uint8Array.from(atob(data), (s) => s.charCodeAt(0))
   const tag = bytes[40]
-  if (bytes.length !== 144 || tag > 1) throw Error('Invalid PriceUpdateV2')
+  if (
+    (bytes.length !== 144 && !(tag === 1 && bytes.length === 143)) ||
+    tag > 1 ||
+    [234, 161, 14, 36, 172, 239, 15, 232].some((b, i) => bytes[i] !== b)
+  )
+    throw Error('Invalid PriceUpdateV2')
   const v = new DataView(bytes.buffer),
-    off = 74 - tag
+    // Anchor discriminator, authority, verification enum, optional signature count, feed ID.
+    off = 8 + 32 + 1 + (tag === 0 ? 1 : 0) + 32
   const raw = v.getBigInt64(off, true),
     exp = v.getInt32(off + 16, true)
   if (raw <= 0 || exp < 0 || exp > 18) throw Error('Invalid price')
@@ -24,6 +30,19 @@ export function decode(data: string): Quote {
     time: Number(v.getBigInt64(off + 20, true)),
     price: Number(raw) / 10 ** exp,
   }
+}
+export function sensible(coin: string, n: number, reference?: number) {
+  if (!Number.isFinite(n) || n <= 0 || n > 1e8 || (coin === 'SOL' && (n < 0.1 || n > 100000)))
+    return false
+  return reference === undefined || (n / reference > 0.5 && n / reference < 2)
+}
+export function formatPrice(n: number) {
+  return n.toLocaleString(
+    'en-US',
+    n >= 1
+      ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      : { minimumSignificantDigits: 4, maximumSignificantDigits: 4 },
+  )
 }
 export function ratio(a: Quote, b: Quote, bp: number) {
   const n =
@@ -73,6 +92,10 @@ export function accept(prev: Feed, values: any[], now: number): Feed {
       const [b64, enc] = values[i].data
       if (enc !== 'base64') return
       const q = decode(b64)
+      if (!sensible(coin, q.price, old.at(-1)?.price)) {
+        if (old.length) feed[coin] = [{ ...old.at(-1)!, closed: true }]
+        return
+      }
       if (traditional.has(coin) && q.time < Math.floor(now / 1000) - 3) {
         const last = old.at(-1)
         feed[coin] = [{ ...(last && last.time > q.time ? last : q), closed: true }]

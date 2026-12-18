@@ -1,3 +1,5 @@
+import { rules } from '@crasho/sdk'
+import { housePoint, houseLocal, lot } from './state'
 import { action, canCycle, lock } from './economy'
 import {
   atHome,
@@ -147,7 +149,7 @@ export function ai(s: State, p: Player) {
     return input
   }
   const time = eta(s, p),
-    unsafe = p.d >= 0 && time >= -2.75 && time < (dist(p, refuge(p)) + 7) / speed(p) + margins[i] + 0.7
+    unsafe = p.d >= 0 && time < (dist(p, refuge(p)) + 7) / speed(p) + margins[i] + 0.7
   if (unsafe && p.result !== 'washed') {
     if (p.d < 10 && time > p.d / speed(p) + 0.4) return go(h, 'Dry ground')
     return go(refuge(p), 'Shelter')
@@ -221,7 +223,9 @@ export function ai(s: State, p: Player) {
         const weight =
           ((p.revenge[v.i] > t ? 10000 : needed(p).includes(a.k) ? 10 : 1) *
             (v.i === s.crown ? 1.25 : 1) *
-            printed(a)) /
+            printed(a) *
+            1500) /
+          rules.yoinkHoldMs(a.slot) /
           (dist(p, home(v.i)) + dist(home(v.i), h) / 0.75 + 10)
         if (weight > best) {
           best = weight
@@ -239,6 +243,16 @@ export function ai(s: State, p: Player) {
         p.lastRaid = t
         return input
       }
+      const target = rules.floorOf(a.slot)
+      if (lot(p) === v.i && target > p.floor + 0.04) {
+        const f = Math.floor(p.floor),
+          x = f === 0 ? 4.85 : -4.85
+        const [u, z] = houseLocal(v.i, p)
+        return go(
+          housePoint(v.i, x, p.floor > f || (Math.abs(u - x) < 0.82 && z > 2.3) ? -3.45 : 3.25),
+          'Yoink',
+        )
+      }
       return go(pad(v.i, a.slot), 'Yoink')
     }
     p.raid = -1
@@ -251,7 +265,7 @@ export function ai(s: State, p: Player) {
     } else return go(shop, 'Pawn Shop')
   }
   if (
-    (i === 2 && t >= s.wave.launch - 480 && eta(s, h) > -2.75) ||
+    (i === 2 && t >= s.wave.launch - 480 && s.t < s.wave.launch + 480) ||
     (i === 6 && t % 18000 >= 17280) ||
     (i === 7 && t >= s.wave.launch - 1020 && t < s.wave.launch - 300)
   )
@@ -291,7 +305,7 @@ export function ai(s: State, p: Player) {
         else {
           const value = printed(o.item)
           const useful =
-            p.items.filter((a) => a.slot >= 0).length < 4 + p.up[2] ||
+            p.items.filter((a) => a.slot >= 0).length < rules.padCap(p.up[2]) ||
             p.items.some((a) => a.slot >= 0 && printed(a) < value)
           const prefer = z === 3 && income(s, p) < 1000 ? 135 : 0
           w =
@@ -319,7 +333,7 @@ export function ai(s: State, p: Player) {
         goal = o
       }
     }
-  if (!goal || (p.d < 0 && eta(s, p) < 3 + margins[i] && eta(s, p) > -2.75)) return go(h, 'Home')
+  if (!goal || (p.d < 0 && eta(s, p) < 3 + margins[i])) return go(h, 'Home')
   if (dist(p, goal) < 1.65 && p.ground) {
     input.press = true
     return input

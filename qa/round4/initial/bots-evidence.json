@@ -1,0 +1,13 @@
+{
+  "mode": "bots",
+  "errors": [],
+  "people": [
+    {
+      "steps": [],
+      "actions": [],
+      "toasts": [],
+      "serverError": "Room failed: timed out after 45000 ms waiting for the VRF seed: The value of \"offset\" is out of range. It must be >= 0 and <= 4246. Received 4248"
+    }
+  ],
+  "failure": "Connection interrupted. Check the game server and devnet, then retry."
+}

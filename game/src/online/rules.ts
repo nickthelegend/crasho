@@ -18,7 +18,7 @@ export function limited(from: XY, to: XY, dt: number, lvl: number, stolen: boole
     Math.max(minZ, Math.min(maxZ, Math.round(from[1] + k * (to[1] - from[1])))),
   ]
 }
-export const levels = [5, 2, 4, 4]
+export const levels = rules.upgradeMax
 export function mood(r: RoomState, c: number, t: number) {
   const a = r.coinPrice[c],
     b = r.coinRef[c]
@@ -43,7 +43,7 @@ export function eligible(r: RoomState, victim: number, j: number, t: number) {
     p = v.pads[j]
   return !!p.creature && t >= Math.max(r.started + 30, v.lockUntil, p.placedAt + 30)
 }
-export function context(r: RoomState, av: AvatarState[], i: number, t: number) {
+export function context(r: RoomState, av: AvatarState[], i: number, t: number, floor = 0) {
   const a = av[i],
     pos = xy(a),
     base = r.bases[i],
@@ -69,12 +69,18 @@ export function context(r: RoomState, av: AvatarState[], i: number, t: number) {
     const b = r.bases[victim]
     const pad = b.pads
       .map((p, j) => ({ j, v: rules.sellValue(p.creature) }))
-      .filter((o) => eligible(r, victim, o.j, t))
+      .filter((o) => eligible(r, victim, o.j, t) && Math.abs(floor - rules.floorOf(o.j)) < 0.05)
       .sort((a, b) => b.v - a.v)[0]
     if (pad) return { cmd: 'yoink', label: 'Hold · Yoink', id: victim, pad: pad.j }
     return {
       cmd: '',
-      label: t < b.lockUntil ? 'Locked' : b.pads.some((p) => p.creature) ? 'Shielded' : 'Empty',
+      label: b.pads.some((_, j) => eligible(r, victim, j, t))
+        ? 'Use stairs'
+        : t < b.lockUntil
+          ? 'Locked'
+          : b.pads.some((p) => p.creature)
+            ? 'Shielded'
+            : 'Empty',
     }
   }
   return { cmd: '', label: a.carrying ? 'Go home' : 'Grab' }

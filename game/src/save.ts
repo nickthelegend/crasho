@@ -73,7 +73,7 @@ export function restore(): State {
       const { body, checksum } = JSON.parse(raw)
       if (hash(body) !== checksum) continue
       const { s, history, prefs } = unpack(body)
-      if (![1, 2].includes(s?.version) || s.ps?.length !== 8) continue
+      if (![1, 2, 3].includes(s?.version) || s.ps?.length !== 8) continue
       if (s.version === 1) {
         for (const pl of s.ps as State['ps']) {
           pl.seen = pl.seen.map((k) => legacy[k])
@@ -104,6 +104,14 @@ export function restore(): State {
           bigDay: false,
           bags: [[], [], []],
         })
+      }
+      if (s.version < 3) {
+        for (const pl of s.ps) {
+          pl.up[2] = Math.min(2, Math.ceil(pl.up[2] / 4))
+          pl.floor = 0
+        }
+        s.wave.speed = s.wave.mega ? 66 : 64
+        s.version = 3
       }
       disconnect(s)
       store.history = history

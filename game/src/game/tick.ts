@@ -1,3 +1,6 @@
+import { rules, MAP } from '@crasho/sdk'
+import { preferred, reserved } from './state'
+import { holdTicks } from './home'
 import { accrue, award, collect, deliver, lock, observe } from './economy'
 import {
   megaListing,
@@ -26,7 +29,7 @@ import {
   type Player,
   type State,
 } from './state'
-import { canTag, context, eta, front, gateOpen, loaded, move, safe, stepTo } from './physics'
+import { canTag, context, eta, clearIn, gateOpen, loaded, move, safe, stepTo } from './physics'
 import { ai } from './bots'
 import { rv, type Feed } from '../market/oracle'
 function restore(s: State, a: Item) {
@@ -59,7 +62,7 @@ function waves(s: State) {
     w.mega = s.pending && s.feed.SOL?.length >= 301 && s.t >= (s.nextMega || 0)
     if (w.mega) s.pending = false
     w.launch = s.t + 300
-    w.speed = 14 * (1 + v * 0.5)
+    w.speed = (w.mega ? 264 : 256 + 6 * v) / MAP.crash.rise
     w.h = 2.1 * (1 + v) * (w.mega ? 2 : 1)
     w.active = true
     if (w.mega) megaListing(s)
@@ -72,7 +75,7 @@ function waves(s: State) {
   }
   if (s.t === w.launch) note(s, 'crash', 'The Crash')
   s.rise = Math.min(4.6, Math.max(0, s.rise + ((w.active && w.mega ? 1 : -1) * 4.6) / 45))
-  if (w.active && eta(s, home(0)) <= -2.5) {
+  if (w.active && clearIn(s) <= 0) {
     for (const p of s.ps)
       if (p.result === 'safe') {
         p.season[3]++
@@ -138,7 +141,7 @@ function hazards(s: State) {
     if (o.d >= 231.99) o.back = true
     const target = o.d < -2 || Math.abs(o.x) > 0.001 ? point(0, -2) : point(0, o.back ? 0 : 232)
     Object.assign(o, stepTo(o, target, 5 / 60))
-    return age < 3636 && !(o.d >= 0 && eta(s, o) <= 0 && eta(s, o) > -2.5)
+    return age < 3636 && !(o.d >= 0 && s.wave.active && eta(s, o) <= 0)
   })
 }
 function interact(s: State, p: Player, i: Input) {
@@ -166,14 +169,10 @@ function interact(s: State, p: Player, i: Input) {
     } else if (c.verb === 'Place all') {
       for (const a of p.bag) {
         const k = a.k
-        let slot = free(s, p)
-        for (let j = 0; j < 4 + p.up[2]; j++)
-          if (
-            dist(p, pad(p.i, j)) <= 1.8 &&
-            !p.items.some((v) => v.slot === j) &&
-            !s.ps.some((x) => x.bag.some((v) => v.from === p.i && v.slot === j))
-          )
-            slot = j
+        const slot =
+          i.spot >= 0 && i.spot < rules.padCap(p.up[2]) && !reserved(s, p, i.spot)
+            ? i.spot
+            : (preferred(s, p) ?? -1)
         own(s, p, a, slot)
         score(p, a.rescued ? 25 : [20, 45, 95, 190, 400, 550, 700, 1000][cast[k].tier])
         if (!a.rescued) p.deliveries++
@@ -187,11 +186,18 @@ function interact(s: State, p: Player, i: Input) {
   if (!hold) return
   const v = s.ps[hold.victim],
     a = v.items.find((o) => o.uid === hold.uid)
-  if (!a || !p.ground || !i.e || lot(p) !== v.i || dist(p, pad(v.i, a.slot)) > 1.6) {
+  if (
+    !a ||
+    Math.abs(p.floor - rules.floorOf(a.slot)) > 0.05 ||
+    !p.ground ||
+    !i.e ||
+    lot(p) !== v.i ||
+    dist(p, pad(v.i, a.slot)) > 1.6
+  ) {
     p.hold = null
     return
   }
-  if (s.t - hold.start >= 89) {
+  if (s.t - hold.start + 1 >= holdTicks(a.slot)) {
     a.lostRate = rate(s, v, a)
     a.from = v.i
     a.crown = hold.crown
@@ -254,10 +260,9 @@ export function tick(s: State, input: Input = empty(), feed?: Feed, utc?: number
       note(s, 'deny', p.bank < wen(500) ? 'Need 500 banked Wen' : 'Diamond Lock cooling down')
   }
   for (const p of order) {
-    const old = eta(s, p) + 1 / 60
     move(s, p, p.think)
     plates(s, p)
-    if (p.d >= 0 && p.result !== 'washed' && eta(s, p) <= 0 && old > -2.5) {
+    if (p.d >= 0 && p.result !== 'washed' && s.wave.active && eta(s, p) <= 0) {
       if (!safe(s, p)) hit(s, p)
       else if (!p.result) {
         p.result = 'safe'

@@ -1,3 +1,5 @@
+import { formatPrice } from '../market/oracle'
+import { picker, crashChart, floorTitle } from '../ui/floors'
 import { rules, P, PROGRAM_ID, CATALOG, MAP, type Pad } from '@crasho/sdk'
 import { icon, btn, ico } from '../ui/icons'
 import { face } from '../ui/hud'
@@ -72,16 +74,15 @@ function updateProof(g: Game) {
 }
 function price(g: Game, c: number, v = g.r.coinPrice[c]) {
   const exp = g.decimals.get(c)
-  if (!v) return '—'
-  if (exp == null) return String(v) + ' raw'
-  const a = v.toString().padStart(exp + 1, '0')
-  return '$' + (exp ? (a.slice(0, -exp) + '.' + a.slice(-exp)).replace(/\.?0+$/, '') : a)
+  if (!v || exp == null || !g.validPrice(c)) return '—'
+  return '$' + formatPrice(Number(v) / 10 ** exp)
 }
 function quote(g: Game, c: number) {
   const { symbol } = CATALOG.coins[c],
     r = g.r,
     t = now(),
     m = mood(r, c, t)
+  if (!g.validPrice(c)) return logo(symbol) + symbol + ' · Market closed'
   return (
     logo(symbol) +
     symbol +
@@ -133,7 +134,7 @@ function pad(g: Game, p: Pad, j: number) {
               'send:' + j + ':' + n + ':' + k,
               n + '× <small>↓ ' + price(g, c.coin, line(g.r.coinPrice[c.coin], n)) + '</small>',
               'lime',
-              g.busy || g.stale || !fresh(g.r, c.coin, t),
+              g.busy || g.stale || !g.validPrice(c.coin) || !fresh(g.r, c.coin, t),
             ),
           )
           .join('') +
@@ -179,13 +180,19 @@ function panel(g: Game) {
             max = l >= levels[i]
           return btn(
             'upgrade:' + i,
-            a + ' · ' + l + '<small>' + (max ? 'Max' : '+1 · ' + cost + ' Wen') + '</small>',
+            i === 2
+              ? floorTitle(l)
+              : a + ' · ' + l + '<small>' + (max ? 'Max' : '+1 · ' + cost + ' Wen') + '</small>',
             'blue',
-            g.busy || g.stale || max || b.cash < BigInt(cost),
+            g.busy || g.stale || (i === 2 && g.previousLayout) || max || b.cash < BigInt(cost),
           )
         })
         .join('') +
-      '</div><h3>Pawn Shop · ' +
+      '</div><small>' +
+      (g.previousLayout
+        ? 'Earlier devnet room · First free spot only. New floors require the updated program.'
+        : '4 spots per floor · Top floor = 3.0 s to steal') +
+      '</small><h3>Pawn Shop · ' +
       b.pads.filter((p) => p.creature).length +
       '/' +
       rules.padCap(b.upgrades[2]) +
@@ -211,7 +218,7 @@ function panel(g: Game) {
   } else {
     title = 'Match in progress'
     body =
-      '<p>The clock keeps running while you’re here.</p><p>WASD or stick to run. Drag to look. Q faces downhill. Walk up a teal roof to escape the Crash. E grabs, places or tags. Hold E in a rival base to Yoink after shields expire.</p>' +
+      '<p>The clock keeps running while you’re here.</p><p>WASD or stick to run. Drag to look. Q faces downhill. Climb a green candle to escape the Crash. E grabs, places or tags. Use the right stairs for floor 2 and left stairs for floor 3. Hold E on the target floor for 1.5, 2.25 or 3 seconds. H previews your home.</p>' +
       btn('mute', store.prefs.mute ? 'Sound on' : 'Mute') +
       ' ' +
       btn('home', 'Leave match', 'red')
@@ -229,6 +236,8 @@ export function hud(g: Game) {
   ui.innerHTML =
     '<main id="net-play"><div id="net-bank" class="net-glass"></div><div id="net-clock" class="net-glass"></div>' +
     proof(g) +
+    '<div id="net-place" class="spot-picker"></div><div id="net-house"></div>' +
+    crashChart() +
     '<div id="net-tip"></div><div id="net-alarm"></div><div id="net-controls"><div id="net-stick"><i></i></div>' +
     btn('jump', icon('ChevronsUp', 29), 'blue net-jump').replace('<button', '<button id="net-jump"') +
     btn('action', 'Grab', 'lime').replace('<button', '<button id="net-action"') +
@@ -247,7 +256,9 @@ export function hud(g: Game) {
     const a = (e.target as Element).closest<HTMLButtonElement>('button')?.dataset.go
     if (!a) return
     const [k, j, v, id] = a.split(':')
-    if (k === 'home') location.replace(location.pathname)
+    if (k === 'spot') void g.act('place', +j)
+    else if (k === 'view') g.overview = !g.overview
+    else if (k === 'home') location.replace(location.pathname)
     else if (k === 'mute') {
       store.prefs.mute = !store.prefs.mute
       g.sound.mix()
@@ -265,6 +276,29 @@ export function hud(g: Game) {
       sec = Math.max(0, r.endsAt - t),
       c = g.intent,
       goal = g.goal
+    const level = b.upgrades[2]
+    const home = rules.atBase(xy(a), g.seat)
+    fill(
+      'net-place',
+      c.cmd === 'place'
+        ? picker(
+            level,
+            (j) => !!b.pads[j].creature || (g.previousLayout && j !== g.preferred),
+            g.preferred,
+            g.previousLayout,
+          )
+        : '',
+    )
+    fill(
+      'net-house',
+      !r.crashTop && (home || g.overview)
+        ? btn('view', icon('House', 16) + (g.overview ? 'Back to runner' : 'View home')) +
+            (level < 2 ? btn('base', floorTitle(level), 'yellow') : '')
+        : '',
+    )
+    const alarm = !!r.crashTop && t < r.crashAt + MAP.crash.warn + MAP.crash.rise + MAP.crash.hold
+    get('net-play').classList.toggle('surge', alarm)
+    get('net-play').classList.toggle('wave-moving', alarm && t >= r.crashAt + MAP.crash.warn)
     const rate = b.pads.reduce((sum, p) => sum + income(r, p, t), 0)
     fill(
       'net-bank',
@@ -282,9 +316,10 @@ export function hud(g: Game) {
       '<b>' +
         time(sec) +
         '</b><small>' +
-        (r.crashTop
+        (alarm
           ? 'Crash ' + (wave === null ? 'in ' + Math.max(0, r.crashAt + 5 - t) + 's' : 'LIVE')
-          : 'Crash ' + (r.crashAt < r.endsAt ? Math.max(0, r.crashAt - t) + 's' : 'clear')) +
+          : 'Crash ' +
+            (r.crashAt > t && r.crashAt < r.endsAt ? Math.max(0, r.crashAt - t) + 's' : 'clear')) +
         '</small>',
     )
     const shield = r.started + 30 - t
@@ -296,12 +331,25 @@ export function hud(g: Game) {
           ? 'Game server offline · Rollup still live'
           : !sec
             ? 'Waiting for the final crank…'
-            : r.crashTop
+            : alarm
               ? icon('Waves') +
                 ' ' +
                 (r.mega ? 'MEGA CRASH' : 'CRASH') +
                 ' · ' +
-                (a.high ? 'High ground' : a.z >= r.crashTop ? 'Safe here' : 'Climb a teal roof!')
+                'Lava reaches ' +
+                (r.crashTop >= 280
+                  ? 'Green'
+                  : r.crashTop >= 30
+                    ? 'the Food Trucks'
+                    : r.crashTop >= -240
+                      ? 'Orange'
+                      : 'Red') +
+                '!<br>' +
+                (a.high
+                  ? 'Green candle · Safe'
+                  : a.z >= r.crashTop
+                    ? 'You’re above the lava'
+                    : 'Climb a green candle!')
               : r.rainUntil > t
                 ? 'Green Candle Rain · 2× Wen'
                 : '',
@@ -357,11 +405,19 @@ export function hud(g: Game) {
     hand.disabled = !g.held && (!c.cmd || g.busy || g.stale)
     hand.style.setProperty(
       '--pct',
-      g.holdStart ? Math.min(100, (performance.now() - g.holdStart) / 15) + '%' : '0%',
+      g.holdStart ? Math.min(100, (100 * (performance.now() - g.holdStart)) / g.holdMs) + '%' : '0%',
     )
     fill(
       'net-action',
-      '<b>E</b>' + icon('Hand', 22) + (g.holdStart ? 'Yoink' : g.busy ? 'Signing…' : c.label),
+      '<b>E</b>' +
+        icon('Hand', 22) +
+        (g.holdStart
+          ? 'Yoink'
+          : g.busy
+            ? 'Signing…'
+            : c.cmd === 'place'
+              ? 'Place ' + ((g.preferred ?? 0) + 1)
+              : c.label),
     )
     updateProof(g)
     const overlay = get('net-overlay'),

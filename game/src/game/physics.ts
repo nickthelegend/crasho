@@ -1,4 +1,7 @@
+import { rules, MAP } from '@crasho/sdk'
+import { walkFloor, storey } from './home'
 import {
+  houseLocal,
   owned,
   atHome,
   cast,
@@ -27,7 +30,15 @@ export const groundedHeight = (s: State, p: Point) =>
     : 0
 export const loaded = (p: Player) => p.bag.some((a) => a.from >= 0)
 export const speed = (p: Player) => (7 + p.up[0] * 0.7) * (loaded(p) ? 0.75 : 1 - 0.08 * p.bag.length)
-export const front = (s: State) => 264 + ((s.wave.launch - s.t) * s.wave.speed) / 60
+// The Practice street is longer. Shift the SDK origin so its drain maps to d=264 m.
+export const clearIn = (s: State) => (s.wave.launch - s.t) / 60 + MAP.crash.rise + MAP.crash.hold
+export function front(s: State) {
+  const w = s.wave
+  if (s.t < w.launch) return 264 + ((w.launch - s.t) * w.speed) / 60
+  const top = MAP.crash.floor + Math.round(10 * MAP.crash.rise * w.speed)
+  const z = rules.waveFront(w.launch / 60 - MAP.crash.warn, top, s.t / 60)
+  return z === null ? 264 : 264 - (z - MAP.crash.floor) / 10
+}
 export const eta = (s: State, p: Point) => (front(s) - Math.max(p.d, 0)) / s.wave.speed
 export const safe = (s: State, p: Player) => p.d < 0 || p.y >= s.wave.h
 export const gateOpen = (s: State) => s.gate > s.t && s.t >= s.gate - 480
@@ -110,7 +121,7 @@ export function context(s: State, p: Player) {
   if (p.hold) return { verb: 'Yoink', id: p.hold.uid }
   if (p.stun > s.t) return { verb: 'Washed', id: 0 }
   if (atHome(p) && p.bag.length) return { verb: 'Place all', id: 0 }
-  if (room && p.ground && p.y < 0.65) {
+  if (room && p.ground && (p.y < 0.65 || !!b)) {
     const a = closest(
       p,
       [...s.loose.filter((o) => o.d >= 0), ...s.stock].filter(
@@ -122,7 +133,9 @@ export function context(s: State, p: Player) {
     if (b && b !== p) {
       const o = closest(
         p,
-        b.items.filter((a) => eligible(s, p, b, a)).map((a) => ({ ...pad(i, a.slot), id: a.uid })),
+        b.items
+          .filter((a) => eligible(s, p, b, a) && Math.abs(p.floor - rules.floorOf(a.slot)) < 0.05)
+          .map((a) => ({ ...pad(i, a.slot), id: a.uid })),
         1.6,
       )
       if (o) return { verb: 'Yoink', id: o.id }
@@ -133,7 +146,9 @@ export function context(s: State, p: Player) {
   if (atHome(p)) {
     const item = closest(
       p,
-      p.items.filter((a) => a.slot >= 0).map((a) => ({ ...pad(i, a.slot), id: a.uid })),
+      p.items
+        .filter((a) => a.slot >= 0 && Math.abs(p.floor - rules.floorOf(a.slot)) < 0.05)
+        .map((a) => ({ ...pad(i, a.slot), id: a.uid })),
       1.8,
     )
     return { verb: item ? 'Inspect' : 'Home', id: item?.id || 0 }
@@ -184,7 +199,9 @@ export function move(s: State, p: Player, i: Input) {
     const diff = Math.atan2(p.vx, p.vd) - p.yaw
     p.yaw += clamp(Math.atan2(Math.sin(diff), Math.cos(diff)), -Math.PI / 15, Math.PI / 15)
   }
-  const floor = groundedHeight(s, p)
+  const site = lot(p)
+  p.floor = site < 0 ? 0 : walkFloor(...houseLocal(site, p), s.ps[site].up[2], p.floor)
+  const floor = groundedHeight(s, p) + p.floor * storey
   p.vy = quant(Math.max(-24, p.vy - 22 / 60))
   const y = p.y + p.vy / 60
   p.ground = y <= floor || (p.ground && p.y - floor < 0.35)

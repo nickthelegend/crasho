@@ -1,0 +1,168 @@
+{
+  "id": 13,
+  "room": "FLBiE6zaKeQM5WzGcnkXbeT1wMVSCVip16YEjLngnB8t",
+  "sponsor": {
+    "sig": "YcvRsh94wGWNeZR9P59cojq9nedkKiSGskJsAXXTwFjgKtZCoHRjnz5sh4RGmZhY7oAMzL6jSWWyc6g9NUdWmTK",
+    "status": {
+      "confirmationStatus": "finalized",
+      "confirmations": null,
+      "err": null,
+      "slot": 534377672,
+      "status": {
+        "Ok": null
+      }
+    }
+  },
+  "rollup": [
+    {
+      "name": "Step",
+      "sig": "4nwhXC6jUrThM4pH7UwCT4ojJretSqb3azLQsnPgwHu3hGuGKoMWQQsV2agZyQESvMHxFKgS6vywKHjYMdJekK95",
+      "status": {
+        "slot": 1082857277,
+        "confirmations": null,
+        "status": {
+          "Ok": null
+        },
+        "err": null,
+        "confirmationStatus": "finalized"
+      }
+    },
+    {
+      "name": "grab",
+      "sig": "BTmMjVJpiiBj5x6xEviRnrDquDfkY2jHLQaCqFP58ywAF9gXxa4JTzJg3CNjseYHPzY9Pw6BvW1nL2PEr5fPCQw",
+      "status": {
+        "slot": 1082858599,
+        "confirmations": null,
+        "status": {
+          "Ok": null
+        },
+        "err": null,
+        "confirmationStatus": "finalized"
+      }
+    },
+    {
+      "name": "place",
+      "sig": "rmvAWrUBPm6GWWUPNWv6H9HxC6dy7LF3pyXxGyaVAJ8RDo45QJeGuiMo6B9SiZRZyyhxJB8LJXAoKWxz7tjkNuK",
+      "status": {
+        "slot": 1082860355,
+        "confirmations": null,
+        "status": {
+          "Ok": null
+        },
+        "err": null,
+        "confirmationStatus": "finalized"
+      }
+    },
+    {
+      "name": "lock",
+      "sig": "evAxba9LkKvkP7v9DRNNA9joZPg2myCRovz6Nh3eQmtKxqgnvrs8cdto15qHAvq8ahrHDdxKsCuozEozk7Zck3G",
+      "status": {
+        "slot": 1082860427,
+        "confirmations": null,
+        "status": {
+          "Ok": null
+        },
+        "err": null,
+        "confirmationStatus": "finalized"
+      }
+    },
+    {
+      "name": "Step",
+      "sig": "2cgw82GaFzfawhy8V8Py3ww6z2owrUDKVXDtS2L8q4wvQyqqPLLvMtuRgRFKwpGJksbvM5jDHAmGiR86zAWCoN2W",
+      "status": {
+        "slot": 1082860275,
+        "confirmations": null,
+        "status": {
+          "Ok": null
+        },
+        "err": null,
+        "confirmationStatus": "finalized"
+      }
+    }
+  ],
+  "er": {
+    "status": "live",
+    "ticks": 120,
+    "base": {
+      "cash": "3200",
+      "earned": "3200",
+      "pads": [
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        }
+      ],
+      "lockUntil": 1797586770,
+      "lockReady": 1797586846,
+      "robbedBy": 5,
+      "robbedAt": 1797586750,
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "yoinks": 0,
+      "rugged": 0,
+      "liquidated": 0,
+      "swept": 0
+    },
+    "crashes": 1
+  },
+  "l1": {
+    "status": "seeded",
+    "ticks": 0
+  }
+}

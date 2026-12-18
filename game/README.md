@@ -1,6 +1,6 @@
 # CRASHO
 
-Outrun the Crash, bring a ridiculous toy home and keep Short Sally out of your garage. Play a Solana devnet match against people and server bots, or keep a separate local Practice save.
+Outrun the Crash, bring a ridiculous toy home and keep Short Sally out of your home. Play a Solana devnet match against people and server bots, or keep a separate local Practice save.
 
 **Practice mode: no real money**  
 Practice needs no wallet or game server. Online uses a sponsored devnet session. Wen and brainrots have no cash value. Never fund a guest address.
@@ -40,15 +40,17 @@ The default matchmaker is `http://localhost:8787`. Set `VITE_CRASHO_SERVER` to t
 
 - **Play online (PvP)** queues with other people. The server fills remaining seats with bots. **Solo vs 7 bots (online)** requests a separate room with seven bot seats. Both require the matchmaker and devnet.
 - **Play as guest** makes a disposable devnet keypair in localStorage. **Connect wallet** looks for Phantom or Solflare via Wallet Standard. The server pays for one session transaction. Later actions use a short-lived session signing key cached in sessionStorage in that tab. Closing the tab clears that cache. The sponsor rate-limits new sessions to one per wallet per ten minutes.
-- Run with WASD, arrows or the joystick. Drag to look and press Q to face the street. E or the hand button grabs near a pad, places inside your base or tags a thief. Hold it in a rival base for 1.5 seconds to Yoink after shields expire. L activates Diamond Lock. Space jumps visually. Walk inside a teal roof circle for protection. The chain decides high ground from position.
+- Run with WASD, arrows or the joystick. Drag to look and press Q to face the street. E or the hand button grabs near a pad, places inside your base or tags a thief. After shields expire, climb to the target floor and hold E to Yoink for 1.5, 2.25 or 3.0 seconds from bottom to top. L activates Diamond Lock. Space jumps visually. Climb a green candle for protection. The chain checks the high flag and its circle. The five-second siren precedes a four-second lava surge and a four-second hold.
 - **Base & shop** (U) shows income, upgrades, sales and Send It. The buttons show estimated liquidation prices. The program uses the live feed when the transaction lands. M opens quotes, Tab shows net worth and Escape opens options. Online uses the SDK rates and passive income. The local progression systems below apply to Practice.
+- Use **View home** or H online to inspect all floors. Start with four spots. Buy floor 2 for 800 Wen and floor 3 for 1,280 Wen in **Base & shop** or **Home → Upgrades** in Practice. Use the right staircase, cross the landing and take the left one to the flag. Tap a free spot or use E for the highlighted one. Spots 1–12 map to SDK indices 0–11.
+- Rooms with the previous eight-pad account layout only support first-free placement. The client disables floor purchases there. See the [Round 4 account checks and screenshots](../qa/round4/REPORT.md).
 - Expand **Proof** for the room, seat, program, session, VRF, crank and latest five signatures. Explorer links for rollup transactions omit private authentication tokens. Public explorers may require separate rollup access. If the bell passes while the room still reads live, the scoreboard stays provisional until the room or server confirms the result. Settlement credit requires an explicit matchmaker receipt.
 - Run `npm run preview -- --host 127.0.0.1 --port 4183` after building and start the matchmaker. With Playwright Chromium installed, `npm run qa:online -- bots` and `npm run qa:online -- pvp` use real sponsored sessions. `GAME_URL` overrides the preview URL. Set `QA_OUT` to a fresh directory ending in a slash to keep earlier captures. See the [online evidence](../qa/round3/ONLINE.md).
 
 ## Practice first run
 
 1. Leave your blue garage and cross the checker stripe into Green. Get close to a toy, tap **E** and follow the blue marker home. Crossing your gate banks the delivery. **F** collects the income pile.
-2. When Nana Margin Call sounds the siren, follow the arrows up a teal staircase. Stay on the raised deck until the red wall passes. The plaza stays dry. The Crash washes away street cargo, leaving your placed toys and bank intact.
+2. When Nana Margin Call sounds the siren, follow the arrows up the steps of a green candle. Stay there until the bear-candle lava drains. The plaza stays dry. The Crash washes away street cargo, leaving your placed toys and bank intact.
 3. Buy Speed at home, then try Yellow, Orange and Red. Stand on the centre pressure plate for 0.6 seconds to open the Rug Vault for eight seconds. There is another plate on the inside. Listings refresh every minute.
 4. Open **Next Cycle** to see the required copies and Wen. The first card needs 975,000 Wen, Waiting For A Tweet Cheese and Foundation Sold Noodles. At home, hold the confirmation for one second to trade the current base for a permanent income multiplier.
 
@@ -60,7 +62,7 @@ The default matchmaker is `http://localhost:8787`. Set `VITE_CRASHO_SERVER` to t
 | Drag on the scene / Q | Look around / recenter |
 | Space | Jump |
 | E | Grab, place, inspect or use the nearby counter |
-| Hold E for 1.5 seconds | Yoink an eligible rival pad |
+| Hold E for 1.5–3.0 seconds | Yoink an eligible rival pad |
 | L / F | Diamond Lock / collect Wen |
 | U / R / C | Home and upgrades / Next Cycle / Collection |
 | Tab / M | Standings and coin wars / market |
@@ -71,7 +73,7 @@ On a phone, drag the stick to run and swipe the open scene to turn. Use the chev
 
 ## The town economy
 
-- **Build your base.** Each pad earns its displayed Wen/s. Upgrade Speed, Carry, Base pads, Diamond Lock and Magnet. Claim an Airdrop every five active minutes. Discover all 64 brainrots across eight tiers, unlock six base finishes including the starter and complete ten Next Cycles.
+- **Build your base.** Each pad earns its displayed Wen/s. Upgrade Speed, Carry, Home floors, Diamond Lock and Magnet. Claim an Airdrop every five active minutes. Discover all 64 brainrots across eight tiers, unlock six base finishes including the starter and complete ten Next Cycles.
 - **Raid and defend.** Carry a stolen toy through your gate to complete a raid. Run into a fleeing thief before they bank it to reclaim your toy. The first ten minutes are shielded. New placements get 30 seconds of protection. A completed theft locks the victim's gate for 20 seconds. A 90-second revenge window and a bounty on the richest base reward counter-raids. Net worth includes banked Wen, uncollected income and the sale value of the inventory. Banking a Yoink from the crowned base pays another 25% of the stolen copy’s sale price.
 - **Protect the bags.** Diamond Lock costs 500 Wen for 60 seconds followed by a 120-second cooldown. Rug Insurance costs eight times base income for five minutes and pays the sell price on a completed theft. The Cold Wallet protects a toy at half production.
 - **Cash out or combine.** Walk to the Pawn Shop in the plaza. Sell for 40 times base income or use Moonswap to combine three of one tier, Common through Mythic. The fee is ten times their average base rate. Each result from the next tier has equal odds. Three Mythics make a Whale.

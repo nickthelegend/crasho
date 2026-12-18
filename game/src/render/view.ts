@@ -1,3 +1,6 @@
+import { rules } from '@crasho/sdk'
+import { bearWave } from './candles'
+import { storey, holdTicks } from '../game/home'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { C, PI, bake, box, canvasMap, cyl, put, ring, shape, stamp } from './kit'
@@ -25,44 +28,10 @@ import {
   type State,
   type Item,
 } from '../game/state'
-import { front, clamp, eta, nearDeck, safe, groundedHeight, context } from '../game/physics'
+import { front, clamp, nearDeck, safe, groundedHeight, context } from '../game/physics'
 import { mood } from '../market/oracle'
 import { short, time, art, clock } from '../ui/format'
-export type Options = { low: boolean; reduce: boolean; shake: boolean }
-function crash() {
-  const g = new T.Group()
-  box(g, 0xcf1023, 0, 0.483, -0.5, 28, 0.968, 1)
-  for (let i = 0; i < 28; i++) {
-    const x = i - 13.5,
-      y = 0.85 + 0.13 * Math.cos(i * 17)
-    box(g, [0xff2537, 0xff551f, 0xff1826][i % 3], x, y / 2, 0.014, 0.98, y, 0.035, 0.016)
-    box(g, 0xffb234, x, y, 0.026, 0.93, 0.048, 0.03)
-    box(g, 0x9d0b25, x, y + 0.04, 0.01, 0.104, 0.32, 0.01)
-    for (const z of [0.054, 0.021]) {
-      const j = (z > 0.04 ? 0.35 : 0.69) + 0.141 * Math.sin(i * 0.9)
-      box(g, 0xa00822, x, j, z, 0.079, 0.588, 0.013)
-      box(g, 0xfc1643, x, j, z + 0.01, 0.579, 0.366, 0.018)
-      box(g, 0xff7e26, x - 0.242, j, z + 0.023, 0.055, 0.31, 0.003)
-    }
-  }
-  for (let j = 0; j < 9; j++)
-    for (let k = 0; k < 28; k++) {
-      const v = Math.sin(39 * j + k * 3),
-        c = (j + k) % 4
-      box(
-        g,
-        [0xff3c19, 0xee152d, 0xd00b2d, 0xf22238][c],
-        k - 13.5,
-        0.963,
-        -0.042 - j * 0.111,
-        1.026,
-        0.064 + v * 0.04,
-        0.13,
-      )
-      if (c === 1) box(g, 0xffaf29, k - 13.5, 1.006, -0.04 - j * 0.111, 0.573, 0.049, 0.022)
-    }
-  return bake(g)
-}
+export type Options = { low: boolean; reduce: boolean; shake: boolean; overview?: boolean }
 function disc() {
   const g = new T.Group()
   cyl(g, 0x3c3256, 0, 0.044, 0, 0.789, 0.088)
@@ -178,7 +147,7 @@ export function createView() {
     190,
   )
   const spark = pool(world, new T.Mesh(new T.OctahedronGeometry(1), new T.MeshBasicMaterial()), 500)
-  const wave = put(world, crash())
+  const wave = bearWave(world, 28)
   const pools = [...toys, ...lod.flat(), ...special, props, coin, halo, shadow, spark]
   const fx: {
     x: number
@@ -305,7 +274,7 @@ export function createView() {
         cam.position.x = clamp(cam.position.x, -30.39, 30.39)
         const door = -home(lot(p)).d
         cam.position.z = clamp(cam.position.z, door - 4.53, door + 4.53)
-        cam.position.y = Math.min(cam.position.y, 4.05)
+        cam.position.y = Math.min(cam.position.y, 4.05 + p.y)
       }
       if (p.d < 0 && Math.abs(p.x) > 12.2 && Math.abs(p.x) <= 15 && Math.abs(cam.position.x) > 15) {
         cam.position.x = clamp(cam.position.x, -18.7, 18.7)
@@ -323,6 +292,10 @@ export function createView() {
       cam.lookAt(focus)
       cam.fov = phone ? 65 : 58
     }
+    if (opt.overview && !title) {
+      cam.position.set(phone ? 1 : -5, phone ? 12 : 11.8, 13.8)
+      cam.lookAt(-23, phone ? 6.5 : 5.8, 6)
+    }
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
     sun.castShadow = !opt.low
@@ -330,7 +303,7 @@ export function createView() {
       pz = title ? cam.position.z : -p.d
     sun.position.set(px - 24, 36, pz + 18)
     sun.target.position.set(px, 0, pz)
-    updateTown(s, cam)
+    const houses = updateTown(s, cam, !!opt.overview, opt.reduce)
     frustum.setFromProjectionMatrix(
       clipMatrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
     )
@@ -483,7 +456,7 @@ export function createView() {
             pump ? C.green : C.sky,
           )
     }
-    const alarm = !title && s.wave.active && p.d >= 0 && eta(s, p) > -2.5
+    const alarm = !title && s.wave.active && p.d >= 0
     const target = context(s, p)
     if (alarm && !safe(s, p)) {
       const d = p.d > 240 ? 252 : Math.min(230, nearDeck(p.d))
@@ -538,37 +511,60 @@ export function createView() {
       }
       if (dist(h, centre) > range) continue
       const own = i === 0
-      label(
-        h,
-        3.43,
-        (s.crown === i ? '♛ +25% ' : '') +
-          (i ? names[i] : 'Your base') +
-          '<small>' +
-          clock(s, b) +
-          '</small>',
-        own ? 'mine' : 'base',
-        'base:' + i,
-        122,
-      )
+      if (opt.overview && !own) continue
+      const cut =
+        !opt.overview && side(i) * p.x > 18 && Math.abs(p.d - h.d) < 5 ? Math.floor(p.floor + 0.02) : 2
+      if (!opt.overview)
+        label(
+          h,
+          3.43,
+          (s.crown === i ? '♛ +25% ' : '') +
+            (i ? names[i] : 'Your base') +
+            '<small>' +
+            clock(s, b) +
+            '</small>',
+          own ? 'mine' : 'base',
+          'base:' + i,
+          122,
+        )
       if (own && dist(p, h) > 2) label(h, 0.93, short(amt(b.pile)) + ' Wen', 'cash', 'collect', 85)
       for (let j = 0; j < Math.min(14, Math.floor(amt(b.pile) / 50)); j++)
         coin.add(h.x, 0.094 + 0.063 * j, -h.d, 0, 1.6, 1, 1.6)
       const car = b.items.find((a) => a.k === 39 && a.slot >= 0)
-      for (let j = 0; j < 4 + b.up[2]; j++) {
+      for (let j = 0; j < rules.padCap(Math.min(cut, b.up[2])); j++) {
         const pt = pad(i, j)
-        halo.add(pt.x, 0.161, -pt.d, 0, 1.42, 1.42, 1, PI / 2, 0, C.lime)
+        halo.add(
+          pt.x,
+          0.47 + houses[i].height(rules.floorOf(j)),
+          -pt.d,
+          0,
+          1.42,
+          1.42,
+          1,
+          PI / 2,
+          0,
+          C.lime,
+        )
       }
       for (const a of b.items) {
-        if (a.slot < 0) continue
+        if (a.slot < 0 || rules.floorOf(a.slot) > cut) continue
         const q = pad(i, a.slot),
+          lift = houses[i].height(rules.floorOf(a.slot)),
           look = a.k === 15 && car ? pad(i, car.slot) : null
-        if (dist(q, centre) > range || !inside(q.x, 0.8, -q.d)) continue
-        toyAt(a, q.x, 0.176, q.d, look ? Math.atan2(look.x - q.x, q.d - look.d) : (-side(i) * PI) / 2, 1)
+        if (dist(q, centre) > range || !inside(q.x, lift + 0.8, -q.d)) continue
+        toyAt(
+          a,
+          q.x,
+          0.5 + lift,
+          q.d,
+          look ? Math.atan2(look.x - q.x, q.d - look.d) : (-side(i) * PI) / 2,
+          1,
+        )
         if (dist(p, q) < 13)
           label(
             q,
-            1.823,
-            coinOf(a.k) + short(rate(s, b, a)) + ' Wen/s<small>' + progress(a) + '</small>',
+            2.14 + lift,
+            coinOf(a.k) + ' $' + short(rate(s, b, a)) + '/s<small>' + progress(a) + '</small>',
             'cash',
             own ? 'item:' + a.uid : 'base:' + i,
             87,
@@ -577,7 +573,7 @@ export function createView() {
         if (k < 1 && dist(q, centre) < 24 && (dist(h, p) > 1 || k < 0.68))
           coin.add(
             q.x + (h.x - q.x) * k,
-            1.42 * (1 - k) + Math.sin(k * PI) * 1.55 + 0.322,
+            (1.42 + lift) * (1 - k) + Math.sin(k * PI) * 1.55 + 0.322,
             -q.d + (q.d - h.d) * k,
             t * 5,
             1,
@@ -616,11 +612,11 @@ export function createView() {
           a = v.items.find((a) => a.uid === hold.uid)
         if (a) {
           const q = pad(v.i, a.slot)
-          for (let j = 0; j < Math.ceil((s.t - hold.start) / 3); j++) {
+          for (let j = 0; j < Math.ceil((30 * (s.t - hold.start)) / holdTicks(a.slot)); j++) {
             const theta = (j * PI) / 15
             spark.add(
               q.x + 0.99 * Math.cos(theta),
-              0.253,
+              0.5 + storey * rules.floorOf(a.slot),
               -q.d + 0.99 * Math.sin(theta),
               0,
               0.091,
@@ -654,26 +650,8 @@ export function createView() {
         }
       }
     }
-    const f = front(s),
-      end = Math.min(264, f + 2.5 * s.wave.speed)
-    wave.visible = s.wave.active && f <= 264 && end >= 0
-    if (wave.visible) {
-      wave.position.z = -Math.max(f, 0)
-      wave.scale.set(1, s.wave.h, Math.max(0.01, end - Math.max(f, 0)))
-      for (let j = 0; j < 64; j++)
-        spark.add(
-          (j % 28) - 13.5,
-          s.wave.h + Math.sin(t * 5 + j) * 0.33,
-          -Math.max(0, f) - 0.23,
-          0,
-          0.113,
-          0.164,
-          0.113,
-          0,
-          0,
-          j % 2 ? C.orange : C.gold,
-        )
-    }
+    const f = front(s)
+    wave(t, s.wave.active && s.t >= s.wave.launch ? -f : null, -264, s.wave.mega, opt.reduce)
     for (const c of s.coins)
       coin.add(
         c.x,

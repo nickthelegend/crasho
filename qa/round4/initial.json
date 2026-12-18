@@ -1,0 +1,1 @@
+{"live":[],"recent":[{"id":-1,"room":"","mode":"bots","players":["C4KpC2FVQxsDaXT1eXpvZBr9UK3wmCJYUGosEkjTYbJ1"],"status":"opening","startedAt":0,"endsAt":0,"vrf":{"seedMs":null,"reseeds":0,"reseedErrors":[]},"error":"timed out after 45000 ms waiting for the VRF seed: The value of \"offset\" is out of range. It must be >= 0 and <= 4246. Received 4248"}]}

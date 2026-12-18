@@ -1,3 +1,7 @@
+import { picker, crashChart } from './floors'
+import { reserved, preferred } from '../game/state'
+import { holdTicks } from '../game/home'
+import { formatPrice } from '../market/oracle'
 import {
   cast,
   visibleTo,
@@ -23,7 +27,7 @@ import {
   type State,
 } from '../game/state'
 import { canCycle } from '../game/economy'
-import { context, eta, loaded, refuge, safe, closest } from '../game/physics'
+import { context, eta, clearIn, front, loaded, refuge, safe, closest } from '../game/physics'
 import { logo, coinOf } from './format'
 import { coins } from '../market/accounts'
 import { change } from '../market/oracle'
@@ -101,7 +105,7 @@ export function focusGoal(s: State): [Point, string, number] {
 }
 export function hud(s: State) {
   const p = s.ps[0]
-  return `<section id="hud">
+  return `<section id="hud"><div class="spot-picker" id="practice-place"></div>${crashChart()}
  <div class="cashbox glass"><div class="bank">${coin}<strong id="bank"></strong><small>Wen</small></div><span id="rate"></span></div>
  <button data-go="cycle" class="cycle glass">${icon('RotateCw')}<span id="cycle"></span></button>
  <button class="collect yellow" data-go="collect">${icon('Coins')}<span id="pile"></span>${key(7)}</button>
@@ -110,7 +114,7 @@ export function hud(s: State) {
    .slice(0, 5)
    .map((z, j) => '<div style="background:var(--t' + j + ');flex:' + (j === 4 ? 24 : 60) + '"></div>')
    .join('')}<b id="pos"></b><i id="front"></i></div><div id="where"></div></div>
- <div id="alerts"></div><div id="goal"></div><div id="attack"></div>
+ <button class="house-view cream" data-go="houseView">View home</button><div id="alerts"></div><div id="goal"></div><div id="attack"></div>
  <button data-go="scores" class="rank glass">${icon('Trophy', 25)}<span id="rank"></span></button>
  <button data-go="gift" class="gift pink">${icon('Gift', 23)}<span id="gift"></span></button>
  ${ico('mute', 'Sound', store.prefs.mute ? 'VolumeX' : 'Volume2', 'mute glass')}${ico('settings', 'Menu', 'Menu', 'menu glass')}
@@ -133,7 +137,7 @@ export function fill(id: string, t: string) {
     el.dataset.txt = t
   }
 }
-export function updateHud(s: State, yaw: number) {
+export function updateHud(s: State, yaw: number, overview = false) {
   const p = s.ps[0],
     t = s.t,
     c = context(s, p),
@@ -143,8 +147,22 @@ export function updateHud(s: State, yaw: number) {
     near = eta(s, p),
     mobile = innerWidth < 768,
     hold = p.hold
+  const duration = hold
+    ? holdTicks(s.ps[hold.victim].items.find((a) => a.uid === hold.uid)?.slot ?? 0)
+    : 90
+  fill(
+    'practice-place',
+    c.verb === 'Place all' ? picker(p.up[2], (j) => reserved(s, p, j), preferred(s, p)) : '',
+  )
+  $('hud').classList.toggle('surge', s.wave.active && remaining > 0)
   const lockedNow = locked(s, p),
     warn = s.wave.active && remaining > 0
+  const view = document.querySelector<HTMLButtonElement>('.house-view')
+  if (view) {
+    view.hidden = p.d > 0
+    view.textContent = overview ? 'Back to runner' : 'View home'
+  }
+  $('hud').classList.toggle('overview', overview)
   fill('bank', short(Math.floor(amt(p.bank))))
   fill('rate', '+' + short(income(s, p)) + ' Wen/s')
   const ready = canCycle(s, p)
@@ -159,8 +177,7 @@ export function updateHud(s: State, yaw: number) {
   fill('waveTime', remaining > 0 ? time(remaining) : 'LIVE')
   fill('listing', time(3600 - (t % 3600)))
   $('pos').style.left = Math.max(0, p.d / 2.64) + '%'
-  $('front').style.left =
-    Math.min(100, Math.max(0, (264 + (remaining * s.wave.speed) / 60) / 2.64)) + '%'
+  $('front').style.left = Math.min(100, Math.max(0, front(s) / 2.64)) + '%'
   const z = zone(p)
   fill(
     'where',
@@ -212,15 +229,15 @@ export function updateHud(s: State, yaw: number) {
       'warn',
     )
   if (s.rainActive) alerts += btn('market', 'Green Candle Rain · ' + s.rain + 's', 'lime')
-  if (s.wave.active && (warn || (near > -2.5 && p.d >= 0))) {
-    const protectedNow = safe(s, p)
+  if (s.wave.active && (warn || p.d >= 0)) {
+    const protectedNow = safe(s, p) || p.d < 264 - s.wave.speed * 4
     const msg = protectedNow
-      ? p.d < 0
-        ? 'Plaza safe'
+      ? p.d < 264 - s.wave.speed * 4
+        ? 'Above the lava'
         : 'Safe · Stay here'
       : warn
-        ? 'MARGIN CALL! Climb!'
-        : 'Climb the teal stairs!'
+        ? 'Climb a green candle!'
+        : 'Climb a green candle!'
     if (mobile) alerts = ''
     alerts +=
       '<div class="danger ' +
@@ -228,24 +245,24 @@ export function updateHud(s: State, yaw: number) {
       '">' +
       face(0) +
       '<div>' +
-      (s.wave.mega ? 'MEGA · ' : '') +
+      (s.wave.mega ? 'MEGA CRASH · ' : '') +
       msg +
       '<small>' +
       s.wave.h.toFixed(2) +
       ' m wave · ' +
-      (near >= 0
+      (near > 0 && p.d >= 264 - s.wave.speed * 4
         ? 'Arrives in ' + near.toFixed(1) + 's'
-        : 'Clear in ' + Math.max(0, near + 2.5).toFixed(1) + 's') +
+        : 'Clear in ' + Math.max(0, clearIn(s)).toFixed(1) + 's') +
       '</small></div>' +
-      (safe(s, p) ? icon('ShieldCheck', 28) : direction(p, refuge(p), yaw)) +
+      (protectedNow ? icon('ShieldCheck', 28) : direction(p, refuge(p), yaw)) +
       '</div>'
   }
   fill('alerts', alerts)
-  $('hud').classList.toggle('storm', s.wave.active && near > -2.5 && p.d >= 0)
+  $('hud').classList.toggle('storm', s.wave.active && p.d >= 0)
   $('hud').classList.toggle('focused', !!c.id && c.verb === 'Grab')
   fill(
     'goal',
-    b || ready || (s.wave.active && near > -2.5 && p.d >= 0)
+    b || ready || (s.wave.active && p.d >= 0)
       ? ''
       : btn(
           'goal',
@@ -274,7 +291,11 @@ export function updateHud(s: State, yaw: number) {
           face(lost?.k || 0) +
           '<div>' +
           (b.hold
-            ? 'Raid! ' + names[b.i] + ' · ' + ((90 - t + b.hold.start) / 60).toFixed(1) + 's'
+            ? 'Raid! ' +
+              names[b.i] +
+              ' · ' +
+              ((holdTicks(lost?.slot ?? 0) - t + b.hold.start) / 60).toFixed(1) +
+              's'
             : 'YOU GOT RUGGED! ' + names[b.i]) +
           '<small>' +
           (taken
@@ -317,7 +338,7 @@ export function updateHud(s: State, yaw: number) {
             '× · ' +
             (s.feed[o.coin]?.length >= 61 ? o.left + 's' : 'Paused') +
             ' · USD ' +
-            (o.entry.price * (1 - 0.01 / o.lev)).toPrecision(7) +
+            formatPrice(o.entry.price * (1 - 0.01 / o.lev)) +
             '<progress aria-label="Distance to liquidation" max="1" value="' +
             Math.max(0, 1 - adverse) +
             '"></progress>',
@@ -327,7 +348,7 @@ export function updateHud(s: State, yaw: number) {
   )
   const active = c.id || !['Full stack', 'Protected', 'Grab'].includes(c.verb)
   fill('hand', c.verb)
-  $('interact').style.setProperty('--fill', hold ? (t - hold.start) / 0.9 + '%' : '0%')
+  $('interact').style.setProperty('--fill', hold ? (100 * (t - hold.start)) / duration + '%' : '0%')
   const target =
     c.verb === 'Yoink'
       ? s.ps[lot(p)]?.items.find((a) => a.uid === c.id)
@@ -343,7 +364,9 @@ export function updateHud(s: State, yaw: number) {
           (target
             ? '<small>' + coinOf(target.k) + cast[target.k].name + ' · ' + sale(target) + ' Wen</small>'
             : '') +
-          (hold ? '<progress max="90" value="' + (t - hold.start + 1) + '"></progress>' : '') +
+          (hold
+            ? '<progress max="' + duration + '" value="' + (t - hold.start + 1) + '"></progress>'
+            : '') +
           '</div>'
       : '',
   )
