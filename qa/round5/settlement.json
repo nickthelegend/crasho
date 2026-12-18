@@ -1,0 +1,37 @@
+[
+  {
+    "id": 39,
+    "room": "9JufCJ83sqskSbBdFruiZVGm8aPj8TzsmiXTnRA5BQBU",
+    "mode": "pvp",
+    "players": [
+      "4kbn3tpQXwzxB9p5bwavY68DCwH6yGwZHRQkto2CSQjJ",
+      "AKy25jmmYvWsVi9fP2ZdT2q4qtzUvBYeXV3fjty27jmY"
+    ],
+    "status": "closed",
+    "startedAt": 1797604201,
+    "endsAt": 1797604501,
+    "vrf": {
+      "seedMs": 13785,
+      "reseeds": 0,
+      "reseedErrors": []
+    },
+    "settledBy": "magic action"
+  },
+  {
+    "id": 37,
+    "room": "GvdjQPJuKKqygcMPKSEmLZLrT3VT9hLKTRQSrkVTgwrs",
+    "mode": "bots",
+    "players": [
+      "FnKeLnsgk5bYnvnoWcphYXkq64zZFB2bJjTZukZAmsxD"
+    ],
+    "status": "closed",
+    "startedAt": 1797604144,
+    "endsAt": 1797604444,
+    "vrf": {
+      "seedMs": 14952,
+      "reseeds": 0,
+      "reseedErrors": []
+    },
+    "settledBy": "magic action"
+  }
+]

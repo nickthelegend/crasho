@@ -1,0 +1,13 @@
+{
+  "mode": "bots",
+  "errors": [],
+  "people": [
+    {
+      "steps": [],
+      "actions": [],
+      "toasts": [],
+      "serverError": "Room failed: The operation was aborted due to timeout"
+    }
+  ],
+  "failure": "Connection interrupted. Check the game server and devnet, then retry."
+}

@@ -1,0 +1,18 @@
+{
+  "mode": "bots",
+  "errors": [],
+  "people": [
+    {
+      "steps": [],
+      "actions": [],
+      "toasts": [],
+      "home": "2GbUv5XKsijzSWKiBn4NEXHVSWFU5myMLCJmE52QPnvC",
+      "room": "G8espXNMurEURFFH1YzkNzU9TrM7XhN2gwoDEmPt3PZf",
+      "id": 36,
+      "seat": 0,
+      "owner": "B8vQx883D3dEhJRegDH7sFuj5QNW3iLmDzkFxVDCnCok",
+      "serverError": "Room failed: rollup rejected the transaction: Simulation failed. "
+    }
+  ],
+  "failure": "Room failed: rollup rejected the transaction: Simulation failed. "
+}

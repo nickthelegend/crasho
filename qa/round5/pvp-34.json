@@ -1,0 +1,29 @@
+{
+  "mode": "pvp",
+  "errors": [],
+  "people": [
+    {
+      "steps": [],
+      "actions": [],
+      "toasts": [],
+      "home": "6aJveYvxgbQvGQCidxvbRr9eVNqnxWjcSLh9cqYKPq1W",
+      "room": "62EWZ8dEbekArDnBRB7EjLCKksktyXEsRi81Tv4ghEg5",
+      "id": 34,
+      "seat": 0,
+      "owner": "Gk5G482FTBScRWNmjQaHja91cw4JkQvFr4qFY2a4x2bq",
+      "serverError": "Room failed: rollup rejected the transaction: Simulation failed. "
+    },
+    {
+      "steps": [],
+      "actions": [],
+      "toasts": [],
+      "home": "H5tBVMzN9Dxz7iBYuh4oXjbSLQU6D4KA6cU2FEGBXYMG",
+      "room": "62EWZ8dEbekArDnBRB7EjLCKksktyXEsRi81Tv4ghEg5",
+      "id": 34,
+      "seat": 1,
+      "owner": "Xpbagy6CjFkesnnQ1WZwYZUDMiNJhZrwaXWm4VQ3rE1",
+      "serverError": "Room failed: rollup rejected the transaction: Simulation failed. "
+    }
+  ],
+  "failure": "Room failed: rollup rejected the transaction: Simulation failed. "
+}

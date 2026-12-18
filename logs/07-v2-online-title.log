@@ -1,0 +1,3133 @@
+2026-12-18T14:06:12.848856Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/aiken-smart-contracts/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 11 column 35, while parsing a quoted scalar at line 11 column 32
+2026-12-18T14:06:12.848926Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-doctor/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 13 column 35, while parsing a quoted scalar at line 13 column 32
+2026-12-18T14:06:12.848931Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-plutus-scripts/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 6 column 35, while parsing a quoted scalar at line 6 column 32
+2026-12-18T14:06:12.848935Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-staking/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 6 column 35, while parsing a quoted scalar at line 6 column 32
+2026-12-18T14:06:12.848939Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-transactions/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 8 column 35, while parsing a quoted scalar at line 8 column 32
+2026-12-18T14:06:12.848942Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-wallets/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 6 column 35, while parsing a quoted scalar at line 6 column 32
+2026-12-18T14:06:12.848944Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-devnet-in-a-box/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 3 column 35, while parsing a quoted scalar at line 3 column 32
+2026-12-18T14:06:12.848947Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-protocol-params/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 8 column 35, while parsing a quoted scalar at line 8 column 32
+2026-12-18T14:06:12.848949Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/hydra-head/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 8 column 35, while parsing a quoted scalar at line 8 column 32
+2026-12-18T14:06:12.848952Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/hydra-head-operator/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 20 column 35, while parsing a quoted scalar at line 20 column 32
+2026-12-18T14:06:12.848954Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/hydra-head-troubleshooter/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 8 column 35, while parsing a quoted scalar at line 8 column 32
+OpenAI Codex v0.172.0
+--------
+workdir: /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR] (network access enabled)
+reasoning effort: high
+reasoning summaries: none
+session id: 01a287a2-0d1e-7c22-9d67-5029c65f42cb
+--------
+user
+ROUND 5: THE GAME ON BACKEND V2, AND A REAL OPENING (LOGO, TITLE SCREEN, ANIMATIONS)
+
+You are now working in the worktree `projects/scappa-v2` (git branch `backend-v2`). Work ONLY here; never touch
+`../scappa`. The backend was rebuilt from scratch (v2) and is live on Solana devnet with the same program id. Your
+online client in `game/src/online/` was written for v1 and no longer matches the chain. Read these first, fully:
+- `backend/README.md` (architecture, accounts, anti-cheat, bear waves, matchmaking protocol, read API)
+- `backend/V2-PLAN.md` and `BACKEND-V2.md` (what v2 changed and why)
+- `backend/sdk/src/index.ts`: the ONLY way to talk to the chain. `MAP`, `rules`, `WAVE`, `P`, `CrashoClient`
+  (`watch`, `room`, `avatars`, `homes`, `home`, `profile`, `week`, every action), `Seat`, `Session`,
+  `CrashoClient.sponsoredSession`.
+- `backend/server/src/index.ts` and `backend/server/src/bots.ts` (how the server and the bots play the same rules)
+- `backend/programs/crasho/src/logic.rs` and `error.rs` (the rules and the error names to translate)
+
+Do NOT edit `backend/programs/` or `backend/server/`. Never deploy, never run `backend/scripts/deploy-devnet.sh`, and
+never read, print or copy anything in any `.keys/` folder (only pass the path below). You may ADD small helpers to
+`backend/sdk/src` if the client truly needs them (no breaking changes; `cd backend && npx tsc --noEmit -p . && npm test`
+must stay green).
+
+## Part A. Rewire online mode to v2 (every mechanic, from the chain)
+
+1. **Persistent Home.** Each wallet owns a Home that outlives matches: 3 floors x 4 spots (12 pads), bank and pile,
+   Bench (8), Cold Wallet, upgrades `[speed, carry, floors, lock]`, Cycles, Collection, Airdrop clock, season points.
+   The `match` message gives `room`, `seat`, `avatar`, `home`. Build a `Seat` (`{ room, seat, home, session }`) and
+   pass it to every action. Show the Home between matches too (`GET /home/:wallet`): a Base screen with the 3 floors,
+   upgrades, Bench, Cold Wallet, collection and "Next Cycle".
+2. **Height is on chain now.** An avatar has `level`: 0 street, 1-3 your home's floors, 4 standing on a green candle.
+   `client.step(seat, x, z, level)`; floors only inside a base, green candles only on one. Stairs/ramps change level.
+   Keep each step inside the running credit (`rules` has the stride/credit maths; stay at ~80%). Reconcile with the
+   chain: snap to the on-chain avatar when it is more than 8 dm off, on a level mismatch, or when `respawns` changes.
+3. **Carrying loot slows you.** `rules.runSpeed(speedLvl, carryingLoot)`: 75% while you carry a stolen brainrot.
+   Show it: the runner hunches under a heavy glowing sack, slower run cycle, a HUD chip "Carrying loot: -25% speed".
+   Predict with the same function so your steps are never refused.
+4. **Diamond Lock grows with the base.** `rules.lockSecs(floorsLvl, lockLvl)`: 60 s + 30 s per extra floor + 30 s per
+   Lock level. Show the duration on the Lock button and in the shop ("Lock: 90 s"), and a countdown ring on locked
+   bases. Building a floor visibly makes your lock longer ("Lock now 120 s").
+5. **Three bear waves.** `room.crashKind` (and the `CrashSiren` event's `kind`): `WAVE.names` = Slow / Medium / Fast,
+   speeds via `rules.waveSpeed(kind)`, the time from launch to a spot via `rules.arrivalMs(z, kind)`, and the wave's
+   window from `room.crashAt` / `room.crashEnd` (v1's `rules.waveFront` is gone: derive the front from these). Make them read instantly:
+   - siren banner "SLOW BEAR WAVE" / "MEDIUM BEAR WAVE" / "FAST BEAR WAVE" (MEGA = always Fast, bigger banner);
+   - Slow: wide, heavy, smouldering candles rolling; Fast: tall thin candles with sparks and speed lines, louder audio;
+   - a countdown above your head: "Lava here in 3.2 s" from `rules.arrivalMs` at your z, and the arrow to the nearest green
+     candle (keep round 4's lava and green-candle art, just drive speed and look from the kind).
+6. **Every action through the SDK**, with buttons the chain would refuse disabled (predict with `rules`): grab,
+   grabRunaway, place (choose the spot; top floor = slowest to steal), yoinkStart / yoinkFinish / yoinkCancel (hold
+   ring from `rules.yoinkHoldMs`), tag, lock, collect, sell, upgrade, insure, toCold / unstore, moonswap (Pawn Shop, VRF
+   callback), claimAirdrop (VRF), Send It 2x/5x/10x (needs a live price window; show the liquidation line), nextCycle.
+   Rejected transactions show the program's reason in plain words (map every name in `error.rs`).
+7. **Watch the chain.** `client.watch(room, homeKeys, onUpdate, onEvent)` plus a 1 s poll fallback. Events drive the
+   juice (Rugged!, Tagged!, Swept!, siren with kind, Green Candle Rain, Liquidated, Sent It, Airdrop, Moonswap result,
+   Game Over). Bots are real seats: persona names from `bots.ts`.
+8. **End of match.** The room settles by a MagicBlock Magic Action; the server's `over` message says so
+   (`settledBy`). Results: every seat's net worth, winner, "Settled on Solana by a MagicBlock Magic Action" only when
+   `over` says it, profile (`GET /profile/:wallet`), season table and Coin Wars (`GET /week`), leaderboard. Explorer
+   links (`?cluster=devnet`) for accounts and transactions; rollup transactions labelled as MagicBlock rollup ones.
+9. Keep the proof panel (program id, room, seat, VRF reseeds, crank ticks, wave kind, last 5 signatures).
+10. Remove any v1 compatibility shims (old room/avatar layouts). Practice mode stays playable offline; give it the
+    same three wave kinds, the carry slowdown and the growing lock so both modes teach the same game.
+
+## Part B. The opening: logo, title screen, animations
+
+CRASHO is a degen brainrot heist game: you steal coin-logo brainrots from rival bases while a red bear-candle lava
+wave crashes up the street and green candles are the only safe ground. The opening must sell that in 3 seconds.
+
+1. **Logo.** Make the CRASHO logo with your image tool, in the same glossy toy-3D render quality as the brainrot
+   portraits in `art/logo-composited/`: chunky bubble letters spelling exactly C-R-A-S-H-O, the letters cracked and
+   melting at the bottom into red bear-candle lava, a green bull candle standing in for the "H" or rising behind the
+   word, a small brainrot peeking over the top holding a stolen coin. Transparent background, 2048 px wide. Also an
+   app icon (1024x1024, just the "C" or the peeking brainrot on a lava/green split), and a favicon. If the image tool
+   misspells the word even slightly, regenerate; if it still can't, build the wordmark yourself (SVG/three.js text
+   with the glossy material) and use the art only for the decorations. Save to `art/brand/` with a `README.md` listing
+   the prompts.
+2. **Title screen** (desktop and 375 px phone, no overflow):
+   - background: the town at dusk from the plaza looking down Degen Street, green candles glowing, a far red glow at
+     the drain end; a few brainrots idling on their pads (bob, blink, glance around);
+   - the logo drops in and lands with a squash-and-stretch bounce, a lava drip runs off the letters, sparkles on the
+     coin; then an idle loop (gentle float, lava glow pulse);
+   - every ~12 s a short "attract" beat: a small bear wave rolls up the street, brainrots scramble up a green candle,
+     the wave drains away;
+   - buttons as chunky glossy pills: **Play online (PvP)**, **Solo vs 7 bots**, **Practice**, then **My Base**,
+     **Leaderboard**, **Settings**; the wallet chip top-right (Guest / Connect wallet);
+   - a live strip at the bottom from the real server: players online / rooms live (`GET /rooms`), this week's Coin
+     Wars leader (`GET /week`). If the server is down, the strip says "Game server offline", never fake numbers.
+3. **Transitions and loading.** Title to matchmaking: the camera dives down the street. Matchmaking shows the real
+   steps (queued, opening room on Solana, VRF seed, delegating to the MagicBlock rollup, live) as a candle-chart that
+   climbs one green candle per step. Match start: "3, 2, 1, HEIST!" countdown. A brand loading screen while assets load
+   (the logo's lava fills up as progress).
+4. **Audio.** A short title sting and a menu loop if the game's audio system supports it; mute button; never autoplay
+   before the first tap.
+5. `prefers-reduced-motion`: no shake, no dive, static logo with a fade.
+
+## Test it for real
+
+Start the server from the worktree:
+`cd backend && CRASHO_HOST_KEY="/Volumes/Extreme SSD/Projects/grokbot/projects/scappa/backend/.keys/devnet-host.json" PORT=8787 npm run server`
+(matches last about 5 minutes; the server refuses to start rooms if the program build is wrong and says so).
+In headless Chromium at 1440x900 and 390x844:
+- the title screen: the logo landing, the idle loop and one attract wave (a short screen recording or a frame series);
+- Solo vs 7 bots as a guest: full match on chain; grab and place on a chosen floor (verify the spot with an
+  independent account read), carry stolen loot (show the slowdown), lock your base (show its duration), see at least
+  one siren with its wave kind, reach a results screen that says settled by the Magic Action;
+- PvP: two guests in two browser contexts land in the same room and see each other move.
+Screenshots and frames to `qa/round5/`; `qa/round5/REPORT.md` with real room ids and signatures, what works, what is
+weak, fps. Stop every process you start (server, browsers). `npm run build` and `npm test` in `game/` must pass with
+no console errors, and `cd backend && npx tsc --noEmit -p . && npm test` must stay green. Do not commit; I review and
+commit.
+
+Final answer: what changed, links to the logo, screenshots and REPORT.md, honest gaps.
+hook: SessionStart
+hook: SessionStart Completed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Completed
+codex
+I’ll verify the `scappa-v2` worktree and branch first, then read the v2 contract and server sources before changing the client. I’ll use the imagegen skill for the logo and icons.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'cd "/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2" && pwd && git branch --show-current && git status --short && wc -l backend/{README.md,V2-PLAN.md,sdk/src/index.ts,server/src/{index,bots}.ts,programs/crasho/src/{logic,error}.rs} BACKEND-V2.md && cat /Users/jaibajrang/.codex/skills/.system/imagegen/SKILL.md' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+backend-v2
+?? logs/07-v2-online-title.log
+?? logs/07-v2-online-title.out.md
+     149 backend/README.md
+      64 backend/V2-PLAN.md
+     622 backend/sdk/src/index.ts
+     213 backend/server/src/index.ts
+     329 backend/server/src/bots.ts
+     719 backend/programs/crasho/src/logic.rs
+     107 backend/programs/crasho/src/error.rs
+     116 BACKEND-V2.md
+    2319 total
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'mkdir -p art/brand qa/round5;ls -ld game/node_modules backend/node_modules;cat backend/README.md backend/V2-PLAN.md BACKEND-V2.md' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+mkdir: art/brand: Operation not permitted
+mkdir: qa/round5: Operation not permitted
+drwxr-xr-x@ 88 jaibajrang  staff  2816 Dec 18 16:20 backend/node_modules
+lrwxr-xr-x@  1 jaibajrang  staff    30 Dec 18 18:05 game/node_modules -> ../../scappa/game/node_modules
+# CRASHO backend (MagicBlock)
+
+The game runs on Solana through MagicBlock:
+- A match lives on an **Ephemeral Rollup** (about 10 ms blocks, gasless) on MagicBlock's TEE validator.
+- Its hidden street (listing bags, species decks, the Insider, the Rug Vault) sits in a **private TEE account**. It is
+  sealed with an access-control permission that has no members, and it is seeded by **MagicBlock VRF** on the rollup.
+- The room is ticked by a **MagicBlock crank**.
+- Prices are recorded every second by a second crank from **MagicBlock's oracle**.
+- The match is settled on Solana by a **Magic Action**, which writes the profiles and the season Week.
+- Moonswaps and Airdrops are rolled by the rollup VRF with a callback.
+- Players act through **session keys**: one wallet signature per match.
+
+Every player owns a persistent **Home**: 3 floors, the bank, Bench, Cold Wallet, upgrades, Cycles, the Collection and
+season points. The Home is delegated into each match and comes back afterwards.
+
+```
+ game client (three.js)              server/ (Node)                      chain
+ ──────────────────────              ─────────────────────────           ───────────────────────────────────────────────
+ ws /mm {queue pvp|bots} ──────────▶ matchmaker ─▶ RoomRunner             Solana  create_home / create_profile (first play)
+                                                  │                               open_room + request_seed ─▶ VRF
+                                                  │                               join_home (humans) / open_bot_home
+                                                  │                               open_secret; delegate 8 avatars, 8 Homes,
+ match {room, seat, home} ◀─────────              │                               the RoomSecret, then the room
+ session key (1 signature)                        │                      Rollup  seal_secret (private, no members)
+ step/grab/place/... on the rollup ───────────────┼──────────────────▶           request_reseed ─▶ rollup VRF (+ each Crash)
+ watch room, avatars, Homes ◀─────────────────────┼──────────────────            start_room ─▶ crank: tick every 500 ms
+                                                  ├─ BotSquad: 7 personas         market crank: market_tick 1 Hz (33 feeds)
+                                                  │  real seats, same rules       moonswap / claim_airdrop ─▶ VRF callback
+                                                  ├─ liquidator (market history)  bell: commit + undelegate the room
+                                                  └─ wrapUp                         + settle Magic Action (Profiles + Week)
+                                                                                  release_homes / release_avatars /
+                                                                                  release_secret (4 accounts per commit)
+                                                                         Solana  close_room (bot Homes, secret, avatars)
+```
+
+## Layout
+| Path | What |
+|---|---|
+| `programs/crasho/` | Anchor 0.32.1 program, `ephemeral-rollups-sdk 0.18.0` (ER, private ER access control, crank, VRF, Magic Actions), `session-keys 3.1.1` |
+| `programs/crasho/src/logic.rs` | pure map and match rules: GD street sockets, green-candle decks, running speed, the Crash band, the vault door, upgrades |
+| `programs/crasho/src/game.rs` | the crank's tick: income, gates, holds, auto-tags, listings, the Crash, rain, the vault, runaways, the bell |
+| `programs/crasho/src/economy.rs` | the long game: Cycles, hold-to-own, Next Cycle cards, Moonswap, Airdrops, Bench, Cold Wallet, insurance, Collection |
+| `programs/crasho/src/market.rs` | the oracle history (1 s SOL ring, 5 s buckets per coin): mood, Send It windows, volatility, the SOL latch |
+| `programs/crasho/src/catalog.rs` | generated from `ROSTER.md` and `FEEDS.md` by `scripts/gen-catalog.py` (64 brainrots, 33 oracle feeds) |
+| `sdk/src/` | TypeScript SDK: PDAs, decoders, the map and rule mirrors, every action, rollup send + poll, live subscriptions, session keys |
+| `server/src/` | matchmaker (WebSocket), room lifecycle, bots, market crank upkeep, liquidation watcher, read API |
+| `scripts/setup.ts` | one-time config, crank keeper and Market (all delegated) on a cluster |
+| `scripts/e2e-devnet.ts` | full matches on devnet with headless players through the real server |
+| `tests/rules.test.ts` | the SDK's rule mirrors against numbers the program writes |
+
+## Accounts
+| Account | What |
+|---|---|
+| `Home` (per wallet, persistent) | 12 pads on 3 floors, bank and pile, Bench (8), Cold Wallet (2), upgrades, Cycle R, Collection, Airdrop clock, season points, hold-to-own tenure. Delegated into a match and released after it. |
+| `Room` (zero-copy) | status, 8 seats and their Homes, the visible street (40 listings + the revealed Insider), Crash, rain, vault, runaways, session points, Coin Wars totals |
+| `RoomSecret` (per room) | the seed stream, the listing bags and species decks, the hidden Insider, the vault's contents. Private on the TEE rollup during the match; committed back for audit afterwards. |
+| `Avatar` x8 per room | position, height, carry, yoink in progress. **Moves only write the avatar**, so eight players move in parallel. |
+| `Market` (one, delegated) | MagicBlock oracle observations for 33 feeds: a 301 s SOL ring and 13 five-second buckets per coin |
+| `Week` (per season week) | top 20 by session points and Coin Wars totals, written by the settle Magic Action |
+| `Profile` (per wallet) | games, wins, best worth, yoinks |
+| `Config`, `Keeper` | settings; a delegated PDA that signs and pays both cranks |
+
+## Anti-cheat on chain
+- **Speed:** run speed is 8 m/s plus 12% per Speed level, and **75% while carrying stolen loot**. Each step spends running credit that refills at run speed (rollup slots elapsed × `slot_ms`). Changing
+  height costs credit. Floors are allowed only inside a base, and green candles only standing on one.
+- **Reach:** grab, place, yoink, tag, sell and Moonswap check distances and height on chain. The Rug Vault wall
+  refuses steps while the door is shut.
+- **Ticks:** they run only as the keeper's scheduled crank (checked through the instructions sysvar).
+- **Hidden information:**
+  - The street draws come from a private account no RPC client can read, seeded by the rollup VRF.
+  - The vault's face shows only through an open door.
+  - The Insider shows only to a runner on foot within 6 m.
+- **Market data:** only fresh, forward-moving oracle observations are recorded. Send It needs a live price window.
+- **Fair stealing:**
+  - shields: the new-player shield (600 s of live play), the fresh-brainrot shield and the robbed-base lock;
+  - holds: 1.5 s (+0.75 s per floor up), and pads are reserved, never destroyed;
+  - Diamond Lock with a cooldown; it lasts 60 s + 30 s per extra floor + 30 s per Lock level, so a bigger base
+    stays shut longer;
+  - Owned copies (hold-to-own) can't be stolen.
+
+## Bear waves
+Every 48 s a bear-candle wave rolls up the street. It comes in three speeds: **Slow** (65% of base speed), **Medium**
+(100%) and **Fast** (150%). The room's secret RNG picks the kind at the siren, with odds set by the market: calm
+markets mostly send Slow waves, wild ones mostly Fast (60/30/10, 25/50/25, 10/30/60 by volatility band), and a Mega
+wave is always Fast. The kind is stored as `Room.crash_kind` and sent in the `CrashSiren` event so clients can show it
+and time the arrival (`waveSpeed`, `arrivalMs` in the SDK).
+
+## Run
+```bash
+npm install
+npm run test:unit                  # program rules (cargo); also writes target/rules-fixture.json
+npm test                           # SDK rule mirrors vs the program
+scripts/build-v3.sh                # SBPF v3 build (Agave 4.5 CLI)
+CRASHO_KEYS=.keys scripts/deploy-devnet.sh
+CRASHO_HOST_KEY=.keys/devnet-host.json npm run setup:devnet
+CRASHO_HOST_KEY=.keys/devnet-host.json npm run server
+CRASHO_HOST_KEY=.keys/devnet-host.json npm run e2e:devnet
+```
+Server env:
+- `CRASHO_BASE_URL` (default: MagicBlock's devnet RPC)
+- `CRASHO_ER_URL` (default: `https://devnet-tee.magicblock.app`)
+- `CRASHO_HOST_KEY`
+- `PORT` (default 8787)
+- `CRASHO_PVP_WAIT_MS`, `CRASHO_LONE_WAIT_MS`, `CRASHO_MAX_ROOMS`
+
+Missing setup fails loudly with `Setup required: ...`.
+
+Networking: in Node each `CrashoClient` (and each `fork()`) has its own HTTP/1.1 connection pool. Node's global
+fetch served one process's rollup requests one at a time (~100 ms each), which stalled room lifecycles behind bot
+traffic for 20 s; with the pools, 300 concurrent requests take 0.7 s.
+
+Dev tools in `scripts/dev/`:
+- `market.ts`: every feed's last price and its age on the rollup.
+- `market-crank.ts`: schedules or tops up the market crank.
+- `recover-room.ts <id>`: brings a room abandoned by a crashed server home (the server also runs this itself when a
+  room fails). A room that never started is aborted on the rollup (`abort_room`), its Homes released and the room
+  closed; without that, its Homes free themselves 600 s after it was created.
+- `escrow.ts [--top-up SOL]`: the keeper's and host's Magic Action escrows (they pay for the settle action on
+  Solana; `setup.ts` funds them).
+- `peek-rooms.ts <from> [to]`: each room's status on Solana and on the rollup.
+- `program-check.ts`: does devnet run `target/deploy/crasho.so`, and does the rollup know v2's instructions? The server
+  runs the rollup check at startup and every minute, and refuses to start rooms on a wrong build (any deploy from
+  another checkout to the same program id replaces this one).
+- `tx-logs.ts <address>`: recent Solana transactions and logs for an account, including Magic Action settlements.
+- `er-logs.ts`, `feeds.ts`, `slot-rate.ts`.
+
+## Matchmaking protocol (ws `/mm`)
+```
+→ {type:'queue', mode:'pvp'|'bots', wallet, name?}
+← {type:'queued', position}
+← {type:'matched', players, bots, status}            room is being opened + seeded
+← {type:'match', roomId, room, seat, erUrl, baseUrl, avatar, home}
+← {type:'over', roomId, winner, points, settledBy}
+← {type:'error', message}
+```
+- **PvP:** once two humans are queued, the room starts after `CRASHO_PVP_WAIT_MS` (or as soon as 8 are queued). A lone
+  player gets bots after `CRASHO_LONE_WAIT_MS`.
+- **Solo (`bots`):** one human and seven bots, at once.
+
+## Read API
+| Route | Returns |
+|---|---|
+| `GET /health` | server status |
+| `/rooms` | live and recent rooms |
+| `/rooms/:id` | live state, Homes, bots' stats, last events |
+| `/profile/:wallet` | the wallet's profile |
+| `/home/:wallet` | the wallet's persistent Home |
+| `/week` (or `/week/:n`) | the season table and Coin Wars totals |
+| `/leaderboard` | top profiles |
+# Backend v2 — working plan (Claude builds it; branch backend-v2, worktree projects/scappa-v2)
+
+Spec: ../BACKEND-V2.md. Audit: ../FEATURES-GAP.md. Rules: ../GAME_DESIGN.md (wins).
+
+## Phase A — persistent Homes + correctness (in progress)
+State:
+- `Pad` 40 B: placed_at, held_since, lev_until i64; lev_entry u64; creature, lev, lifted (thief seat+1 while carried
+  away: the pad stays reserved, no income), claim (seat+1 holding a yoink on it), owned, _pad[3].
+- `Home` zero-copy. Humans `[b"home", owner]`, bots `[b"bothome", room, seat]`. owner, in_room, room_seat; bank `cash`,
+  `pile` (income lands here; `collect` moves it to the bank from anywhere; never stolen, never spent — GD §5),
+  lifetime `earned`; lock_until/lock_ready/robbed_at/robbed_by; shield_ms (600 000 for humans, 0 bots, ticks down
+  while live); upgrades [speed, carry, floors, lock]; pads[12]; bench[8], cold[4]; discovered u64, times_yoinked
+  [u16;64]; cycle; season_points; airdrop_next; send_ready; last_settled; bot; bump.
+- Room loses `bases`; gains `homes [Pubkey;8]`, per-seat match `score [u64;8]`, yoinks/rugged/liquidated/swept [u16;8].
+  Winner = highest match score (veterans' banks don't decide a match).
+- Avatar: `level` (0 street, 1-3 home floor, 4 green candle) replaces `high`; carry_pad[3] (source pad of a yoink).
+Flow: create_home (with create_profile) -> open_room sets room.homes -> create_bot_home per bot seat -> delegate homes +
+avatars, then the room -> start_room / tick take 8 avatars + 8 homes as remaining accounts -> bell: room commits alone
+with settle_room -> release_homes (<=4 per tx; sets in_room=default, last_settled) + release_avatars -> close_room
+closes room, avatars, bot homes. release_homes also works for a dead room after ends_at + 600 s (recovery).
+Rules: step(x,z,level) (±1 level, climb costs 20 dm stride, 1-3 only in a base circle, 4 only on high ground);
+place(spot) needs level == floor+1 at home; yoink_start reserves (claim) + YoinkAlert, crank cancels if the thief
+leaves/changes level, yoink_cancel, yoink_finish marks lifted; delivery clears the victim pad + robbed lock 20 s;
+tag/sweep/auto-tag return = clear `lifted` (never destroyed); liquidation never destroys; Diamond Lock 500 Wen 60 s
++15 s/lvl, 120 s cooldown; shield 600 active s; upgrades only at home; 30 s fresh-placement protection.
+
+## Phase B — market: price buckets + price cranks, Crash per GD (48 s, RV height, Mega latch strict), rain coins,
+vault one-shot door, Send It rules + runaways (closed form), liquidation in the crank.
+## Phase C — RoomSecret (ephemeral + private permission), VRF reward rolls, listings/Insider/Whale/Genesis/dev hour.
+## Phase D — Moonswap, Airdrop, Next Cycle, Collection, Bench, Cold Wallet, hold-to-own, season points + Week.
+## Phase E — server, bots, SDK, e2e; devnet deploy + live verification of every mechanic.
+
+## Phase C decisions (Dec 18)
+- Street = GD §3: 94 sockets (24/24/24/20/2), 40 listings a minute from shuffled five-row bags (normal, dump, Dev),
+  species from complete shuffled decks per tier; all draws come from the private RoomSecret stream.
+- RoomSecret = a PDA pre-funded with its permission rent, delegated with the room, sealed on the TEE rollup with an
+  access-control permission that has **no members**; the rollup VRF callback mixes randomness into it (first seed
+  before start_room, then one per Crash). Released and closed after the match, so past draws become auditable.
+- Homes keep Nick's ring of 3-floor homes (not GD's garage rows). The street, refuges (26 green candles), vault wall and
+  plates use GD distances at 5.83 dm per metre.
+- Not built, with reason: the two launch-exclusive event editions (need serial-edition pads and a release manifest:
+  Phase D+ if wanted) and Genesis on a +/-5% SOL day (the Market keeps 5 minutes of SOL, not 24 hours). Genesis comes
+  only in the clock-derived Dev hour.
+
+## Phase D decisions (Dec 18)
+- Income x 3^R / 2^R (exact) per completed Cycle; Next Cycle cards 1-10 name GD's 16 faces by roster id; the reset keeps
+  R, the Collection, times yoinked, season score, shield age and the Airdrop clock.
+- Moonswap and Airdrops roll through MagicBlock's rollup VRF: the request takes the inputs and locks the Home
+  (`vrf_kind`); the callback places the copy (lowest free pad, then the Bench; with nowhere left it is sold on the spot,
+  never lost). Bots' Airdrops are claimed by the host on the same 300-active-second clock.
+- Hold-to-own per tier (1 h Common to 24 h Mythic+) of unbroken tenure: the crank marks it in a match, `mature_home`
+  on Solana for Homes at rest. Owned copies keep the bit through the Bench and Cold Wallet.
+- Floors are priced as GD's four pad openings each (46,280 then 303,301); other upgrades follow GD's 1.6^k curve with
+  round-half-up and no compounding of rounded costs.
+- Season points land on the Home at the bell; the settle Magic Action also writes the Week (top 20 + Coin Wars). A
+  Week that nobody opened is skipped, never an error; the server opens this week and next.
+- v2 Homes use new seeds (`home2`, `bothome2`), so v1 devnet Homes are left untouched.
+
+## Phase E notes (Dec 18)
+- Devnet: program data extended 647,344 -> 1,000,000 bytes; v2 deployed to CF654PLX...; Market created and delegated;
+  the market crank runs in 3 feed parts at 1 Hz for 24 h at a time (the server tops it up when SOL goes stale).
+- The SDK decodes accounts to plain numbers (every game value fits in 2^53) and mirrors the map/rules; a TS test checks
+  the mirrors against numbers the program writes.
+- The game client (`game/src/online/network.ts`) still speaks v1: the Astra round rewires it to the v2 SDK.
+# CRASHO backend v2 — every mechanic on chain, MagicBlock used properly
+
+Status: spec (Dec 18, 2026). Inputs: GAME_DESIGN.md (wins on rules and numbers), ECONOMY.md, EARNING.md, ROSTER.md,
+FEATURES-GAP.md (the audit: what is missing today, with line refs), prompts/06-homes-lava.md (3-floor homes).
+Where docs disagree, GAME_DESIGN.md wins; write every decision you make into backend/DECISIONS.md.
+
+## 0. Ground rules (hard)
+- Anchor 0.32.1, `ephemeral-rollups-sdk =0.18.0` (features anchor-compat, vrf, crank, access-control),
+  `session-keys =3.1.1`, Rust 1.89. Devnet only accepts SBPF v3: build with `npm run build:program` (anchor build for
+  the IDL + scripts/build-v3.sh). Zero stack-frame warnings (`grep -c "Stack offset"` must be 0): big accounts are
+  `#[account(zero_copy)]` + `AccountLoader`, explicit `_pad`, no bools/tuples in zero-copy structs.
+- Rooms run on the MagicBlock TEE rollup (devnet-tee.magicblock.app, validator MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo).
+  A commit may lock at most 64 accounts: never commit more than ~8 accounts in one intent.
+- No mocks of chains or oracles; no fake success. Missing setup fails loudly ("Setup required: ...").
+- Never open, print or copy anything in backend/.keys/ or any .env. Pass key files by path only.
+- Do not deploy and do not run devnet transactions; the lead does that. You may run `cargo test`, `npx tsc -p .`,
+  `npm run build:program`, and pure local scripts.
+- Commit per logical step on your branch with a message describing only that diff.
+
+## 1. Accounts
+
+| Account | Seeds | Lives | Holds |
+|---|---|---|---|
+| Config | config | Solana | admin, host, keeper, match_secs, slot_ms, validator, feeds |
+| **Home** (new, zero-copy) | home, owner | Solana; delegated into the room for a match, committed back at the bell | the persistent base: 12 pads (3 floors x 4), each `{creature, placed_at, held_since, owned u8, lev, lev_until, lev_entry, stolen_by}`; upgrades [speed, carry, floors, lock]; bank (Wen); cycle R + multiplier; Bench [8]; Cold Wallet [4]; discovery bitmap u64 + times_yoinked [u16;64] + losses; shield_secs_left (starts 600); airdrop_next ts; season points; lifetime stats; last_settled ts; in_room (room key or default) |
+| BotHome | bothome, room, seat | rollup-only for the match | same layout as Home for bot seats; closed after |
+| Profile (keep) | profile, owner | Solana | name + counters (games, wins, best worth, yoinks...) |
+| Room (zero-copy) | room, id | Solana → rollup → Solana | street (40 listings per GD), Crash clock + Mega latch, rain schedule + 100-bit taken map, vault door state, chases/holds, runaways (closed-form), price buckets, bounty, per-seat match score; NO bases (they are Homes now) |
+| Avatar | avatar, room, seat | rollup | x, z, **level** (0 street, 1-3 home floor, 4 green candle), stride credit, carry, yoink hold, steps |
+| **RoomSecret** (new) | ephemeral account on the rollup | rollup only, never committed | the VRF seed stream, the upcoming listing queue, Insider hidden spots, Rug Vault contents. Created with `ephemeral_rollups_sdk::ephemeral_accounts::EphemeralAccount` (sponsor = keeper/host PDA) and made private with an access-control `EphemeralPermission` whose members list is empty (only the program writes it; no RPC client can read it). Pattern to copy: projects/clashy/chain/programs/clashy/src/lib.rs `CreateEphemeralPermissionCpi` around lines 1040-1110 (proven on devnet-tee). |
+| Week | week, n | Solana | weekly season points + Coin Wars totals, written once per room in the settle Magic Action |
+
+Home flow: `join_room` (host) checks `home.in_room == default`, credits idle income since `last_settled`
+(design value; cap it), sets `in_room`, delegates the Home with the room. At the bell the room commits alone with the
+settle Magic Action; `release_homes` and `release_avatars` send them home in groups of 4. `settle_room` updates
+Profile, Week, and clears `home.in_room`. A Home stuck in a dead room can be force-released by the host after
+`ends_at + 10 min` (commit+undelegate through the rollup) — write the recovery instruction and test its guard.
+
+## 2. Mechanics (each must be enforced by the program, not the client)
+1. **Movement + height.** `step(x, z, level)`: stride credit as today. Level changes by at most 1 per step and only
+   at stairs (inside any base circle for levels 1-3; inside a high-ground circle for level 4); a level change costs
+   20 dm of stride. Level 1-3 only inside a base circle; 4 only on high ground. `high` = level 4.
+2. **Grab / carry / place** with carry cap; place on a chosen spot requires `level == floor_of(spot) + 1` inside your
+   own base; 255 = first free spot on your current floor.
+3. **Floors**: 4 + 4 + 4 spots; floor 2 / 3 bought with Wen at home (upgrade kind 2). All upgrades only at home.
+4. **Income** every tick from Home pads x live coin mood multiplier x cycle multiplier (GD §5), Collection bonus.
+5. **Yoink** (GD §3 Yoink): `yoink_start` reserves the pad (`stolen_by`), emits an owner alert event; the thief must
+   stay in the victim's base at the pad's floor level for `yoink_hold_ms(pad)`; the crank cancels the hold if they
+   leave; `yoink_cancel` exists; `yoink_finish` lifts it. The source pad stays reserved until the creature is placed
+   or returned, so a return never destroys a creature. Owned (hold-to-own complete) creatures cannot be yoinked.
+6. **Tag** is automatic in the crank tick: an owner (or any defender per GD) within 3.5 m of a thief carrying their
+   creature returns it to its reserved pad. Keep `tag` only as a manual fallback.
+7. **Diamond Lock** costs GD's price (500 Wen), duration per upgrade level; the robbed auto-lock starts at delivery.
+8. **New-player shield**: 600 active seconds per Home across matches (decrement while in a live room).
+9. **Crash** (GD §4): GD's cadence (48 s) and volatility-based height from a SOL return ring (12 x 5 s buckets per
+   coin, 61 buckets for SOL), siren 5 s / rise 4 s / hold 4 s, sweep rules (carried creatures go back to their
+   source pads or the street, never destroyed), "saved" payouts, Mega Crash on SOL 5-minute move strictly below -1%
+   with a latch (one Mega per drop) and GD's Rare x2 bonus on the next listing refresh.
+10. **Green Candle Rain**: on SOL 5-minute move strictly above +1%: a deterministic coin schedule from the secret seed
+    + trigger time, 100 coins, a taken bitmap, `pick_coin(i)` checks distance to the coin's position at now. No
+    global income multiplier.
+11. **Rug Vault**: pressure plate opens the door for 8 s one-shot, then it re-arms after GD's cooldown; contents are
+    in RoomSecret until the door opens.
+12. **Send It** (GD §4): one contract per Home at a time, cooldown, refused on stale price (> 3 s), no selling during
+    a contract; the crank evaluates barriers every tick from the price buckets; on liquidation the creature becomes a
+    **runaway** `{creature, owner, start_ts}` whose position is a closed-form path down the street; `grab_runaway`
+    checks distance to that position. `liquidate` stays as a public fallback.
+13. **Pawn Shop sell**, **Moonswap** (3 of a tier -> 1 of the next per GD, using a VRF roll), **Airdrop** (schedule on
+    Home, claim rolls VRF), **Next Cycle** (requirements and reset per GD §5; R and multiplier persist), **Collection**
+    (bitmap + counts, GD bonus), **Bench**/**Cold Wallet** (capped), **season points** (GD score events) -> Week.
+14. **Hold-to-own**: `held_since` per pad on the Home (persistent); Owned after GD's threshold; Owned = steal-proof.
+    Label: practice ownership, no minting, no real money (EARNING.md).
+15. **Listings** (40 per GD) rolled from the secret seed stream; Insider at hidden spots (revealed within 6 m);
+    Whale only in a Mega Crash or by Moonswap; Genesis in the Dev hour (derived from the clock: Saturday 18:00-19:00
+    UTC) or on a +/-5% SOL day.
+16. **Bounty** on the richest base by production (GD), frozen at hold start.
+
+## 3. MagicBlock, properly
+- **Ephemeral Rollup**: room + avatars + homes delegated; all play is gasless on the rollup with session keys.
+- **VRF**: base VRF seeds the room (as today) into RoomSecret; rollup VRF (`ER_VRF_QUEUE`) reseeds after each Crash
+  and serves every reward roll (Moonswap, Airdrop, Insider, Whale) through request -> callback with a pending state.
+  No reward is ever derived from public data alone.
+- **Private ER (TEE + access control)**: RoomSecret as above. Public state only shows what players may know.
+- **Ephemeral accounts**: RoomSecret, BotHomes.
+- **Crank**: `tick` every 500 ms (contact, holds, Crash, rain, vault, Send It barriers, income); price refresh cranks
+  (3 tasks x 11 feeds every 1 s) so nothing depends on the host being online.
+- **Magic Actions**: the bell commits the room with `settle_room` attached (Profile + Week); homes/avatars follow.
+- **Session keys**: SessionTokenV2 as today, server-sponsored.
+
+## 4. Server + SDK
+- Server: join flow with Homes; bots use exactly the same instructions as humans and follow GD §6 personas (fix the
+  audit's mismatches: no special auto-tag, no x2 human weighting unless GD says so, Andy/Sally/Carl per GD); REST
+  `/home/:wallet`, `/week/:n`; leaderboard from Week. Keep `/session` sponsorship and its rate limit.
+- SDK: decoders for every account, `rules.*` mirrors of every program rule with unit tests that compare them to the
+  Rust (golden vectors), browser-safe.
+- Keep scripts/e2e-devnet.ts working against v2 (the lead runs it) and extend it to cover: floors, chosen spot,
+  yoink + auto-tag, Diamond Lock, Send It, Moonswap, Airdrop, Next Cycle, settle with Homes persisted.
+
+## 5. Done means
+`cargo test` (rules unit tests for every mechanic, incl. attack cases: yoink from the wrong floor, finish after
+leaving, place on an unbuilt floor, liquidation never destroys, return to a full home never destroys, reward roll
+without VRF refused), `npm run build:program` with 0 stack warnings, `npx tsc -p .` clean, README + DECISIONS.md
+updated, and a list of exactly what the lead must run on devnet.
+
+## 6. MagicBlock facts already learned (do not relearn them the hard way)
+- At most 10 sponsored commits per delegated account: never commit Homes/avatars/room on a timer; commit once at
+  the bell with commit_and_undelegate (a delegated payer can use the magic fee vault).
+- SDK 0.18 `#[vrf_callback]` bug: declare `vrf_program_identity` with `address = VRF_IDENTITY` where
+  `const VRF_IDENTITY: Pubkey = ...scoped_vrf_identity_const(&crate::ID).0` (the current callbacks already work on
+  devnet: keep their pattern).
+- Crank: ScheduleCrankCpi signed by the delegated keeper PDA; scheduled ix accounts must match the `#[commit]` order
+  (magic_program BEFORE magic_context); delegated PDA payer needs `.magic_fee_vault`.
+- Delegate an account's dependents BEFORE the account they read (avatars before the room), and the bell commit of
+  room + 8 avatars needed 82 locks (limit 64): that is why release_avatars exists.
+- Rollup moves land bunched (jitter): movement uses the stride credit; keep it.
+- Anchor `.rpc()` hangs on the rollup: send raw transactions and poll signature statuses.
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'pwd -P;ls -ldeO . art qa game game/src game/src/online backend backend/sdk/src; test -w . && echo writable || echo read-only;git rev-parse --show-toplevel;cat backend/sdk/src/index.ts' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+drwxr-xr-x@ 30 jaibajrang  staff  -  960 Dec 18 18:06 .
+drwxr-xr-x@  6 jaibajrang  staff  -  192 Dec 18 13:33 art
+drwxr-xr-x@ 21 jaibajrang  staff  -  672 Dec 18 16:30 backend
+drwxr-xr-x@  5 jaibajrang  staff  -  160 Dec 18 17:49 backend/sdk/src
+drwxr-xr-x@ 14 jaibajrang  staff  -  448 Dec 18 18:05 game
+drwxr-xr-x@ 12 jaibajrang  staff  -  384 Dec 18 17:49 game/src
+drwxr-xr-x@  9 jaibajrang  staff  -  288 Dec 18 17:49 game/src/online
+drwxr-xr-x@ 53 jaibajrang  staff  - 1696 Dec 18 17:49 qa
+read-only
+/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+/**
+ * CRASHO SDK: everything a client (the Three.js game, a bot, a test) needs to play a match on MagicBlock.
+ *
+ *   const c = await CrashoClient.connect({ baseUrl, erUrl, wallet })   // erUrl: the rollup (devnet TEE needs a token)
+ *   const s = await c.createSession(owner, sponsor)                    // one wallet signature, then gasless moves
+ *   c.watch(room, room.homes, (state) => render(state))                // live room, avatars and Homes from the rollup
+ *   const me = { room, seat, home: room.homes[seat], session: s }
+ *   c.step(me, x, z, level)                                            // fire-and-forget movement
+ *   await c.grab(me, slot)                                             // confirmed actions
+ */
+import * as anchor from '@coral-xyz/anchor';
+import { BN, Program } from '@coral-xyz/anchor';
+import bs58 from 'bs58';
+import {
+  Connection,
+  Keypair,
+  PublicKey,
+  SystemProgram,
+  Transaction,
+  TransactionInstruction,
+  SYSVAR_INSTRUCTIONS_PUBKEY,
+} from '@solana/web3.js';
+import { Buffer } from 'buffer';
+import idl from './idl/crasho.json' with { type: 'json' };
+import { CATALOG } from './catalog.ts';
+
+export { CATALOG };
+export const PROGRAM_ID = new PublicKey(idl.address);
+export const SESSION_PROGRAM = new PublicKey('KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5');
+export const DELEGATION_PROGRAM = new PublicKey('DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh');
+export const MAGIC_PROGRAM = new PublicKey('Magic11111111111111111111111111111111111111');
+export const MAGIC_CONTEXT = new PublicKey('MagicContext1111111111111111111111111111111');
+/** MagicBlock VRF queues: Solana (room seeds) and the rollup (reseeds at every Crash). */
+export const VRF_QUEUE = new PublicKey('Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh');
+export const ER_VRF_QUEUE = new PublicKey('5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc');
+export const SEATS = 8;
+
+export const PERMISSION_PROGRAM = new PublicKey('ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1');
+export const FEEDS = CATALOG.coins.map((c) => new PublicKey(c.feed));
+
+/** GD §2 Degen Street in chain decimetres: d metres from the plaza mouth (z 540) to the end wall (z -1000). */
+const dToZ = (dDm: number) => 540 - Math.trunc((dDm * 1540) / 2640);
+const mToDm = (mDm: number) => Math.trunc((mDm * 1540) / 2640);
+const DISC_X = mToDm(25);
+const BLOCK_START = [0, 24, 48, 72, 92, 94];
+const REFUGE_D = [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230, 252];
+
+/** Map constants, mirrored from programs/crasho/src/logic.rs (decimetres; +z is uphill toward the plaza). */
+export const MAP = {
+  plaza: [0, 900] as const,
+  pawnShop: [0, 900] as const,
+  shopRadius: 40,
+  baseRadius: 80,
+  bases: [[0, 640], [184, 716], [260, 900], [184, 1084], [0, 1160], [-184, 1084], [-260, 900], [-184, 716]] as const,
+  streetTop: 540,
+  streetEnd: -1000,
+  /** 40 listings a minute on 94 sockets; slot 40 is the hidden Insider. */
+  streetSlots: 40,
+  insiderSlot: 40,
+  sockets: 94,
+  vaultBlock: 4,
+  vaultPlate: [0, dToZ(2340), mToDm(16) + 1] as const,
+  vaultPlateIn: [0, dToZ(2460), mToDm(16) + 1] as const,
+  vaultWallZ: dToZ(2400),
+  refugeX: [mToDm(70), mToDm(140)] as const,
+  refugeHalf: mToDm(30),
+  refugeZ: REFUGE_D.map((d) => dToZ(d * 10)),
+  grabRadius: mToDm(18) + 1,
+  tagRadius: mToDm(35) + 1,
+  rainRadius: mToDm(14) + 1,
+  insiderReveal: mToDm(60),
+  runSpeed: 80,
+  levelCandle: 4,
+  bounds: { minX: -600, maxX: 600, minZ: -1000, maxZ: 1250 },
+  crash: { first: 45, every: 48, warn: 5, tailMs: 2500, streetMm: 264_000 },
+  dToZ,
+  mToDm,
+};
+
+/** The bear wave's three speeds (a Room's `crashKind`, a CrashSiren's `kind`). */
+export const WAVE = { slow: 0, medium: 1, fast: 2, names: ['Slow', 'Medium', 'Fast'] as const } as const;
+
+export const ROOM_STATUS = ['open', 'seeded', 'live', 'ended', 'settled'] as const;
+
+const le64 = (n: number | bigint) => new BN(n.toString()).toArrayLike(Buffer, 'le', 8);
+const pda = (...seeds: (Buffer | Uint8Array)[]) => PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
+export const P = {
+  config: pda(Buffer.from('config')),
+  keeper: pda(Buffer.from('keeper')),
+  market: pda(Buffer.from('market')),
+  week: (n: number | bigint) => pda(Buffer.from('week'), le64(n)),
+  room: (id: number | bigint) => pda(Buffer.from('room'), le64(id)),
+  secret: (room: PublicKey) => pda(Buffer.from('secret'), room.toBuffer()),
+  avatar: (room: PublicKey, seat: number) => pda(Buffer.from('avatar'), room.toBuffer(), Buffer.from([seat])),
+  avatars: (room: PublicKey) => Array.from({ length: SEATS }, (_, i) => P.avatar(room, i)),
+  home: (owner: PublicKey) => pda(Buffer.from('home2'), owner.toBuffer()),
+  botHome: (room: PublicKey, seat: number) => pda(Buffer.from('bothome2'), room.toBuffer(), Buffer.from([seat])),
+  profile: (owner: PublicKey) => pda(Buffer.from('profile'), owner.toBuffer()),
+  /** MagicBlock access-control permission PDA of a private account. */
+  permission: (account: PublicKey) =>
+    PublicKey.findProgramAddressSync([Buffer.from('permission:'), account.toBuffer()], PERMISSION_PROGRAM)[0],
+  feeVault: (validator: PublicKey) =>
+    PublicKey.findProgramAddressSync([Buffer.from('magic-fee-vault'), validator.toBuffer()], DELEGATION_PROGRAM)[0],
+  sessionToken: (signer: PublicKey, owner: PublicKey) =>
+    PublicKey.findProgramAddressSync([Buffer.from('session_token_v2'), PROGRAM_ID.toBuffer(), signer.toBuffer(), owner.toBuffer()], SESSION_PROGRAM)[0],
+};
+
+/** The season week of a unix time (weeks start Monday 00:00 UTC), as the program computes it. */
+export const weekOf = (ts: number) => Math.floor((ts - 4 * 86400) / 604800);
+
+export type Session = { signer: Keypair; token: PublicKey; owner: PublicKey };
+/** Who acts: a seat in a room, that seat's Home (room.homes[seat]) and, for a human, their session key. */
+export type Seat = { room: PublicKey; seat: number; home: PublicKey; session?: Session };
+const randomSeed = () => {
+  const b = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(b);
+  return b;
+};
+export type Wallet = { publicKey: PublicKey; signTransaction<T extends Transaction>(tx: T): Promise<T>; signAllTransactions<T extends Transaction>(txs: T[]): Promise<T[]> };
+export const keypairWallet = (kp: Keypair): Wallet => ({
+  publicKey: kp.publicKey,
+  signTransaction: async (tx) => { tx.partialSign(kp); return tx; },
+  signAllTransactions: async (txs) => { txs.forEach((t) => t.partialSign(kp)); return txs; },
+});
+
+/** MagicBlock's Private Ephemeral Rollup (TEE) wants an auth token (a signed challenge, valid 30 days) on every request. */
+export async function rollupUrl(url: string, kp: Keypair): Promise<string> {
+  if (!/tee\./.test(url) || /[?&]token=/.test(url)) return url;
+  const { getAuthToken } = await import('@magicblock-labs/ephemeral-rollups-sdk');
+  const nacl = (await import('tweetnacl')).default;
+  const { token } = await getAuthToken(url, kp.publicKey, async (m: Uint8Array) => nacl.sign.detached(m, kp.secretKey));
+  return `${url}${url.includes('?') ? '&' : '?'}token=${token}`;
+}
+
+/** Anchor-decoded account -> plain JS: integers become numbers (every game value fits in 2^53), keys stay PublicKeys. */
+function plain(v: any): any {
+  if (BN.isBN(v)) return Number(v.toString());
+  if (v instanceof PublicKey || v instanceof Uint8Array) return v;
+  if (Array.isArray(v)) return v.map(plain);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]));
+  return v;
+}
+
+export type Pad = {
+  placedAt: number; heldSince: number; levUntil: number; levEntry: number; creature: number; lev: number; lifted: number;
+  claim: number; owned: number; insuredUntil: number;
+};
+export type HomeState = {
+  key: PublicKey; owner: PublicKey; inRoom: PublicKey; cash: number; pile: number; earned: number; seasonPoints: number;
+  collectRem: number; discovered: number; lockUntil: number; lockReady: number; robbedAt: number; lastSettled: number;
+  airdropNext: number; sendReady: number; pads: Pad[]; timesYoinked: number[]; shieldMs: number; activeS: number;
+  cycle: number; airdrops: number; upgrades: number[]; bench: number[]; cold: number[]; robbedBy: number; seat: number;
+  bot: number; vrfKind: number; swapTier: number; collectionDone: number;
+};
+export type Listing = { listedAt: number; creature: number; socket: number };
+export type RoomState = {
+  key: PublicKey; id: number; status: (typeof ROOM_STATUS)[number]; mode: 'pvp' | 'bots'; humans: number; bots: number;
+  created: number; started: number; endsAt: number; nextListing: number; lastIncome: number; crashAt: number; crashEnd: number;
+  rainStart: number; vaultOpenUntil: number; sol: { price: number; ts: number }; homes: PublicKey[]; score: number[];
+  prod: number[]; coinWen: number[]; gateUntil: number[]; runaways: { start: number; x: number; z: number; id: number; creature: number; from: number }[];
+  street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
+  points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
+  deliveries: number[]; reseeds: number; crashes: number; crashV: number; crashKind: number; vrfPending: number; crashMega: number;
+  winner: number; vaultStocked: number; devHour: number; rainTaken: number[];
+};
+export type AvatarState = {
+  key: PublicKey; room: PublicKey; seat: number; authority: PublicKey; bot: boolean; x: number; z: number; level: number;
+  respawns: number; carry: number[]; carryFrom: number[]; carryPad: number[]; carryFlags: number[]; carrying: number;
+  yoinkSeat: number; yoinkPad: number; crashState: number; steps: number;
+};
+export type WeekState = { key: PublicKey; n: number; coinWen: number[]; top: { owner: PublicKey; points: number }[]; rooms: number };
+
+export function decodeRoom(program: Program, key: PublicKey, data: Buffer): RoomState {
+  const r = plain(program.coder.accounts.decode('room', data));
+  return { ...r, key, status: ROOM_STATUS[r.status], mode: r.mode === 1 ? 'bots' : 'pvp', crashV: r.crashV, sol: r.sol };
+}
+export function decodeHome(program: Program, key: PublicKey, data: Buffer): HomeState {
+  return { ...plain(program.coder.accounts.decode('home', data)), key };
+}
+export function decodeAvatar(program: Program, key: PublicKey, data: Buffer): AvatarState {
+  return { ...plain(program.coder.accounts.decode('avatar', data)), key };
+}
+export function decodeWeek(program: Program, key: PublicKey, data: Buffer): WeekState {
+  const w = plain(program.coder.accounts.decode('week', data));
+  return { key, n: w.n, coinWen: w.coinWen, top: w.top.filter((e: any) => e.points > 0), rooms: w.rooms };
+}
+
+const OWNED_BIT = 0x80;
+/** Pure helpers mirroring the program's rules, so clients predict what the chain will accept. */
+export const rules = {
+  creature: (id: number) => CATALOG.creatures[id - 1],
+  tier: (id: number) => CATALOG.creatures[id - 1].tier,
+  rate: (id: number) => (id ? CATALOG.creatures[id - 1].rate : 0),
+  sellValue: (id: number) => (id ? CATALOG.creatures[id - 1].rate * 40 : 0),
+  within: (a: readonly [number, number], b: readonly [number, number], r: number) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 <= r * r,
+  atBase: (p: readonly [number, number], seat: number) => rules.within(p, MAP.bases[seat], MAP.baseRadius),
+  atShop: (p: readonly [number, number]) => rules.within(p, MAP.pawnShop, MAP.shopRadius),
+  onHighGround: (p: readonly [number, number]) => {
+    const ax = Math.abs(p[0]);
+    return ax >= MAP.refugeX[0] && ax <= MAP.refugeX[1] && MAP.refugeZ.some((z) => Math.abs(p[1] - z) <= MAP.refugeHalf);
+  },
+  /** A point on refuge deck `i` (side -1 west, +1 east): a green candle to climb. */
+  refugePoint: (i: number, side: -1 | 1): [number, number] => [side * Math.trunc((MAP.refugeX[0] + MAP.refugeX[1]) / 2), MAP.refugeZ[i % 13]],
+  /** Street position of socket `s` (listings carry their socket). */
+  socketPos: (s: number): [number, number] => {
+    const b = BLOCK_START.findIndex((start, i) => i < 5 && s < BLOCK_START[i + 1]);
+    const i = s - BLOCK_START[b];
+    const x = i % 2 === 0 ? -DISC_X : DISC_X;
+    if (b === 4) return [x, dToZ(2580)];
+    return [x, dToZ(600 * b + 25 + 50 * Math.trunc(i / 2))];
+  },
+  carryCap: (lvl: number) => 1 + Math.min(lvl, 2),
+  padsPerFloor: 4,
+  maxPads: 12,
+  bench: 8,
+  coldWallet: 2,
+  padCap: (floorsLvl: number) => 4 * (1 + Math.min(floorsLvl, 2)),
+  floorOf: (pad: number) => Math.floor(pad / 4),
+  yoinkHoldMs: (pad: number) => 1500 + 750 * Math.floor(pad / 4),
+  /** Upgrade kinds: 0 Run Speed (6), 1 Carry (2), 2 next floor (2), 3 Diamond Lock time (4). GD curves. */
+  upgradeMax: [6, 2, 2, 4] as const,
+  upgradeCost: (kind: number, level: number) => {
+    if (kind === 2) return [46_280, 303_301][Math.min(level, 1)];
+    const first = [400, 8_000, 0, 3_000][kind];
+    // round-half-up(first x 1.6^level), exactly as the program (integers)
+    const num = BigInt(first) * 16n ** BigInt(level);
+    const den = 10n ** BigInt(level);
+    return Number((2n * num + den) / (2n * den));
+  },
+  /** Income multiplier after R Next Cycles: 1.5^R. */
+  cycleMult: (r: number) => 1.5 ** r,
+  ownAfter: (tier: number) => [3600, 10800, 21600, 43200][tier] ?? 86400,
+  /** Source index for sell / Moonswap / unstore: pads 0-11, Bench 12-19, Cold Wallet 20-21. */
+  src: { bench: 12, cold: 20, end: 22 },
+  stored: (raw: number) => ({ id: raw & ~OWNED_BIT, owned: (raw & OWNED_BIT) !== 0 }),
+  moonswapFee: (ids: number[]) => Math.ceil((10 * ids.reduce((s, id) => s + rules.rate(id), 0)) / 3),
+  premium: (id: number) => 8 * rules.rate(id),
+  /** Diamond Lock length in seconds: 60, +30 per floor built (floors level 0-2), +15 per Lock Time level. */
+  lockSecs: (floorsLvl: number, lockLvl: number) => 60 + 30 * floorsLvl + 15 * lockLvl,
+  /** Run speed in dm/s; carrying a yoinked brainrot slows you to 75%. */
+  runSpeed: (speedLvl: number, carryingLoot: boolean) => {
+    const s = Math.trunc((80 * (100 + 12 * speedLvl)) / 100);
+    return carryingLoot ? Math.trunc((s * 75) / 100) : s;
+  },
+  airdropDue: (h: HomeState) => h.activeS >= h.airdropNext,
+  /** Next Cycle cards (banked Wen, required roster ids). */
+  cards: [
+    [550_000, [17, 27]], [3_000_000, [15, 4, 28, 38]], [6_000_000, [1, 16, 29, 39]], [10_000_000, [2, 3, 5, 40]],
+    [16_000_000, [27, 28, 38, 47]], [27_000_000, [16, 16, 39, 40, 48]], [44_000_000, [27, 27, 28, 28, 47, 48]],
+    [72_000_000, [38, 38, 39, 39, 40, 47]], [115_000_000, [29, 29, 40, 40, 47, 48, 48]], [185_000_000, [38, 39, 40, 47, 47, 48, 48]],
+  ] as [number, number[]][],
+  maxStep: (dtMs: number, speedLvl: number, loot: boolean) => {
+    const dt = Math.min(Math.max(dtMs, 100), 2000);
+    let speed = Math.floor((MAP.runSpeed * (100 + 12 * speedLvl)) / 100);
+    if (loot) speed = Math.floor((speed * 75) / 100);
+    return Math.floor((speed * dt) / 1000) + 25;
+  },
+  /** Wave speed in GD mm/s for a wave kind (WAVE.slow / medium / fast; the siren announces it as `room.crashKind`). */
+  waveSpeed: (kind: number) => Math.trunc((14_000 * [65, 100, 150][Math.min(kind, 2)]) / 100),
+  /** ms after launch the wave front reaches street z (null above the street: homes and the plaza are dry). */
+  arrivalMs: (z: number, kind: number) => {
+    if (z > MAP.streetTop) return null;
+    const gdMm = Math.trunc(((Math.max(z, MAP.streetEnd) - MAP.streetEnd) * MAP.crash.streetMm) / (MAP.streetTop - MAP.streetEnd));
+    return Math.trunc((gdMm * 1000) / rules.waveSpeed(kind));
+  },
+  netWorth: (h: HomeState) => h.cash + h.pile + h.pads.reduce((s, p) => s + rules.sellValue(p.creature), 0),
+};
+
+export type ClientOpts = { baseUrl: string; erUrl: string; wallet: Keypair; commitment?: anchor.web3.Commitment };
+
+export class CrashoClient {
+  readonly base: Connection;
+  readonly er: Connection;
+  readonly program: Program;
+  readonly erProgram: Program;
+  private blockhash: { hash: string; at: number } | null = null;
+
+  private constructor(base: Connection, er: Connection, readonly wallet: Keypair) {
+    this.base = base;
+    this.er = er;
+    const w = keypairWallet(wallet) as unknown as anchor.Wallet;
+    this.program = new Program(idl as anchor.Idl, new anchor.AnchorProvider(base, w, { commitment: 'confirmed' }));
+    this.erProgram = new Program(idl as anchor.Idl, new anchor.AnchorProvider(er, w, { commitment: 'confirmed' }));
+  }
+
+  static async connect(o: ClientOpts) {
+    const fetch = await pooledFetch();
+    const base = new Connection(o.baseUrl, { commitment: o.commitment ?? 'confirmed', fetch });
+    const er = new Connection(await rollupUrl(o.erUrl, o.wallet), { commitment: 'confirmed', wsEndpoint: undefined, fetch });
+    return new CrashoClient(base, er, o.wallet);
+  }
+
+  /**
+   * A second client for the same wallet with its own rollup auth token and (in Node) its own connection pool: busy traffic (bots, a
+   * game client's movement) can't starve another client's requests.
+   */
+  async fork(): Promise<CrashoClient> {
+    const erUrl = this.er.rpcEndpoint.replace(/([?&])token=[^&]*&?/, '$1').replace(/[?&]$/, '');
+    return CrashoClient.connect({ baseUrl: this.base.rpcEndpoint, erUrl, wallet: this.wallet });
+  }
+
+  // ------------------------------------------------------------ reads
+
+  async config() {
+    return (this.program.account as any).config.fetch(P.config);
+  }
+
+  async room(key: PublicKey, on: 'er' | 'base' = 'er'): Promise<RoomState | null> {
+    const info = await (on === 'er' ? this.er : this.base).getAccountInfo(key, 'confirmed');
+    return info ? decodeRoom(this.program, key, info.data) : null;
+  }
+
+  async avatars(room: PublicKey, on: 'er' | 'base' = 'er'): Promise<AvatarState[]> {
+    const keys = P.avatars(room);
+    const infos = await (on === 'er' ? this.er : this.base).getMultipleAccountsInfo(keys, 'confirmed');
+    return infos.map((info, i) => {
+      if (!info) throw new Error(`avatar ${i} of room ${room.toBase58()} not found`);
+      return decodeAvatar(this.program, keys[i], info.data);
+    });
+  }
+
+  async avatar(room: PublicKey, seat: number, on: 'er' | 'base' = 'er'): Promise<AvatarState> {
+    const key = P.avatar(room, seat);
+    const info = await (on === 'er' ? this.er : this.base).getAccountInfo(key, 'confirmed');
+    if (!info) throw new Error(`avatar ${seat} of room ${room.toBase58()} not found`);
+    return decodeAvatar(this.program, key, info.data);
+  }
+
+  /** A Home by key (a wallet's: P.home(owner); a bot seat's: P.botHome(room, seat)). */
+  async home(key: PublicKey, on: 'er' | 'base' = 'base'): Promise<HomeState | null> {
+    const info = await (on === 'er' ? this.er : this.base).getAccountInfo(key, 'confirmed');
+    return info ? decodeHome(this.program, key, info.data) : null;
+  }
+
+  async homes(keys: PublicKey[], on: 'er' | 'base' = 'er'): Promise<(HomeState | null)[]> {
+    const infos = await (on === 'er' ? this.er : this.base).getMultipleAccountsInfo(keys, 'confirmed');
+    return infos.map((info, i) => (info ? decodeHome(this.program, keys[i], info.data) : null));
+  }
+
+  async week(n: number): Promise<WeekState | null> {
+    const key = P.week(n);
+    const info = await this.base.getAccountInfo(key, 'confirmed');
+    return info ? decodeWeek(this.program, key, info.data) : null;
+  }
+
+  async profile(owner: PublicKey) {
+    return (this.program.account as any).profile.fetchNullable(P.profile(owner));
+  }
+
+  /**
+   * Live state from the rollup: the room, its 8 avatars and 8 Homes (account subscriptions, ~50 ms blocks), plus
+   * program events (YOU GOT RUGGED!, Crash sirens, Airdrops...). Returns an unsubscribe function.
+   */
+  watch(
+    room: PublicKey,
+    homes: PublicKey[],
+    onState: (s: { room?: RoomState; avatar?: AvatarState; home?: HomeState }) => void,
+    onEvent?: (name: string, data: any) => void,
+  ) {
+    const subs: number[] = [];
+    subs.push(this.er.onAccountChange(room, (info) => onState({ room: decodeRoom(this.program, room, info.data) }), { commitment: 'processed' }));
+    for (const key of P.avatars(room)) {
+      subs.push(this.er.onAccountChange(key, (info) => onState({ avatar: decodeAvatar(this.program, key, info.data) }), { commitment: 'processed' }));
+    }
+    for (const key of homes) {
+      subs.push(this.er.onAccountChange(key, (info) => onState({ home: decodeHome(this.program, key, info.data) }), { commitment: 'processed' }));
+    }
+    let logSub: number | null = null;
+    if (onEvent) {
+      const parser = new anchor.EventParser(PROGRAM_ID, this.program.coder);
+      const roomStr = room.toBase58();
+      logSub = this.er.onLogs(PROGRAM_ID, (l) => {
+        if (l.err) return; // a refused transaction's events never happened
+        for (const ev of parser.parseLogs(l.logs)) {
+          if (ev.data?.room?.toBase58?.() === roomStr) onEvent(ev.name, ev.data);
+        }
+      }, 'processed');
+    }
+    return async () => {
+      await Promise.all(subs.map((s) => this.er.removeAccountChangeListener(s)));
+      if (logSub !== null) await this.er.removeOnLogsListener(logSub);
+    };
+  }
+
+  // ------------------------------------------------------------ sessions
+
+  /**
+   * MagicBlock session key: `owner` signs once, then a fresh in-memory key acts for them in CRASHO for `secs`.
+   * `payer` pays the token's rent (the matchmaker sponsors it in the app).
+   */
+  async createSession(owner: Keypair, payer: Keypair = owner, secs = 3600): Promise<Session> {
+    const signer = Keypair.generate();
+    const token = P.sessionToken(signer.publicKey, owner.publicKey);
+    const tx = new Transaction().add(createSessionIx(token, signer.publicKey, payer.publicKey, owner.publicKey, secs));
+    await this.sendBase(tx, [payer, signer, owner]);
+    return { signer, token, owner: owner.publicKey };
+  }
+
+  /**
+   * Browser flow: the game server pays the session token's rent (POST {server}/session), the player's wallet signs once.
+   * `signOwner` is the wallet adapter's signTransaction. Returns the session; then connect a CrashoClient as
+   * `session.signer` to play gasless on the rollup.
+   */
+  static async sponsoredSession(server: string, baseUrl: string, owner: PublicKey, signOwner: (tx: Transaction) => Promise<Transaction>, secs = 3600): Promise<Session> {
+    const signer = Keypair.generate();
+    const r = await fetch(`${server.replace(/\/$/, '')}/session`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ owner: owner.toBase58(), signer: signer.publicKey.toBase58(), secs }),
+    });
+    const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+    if (!r.ok) throw new Error(`session sponsor refused: ${j.error ?? r.status}`);
+    const tx = Transaction.from(Buffer.from(j.tx, 'base64'));
+    tx.partialSign(signer);
+    const signed = await signOwner(tx);
+    const base = new Connection(baseUrl, 'confirmed');
+    const sig = await base.sendRawTransaction(signed.serialize());
+    await confirm(base, sig, 60_000);
+    return { signer, token: P.sessionToken(signer.publicKey, owner), owner };
+  }
+
+  // ------------------------------------------------------------ actions (rollup)
+
+  /** A seat in a live room: the room, the seat, that seat's Home (room.homes[seat]) and, for humans, the session key. */
+  private act(name: string, me: Seat, args: unknown[], extra: Record<string, PublicKey | null> = {}) {
+    const signer = me.session?.signer.publicKey ?? this.wallet.publicKey;
+    return (this.erProgram.methods as any)[name](...args).accountsPartial({
+      signer,
+      config: P.config,
+      room: me.room,
+      avatar: P.avatar(me.room, me.seat),
+      home: me.home,
+      sessionToken: me.session?.token ?? null,
+      ...extra,
+    });
+  }
+
+  /** Movement: fire-and-forget at ~10 Hz (the chain refuses anything faster than you can run). `level`: 0 street, 1-3
+   * your home's floors, 4 on a green candle. */
+  async step(me: Seat, x: number, z: number, level = 0) {
+    const ix: TransactionInstruction = await this.act('step', me, [Math.round(x), Math.round(z), level]).instruction();
+    return this.sendEr(new Transaction().add(ix), this.signers(me), { confirm: false });
+  }
+
+  /** Grab a street listing (`slot` 0-39; 40 = the Insider once revealed). */
+  grab(me: Seat, slot: number) { return this.run(this.act('grab', me, [slot]), me); }
+  grabRunaway(me: Seat, index: number) { return this.run(this.act('grabRunaway', me, [index]), me); }
+  /** Place the last brainrot you carry on `spot` (255 = first free on your floor; overflow goes to the Bench). A yoinked
+   * one needs the victim's Home. */
+  place(me: Seat, spot = 255, victimHome: PublicKey | null = null) { return this.run(this.act('place', me, [spot], { victimHome }), me); }
+  yoinkStart(me: Seat, victim: number, pad: number, victimHome: PublicKey) { return this.run(this.act('yoinkStart', me, [victim, pad], { victimHome }), me); }
+  yoinkFinish(me: Seat, victimHome: PublicKey) { return this.run(this.act('yoinkFinish', me, [], { victimHome }), me); }
+  yoinkCancel(me: Seat, victimHome: PublicKey) { return this.run(this.act('yoinkCancel', me, [], { victimHome }), me); }
+  lock(me: Seat) { return this.run(this.act('lock', me, []), me); }
+  /** Bank your base's pile (at home). */
+  collect(me: Seat) { return this.run(this.act('collect', me, []), me); }
+  /** At the Pawn Shop: sell a settled copy (`src`: pad 0-11 or Bench 12-19). */
+  sell(me: Seat, src: number) { return this.run(this.act('sell', me, [src]), me); }
+  upgrade(me: Seat, kind: number) { return this.run(this.act('upgrade', me, [kind]), me); }
+  insure(me: Seat, pad: number) { return this.run(this.act('insure', me, [pad]), me); }
+  toCold(me: Seat, pad: number) { return this.run(this.act('toCold', me, [pad]), me); }
+  unstore(me: Seat, src: number, pad: number) { return this.run(this.act('unstore', me, [src, pad]), me); }
+  nextCycle(me: Seat) { return this.run(this.act('nextCycle', me, []), me); }
+
+  /** At the Pawn Shop: three settled copies of one tier in, a VRF-rolled copy of the next tier out (callback). */
+  moonswap(me: Seat, srcs: [number, number, number]) {
+    return this.run(this.act('moonswap', me, [srcs, [...randomSeed()]], { oracleQueue: ER_VRF_QUEUE }), me);
+  }
+  /** Claims a due Airdrop (first join, then every 300 active seconds); the rollup VRF callback places it. */
+  claimAirdrop(me: Seat) {
+    return this.run(this.act('claimAirdrop', me, [[...randomSeed()]], { oracleQueue: ER_VRF_QUEUE }), me);
+  }
+
+  tag(me: Seat, thief: number) {
+    const signer = me.session?.signer.publicKey ?? this.wallet.publicKey;
+    const b = (this.erProgram.methods as any).tag(thief).accountsPartial({
+      signer, room: me.room, avatar: P.avatar(me.room, me.seat), thief: P.avatar(me.room, thief), home: me.home,
+      sessionToken: me.session?.token ?? null,
+    });
+    return this.run(b, me);
+  }
+
+  /** Send It 2x / 5x / 10x on a settled pad: needs its coin's live window in the market history. */
+  sendIt(me: Seat, pad: number, lev: 2 | 5 | 10) {
+    const signer = me.session?.signer.publicKey ?? this.wallet.publicKey;
+    const b = (this.erProgram.methods as any).sendIt(pad, lev).accountsPartial({
+      signer, room: me.room, avatar: P.avatar(me.room, me.seat), home: me.home, market: P.market, sessionToken: me.session?.token ?? null,
+    });
+    return this.run(b, me);
+  }
+
+  /** Anyone: liquidates a sent brainrot whose real coin fell past its line. */
+  liquidate(room: PublicKey, seat: number, home: PublicKey, pad: number) {
+    return this.run((this.erProgram.methods as any).liquidate(seat, pad).accountsPartial({ room, home, market: P.market }));
+  }
+
+  /** Solana, anyone: marks a resting Home's long-held copies Owned. */
+  async matureHome(home: PublicKey) {
+    const ix = await (this.program.methods as any).matureHome().accountsPartial({ home }).instruction();
+    return this.sendBase(new Transaction().add(ix), [this.wallet]);
+  }
+
+  private signers(me?: Seat) {
+    return me?.session ? [me.session.signer] : [this.wallet];
+  }
+
+  private async run(builder: any, me?: Seat) {
+    const ix: TransactionInstruction = await builder.instruction();
+    return this.sendEr(new Transaction().add(ix), this.signers(me));
+  }
+
+  // ------------------------------------------------------------ sending
+
+  private async erBlockhash() {
+    if (!this.blockhash || Date.now() - this.blockhash.at > 2_000) {
+      this.blockhash = { hash: (await this.er.getLatestBlockhash('confirmed')).blockhash, at: Date.now() };
+    }
+    return this.blockhash.hash;
+  }
+
+  /**
+   * Sends on the rollup (gasless: the first signer pays nothing on MagicBlock) and, unless `confirm` is false, polls
+   * for the result (the rollup's websocket confirmations are unreliable). Throws with the program logs on failure.
+   */
+  async sendEr(tx: Transaction, signers: Keypair[], o: { confirm?: boolean; timeoutMs?: number } = {}): Promise<string> {
+    tx.feePayer = signers[0].publicKey;
+    tx.recentBlockhash = await this.erBlockhash();
+    tx.sign(...signers);
+    let sig: string;
+    try {
+      sig = await this.er.sendRawTransaction(tx.serialize(), { skipPreflight: o.confirm === false });
+    } catch (e) {
+      // the same signed bytes already landed (an unchanged rollup blockhash makes a repeat identical): report what
+      // that transaction did, not a rejection
+      if (/already been processed/i.test((e as Error).message) && tx.signature) {
+        sig = bs58.encode(tx.signature);
+        await confirm(this.er, sig, o.timeoutMs);
+        return sig;
+      }
+      const x = e as { logs?: string[] };
+      throw new Error(`rollup rejected the transaction: ${(e as Error).message}\n${(x.logs ?? []).join('\n')}`);
+    }
+    if (o.confirm === false) return sig;
+    await confirm(this.er, sig, o.timeoutMs);
+    return sig;
+  }
+
+  async sendBase(tx: Transaction, signers: Keypair[]): Promise<string> {
+    tx.feePayer = signers[0].publicKey;
+    tx.recentBlockhash = (await this.base.getLatestBlockhash('confirmed')).blockhash;
+    tx.sign(...signers);
+    const raw = tx.serialize();
+    const sig = await this.base.sendRawTransaction(raw).catch((e: any) => {
+      throw new Error(`Solana rejected the transaction: ${e.message}\n${(e.logs ?? []).join('\n')}`);
+    });
+    // public devnet RPCs drop transactions: re-broadcast the same signed bytes (same signature) until it lands
+    const again = setInterval(() => this.base.sendRawTransaction(raw, { skipPreflight: true }).catch(() => {}), 2_000);
+    try {
+      await confirm(this.base, sig, 60_000);
+    } finally {
+      clearInterval(again);
+    }
+    return sig;
+  }
+}
+
+/** Polls a signature until confirmed; throws with its logs if it failed. */
+/** Every RPC request gets a deadline: a stuck HTTP request must fail (and be retried or reported), never hang a room. */
+const RPC_TIMEOUT_MS = 20_000;
+const timedFetch = ((input: any, init?: any) =>
+  fetch(input, { ...init, signal: AbortSignal.timeout(RPC_TIMEOUT_MS) })) as unknown as typeof fetch;
+
+/**
+ * In Node every client gets its own HTTP/1.1 connection pool. Node's global fetch ran a process's requests to the
+ * rollup one at a time (~100 ms each), so in a server running bots a room's lifecycle transactions waited 20 s while
+ * a second process got 100 ms. Browsers keep the plain fetch (they manage their own connections).
+ */
+async function pooledFetch(): Promise<typeof fetch> {
+  if (typeof process === 'undefined' || !process.versions?.node) return timedFetch;
+  const name = 'undici';
+  const { Agent, fetch: ufetch } = await import(/* @vite-ignore */ name);
+  const dispatcher = new Agent({ connections: 48, allowH2: false, keepAliveTimeout: 30_000 });
+  return ((input: any, init?: any) =>
+    ufetch(input, { ...init, dispatcher, signal: AbortSignal.timeout(RPC_TIMEOUT_MS) })) as unknown as typeof fetch;
+}
+
+export async function confirm(conn: Connection, sig: string, timeoutMs = 30_000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    const [st] = (await conn.getSignatureStatuses([sig])).value;
+    if (st && (st.confirmationStatus === 'confirmed' || st.confirmationStatus === 'finalized')) {
+      if (st.err) {
+        const landed = await conn.getTransaction(sig, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 }).catch(() => null);
+        throw new Error(`transaction ${sig} failed ${JSON.stringify(st.err)}\n${(landed?.meta?.logMessages ?? []).join('\n')}`);
+      }
+      return;
+    }
+    await new Promise((r) => setTimeout(r, Date.now() - t0 < 2_000 ? 250 : 750));
+  }
+  throw new Error(`transaction ${sig} not confirmed after ${timeoutMs} ms`);
+}
+
+/** gpl_session create_session_v2 (top_up None, valid_until Some, lamports None). */
+export function createSessionIx(token: PublicKey, signer: PublicKey, payer: PublicKey, owner: PublicKey, secs: number) {
+  // sha256("global:create_session_v2")[..8], precomputed so the SDK runs in the browser too
+  const disc = Buffer.from([223, 233, 108, 7, 65, 194, 235, 38]);
+  const validUntil = Buffer.alloc(8);
+  validUntil.writeBigInt64LE(BigInt(Math.floor(Date.now() / 1000) + secs));
+  return new TransactionInstruction({
+    programId: SESSION_PROGRAM,
+    keys: [
+      { pubkey: token, isSigner: false, isWritable: true },
+      { pubkey: signer, isSigner: true, isWritable: true },
+      { pubkey: payer, isSigner: true, isWritable: true },
+      { pubkey: owner, isSigner: true, isWritable: false },
+      { pubkey: PROGRAM_ID, isSigner: false, isWritable: false },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+    ],
+    data: Buffer.concat([disc, Buffer.from([0]), Buffer.from([1]), validUntil, Buffer.from([0])]),
+  });
+}
+
+export { SYSVAR_INSTRUCTIONS_PUBKEY };
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+codex
+**The session has read-only access to `scappa-v2`.** I verified the `backend-v2` branch, but creating `art/brand` and `qa/round5` failed with “Operation not permitted.” The sandbox only grants project writes to the old checkout, which I’m leaving untouched. Please reopen this task with `projects/scappa-v2` as the writable workspace. I’ll continue the source review and independent checks here.
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'cat backend/server/src/index.ts backend/server/src/bots.ts' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+/**
+ * CRASHO game server: real-time matchmaking (WebSocket), the bots, and a small read API.
+ *
+ *   ws  /mm        {type:'queue', mode:'pvp'|'bots', wallet, name?}  ->  queued ... match {room, seat, erUrl, baseUrl}
+ *   POST /session {owner, signer, secs?} -> {tx}: a create-session transaction the host already paid for; the wallet signs
+ *   GET /health    /rooms    /rooms/:id    /profile/:wallet    /home/:wallet    /week[/:n]    /leaderboard
+ *
+ * PvP: the queue waits up to CRASHO_PVP_WAIT_MS for more humans once two are in (up to 8), and a lone player gets bots
+ * after CRASHO_LONE_WAIT_MS. Solo: one human and seven bots, at once. Every room runs on MagicBlock: VRF seed on
+ * Solana, the hidden street seeded by the rollup VRF in a private TEE account, the match on an Ephemeral Rollup ticked
+ * by a MagicBlock crank, prices recorded by a second crank from MagicBlock's oracle, settlement (profiles + the season
+ * Week) by a Magic Action.
+ */
+import { Keypair, PublicKey } from '@solana/web3.js';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { WebSocketServer, type WebSocket } from 'ws';
+import { Transaction } from '@solana/web3.js';
+import { CrashoClient, P, createSessionIx, weekOf } from '../../sdk/src/index.ts';
+import { Host, log } from './host.ts';
+import { RoomRunner, type RoomInfo } from './rooms.ts';
+
+const env = (k: string, d?: string) => {
+  const v = process.env[k] ?? d;
+  if (v === undefined) throw new Error(`Setup required: set ${k}`);
+  return v;
+};
+const BASE_URL = env('CRASHO_BASE_URL', 'https://rpc.magicblock.app/devnet');
+const ER_URL = env('CRASHO_ER_URL', 'https://devnet-tee.magicblock.app');
+const HOST_KEY = env('CRASHO_HOST_KEY', '.keys/devnet-host.json');
+const PORT = Number(env('PORT', '8787'));
+const PVP_WAIT_MS = Number(env('CRASHO_PVP_WAIT_MS', '8000'));
+const LONE_WAIT_MS = Number(env('CRASHO_LONE_WAIT_MS', '25000'));
+const MAX_ROOMS = Number(env('CRASHO_MAX_ROOMS', '4'));
+
+const hostKp = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(HOST_KEY, 'utf8'))));
+const c = await CrashoClient.connect({ baseUrl: BASE_URL, erUrl: ER_URL, wallet: hostKp });
+const cfg = await c.config().catch(() => null);
+if (!cfg) throw new Error(`Setup required: CRASHO is not initialised on ${BASE_URL} (run scripts/setup.ts)`);
+if (!cfg.host.equals(hostKp.publicKey)) throw new Error(`Setup required: ${HOST_KEY} is not the configured host ${cfg.host.toBase58()}`);
+const host = new Host(c, hostKp);
+await host.ensureWeeks();
+log('market crank', await host.ensureMarketCrank());
+// the market crank is scheduled for 24 h at a time: top it up when SOL goes stale
+await host.checkProgramBuild();
+setInterval(() => host.checkProgramBuild().catch((e) => log(`PROGRAM BUILD: ${(e as Error).message}`)), 60_000);
+setInterval(() => host.ensureMarketCrank().catch((e) => log(`market crank: ${(e as Error).message.split('\n')[0]}`)), 60_000);
+// CRASHO_DEBUG: every 5 s, event-loop lag and rollup latency on the host's client vs a fresh one
+if (process.env.CRASHO_DEBUG) {
+  const probe = await c.fork();
+  let last = Date.now();
+  setInterval(async () => {
+    const lag = Date.now() - last - 5_000;
+    last = Date.now();
+    const time = async (cl: CrashoClient) => { const t = Date.now(); try { await cl.er.getLatestBlockhash(); return Date.now() - t; } catch { return -1; } };
+    const [mine, fresh] = await Promise.all([time(c), time(probe)]);
+    if (lag > 200 || mine > 1_000 || fresh > 1_000) log(`probe: loop lag ${lag} ms, rollup host client ${mine} ms, fresh client ${fresh} ms`);
+  }, 5_000);
+}
+setInterval(() => host.ensureWeeks().catch((e) => log(`weeks: ${(e as Error).message.split('\n')[0]}`)), 3_600_000);
+
+type Ticket = { ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
+const queue: Ticket[] = [];
+const rooms = new Map<number, RoomRunner>();
+const history: RoomInfo[] = [];
+let starting = 0;
+
+const send = (ws: WebSocket, m: unknown) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
+
+async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
+  starting++;
+  const players = tickets.map((t) => t.wallet);
+  tickets.forEach((t) => send(t.ws, { type: 'matched', players: players.map((p) => p.toBase58()), bots: 8 - players.length, status: 'opening room on Solana + VRF seed' }));
+  const runner = new RoomRunner(host, c, players, mode);
+  try {
+    const { id, room } = await runner.prepare();
+    rooms.set(id, runner);
+    tickets.forEach((t, seat) => send(t.ws, { type: 'match', roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58(), home: P.home(t.wallet).toBase58() }));
+    starting--;
+    const info = await runner.play();
+    tickets.forEach((t) => send(t.ws, { type: 'over', roomId: id, winner: info.winner, points: info.points, settledBy: info.settledBy }));
+    history.unshift(info);
+    history.splice(50);
+  } catch (e) {
+    const msg = (e as Error).message;
+    log(`room failed: ${msg}`);
+    runner.info.error = msg;
+    history.unshift(runner.info);
+    tickets.forEach((t) => send(t.ws, { type: 'error', message: `Room failed: ${msg.split('\n')[0]}` }));
+    if (runner.info.id < 0) starting--;
+    // never strand anyone's Home on the rollup: bring the room home in the background
+    if (runner.prepared) {
+      const id = runner.prepared.id;
+      host.recover(id).then((by) => log(`room ${id} recovered (${by})`)).catch((err) => log(`room ${id} recovery failed: ${(err as Error).message.split('\n')[0]}`));
+    }
+  } finally {
+    if (runner.info.id >= 0) rooms.delete(runner.info.id);
+  }
+}
+
+function matchmake() {
+  if (rooms.size + starting >= MAX_ROOMS) return;
+  const now = Date.now();
+  const solo = queue.findIndex((t) => t.mode === 'bots');
+  if (solo >= 0) return void launch(queue.splice(solo, 1), 'bots');
+  const pvp = queue.filter((t) => t.mode === 'pvp');
+  if (pvp.length === 0) return;
+  const oldest = pvp[0].at;
+  const full = pvp.length >= 8;
+  const ready = pvp.length >= 2 && now - pvp[1].at >= PVP_WAIT_MS;
+  const lone = pvp.length === 1 && now - oldest >= LONE_WAIT_MS;
+  if (full || ready || lone) {
+    const take = pvp.slice(0, 8);
+    take.forEach((t) => queue.splice(queue.indexOf(t), 1));
+    void launch(take, 'pvp');
+  }
+}
+setInterval(matchmake, 500);
+
+const json = (res: import('node:http').ServerResponse, code: number, body: unknown) => {
+  res.writeHead(code, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
+  res.end(JSON.stringify(body, (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
+};
+
+const readBody = (req: import('node:http').IncomingMessage) => new Promise<any>((resolve, reject) => {
+  let b = '';
+  req.on('data', (d) => { b += d; if (b.length > 4096) reject(new Error('body too large')); });
+  req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { reject(new Error('bad JSON')); } });
+});
+/** Session sponsorship: one per wallet per 10 minutes (the host pays ~0.002 SOL of devnet rent per token). */
+const sponsored = new Map<string, number>();
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', 'http://x');
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'content-type' });
+    return res.end();
+  }
+  try {
+    if (url.pathname === '/session' && req.method === 'POST') {
+      const b = await readBody(req);
+      let owner: PublicKey, signer: PublicKey;
+      try { owner = new PublicKey(b.owner); signer = new PublicKey(b.signer); } catch { return json(res, 400, { error: 'owner and signer must be base58 public keys' }); }
+      const last = sponsored.get(owner.toBase58()) ?? 0;
+      if (Date.now() - last < 600_000) return json(res, 429, { error: 'one sponsored session per wallet per 10 minutes' });
+      sponsored.set(owner.toBase58(), Date.now());
+      const secs = Math.min(Math.max(Number(b.secs) || 3600, 300), 4 * 3600);
+      const tx = new Transaction().add(createSessionIx(P.sessionToken(signer, owner), signer, hostKp.publicKey, owner, secs));
+      tx.feePayer = hostKp.publicKey;
+      tx.recentBlockhash = (await c.base.getLatestBlockhash('confirmed')).blockhash;
+      tx.partialSign(hostKp);
+      return json(res, 200, { tx: tx.serialize({ requireAllSignatures: false }).toString('base64') });
+    }
+    if (url.pathname === '/health') return json(res, 200, { ok: true, host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
+    if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history });
+    const m = url.pathname.match(/^\/rooms\/(\d+)$/);
+    if (m) {
+      const r = rooms.get(Number(m[1]));
+      if (!r) return json(res, 404, { error: 'no such live room' });
+      return json(res, 200, { info: r.info, room: r.room, avatars: r.squad?.avatars, homes: r.homes, bots: r.squad?.summary(), events: r.events.slice(-50) });
+    }
+    const pm = url.pathname.match(/^\/profile\/(\w{32,44})$/);
+    if (pm) {
+      const p = await c.profile(new PublicKey(pm[1]));
+      return p ? json(res, 200, p) : json(res, 404, { error: 'no profile yet' });
+    }
+    const hm = url.pathname.match(/^\/home\/(\w{32,44})$/);
+    if (hm) {
+      const h = await c.home(P.home(new PublicKey(hm[1])));
+      return h ? json(res, 200, h) : json(res, 404, { error: 'no Home yet: it is created on first play' });
+    }
+    const wm = url.pathname.match(/^\/week(?:\/(\d+))?$/);
+    if (wm) {
+      const n = wm[1] ? Number(wm[1]) : weekOf(Math.floor(Date.now() / 1000));
+      const w = await c.week(n);
+      return w ? json(res, 200, w) : json(res, 404, { error: `week ${n} not opened` });
+    }
+    if (url.pathname === '/leaderboard') {
+      const all = await (c.program.account as any).profile.all();
+      const rows = all.map((a: any) => ({ owner: a.account.owner.toBase58(), name: Buffer.from(a.account.name).toString().replace(/\0+$/, ''), wins: a.account.wins, games: a.account.games, best: a.account.bestWorth.toString(), yoinks: a.account.yoinks }));
+      rows.sort((a: any, b: any) => b.wins - a.wins || Number(BigInt(b.best) - BigInt(a.best)));
+      return json(res, 200, rows.slice(0, 50));
+    }
+    json(res, 404, { error: 'not found' });
+  } catch (e) {
+    json(res, 500, { error: (e as Error).message });
+  }
+});
+
+const wss = new WebSocketServer({ server, path: '/mm' });
+wss.on('connection', (ws) => {
+  ws.on('message', (raw) => {
+    let m: any;
+    try { m = JSON.parse(String(raw)); } catch { return send(ws, { type: 'error', message: 'bad JSON' }); }
+    if (m.type === 'queue') {
+      let wallet: PublicKey;
+      try { wallet = new PublicKey(m.wallet); } catch { return send(ws, { type: 'error', message: 'wallet must be a base58 public key' }); }
+      if (m.mode !== 'pvp' && m.mode !== 'bots') return send(ws, { type: 'error', message: "mode must be 'pvp' or 'bots'" });
+      if (queue.some((t) => t.wallet.equals(wallet))) return send(ws, { type: 'error', message: 'already queued' });
+      queue.push({ ws, wallet, name: String(m.name ?? 'degen').slice(0, 16), mode: m.mode, at: Date.now() });
+      send(ws, { type: 'queued', mode: m.mode, position: queue.filter((t) => t.mode === m.mode).length });
+    } else if (m.type === 'leave') {
+      const i = queue.findIndex((t) => t.ws === ws);
+      if (i >= 0) queue.splice(i, 1);
+    }
+  });
+  ws.on('close', () => {
+    const i = queue.findIndex((t) => t.ws === ws);
+    if (i >= 0) queue.splice(i, 1);
+  });
+});
+
+server.listen(PORT, () => log(`CRASHO server on :${PORT} · host ${hostKp.publicKey.toBase58()} · rollup ${ER_URL.split('?')[0]}`));
+/**
+ * The bot rivals. Each bot is a real seat in the room with its own Home: its moves and actions are rollup transactions
+ * signed by the host, checked by the program exactly like a human's (speed, reach, floors, gates, shields, the wave).
+ * Personalities from CHARACTERS.md: 100x Larry sends everything 10x, Diamond Dan locks all the time, Short Sally sells
+ * into dumps, Copy Cat Carl chases whoever leads, Airdrop Andy holds the Rug Vault plate, Forever Bag Benny never
+ * sells, Stable Sid plays safe.
+ */
+import { Keypair, PublicKey } from '@solana/web3.js';
+import {
+  CrashoClient, MAP, rules, type AvatarState, type HomeState, type RoomState, type Seat,
+} from '../../sdk/src/index.ts';
+import { log } from './host.ts';
+
+export const BOT_NAMES = ['100x Larry', 'Stable Sid', 'Forever Bag Benny', 'Copy Cat Carl', 'Diamond Dan', 'Airdrop Andy', 'Short Sally'];
+type Persona = 'larry' | 'sid' | 'benny' | 'carl' | 'dan' | 'andy' | 'sally';
+const PERSONAS: Persona[] = ['larry', 'sid', 'benny', 'carl', 'dan', 'andy', 'sally'];
+type P2 = [number, number];
+const BEAT_MS = 200;
+
+type Bot = {
+  me: Seat;
+  persona: Persona;
+  name: string;
+  pos: P2;
+  level: number;
+  busyUntil: number;
+  /** When the last step was sent: once moves have settled, the chain's position is the truth. */
+  stepAt: number;
+  /** The last action sent and when: the same action isn't re-sent until the chain state has caught up. */
+  last: { key: string; at: number; ok: boolean };
+  yoinkAt: number;
+  respawns: number;
+  stats: { steps: number; rejected: number; actions: Record<string, number>; failed: Record<string, number> };
+};
+
+export class BotSquad {
+  readonly bots: Bot[] = [];
+  room: RoomState | null = null;
+  avatars: (AvatarState | null)[] = Array(8).fill(null);
+  homes: (HomeState | null)[] = Array(8).fill(null);
+  private timer: NodeJS.Timeout | null = null;
+  private poll: NodeJS.Timeout | null = null;
+  private stop: (() => Promise<void>) | null = null;
+
+  constructor(readonly c: CrashoClient, readonly host: Keypair, readonly key: PublicKey, readonly homeKeys: PublicKey[], seats: number[]) {
+    seats.forEach((seat, i) => {
+      this.bots.push({
+        me: { room: key, seat, home: homeKeys[seat] }, persona: PERSONAS[i % PERSONAS.length], name: BOT_NAMES[i % BOT_NAMES.length],
+        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, stepAt: 0, last: { key: '', at: 0, ok: false }, yoinkAt: 0, respawns: 0,
+        stats: { steps: 0, rejected: 0, actions: {}, failed: {} },
+      });
+    });
+  }
+
+  private async refresh() {
+    const [room, avs, hs] = await Promise.all([
+      this.c.room(this.key).catch(() => null),
+      this.c.avatars(this.key).catch(() => null),
+      this.c.homes(this.homeKeys).catch(() => null),
+    ]);
+    if (room) this.room = room;
+    avs?.forEach((a) => (this.avatars[a.seat] = a));
+    hs?.forEach((h, i) => h && (this.homes[i] = h));
+  }
+
+  async run() {
+    await this.refresh();
+    for (const b of this.bots) {
+      const a = this.avatars[b.me.seat];
+      if (a) { b.pos = [a.x, a.z]; b.level = a.level; b.respawns = a.respawns; }
+    }
+    this.stop = this.c.watch(this.key, this.homeKeys, (s) => {
+      if (s.room) this.room = s.room;
+      if (s.avatar) this.avatars[s.avatar.seat] = s.avatar;
+      if (s.home) this.homes[s.home.seat] = s.home;
+    });
+    this.timer = setInterval(() => this.bots.forEach((b) => this.think(b).catch(() => {})), BEAT_MS);
+    // the chain is the truth: poll each second too, in case the rollup websocket is quiet
+    this.poll = setInterval(() => this.refresh(), 1000);
+  }
+
+  async halt() {
+    if (this.timer) clearInterval(this.timer);
+    if (this.poll) clearInterval(this.poll);
+    await this.stop?.();
+  }
+
+  private async act(b: Bot, name: string, f: () => Promise<unknown>, key = name) {
+    // the same action again: 4 s after a failure; 15 s after a success, since our Home subscription can lag the chain
+    // and resending identical bytes on an unchanged rollup blockhash is just "already processed"
+    if (b.last.key === key && Date.now() - b.last.at < (b.last.ok ? 15_000 : 4_000)) return false;
+    // reach is checked on chain: act only once the chain agrees where we stand (Airdrops and Send It need no spot)
+    const me = this.avatars[b.me.seat];
+    if (name !== 'claimAirdrop' && name !== 'sendIt' && me && (Math.hypot(me.x - b.pos[0], me.z - b.pos[1]) > 8 || me.level !== b.level)) return false;
+    b.last = { key, at: Date.now(), ok: false };
+    b.busyUntil = Date.now() + 400;
+    try {
+      await f();
+      b.last.ok = true;
+      b.stats.actions[name] = (b.stats.actions[name] ?? 0) + 1;
+      return true;
+    } catch (e) {
+      b.stats.failed[name] = (b.stats.failed[name] ?? 0) + 1;
+      b.busyUntil = Date.now() + 1200;
+      if (process.env.CRASHO_DEBUG) log(`bot ${b.name} ${name} failed: ${(e as Error).message.split('\n').slice(0, 2).join(' | ')}`);
+      return false;
+    }
+  }
+
+  /** One step toward `to` at height `level` (90% of the legal stride for a beat); true when there. */
+  private async walk(b: Bot, to: P2, level = 0) {
+    const me = this.avatars[b.me.seat]!;
+    const h = this.homes[b.me.seat]!;
+    const loot = me.carryFrom.slice(0, me.carrying).some((f) => f !== 0);
+    // changing height costs 20 dm of running credit: change level only on a beat where we barely move
+    const levelChange = level !== b.level;
+    const max = Math.floor((rules.maxStep(BEAT_MS, h.upgrades[0], loot) - 25) * 0.9) - (levelChange ? 22 : 0);
+    const dx = to[0] - b.pos[0];
+    const dz = to[1] - b.pos[1];
+    const d = Math.hypot(dx, dz);
+    if (d < 6 && !levelChange) return true;
+    const k = d < 1 ? 1 : Math.min(1, Math.max(max, 0) / d);
+    const next: P2 = [Math.round(b.pos[0] + dx * k), Math.round(b.pos[1] + dz * k)];
+    // a candle is climbed only standing on it; floors only inside a base, one per step
+    let lvl = b.level;
+    if (levelChange) {
+      if (level === MAP.levelCandle) lvl = rules.onHighGround(next) ? level : 0;
+      else if (b.level === MAP.levelCandle) lvl = 0;
+      else lvl = b.level + Math.sign(level - b.level);
+      if (lvl >= 1 && lvl <= 3 && !MAP.bases.some((c) => rules.within(next, c, MAP.baseRadius))) lvl = 0;
+    }
+    b.pos = next;
+    b.level = lvl;
+    b.stats.steps++;
+    b.stepAt = Date.now();
+    await this.c.step(b.me, next[0], next[1], lvl).catch(async () => {
+      // refused (too fast, a shut gate, the vault wall): take the chain's position as the truth
+      b.stats.rejected++;
+      const a = await this.c.avatar(this.key, b.me.seat).catch(() => null);
+      if (a) { this.avatars[b.me.seat] = a; b.pos = [a.x, a.z]; b.level = a.level; b.respawns = a.respawns; }
+    });
+    return k >= 1 && lvl === level;
+  }
+
+  private async think(b: Bot) {
+    const r = this.room;
+    const me = this.avatars[b.me.seat];
+    const h = this.homes[b.me.seat];
+    if (!r || !me || !h || r.status !== 'live' || Date.now() < b.busyUntil) return;
+    const now = Math.floor(Date.now() / 1000);
+    // steps are fire-and-forget, so a refused one only shows as drift: resync once moves have settled
+    const drift = Math.hypot(me.x - b.pos[0], me.z - b.pos[1]);
+    const settled = Date.now() - b.stepAt > 1_500;
+    if (me.respawns !== b.respawns || drift > 80 || (settled && (drift > 8 || me.level !== b.level))) {
+      b.respawns = me.respawns;
+      b.pos = [me.x, me.z];
+      b.level = me.level;
+    }
+    const seat = b.me.seat;
+    const home = MAP.bases[seat] as unknown as P2;
+    const atHome = rules.atBase(b.pos, seat);
+    const cap = rules.carryCap(h.upgrades[1]);
+
+    // 0. a due Airdrop (the host claims bots' on the same schedule as a human's)
+    if (rules.airdropDue(h) && h.vrfKind === 0) return void (await this.act(b, 'claimAirdrop', () => this.c.claimAirdrop(b.me)));
+
+    // 1. the Crash: from the siren until the wave has passed, stand on a green candle or get off the street
+    const launch = r.crashAt + MAP.crash.warn;
+    const crashLive = now >= r.crashAt - 1 && (r.crashEnd === 0 ? now <= launch + 25 : now <= r.crashEnd);
+    if (crashLive && b.pos[1] <= MAP.streetTop + 20) {
+      if (b.level === MAP.levelCandle) return;
+      const spots = MAP.refugeZ.flatMap((_, i) => [rules.refugePoint(i, -1), rules.refugePoint(i, 1)]);
+      const best = spots.map((p) => ({ p, d: Math.hypot(p[0] - b.pos[0], p[1] - b.pos[1]) })).sort((x, y) => x.d - y.d)[0];
+      const arrive = rules.arrivalMs(b.pos[1], r.crashKind);
+      const secsLeft = arrive === null ? 99 : launch + arrive / 1000 - Date.now() / 1000;
+      const homeD = MAP.streetTop + 30 - b.pos[1];
+      // run uphill out of the street if we beat the wave there; else climb the nearest candle
+      if (homeD / 7 < secsLeft - 1 && homeD < best.d) return void (await this.walk(b, [b.pos[0] * 0.5, MAP.streetTop + 40]));
+      return void (await this.walk(b, best.p, rules.onHighGround(b.pos) || best.d < 20 ? MAP.levelCandle : 0));
+    }
+    if (b.level === MAP.levelCandle) return void (await this.walk(b, b.pos, 0));
+
+    // 2. a yoink in progress: hold, then lift
+    if (me.yoinkSeat) {
+      const victimHome = r.homes[me.yoinkSeat - 1];
+      if (Date.now() - b.yoinkAt >= rules.yoinkHoldMs(me.yoinkPad) + 250) {
+        await this.act(b, 'yoinkFinish', () => this.c.yoinkFinish(b.me, victimHome));
+      }
+      return;
+    }
+
+    // 3. tag a thief carrying our brainrot
+    const thief = this.avatars.find((a) => a && a.seat !== seat && a.carryFrom.slice(0, a.carrying).includes(seat + 1));
+    if (thief && Math.hypot(thief.x - b.pos[0], thief.z - b.pos[1]) < 220) {
+      if (rules.within(b.pos, [thief.x, thief.z], MAP.tagRadius - 6)) return void (await this.act(b, 'tag', () => this.c.tag(b.me, thief.seat)));
+      return void (await this.walk(b, [thief.x, thief.z]));
+    }
+
+    // 4. carrying: go home, climb to a floor with a free spot (the Bench takes overflow), place
+    const looted = me.carryFrom.slice(0, me.carrying).some((f) => f);
+    if (me.carrying > 0 && (me.carrying >= cap || looted || this.bestListing(b, r, now) === null)) {
+      if (!atHome) return void (await this.walk(b, home, 0));
+      const padCap = rules.padCap(h.upgrades[2]);
+      const free = h.pads.slice(0, padCap).findIndex((p) => p.creature === 0);
+      const floor = free >= 0 ? rules.floorOf(free) : b.level >= 1 ? b.level - 1 : 0;
+      if (b.level !== floor + 1) return void (await this.walk(b, home, floor + 1));
+      const from = me.carryFrom[me.carrying - 1];
+      return void (await this.act(b, 'place', () => this.c.place(b.me, 255, from ? r.homes[from - 1] : null)));
+    }
+    if (atHome && b.level > 1 && !me.yoinkSeat) return void (await this.walk(b, home, b.level - 1));
+
+    // 5. bank the pile, lock, upgrade, insure, Send It (at home)
+    if (h.pile >= 2_000 && (atHome || h.pile >= 20_000)) return void (await this.act(b, 'collect', () => this.c.collect(b.me)));
+    if (atHome) {
+      if ((b.persona === 'dan' || b.persona === 'sid') && now >= h.lockReady && h.cash >= 500) return void (await this.act(b, 'lock', () => this.c.lock(b.me)));
+      const order = b.persona === 'benny' ? [2, 1, 0, 3] : b.persona === 'larry' ? [0, 1, 2, 3] : b.persona === 'dan' ? [3, 2, 1, 0] : [1, 2, 0, 3];
+      for (const kind of order) {
+        if (h.upgrades[kind] < rules.upgradeMax[kind] && h.cash >= rules.upgradeCost(kind, h.upgrades[kind]) * 1.5) {
+          return void (await this.act(b, 'upgrade', () => this.c.upgrade(b.me, kind), `upgrade${kind}.${h.upgrades[kind]}`));
+        }
+      }
+      if (b.persona === 'sid') {
+        const pad = h.pads.findIndex((p) => p.creature && rules.tier(p.creature) >= 1 && !p.owned && p.insuredUntil <= now && !p.lifted && !p.claim);
+        if (pad >= 0 && h.cash >= rules.premium(h.pads[pad].creature) * 3) return void (await this.act(b, 'insure', () => this.c.insure(b.me, pad)));
+      }
+      if (b.persona === 'larry' && now >= h.sendReady && h.pads.every((p) => !p.lev)) {
+        const pad = h.pads.findIndex((p) => p.creature && !p.lifted && !p.claim);
+        if (pad >= 0) return void (await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10), `sendIt.${h.sendReady}`));
+      }
+    }
+
+    // 6. Pawn Shop: Moonswap three Commons, or sell the cheapest copy when the base and Bench are full
+    const settledIds = [...h.pads.map((p, i) => ({ i, id: p.lifted || p.claim || (p.lev && now < p.levUntil) ? 0 : p.creature })),
+      ...h.bench.map((raw, j) => ({ i: rules.src.bench + j, id: rules.stored(raw).id }))].filter((x) => x.id);
+    const commons = settledIds.filter((x) => rules.tier(x.id) === 0);
+    const wantSwap = commons.length >= 3 && h.vrfKind === 0 && h.cash >= rules.moonswapFee(commons.slice(0, 3).map((x) => x.id)) * 2;
+    const full = h.pads.slice(0, rules.padCap(h.upgrades[2])).every((p) => p.creature) && h.bench.every((x) => x);
+    if ((wantSwap || (full && b.persona !== 'benny')) && (b.persona !== 'sid' || full)) {
+      if (!rules.atShop(b.pos)) return void (await this.walk(b, [MAP.pawnShop[0], MAP.pawnShop[1]], 0));
+      if (wantSwap) {
+        const srcs = commons.slice(0, 3).map((x) => x.i) as [number, number, number];
+        return void (await this.act(b, 'moonswap', () => this.c.moonswap(b.me, srcs)));
+      }
+      const cheapest = settledIds.filter((x) => x.i < rules.src.cold).sort((x, y) => rules.rate(x.id) - rules.rate(y.id))[0];
+      if (cheapest) return void (await this.act(b, 'sell', () => this.c.sell(b.me, cheapest.i)));
+    }
+    if (b.persona === 'sally') {
+      // sells into a dump: the bot's priciest copy when its seat's production fell behind the room
+      const behind = r.prod[seat] * 2 < Math.max(...r.prod);
+      const priciest = settledIds.filter((x) => x.i < rules.src.cold && rules.tier(x.id) >= 2)[0];
+      if (behind && priciest) {
+        if (!rules.atShop(b.pos)) return void (await this.walk(b, [MAP.pawnShop[0], MAP.pawnShop[1]], 0));
+        return void (await this.act(b, 'sell', () => this.c.sell(b.me, priciest.i)));
+      }
+    }
+
+    // 7. yoink: the richest open rival pad older than 30 s (humans first), on its own floor
+    if (now >= r.started + 30 && me.carrying < cap && (b.persona === 'larry' || b.persona === 'carl' || b.persona === 'sally' || Math.random() < 0.25)) {
+      const t = this.yoinkTarget(b, r, now);
+      if (t) {
+        const at = MAP.bases[t.victim] as unknown as P2;
+        if (!rules.atBase(b.pos, t.victim) || b.level !== rules.floorOf(t.pad) + 1) return void (await this.walk(b, at, rules.atBase(b.pos, t.victim) ? rules.floorOf(t.pad) + 1 : 0));
+        b.yoinkAt = Date.now();
+        return void (await this.act(b, 'yoinkStart', () => this.c.yoinkStart(b.me, t.victim, t.pad, r.homes[t.victim])));
+      }
+    }
+
+    // 8. the Rug Vault: Andy holds the plate while it's stocked
+    if (b.persona === 'andy' && r.vaultStocked && now >= r.vaultOpenUntil) {
+      return void (await this.walk(b, [MAP.vaultPlate[0], MAP.vaultPlate[1]]));
+    }
+
+    // 9. a liquidated brainrot running loose
+    const run = r.runaways.map((x, i) => ({ ...x, i })).filter((x) => x.creature).map((x) => ({ ...x, d: Math.hypot(x.x - b.pos[0], x.z - b.pos[1]) })).sort((x, y) => x.d - y.d)[0];
+    if (run && run.d < 250 && me.carrying < cap) {
+      if (run.d < MAP.grabRadius - 6) return void (await this.act(b, 'grabRunaway', () => this.c.grabRunaway(b.me, run.i)));
+      return void (await this.walk(b, [run.x, run.z]));
+    }
+
+    // 10. grab the best listing we can reach
+    const best = this.bestListing(b, r, now);
+    if (best !== null) {
+      const at = best === MAP.insiderSlot ? [r.insiderX, r.insiderZ] as P2 : rules.socketPos(r.street[best].socket);
+      if (rules.within(b.pos, at, MAP.grabRadius - 6)) return void (await this.act(b, 'grab', () => this.c.grab(b.me, best), `grab${best}.${best === MAP.insiderSlot ? r.insider.listedAt : r.street[best].listedAt}`));
+      return void (await this.walk(b, at));
+    }
+    await this.walk(b, home, 0);
+  }
+
+  private bestListing(b: Bot, r: RoomState, now: number): number | null {
+    let best: number | null = null;
+    let score = 0;
+    const consider = (slot: number, creature: number, at: P2, vault: boolean) => {
+      if (!creature) return;
+      if (vault && r.vaultOpenUntil <= now) return;
+      if (b.persona === 'sid' && rules.tier(creature) > 1) return;
+      const d = Math.hypot(at[0] - b.pos[0], at[1] - b.pos[1]) + 60;
+      // deeper is richer but the wave reaches it first: discount the deep street when the next Crash is near
+      const risk = r.crashAt - now < 12 && at[1] < 0 ? 0.15 : 1;
+      const v = (rules.rate(creature) / d) * risk;
+      if (v > score) { score = v; best = slot; }
+    };
+    r.street.forEach((l, s) => {
+      if (!l.creature) return;
+      consider(s, l.creature, rules.socketPos(l.socket), Math.floor(l.socket) >= 92);
+    });
+    if (r.insider.creature) consider(MAP.insiderSlot, r.insider.creature, [r.insiderX, r.insiderZ], false);
+    return best;
+  }
+
+  private yoinkTarget(b: Bot, r: RoomState, now: number) {
+    const options: { victim: number; pad: number; v: number }[] = [];
+    this.homes.forEach((h, victim) => {
+      if (!h || victim === b.me.seat || h.shieldMs > 0 || now < r.gateUntil[victim]) return;
+      h.pads.slice(0, rules.padCap(h.upgrades[2])).forEach((p, pad) => {
+        if (!p.creature || p.lifted || p.owned || (p.claim && p.claim !== b.me.seat + 1) || now < p.placedAt + 30) return;
+        const human = !this.bots.some((x) => x.me.seat === victim);
+        // upstairs spots take longer to rob, so they are worth less to a thief in a hurry
+        options.push({ victim, pad, v: (rules.sellValue(p.creature) * (human ? 2 : 1)) / (1 + 0.5 * rules.floorOf(pad)) });
+      });
+    });
+    options.sort((x, y) => y.v - x.v);
+    return options[0];
+  }
+
+  summary() {
+    return this.bots.map((b) => ({ seat: b.me.seat, name: b.name, steps: b.stats.steps, rejectedSteps: b.stats.rejected, actions: b.stats.actions, failed: b.stats.failed }));
+  }
+}
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'cat backend/programs/crasho/src/{logic,error}.rs' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+//! The game's rules as pure functions (no accounts), so they are unit-tested off-chain and shared by every instruction.
+//! Distances are decimetres, times are unix seconds unless named `_ms`, money is Wen.
+
+use crate::catalog::{CREATURES, CREATURE_COUNT};
+use crate::state::{MAX_FLOORS, PADS_PER_FLOOR};
+
+// ---------------------------------------------------------------- map (decimetres; +z is uphill, toward the plaza)
+
+pub const MAP_MIN_X: i32 = -600;
+pub const MAP_MAX_X: i32 = 600;
+pub const MAP_MIN_Z: i32 = -1000;
+pub const MAP_MAX_Z: i32 = 1250;
+
+/// The plaza's centre; the 8 bases sit on a ring around it.
+pub const PLAZA: (i32, i32) = (0, 900);
+/// The Pawn Shop counter at the plaza's centre: sell and Moonswap within 4 m of its centre (GD: 2.2 m from the counter).
+pub const PAWN_SHOP: (i32, i32) = PLAZA;
+pub const SHOP_RADIUS: i32 = 40;
+pub const BASE_RING: i32 = 260;
+/// Inside this radius of a base's centre you are "at" that base (to place, yoink, sell).
+pub const BASE_RADIUS: i32 = 80;
+
+/// Base centres, seat 0..8, on a ring (cos/sin of i*45 degrees, times BASE_RING, precomputed).
+pub const BASES: [(i32, i32); 8] = [
+    (0, 900 - 260),
+    (184, 900 - 184),
+    (260, 900),
+    (184, 900 + 184),
+    (0, 900 + 260),
+    (-184, 900 + 184),
+    (-260, 900),
+    (-184, 900 - 184),
+];
+
+/// GD §2 Degen Street: d metres from the plaza mouth (d = 0, z = STREET_TOP_Z) to the end wall (d = 264,
+/// z = STREET_END_Z), 28 m wide. One GD metre is 1540 / 264 ~ 5.83 dm here.
+pub const fn d_to_z(d_dm: i32) -> i32 {
+    540 - d_dm * 1540 / 2640
+}
+pub const fn m_to_dm(m_dm: i32) -> i32 {
+    m_dm * 1540 / 2640
+}
+pub const STREET_HALF_W: i32 = m_to_dm(140);
+
+/// 40 fresh listings a minute on 94 sockets (GD §3 Stock): each block has 1.6 m discs paired at x = +/-2.5 m and local
+/// d = 2.5 + 5k (k = 0..11), Red without its last two pairs (the vault plate), the Rug Vault one disc at d = 258 (side
+/// chosen per listing). Socket order: block, then k, then west before east.
+pub const STREET_SLOTS: usize = 40;
+pub const SOCKETS: usize = 94;
+pub const BLOCKS: usize = 5;
+pub const BLOCK_START: [usize; BLOCKS + 1] = [0, 24, 48, 72, 92, 94];
+pub const VAULT_BLOCK: u8 = 4;
+const DISC_X: i32 = m_to_dm(25);
+
+pub fn socket_block(s: usize) -> u8 {
+    (0..BLOCKS).find(|&b| s < BLOCK_START[b + 1]).unwrap_or(BLOCKS - 1) as u8
+}
+
+/// Street position of socket `s`.
+pub fn socket_pos(s: usize) -> (i32, i32) {
+    let b = socket_block(s) as usize;
+    let i = (s - BLOCK_START[b]) as i32;
+    let x = if i % 2 == 0 { -DISC_X } else { DISC_X };
+    if b == BLOCKS - 1 {
+        return (x, d_to_z(2580));
+    }
+    (x, d_to_z(600 * b as i32 + 25 + 50 * (i / 2)))
+}
+
+/// GD §3: each minute's counts per block (Green, Yellow, Orange, Red, Rug Vault), five rows per bag, by mode.
+pub const MODE_NORMAL: usize = 0;
+pub const MODE_DUMP: usize = 1;
+pub const MODE_DEV: usize = 2;
+pub const BAG_ROWS: [[[u8; BLOCKS]; 5]; 3] = [
+    [[22, 11, 5, 2, 0], [22, 11, 5, 2, 0], [22, 11, 5, 2, 0], [22, 11, 5, 2, 0], [22, 12, 4, 1, 1]],
+    [[11, 22, 5, 2, 0], [11, 22, 5, 2, 0], [11, 22, 5, 2, 0], [11, 22, 5, 2, 0], [10, 24, 4, 1, 1]],
+    [[4, 22, 10, 4, 0], [4, 22, 10, 4, 0], [4, 22, 10, 4, 0], [4, 23, 9, 3, 1], [4, 23, 9, 3, 1]],
+];
+
+/// "Dev is doing something": every Saturday 18:00-19:00 UTC, from the clock alone.
+pub fn dev_hour_at(now: i64) -> bool {
+    let day = now.div_euclid(86_400);
+    // 1970-01-01 was a Thursday: (day + 4) % 7 == 6 is Saturday
+    (day + 4).rem_euclid(7) == 6 && now.rem_euclid(86_400) / 3_600 == 18
+}
+
+/// An Insider hides somewhere on the street (d 5..235) and shows itself to a runner on foot within 6 m.
+pub const INSIDER_REVEAL: i32 = m_to_dm(60);
+/// Per-minute chance an Insider hides (in 1/1000; doubled during a Mega Crash), and a Genesis takes the Rug Vault in
+/// the Dev hour.
+pub const INSIDER_PER_MILLE: u64 = 150;
+pub const GENESIS_PER_MILLE: u64 = 100;
+/// The Rug Vault door (GD §2): a wall across the street at VAULT_WALL_Z with a plate on each side. One grounded runner
+/// holding either plate (0.6 s, rounded up to the crank's whole second) opens it for exactly 8 s for everyone; after it
+/// shuts it ignores the plates for 1.5 s (rounded up), and a plate must be vacated before it can trigger again.
+pub const VAULT_PLATE: (i32, i32, i32) = (0, d_to_z(2340), m_to_dm(16) + 1);
+pub const VAULT_PLATE_IN: (i32, i32, i32) = (0, d_to_z(2460), m_to_dm(16) + 1);
+pub const VAULT_WALL_Z: i32 = d_to_z(2400);
+pub const VAULT_OPEN_SECS: i64 = 8;
+pub const VAULT_HOLD_SECS: i64 = 1;
+pub const VAULT_REARM_SECS: i64 = 2;
+
+pub fn on_plate(p: (i32, i32)) -> bool {
+    within(p, (VAULT_PLATE.0, VAULT_PLATE.1), VAULT_PLATE.2) || within(p, (VAULT_PLATE_IN.0, VAULT_PLATE_IN.1), VAULT_PLATE_IN.2)
+}
+
+/// Whether a move from `a` to `b` passes through the vault wall.
+pub fn crosses_vault_wall(a: (i32, i32), b: (i32, i32)) -> bool {
+    (a.1 > VAULT_WALL_Z) != (b.1 > VAULT_WALL_Z)
+}
+
+/// Green Candle Rain (GD §4): for 20 s, one burst a second of five coins, one per block (Green .. Rug Vault), worth
+/// 50 / 100 / 200 / 400 / 800 Wen; each lands on the lane at x = +/-1.5 m (alternating per burst) over a listing disc
+/// of its block and lives 3 s; the first runner on foot within 1.4 m takes it, straight to the bank.
+pub const RAIN_SECS: i64 = 20;
+pub const RAIN_COINS: usize = 100;
+pub const RAIN_LIFE: i64 = 3;
+pub const RAIN_VALUES: [u64; 5] = [50, 100, 200, 400, 800];
+pub const RAIN_RADIUS: i32 = m_to_dm(14) + 1;
+
+/// A liquidated brainrot (GD §4 Send It): leaps its gate, then runs down the street centre line at 5 m/s (GD scale) to
+/// d = 232 and back, for 60 s; anyone on foot can grab it on the street.
+pub const RUNAWAY_SPEED: i64 = 29;
+pub const RUNAWAY_LIFE: i64 = 60;
+pub const RUNAWAY_TURN_Z: i32 = d_to_z(2320);
+
+/// A runaway's position `t` seconds after it landed at `from`, and whether it is out on the street (catchable).
+pub fn runaway_pos(from: (i32, i32), t: i64) -> ((i32, i32), bool) {
+    let top = (0, STREET_TOP_Z);
+    let s = RUNAWAY_SPEED * t.max(0);
+    let l1 = isqrt(dist2(from, top));
+    if s <= l1 {
+        let f = if l1 == 0 { 0 } else { s * 1_000 / l1 };
+        let x = from.0 as i64 + (top.0 - from.0) as i64 * f / 1_000;
+        let z = from.1 as i64 + (top.1 - from.1) as i64 * f / 1_000;
+        return ((x as i32, z as i32), false);
+    }
+    let leg = (top.1 - RUNAWAY_TURN_Z) as i64;
+    let u = (s - l1) % (2 * leg);
+    let down = if u <= leg { u } else { 2 * leg - u };
+    ((0, top.1 - down as i32), true)
+}
+/// GD: grab within 1.8 m (rounded up to whole decimetres, plus one for the client's last step).
+pub const GRAB_RADIUS: i32 = m_to_dm(18) + 1;
+pub const TAG_RADIUS: i32 = m_to_dm(35) + 1;
+
+/// GD §2 refuges: 13 centres d, mirrored each side (26 green candles). Each deck spans centre d +/- 3 m and x = 4..14 m
+/// (ramp, then level deck); on chain the upper ramp and deck (x >= 7 m) count.
+pub const REFUGE_D: [i32; 13] = [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230, 252];
+pub const REFUGE_X0: i32 = m_to_dm(70);
+pub const REFUGE_X1: i32 = m_to_dm(140);
+pub const REFUGE_HALF: i32 = m_to_dm(30);
+
+pub fn dist2(a: (i32, i32), b: (i32, i32)) -> i64 {
+    let dx = (a.0 - b.0) as i64;
+    let dz = (a.1 - b.1) as i64;
+    dx * dx + dz * dz
+}
+
+pub fn within(a: (i32, i32), b: (i32, i32), r: i32) -> bool {
+    dist2(a, b) <= (r as i64) * (r as i64)
+}
+
+pub fn in_bounds(p: (i32, i32)) -> bool {
+    p.0 >= MAP_MIN_X && p.0 <= MAP_MAX_X && p.1 >= MAP_MIN_Z && p.1 <= MAP_MAX_Z
+}
+
+pub fn on_high_ground(p: (i32, i32)) -> bool {
+    let ax = p.0.abs();
+    ax >= REFUGE_X0 && ax <= REFUGE_X1 && REFUGE_D.iter().any(|&d| (p.1 - d_to_z(d * 10)).abs() <= REFUGE_HALF)
+}
+
+/// A point on a refuge deck (side -1 west, +1 east), for tests and bots.
+pub fn refuge_point(i: usize, side: i32) -> (i32, i32) {
+    (side * (REFUGE_X0 + REFUGE_X1) / 2, d_to_z(REFUGE_D[i % 13] * 10))
+}
+
+pub fn at_base(p: (i32, i32), seat: usize) -> bool {
+    seat < 8 && within(p, BASES[seat], BASE_RADIUS)
+}
+
+/// The base circle `p` is in, if any.
+pub fn base_at(p: (i32, i32)) -> Option<usize> {
+    (0..8).find(|&s| at_base(p, s))
+}
+
+/// Changing height (a staircase or climbing a candle) costs this much running credit, decimetres.
+pub const LEVEL_COST: i64 = 20;
+
+/// Whether `level` is a legal height at `to`, coming from `from_level`: home floors 1-3 one per step and only inside a
+/// base circle; a green candle (4) only from or to the street, standing on one; 0 anywhere.
+pub fn level_ok(to: (i32, i32), from_level: u8, level: u8) -> bool {
+    match (from_level, level) {
+        // a green candle is climbed from (or jumped off to) the street
+        (0 | 4, 4) => on_high_ground(to),
+        (4, 0) => true,
+        (4, _) | (_, 4) => false,
+        // home stairs: one floor per step
+        (f, l) if l.abs_diff(f) > 1 => false,
+        (_, 0) => true,
+        (_, 1..=3) => base_at(to).is_some(),
+        _ => false,
+    }
+}
+
+/// Where a visitor inside a base whose gate just shut is put: the nearest point just outside its circle.
+pub fn eject_point(p: (i32, i32), seat: usize) -> (i32, i32) {
+    let c = BASES[seat];
+    let (dx, dz) = ((p.0 - c.0) as i64, (p.1 - c.1) as i64);
+    let d = isqrt(dx * dx + dz * dz);
+    let out = (BASE_RADIUS + 12) as i64;
+    if d == 0 {
+        // dead centre: out the front door, toward the plaza
+        let (fx, fz) = ((PLAZA.0 - c.0) as i64, (PLAZA.1 - c.1) as i64);
+        let f = isqrt(fx * fx + fz * fz).max(1);
+        return ((c.0 as i64 + fx * out / f) as i32, (c.1 as i64 + fz * out / f) as i32);
+    }
+    ((c.0 as i64 + dx * out / d) as i32, (c.1 as i64 + dz * out / d) as i32)
+}
+
+// ---------------------------------------------------------------- movement
+
+/// Base run speed, decimetres per second (8 m/s), plus 12% per Run Speed level.
+pub const RUN_SPEED: i64 = 80;
+/// Grace for jitter and the client's prediction, decimetres.
+pub const MOVE_SLACK: i64 = 25;
+
+/// The furthest an avatar may move between two accepted steps `dt_ms` apart. Carrying a yoinked brainrot slows you
+/// 25%. dt is clamped to [100 ms, 2 s] so a long pause can't bank a teleport.
+pub fn max_step(dt_ms: i64, speed_lvl: u8, carrying_loot: bool) -> i64 {
+    let dt = dt_ms.clamp(100, 2000);
+    let mut speed = RUN_SPEED * (100 + 12 * speed_lvl as i64) / 100;
+    if carrying_loot {
+        speed = speed * 75 / 100;
+    }
+    speed * dt / 1000 + MOVE_SLACK
+}
+
+/// Run speed in dm/s for a speed level, slowed while carrying a yoinked brainrot.
+pub fn run_speed(speed_lvl: u8, carrying_loot: bool) -> i64 {
+    let speed = RUN_SPEED * (100 + 12 * speed_lvl as i64) / 100;
+    if carrying_loot { speed * 75 / 100 } else { speed }
+}
+
+/// The most running credit an avatar can bank: 1.5 s of running plus slack. Credit refills at run speed and each step
+/// spends its length, so the average speed is capped while moves that land bunched together (network jitter) pass.
+pub const STRIDE_BANK_MS: i64 = 1_500;
+
+pub fn isqrt(n: i64) -> i64 {
+    if n <= 0 {
+        return 0;
+    }
+    let mut x = n;
+    let mut y = (x + 1) / 2;
+    while y < x {
+        x = y;
+        y = (x + n / x) / 2;
+    }
+    x
+}
+
+/// Spends running credit on a step from `from` to `to`, `dt_ms` after the last one. Returns the credit left, or None
+/// when the step is out of bounds or longer than the credit (too fast).
+pub fn spend_stride(credit: i64, from: (i32, i32), to: (i32, i32), dt_ms: i64, speed_lvl: u8, carrying_loot: bool) -> Option<i64> {
+    spend_stride_up(credit, from, to, dt_ms, speed_lvl, carrying_loot, 0)
+}
+
+/// spend_stride plus `extra` decimetres (a level change).
+pub fn spend_stride_up(credit: i64, from: (i32, i32), to: (i32, i32), dt_ms: i64, speed_lvl: u8, carrying_loot: bool, extra: i64) -> Option<i64> {
+    if !in_bounds(to) {
+        return None;
+    }
+    let speed = run_speed(speed_lvl, carrying_loot);
+    let cap = speed * STRIDE_BANK_MS / 1000 + MOVE_SLACK;
+    let available = (credit.max(0) + speed * dt_ms.clamp(0, 10_000) / 1000).min(cap);
+    let len = isqrt(dist2(from, to)) + extra;
+    if len > available { None } else { Some(available - len) }
+}
+
+pub fn step_ok(from: (i32, i32), to: (i32, i32), dt_ms: i64, speed_lvl: u8, carrying_loot: bool) -> bool {
+    let m = max_step(dt_ms, speed_lvl, carrying_loot);
+    in_bounds(to) && dist2(from, to) <= m * m
+}
+
+// ---------------------------------------------------------------- creatures and money
+
+pub const TIER_COMMON: u8 = 0;
+pub const TIER_MYTHIC: u8 = 4;
+pub const TIER_WHALE: u8 = 5;
+pub const TIER_INSIDER: u8 = 6;
+pub const TIER_GENESIS: u8 = 7;
+
+pub fn creature(id: u8) -> Option<(u8, u8, u32)> {
+    if id == 0 || id as usize > CREATURE_COUNT {
+        return None;
+    }
+    Some(CREATURES[id as usize - 1])
+}
+
+pub fn rate(id: u8) -> u64 {
+    creature(id).map(|c| c.2 as u64).unwrap_or(0)
+}
+
+pub fn tier(id: u8) -> u8 {
+    creature(id).map(|c| c.0).unwrap_or(0)
+}
+
+pub fn coin(id: u8) -> u8 {
+    creature(id).map(|c| c.1).unwrap_or(0)
+}
+
+/// Pawn Shop price: 40x the brainrot's base Wen per second.
+pub fn sell_value(id: u8) -> u64 {
+    rate(id) * 40
+}
+
+/// The ids of every creature in a tier, in roster order.
+pub fn tier_members(t: u8) -> impl Iterator<Item = u8> {
+    (1..=CREATURE_COUNT as u8).filter(move |&id| tier(id) == t)
+}
+
+pub fn tier_size(t: u8) -> u8 {
+    tier_members(t).count() as u8
+}
+
+/// Mood multiplier in basis points from the coin's real move over the last minute: pumping (> +0.2%) x1.5, dumping
+/// (< -0.2%) x0.7, otherwise x1. A closed market (stocks, metals off-hours) or no data is x1.
+pub fn mood_bps(price: u64, ref_price: u64) -> u64 {
+    if price == 0 || ref_price == 0 {
+        return 10_000;
+    }
+    let change = (price as i128 - ref_price as i128) * 10_000 / ref_price as i128;
+    if change > 20 {
+        15_000
+    } else if change < -20 {
+        7_000
+    } else {
+        10_000
+    }
+}
+
+/// Send It: the leverage's liquidation threshold, basis points against you (2x 0.5%, 5x 0.2%, 10x 0.1%).
+pub fn liq_threshold_bps(lev: u8) -> Option<i128> {
+    match lev {
+        2 => Some(50),
+        5 => Some(20),
+        10 => Some(10),
+        _ => None,
+    }
+}
+
+pub fn liquidated(entry: u64, price: u64, lev: u8) -> bool {
+    match liq_threshold_bps(lev) {
+        Some(t) if entry > 0 && price > 0 => (entry as i128 - price as i128) * 10_000 >= t * entry as i128,
+        _ => false,
+    }
+}
+
+/// Income of one pad for `dt` seconds: base rate x mood x leverage (if its Send It window is still open).
+pub fn pad_income(id: u8, dt: i64, mood: u64, lev: u8, lev_live: bool) -> u64 {
+    if id == 0 || dt <= 0 {
+        return 0;
+    }
+    let mult = if lev_live && liq_threshold_bps(lev).is_some() { lev as u64 } else { 1 };
+    rate(id) * dt as u64 * mood * mult / 10_000
+}
+
+pub fn carry_cap(carry_lvl: u8) -> usize {
+    1 + carry_lvl.min(2) as usize
+}
+
+/// Spots a home has with `floors_lvl` floors built above the ground floor.
+pub fn pad_cap(floors_lvl: u8) -> usize {
+    PADS_PER_FLOOR * (1 + floors_lvl.min((MAX_FLOORS - 1) as u8) as usize)
+}
+
+/// Which floor a spot is on (0 = ground).
+pub fn floor_of(pad: usize) -> usize {
+    pad / PADS_PER_FLOOR
+}
+
+/// Holding to yoink takes 1.5 s on the ground floor and 0.75 s longer per floor up: the top floor is the safest.
+pub fn yoink_hold_ms(pad: usize) -> i64 {
+    YOINK_HOLD_MS + 750 * floor_of(pad) as i64
+}
+
+// ---------------------------------------------------------------- the Crash
+
+/// GD §4: Crash n launches at 45 + 48(n - 1) s; its siren sounds 5 s before. A wall of red wax runs from the far end of
+/// Degen Street (d = 264 m, here z = STREET_END_Z) to home (d = 0, z = STREET_TOP_Z) at 9.1, 14 or 21 m/s; every
+/// point it passes is dangerous for 2.5 s. Height H = 2.10 (1 + v) m (x2 in a Mega) is shown to players; every refuge
+/// deck stands above it, so on chain "safe" means standing on a green candle (level 4).
+pub const FIRST_LAUNCH: i64 = 45;
+pub const CRASH_EVERY: i64 = 48;
+pub const CRASH_WARN: i64 = 5;
+pub const CRASH_TAIL_MS: i64 = 2_500;
+pub const STREET_END_Z: i32 = -1000;
+pub const STREET_TOP_Z: i32 = 540;
+/// GD's street is 264 m long; ours spans STREET_END_Z..STREET_TOP_Z.
+pub const GD_STREET_MM: i64 = 264_000;
+/// A Mega detected while a Crash runs waits this long after it clears.
+pub const MEGA_GAP: i64 = 3;
+
+/// The bear wave comes in three speeds. SOL's realised volatility sets the odds (calm: mostly Slow; hot: mostly
+/// Fast); the private secret stream rolls the kind at the siren, which announces it. A Mega Crash is always Fast.
+pub mod wave_kind {
+    pub const SLOW: u8 = 0;
+    pub const MEDIUM: u8 = 1;
+    pub const FAST: u8 = 2;
+}
+/// Speed of each kind as a percentage of GD's 14 m/s.
+pub const WAVE_PCT: [i64; 3] = [65, 100, 150];
+/// Odds (out of 100) of Slow / Medium / Fast in a calm, normal and hot market (v below 1/3, 2/3, or above).
+pub const WAVE_ODDS: [[u64; 3]; 3] = [[60, 30, 10], [25, 50, 25], [10, 30, 60]];
+
+/// The wave's kind for this siren: `roll` is uniform in 0..100 from the secret stream.
+pub fn wave_kind_for(v_bp: u16, mega: bool, roll: u64) -> u8 {
+    if mega {
+        return wave_kind::FAST;
+    }
+    let band = (v_bp as usize * 3 / 10_001).min(2);
+    let odds = WAVE_ODDS[band];
+    if roll < odds[0] {
+        wave_kind::SLOW
+    } else if roll < odds[0] + odds[1] {
+        wave_kind::MEDIUM
+    } else {
+        wave_kind::FAST
+    }
+}
+
+/// Wave speed in GD millimetres per second for a wave kind.
+pub fn wave_speed_mmps(kind: u8) -> i64 {
+    14_000 * WAVE_PCT[(kind as usize).min(2)] / 100
+}
+
+/// Wave height in centimetres (shown to players; Mega doubles it).
+pub fn wave_height_cm(v_bp: u16, mega: bool) -> i64 {
+    210 * (10_000 + v_bp as i64) / 10_000 * if mega { 2 } else { 1 }
+}
+
+/// Milliseconds after launch the front reaches street position z (None above the street: homes and the plaza).
+pub fn arrival_ms(z: i32, kind: u8) -> Option<i64> {
+    if z > STREET_TOP_Z {
+        return None;
+    }
+    let z = z.max(STREET_END_Z);
+    let gd_mm = (z - STREET_END_Z) as i64 * GD_STREET_MM / (STREET_TOP_Z - STREET_END_Z) as i64;
+    Some(gd_mm * 1_000 / wave_speed_mmps(kind))
+}
+
+/// How long after launch the whole Crash has cleared (the tail passed home).
+pub fn crash_len_ms(kind: u8) -> i64 {
+    GD_STREET_MM * 1_000 / wave_speed_mmps(kind) + CRASH_TAIL_MS
+}
+
+/// Whether street position z is inside the danger band `t_ms` after launch.
+pub fn in_band(z: i32, kind: u8, t_ms: i64) -> bool {
+    arrival_ms(z, kind).is_some_and(|a| t_ms >= a && t_ms < a + CRASH_TAIL_MS)
+}
+
+/// Whether a runner at `p` and height `level` is safe from a band passing over them: only on a green candle.
+pub fn sheltered(p: (i32, i32), level: u8) -> bool {
+    level == crate::state::LEVEL_CANDLE && on_high_ground(p)
+}
+
+// ---------------------------------------------------------------- fair stealing
+
+/// A freshly placed brainrot is safe this long.
+pub const FRESH_SAFE: i64 = 30;
+/// Nobody can be robbed in the first NEWBIE_SHIELD seconds of a match.
+pub const NEWBIE_SHIELD: i64 = 30;
+/// After you are robbed your base locks itself this long.
+pub const ROBBED_LOCK: i64 = 20;
+/// Hold E this long next to the pad to lift a brainrot.
+pub const YOINK_HOLD_MS: i64 = 1_500;
+/// Rob your robber within this window for the revenge bonus (2x the brainrot's sell value).
+pub const REVENGE_WINDOW: i64 = 90;
+/// Diamond Lock costs this much from the bank per activation (GD §3).
+pub const LOCK_COST: u64 = 500;
+/// A new human Home can't be yoinked for its first 600 active seconds, across matches (GD §3).
+pub const PLAYER_SHIELD_MS: u32 = 600_000;
+/// A Home stuck in a room that never finished can be sent home this long after the room's bell.
+pub const RECOVER_AFTER: i64 = 600;
+/// Diamond Lock: 60 s, +30 s for each floor built onto the base, +15 s per Lock Time level (3 floors and Lock Time 4
+/// = 180 s), then a 120 s cooldown.
+pub const LOCK_SECS: i64 = 60;
+pub const LOCK_PER_FLOOR: i64 = 30;
+pub const LOCK_PER_LVL: i64 = 15;
+pub const LOCK_COOLDOWN: i64 = 120;
+
+/// How long a Diamond Lock holds: grows with the base's level (floors built, `floors_lvl` 0-2) and Lock Time.
+pub fn lock_secs(floors_lvl: u8, lock_lvl: u8) -> i64 {
+    LOCK_SECS + LOCK_PER_FLOOR * floors_lvl as i64 + LOCK_PER_LVL * lock_lvl as i64
+}
+
+// ---------------------------------------------------------------- spawns
+
+/// Listings refresh this often.
+pub const LISTING_EVERY: i64 = 60;
+/// The tier a street block lists.
+pub fn block_tier(b: u8) -> u8 {
+    b.min(TIER_MYTHIC)
+}
+
+/// The block a returned brainrot of tier `t` is relisted in (Whale, Insider, Genesis: the Rug Vault).
+pub fn tier_block(t: u8) -> u8 {
+    t.min(VAULT_BLOCK)
+}
+
+/// A brainrot of tier `t` picked by `r` (bot starter pads; street listings use the secret decks).
+pub fn species_of(t: u8, r: u64) -> u8 {
+    let n = tier_size(t) as u64;
+    tier_members(t).nth((r % n.max(1)) as usize).unwrap_or(1)
+}
+
+// ---------------------------------------------------------------- score
+
+/// A seat's net worth at the bell: its Wen plus what its base would fetch at the Pawn Shop.
+pub fn net_worth(cash: u64, pads: &[u8]) -> u64 {
+    cash + pads.iter().map(|&id| sell_value(id)).sum::<u64>()
+}
+
+#[cfg(test)]
+mod stride_tests {
+    use super::*;
+
+    #[test]
+    fn bunched_steps_pass_but_teleports_fail() {
+        // two 16 dm steps landing 20 ms apart after a quiet second: fine (jitter)
+        let c = spend_stride(0, (0, 0), (16, 0), 1_000, 0, false).unwrap();
+        assert!(spend_stride(c, (16, 0), (32, 0), 20, 0, false).is_some());
+        // a 3 s jump in one go is refused even after a long rest (the bank holds 1.5 s)
+        assert!(spend_stride(0, (0, 0), (240, 0), 10_000, 0, false).is_none());
+        // sustained: 10 steps of 20 dm every 200 ms at 80 dm/s run speed would be 100 dm/s: refused before the end
+        let mut credit = 0;
+        let mut ok = 0;
+        for i in 0..20 {
+            match spend_stride(credit, (i * 20, 0), (i * 20 + 20, 0), 200, 0, false) {
+                Some(c) => { credit = c; ok += 1; }
+                None => break,
+            }
+        }
+        assert!(ok < 20);
+        assert_eq!(isqrt(10_000), 100);
+        assert!(spend_stride(1_000, (0, 0), (0, 2_000), 0, 0, false).is_none(), "out of bounds");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_lock_grows_with_the_base() {
+        assert_eq!(lock_secs(0, 0), 60, "a one-floor base");
+        assert_eq!(lock_secs(1, 0), 90, "second floor built");
+        assert_eq!(lock_secs(2, 0), 120, "all three floors");
+        assert_eq!(lock_secs(2, 4), 180, "three floors and Lock Time maxed");
+        assert!((0..=2).all(|f| lock_secs(f + 1, 0) > lock_secs(f, 0)));
+    }
+
+    #[test]
+    fn carrying_loot_slows_you() {
+        for lvl in 0..=6 {
+            assert_eq!(run_speed(lvl, true), run_speed(lvl, false) * 75 / 100);
+            assert!(max_step(500, lvl, true) < max_step(500, lvl, false));
+        }
+    }
+
+    #[test]
+    fn catalog_is_whole() {
+        let sizes: Vec<u8> = (0..8).map(tier_size).collect();
+        assert_eq!(sizes, vec![14, 12, 11, 9, 7, 5, 4, 2]);
+        assert_eq!(rate(1), 5);
+        assert_eq!(sell_value(1), 200);
+        assert!(creature(0).is_none() && creature(65).is_none());
+    }
+
+    #[test]
+    fn bases_are_on_the_ring_and_dry() {
+        for (i, b) in BASES.iter().enumerate() {
+            let d = (dist2(*b, PLAZA) as f64).sqrt();
+            assert!((d - BASE_RING as f64).abs() < 2.0, "base {i} at {d}");
+            assert!(b.1 - BASE_RADIUS > STREET_TOP_Z, "base {i} can flood");
+        }
+    }
+
+    #[test]
+    fn running_speed_is_enforced() {
+        // 8 m/s for 100 ms = 8 dm, plus slack
+        assert!(step_ok((0, 0), (0, 33), 100, 0, false));
+        assert!(!step_ok((0, 0), (0, 34), 100, 0, false));
+        // a long pause can't bank a teleport
+        assert!(!step_ok((0, 0), (0, 400), 60_000, 0, false));
+        // loot slows you down
+        assert!(step_ok((0, 0), (0, 100), 1000, 0, false));
+        assert!(!step_ok((0, 0), (0, 100), 1000, 0, true));
+        // off the map
+        assert!(!step_ok((595, 0), (610, 0), 1000, 0, false));
+    }
+
+    #[test]
+    fn mood_and_send_it() {
+        assert_eq!(mood_bps(1003, 1000), 15_000);
+        assert_eq!(mood_bps(997, 1000), 7_000);
+        assert_eq!(mood_bps(1001, 1000), 10_000);
+        assert_eq!(mood_bps(1000, 0), 10_000);
+        assert!(liquidated(10_000, 9_950, 2));
+        assert!(!liquidated(10_000, 9_951, 2));
+        assert!(liquidated(10_000, 9_990, 10));
+        assert!(!liquidated(10_000, 11_000, 10));
+        assert!(!liquidated(10_000, 1, 3));
+        assert_eq!(pad_income(1, 10, 15_000, 0, false), 75);
+        assert_eq!(pad_income(1, 10, 10_000, 5, true), 250);
+        assert_eq!(pad_income(1, 10, 10_000, 5, false), 50);
+    }
+
+    #[test]
+    fn upgrades_compound() {
+        assert_eq!(carry_cap(9), 3);
+        assert_eq!(pad_cap(0), 4);
+        assert_eq!(pad_cap(1), 8);
+        assert_eq!(pad_cap(9), 12);
+        assert_eq!(yoink_hold_ms(11), 3_000);
+    }
+
+    #[test]
+    fn the_wave_follows_gd() {
+        // v = 0: 14 m/s, reaches home after 18.86 s; v = 1: 21 m/s, 12.57 s (GD table)
+        assert_eq!(crash_len_ms(wave_kind::MEDIUM) - CRASH_TAIL_MS, 18_857);
+        assert_eq!(crash_len_ms(wave_kind::FAST) - CRASH_TAIL_MS, 12_571);
+        assert_eq!(crash_len_ms(wave_kind::SLOW) - CRASH_TAIL_MS, 29_010);
+        assert_eq!(wave_height_cm(0, false), 210);
+        assert_eq!(wave_height_cm(5_000, false), 315);
+        assert_eq!(wave_height_cm(10_000, true), 840);
+        // the far end is hit at launch, home never
+        let m = wave_kind::MEDIUM;
+        assert!(in_band(STREET_END_Z, m, 0) && !in_band(STREET_END_Z, m, CRASH_TAIL_MS));
+        assert!(!in_band(700, m, 10_000));
+        let mid = arrival_ms(0, m).unwrap();
+        assert!(!in_band(0, m, mid - 1) && in_band(0, m, mid) && !in_band(0, m, mid + CRASH_TAIL_MS));
+        assert!(arrival_ms(0, wave_kind::FAST).unwrap() < mid && mid < arrival_ms(0, wave_kind::SLOW).unwrap());
+    }
+
+    #[test]
+    fn the_market_sets_the_odds_of_each_wave() {
+        let count = |v: u16| {
+            let mut c = [0; 3];
+            for roll in 0..100 {
+                c[wave_kind_for(v, false, roll) as usize] += 1;
+            }
+            c
+        };
+        assert_eq!(count(0), [60, 30, 10], "calm market: mostly Slow");
+        assert_eq!(count(5_000), [25, 50, 25]);
+        assert_eq!(count(10_000), [10, 30, 60], "hot market: mostly Fast");
+        assert!((0..100).all(|roll| wave_kind_for(0, true, roll) == wave_kind::FAST), "a Mega is always Fast");
+        // a green candle keeps you dry; claiming one off the roof doesn't
+        let roof = refuge_point(3, 1);
+        assert!(sheltered(roof, 4) && !sheltered(roof, 0) && !sheltered((0, roof.1), 4));
+    }
+
+    #[test]
+    fn the_street_matches_gd() {
+        assert_eq!(d_to_z(0), STREET_TOP_Z);
+        assert_eq!(d_to_z(2640), STREET_END_Z);
+        // 94 sockets, each in its block's depth range and on its lane
+        for s in 0..SOCKETS {
+            let b = socket_block(s) as i32;
+            let (x, z) = socket_pos(s);
+            assert_eq!(x.abs(), DISC_X, "socket {s}");
+            let (top, end) = (d_to_z(600 * b), d_to_z(if b == 4 { 2640 } else { 600 * (b + 1) }));
+            assert!(z <= top && z > end - 1, "socket {s} at {z} outside block {b}");
+            assert!(!on_plate((x, z)) || b == 4, "socket {s} on a plate");
+        }
+        assert_eq!(BLOCK_START[4] - BLOCK_START[3], 20, "Red omits two pairs");
+        // every bag row lists 40, within each block's sockets; one full normal bag has exactly one Mythic
+        for mode in 0..3 {
+            for row in BAG_ROWS[mode] {
+                assert_eq!(row.iter().map(|&c| c as u32).sum::<u32>(), 40);
+                for b in 0..BLOCKS {
+                    assert!(row[b] as usize <= BLOCK_START[b + 1] - BLOCK_START[b]);
+                }
+            }
+        }
+        assert_eq!(BAG_ROWS[MODE_NORMAL].iter().map(|r| r[4]).sum::<u8>(), 1);
+        // the vault wall sits between the plates, the runaway turns before it
+        assert!(VAULT_PLATE.1 > VAULT_WALL_Z && VAULT_PLATE_IN.1 < VAULT_WALL_Z && RUNAWAY_TURN_Z > VAULT_WALL_Z);
+        // refuges: 26 decks, none on the sprint lane
+        assert!(on_high_ground(refuge_point(0, -1)) && on_high_ground(refuge_point(12, 1)));
+        assert!(!on_high_ground((0, d_to_z(100))) && !on_high_ground((DISC_X, d_to_z(100))));
+    }
+
+    #[test]
+    fn dev_hour_is_saturday_1800_utc() {
+        // 2026-12-19 is a Saturday
+        let sat = 1_797_638_400; // 2026-12-19 00:00 UTC
+        assert!(!dev_hour_at(sat + 17 * 3_600 + 3_599));
+        assert!(dev_hour_at(sat + 18 * 3_600));
+        assert!(dev_hour_at(sat + 18 * 3_600 + 3_599));
+        assert!(!dev_hour_at(sat + 19 * 3_600));
+        assert!(!dev_hour_at(sat - 86_400 + 18 * 3_600), "Friday");
+    }
+
+    #[test]
+    fn species_stay_in_their_tier() {
+        for t in 0..=TIER_GENESIS {
+            for r in 0..50 {
+                assert_eq!(tier(species_of(t, r)), t);
+            }
+        }
+    }
+
+    #[test]
+    fn net_worth_counts_the_base() {
+        assert_eq!(net_worth(100, &[1, 0, 1]), 500);
+    }
+}
+use anchor_lang::prelude::*;
+
+#[error_code]
+pub enum CrashoError {
+    #[msg("Only the admin can do this")]
+    Unauthorized,
+    #[msg("Only the matchmaker host can do this")]
+    NotHost,
+    #[msg("The room is not in the right state for this")]
+    WrongStatus,
+    #[msg("A room seats 1 to 8 humans")]
+    BadSeats,
+    #[msg("This signer can't act for this seat (wallet or a valid session key)")]
+    NotYourSeat,
+    #[msg("Too far: that move is faster than you can run")]
+    TooFast,
+    #[msg("You are too far away")]
+    TooFar,
+    #[msg("Your hands are full")]
+    HandsFull,
+    #[msg("You are not carrying anything")]
+    NothingCarried,
+    #[msg("Your base has no free pad")]
+    BaseFull,
+    #[msg("That pad or listing is empty")]
+    Empty,
+    #[msg("The Rug Vault door is shut: someone has to stand on the plate")]
+    VaultShut,
+    #[msg("That base is locked")]
+    Locked,
+    #[msg("Too early: shields are up")]
+    Shielded,
+    #[msg("Hold the yoink a bit longer")]
+    HoldLonger,
+    #[msg("No yoink in progress")]
+    NoYoink,
+    #[msg("You can't rob yourself")]
+    SelfRob,
+    #[msg("Diamond Lock is cooling down")]
+    LockCooldown,
+    #[msg("Not enough Wen")]
+    Broke,
+    #[msg("Already maxed out")]
+    Maxed,
+    #[msg("Send It takes 2, 5 or 10")]
+    BadLeverage,
+    #[msg("That brainrot is already sent")]
+    AlreadySent,
+    #[msg("No fresh live price for that coin (market closed?)")]
+    NoPrice,
+    #[msg("Not liquidated")]
+    NotLiquidated,
+    #[msg("The price account is not the right MagicBlock oracle feed")]
+    FeedMismatch,
+    #[msg("The price account can't be read")]
+    FeedInvalid,
+    #[msg("A VRF request is already in flight")]
+    VrfInflight,
+    #[msg("Wrong VRF queue")]
+    InvalidQueue,
+    #[msg("Only the keeper's scheduled crank can tick a room")]
+    NotScheduler,
+    #[msg("Wrong avatar account")]
+    WrongAvatar,
+    #[msg("No rollup validator pinned")]
+    NoValidator,
+    #[msg("The match hasn't reached its bell yet")]
+    NotOver,
+    #[msg("That player doesn't carry anything of yours")]
+    NothingToTag,
+    #[msg("Wrong profile account")]
+    WrongProfile,
+    #[msg("That is not this seat's Home")]
+    WrongHome,
+    #[msg("That Home is already in another room")]
+    HomeBusy,
+    #[msg("Stand on that spot's floor")]
+    WrongFloor,
+    #[msg("That floor isn't built yet")]
+    NotBuilt,
+    #[msg("Owned for good: hold-to-own makes it steal-proof")]
+    OwnedForGood,
+    #[msg("Someone else is already lifting that one")]
+    Claimed,
+    #[msg("You are already holding a yoink")]
+    AlreadyHolding,
+    #[msg("That brainrot isn't reserved for you")]
+    NotYours,
+    #[msg("Only at your own Home")]
+    NotAtHome,
+    #[msg("You can't climb there (one level per step; floors only in a base, level 4 only on a green candle)")]
+    BadLevel,
+    #[msg("Send It is cooling down (120 s after the last one ended)")]
+    SendItCooldown,
+    #[msg("The room's private secret isn't sealed and VRF-seeded yet")]
+    SecretNotReady,
+    #[msg("Stand at the Pawn Shop counter")]
+    NotAtShop,
+    #[msg("Moonswap takes three distinct settled copies of one tier, Common to Epic")]
+    BadSwap,
+    #[msg("No Airdrop due yet")]
+    NotDue,
+    #[msg("That copy is already insured")]
+    AlreadyInsured,
+    #[msg("The next Cycle card isn't met: banked Wen and every listed copy, settled")]
+    CardNotMet,
+}
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'ls -ld art/logo-composited;ls art/logo-composited|head -15; ls -ld game/{public,tests,src,dist} backend/target/rules-fixture.json;cat backend/tests/rules.test.ts | head -40;git status --porcelain --untracked-files=no;ls -la game/src/online|head -14;cd backend && npx --no-install tsc --noEmit -p . && npm test' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 1473ms:
+drwxr-xr-x@ 66 jaibajrang  staff  2112 Dec 18 13:33 art/logo-composited
+creature-01-sir-bonkalot.png
+creature-02-hat-wif-no-dog.png
+creature-03-tooty-liquidation.png
+creature-04-ultra-rare-pepper.png
+creature-05-sir-uselessalot.png
+creature-06-outage-otter.png
+creature-07-not-a-security-ant.png
+creature-08-roadmap-snail.png
+creature-09-near-miss-mouse.png
+creature-10-burn-burn-toast.png
+creature-11-transparent-address-panda.png
+creature-12-not-a-stablecoin-sock.png
+creature-13-diet-bitcoin-soda.png
+creature-14-apple-pro-max-ultra.png
+creature-15-priority-fee-plum.png
+ls: game/dist: No such file or directory
+-rw-r--r--@  1 jaibajrang  staff  1725 Dec 18 16:30 backend/target/rules-fixture.json
+drwxr-xr-x@  3 jaibajrang  staff    96 Dec 18 13:33 game/public
+drwxr-xr-x@ 12 jaibajrang  staff   384 Dec 18 17:49 game/src
+drwxr-xr-x@ 22 jaibajrang  staff   704 Dec 18 17:49 game/tests
+/**
+ * The SDK's rule mirrors must predict exactly what the program accepts. The program's own numbers come from
+ * `cargo test --lib rules_fixture_for_the_sdk` (target/rules-fixture.json); run `npm run test:unit` first.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { MAP, rules } from '../sdk/src/index.ts';
+
+const file = new URL('../target/rules-fixture.json', import.meta.url);
+if (!existsSync(file)) throw new Error('Setup required: run `npm run test:unit` (it writes target/rules-fixture.json)');
+const fx = JSON.parse(readFileSync(file, 'utf8'));
+
+test('street sockets match the program', () => {
+  assert.equal(fx.sockets.length, MAP.sockets);
+  fx.sockets.forEach((p: number[], s: number) => assert.deepEqual(rules.socketPos(s), p, `socket ${s}`));
+});
+
+test('green candle decks match the program', () => {
+  fx.refuges.forEach((p: number[], i: number) => {
+    assert.deepEqual(rules.refugePoint(i, 1), p, `refuge ${i}`);
+    assert.ok(rules.onHighGround(p as [number, number]), `refuge ${i} is high ground`);
+  });
+});
+
+test('GD upgrade curves match the program', () => {
+  fx.costs.forEach((levels: number[], kind: number) => {
+    assert.equal(levels.length, rules.upgradeMax[kind]);
+    levels.forEach((cost, l) => assert.equal(rules.upgradeCost(kind, l), cost, `kind ${kind} level ${l}`));
+  });
+});
+
+test('the wave reaches the street when the program says', () => {
+  for (const [z, k, ms] of fx.arrivals) assert.equal(rules.arrivalMs(z, k), ms, `z ${z} kind ${k}`);
+  assert.equal(rules.arrivalMs(MAP.streetTop + 1, 0), null, 'homes and the plaza stay dry');
+});
+
+test('radii, the vault plate, insurance and the Moonswap fee match', () => {
+  assert.deepEqual([...MAP.vaultPlate], fx.vault_plate);
+  assert.equal(MAP.grabRadius, fx.grab);
+total 200
+drwxr-xr-x@  9 jaibajrang  staff    288 Dec 18 17:49 .
+drwxr-xr-x@ 12 jaibajrang  staff    384 Dec 18 17:49 ..
+-rw-r--r--@  1 jaibajrang  staff  17006 Dec 18 17:49 arena.ts
+-rw-r--r--@  1 jaibajrang  staff   8280 Dec 18 13:33 index.ts
+-rw-r--r--@  1 jaibajrang  staff  23992 Dec 18 17:49 match.ts
+-rw-r--r--@  1 jaibajrang  staff   6958 Dec 18 13:33 network.ts
+-rw-r--r--@  1 jaibajrang  staff  12119 Dec 18 17:49 online.css
+-rw-r--r--@  1 jaibajrang  staff   3832 Dec 18 17:49 rules.ts
+-rw-r--r--@  1 jaibajrang  staff  19390 Dec 18 17:49 ui.ts
+
+> test
+> tsx --test tests/*.test.ts
+
+(node:61166) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ street sockets match the program (0.630375ms)
+✔ green candle decks match the program (0.118625ms)
+✔ GD upgrade curves match the program (0.070417ms)
+✔ the wave reaches the street when the program says (0.091375ms)
+✔ radii, the vault plate, insurance and the Moonswap fee match (0.096583ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 356.3525
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'pwd; for p in . game game/src/online art qa;do if [[ -w "$p" ]]; then echo "$p writable"; else echo "$p read-only"; fi;done; sips -g pixelWidth -g pixelHeight -g hasAlpha /Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-{bb4750f3-e021-4d29-a7e5-44bd91586232,e59a2ef0-3c3d-456b-a5e1-99b05660cf41}.png;ls -ld game/node_modules; rg -n '"'lockSecs|spendStride|waveFront|previousLayout|\\.high\\b|r\\.bases' game/src/online |head -19" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 19ms:
+/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+. read-only
+game read-only
+game/src/online read-only
+art read-only
+qa read-only
+/Volumes/Extreme SSD/_mac-offload/codex-generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-bb4750f3-e021-4d29-a7e5-44bd91586232.png
+  pixelWidth: 1774
+  pixelHeight: 887
+  hasAlpha: yes
+/Volumes/Extreme SSD/_mac-offload/codex-generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-e59a2ef0-3c3d-456b-a5e1-99b05660cf41.png
+  pixelWidth: 1254
+  pixelHeight: 1254
+  hasAlpha: no
+lrwxr-xr-x@ 1 jaibajrang  staff  30 Dec 18 18:05 game/node_modules -> ../../scappa/game/node_modules
+game/src/online/rules.ts:42:  const v = r.bases[victim],
+game/src/online/rules.ts:49:    base = r.bases[i],
+game/src/online/rules.ts:69:    const b = r.bases[victim]
+game/src/online/arena.ts:441:    const w = rules.waveFront(room.crashAt, room.crashTop, clock)
+game/src/online/ui.ts:24:  g.r.bases
+game/src/online/ui.ts:146:  const crown = g.r.bases.reduce((a, b, i, arr) => (b.cash >= arr[a].cash ? i : a), 0)
+game/src/online/ui.ts:187:            g.busy || g.stale || (i === 2 && g.previousLayout) || max || b.cash < BigInt(cost),
+game/src/online/ui.ts:192:      (g.previousLayout
+game/src/online/ui.ts:286:            (j) => !!b.pads[j].creature || (g.previousLayout && j !== g.preferred),
+game/src/online/ui.ts:288:            g.previousLayout,
+game/src/online/ui.ts:313:    const wave = rules.waveFront(r.crashAt, r.crashTop, t)
+game/src/online/ui.ts:348:                (a.high
+game/src/online/match.ts:27:  get previousLayout() {
+game/src/online/match.ts:31:    if (this.previousLayout) return this.base.pads.slice(0, 4).findIndex((p) => !p.creature)
+game/src/online/match.ts:125:    return this.r.bases[this.seat]
+game/src/online/match.ts:143:      return { at: [p[0], p[1]], label: a.high ? 'High ground · Safe' : 'Nearest green candle' }
+game/src/online/match.ts:149:        return { at: MAP.bases[rival], label: 'Hold to Yoink', id: r.bases[rival].pads[c.pad!].creature }
+game/src/online/match.ts:322:    this.credit = rules.spendStride(this.credit, 0, dt, lvl, stolen) ?? 0
+game/src/online/match.ts:332:    const left = rules.spendStride(this.credit, Math.floor(length(dest, this.sent)), 0, lvl, stolen)
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+The wordmark spells CRASHO correctly, and the backend type-check and all five SDK tests passed. I also found a rules discrepancy. Both `rules.lockSecs` and the Rust program add 15 seconds per Lock upgrade and 30 seconds per extra floor. I’ll follow those values so the HUD matches the chain.
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+2026-12-18T14:09:09.306042Z ERROR codex_core::tools::router: error=patch rejected: writing outside of the project; rejected by user approval settings
+hook: PreToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'cd backend && CRASHO_HOST_KEY="/Volumes/Extreme SSD/Projects/grokbot/projects/scappa/backend/.keys/devnet-host.json" PORT=8787 npm run server' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "curl -sf --max-time 5 http://localhost:8787/health | node -e \"let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{if(s){let {ok,program,queue,live}=JSON.parse(s);console.log({ok,program,queue,live})}else console.log('server not yet reachable')})\";rg -n -A23 \"async checkProgramBuild\" backend/server/src/host.ts;ls -ld game/node_modules;git status --short" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+{
+  ok: true,
+  program: 'CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN',
+  queue: 0,
+  live: 0
+}
+129:  async checkProgramBuild() {
+130-    const ix = await this.em.abortRoom().accountsPartial({
+131-      host: this.host.publicKey, config: P.config, room: Keypair.generate().publicKey, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
+132-    }).instruction();
+133-    const tx = new Transaction().add(ix);
+134-    tx.feePayer = this.host.publicKey;
+135-    tx.recentBlockhash = (await this.c.er.getLatestBlockhash()).blockhash;
+136-    tx.sign(this.host);
+137-    const sim = await this.c.er.simulateTransaction(tx);
+138-    if ((sim.value.logs ?? []).some((l) => /InstructionFallbackNotFound|Fallback functions are not supported/.test(l))) {
+139-      throw new Error('Setup required: the rollup runs a program build without this server\'s instructions (an older deploy replaced it). Redeploy this build: scripts/build-v3.sh && scripts/deploy-devnet.sh');
+140-    }
+141-  }
+142-
+143-  async nextId(): Promise<number> {
+144-    const cfg = await this.c.config();
+145-    return Number(cfg.rooms.toString());
+146-  }
+147-
+148-  /** Room ids are claimed one at a time (two rooms opening together would race for the same id). */
+149-  private opening: Promise<unknown> = Promise.resolve();
+150-  private claimed = new Set<number>();
+151-
+152-  /** Solana: open + VRF seed, seat the Homes, open the secret, delegate everything. Returns once the rollup sees it. */
+lrwxr-xr-x@ 1 jaibajrang  staff  30 Dec 18 18:05 game/node_modules -> ../../scappa/game/node_modules
+?? logs/07-v2-online-title.log
+?? logs/07-v2-online-title.out.md
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd backend && node --import tsx --input-type=module <<'JS'
+import {rules,CrashoClient,MAP,WAVE,weekOf} from './sdk/src/index.ts'
+import {Keypair} from '@solana/web3.js'
+const read=async path=>{const response=await fetch('http://localhost:8787/'+path); if("'!response.ok)throw Error('"'HTTP '+response.status);return response.json()}
+const [health,week,rooms,leaders]=await Promise.all(['health','week','rooms','leaderboard'].map(read))
+console.log('REST',week.n,week.rooms,week.top.length,week.coinWen.length,rooms.live.length,leaders.length)
+if(leaders.length){const [h,p]=await Promise.all(['home/','profile/'].map(url=>read(url+leaders[0].owner).catch(()=>null)))
+console.log('home pads / bench / cold / upgrades; profile games',h?.pads?.length,h?.bench?.length,h?.cold?.length,h?.upgrades?.length,p?.games)}
+const c=await CrashoClient.connect({baseUrl:health.baseUrl,erUrl:health.erUrl,wallet:Keypair.generate()})
+const cfg=await c.config()
+console.log('Current match seconds', Number(cfg.matchSecs), 'slot ms',Number(cfg.slotMs),'week',weekOf(Date.now()/1000),'live wave speed + peak time',WAVE.names.map((n,i)=>[n,rules.waveSpeed(i),rules.arrivalMs(MAP.streetTop,i)]))
+JS" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 2518ms:
+(node:62807) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+REST 2971 12 16 33 0 46
+home pads / bench / cold / upgrades; profile games 12 8 2 4 1
+Current match seconds 300 slot ms 10 week 2971 live wave speed + peak time [
+  [ 'Slow', 9100, 29010 ],
+  [ 'Medium', 14000, 18857 ],
+  [ 'Fast', 21000, 12571 ]
+]
+
+hook: PostToolUse
+hook: PostToolUse Completed
+ exited 130 in 27594ms:
+
+> server
+> tsx server/src/index.ts
+
+(node:62284) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+14:09:16.107 market crank { fresh: true, solAge: 1 }
+14:09:17.012 CRASHO server on :8787 · host 4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg · rollup https://devnet-tee.magicblock.app
+^C
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "curl -s --max-time 2 -o /dev/null -w \"server HTTP status %{http_code}\\n\" http://localhost:8787/health || true;test -w . && echo writable || echo read-only;git status --short --untracked-files=no;ls -ld art/brand qa/round5" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ exited 1 in 0ms:
+server HTTP status 000
+read-only
+ls: art/brand: No such file or directory
+ls: qa/round5: No such file or directory
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+**Round 5 is blocked by workspace permissions.** I verified that `scappa-v2` is on branch `backend-v2`, but the sandbox grants it read-only access. The approval settings explicitly rejected writing the brand README. I left the original checkout untouched.
+
+### Completed
+
+- Read all eight requested backend documents and source files.
+- Generated the [CRASHO logo](</Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-bb4750f3-e021-4d29-a7e5-44bd91586232.png>), [app icon](</Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-e59a2ef0-3c3d-456b-a5e1-99b05660cf41.png>) and [favicon](</Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-8cbfb690-f7a7-4cbc-a09e-11b4f3549d9c.png>).
+- Started the real v2 server, verified its health, persistent Home data, season API and 300-second match configuration, then stopped it.
+- Backend TypeScript and all five SDK tests passed.
+
+The generated artwork still needs resizing and installation. The client migration, opening animations, browser playtests and QA report remain unfinished.
+
+**Please reopen the task with `projects/scappa-v2` as the writable workspace.** I can then complete the implementation and real multiplayer verification without modifying the original checkout.
+hook: Stop
+hook: Stop
+hook: Stop Completed
+hook: Stop Completed
+tokens used
+1,737,115
+**Round 5 is blocked by workspace permissions.** I verified that `scappa-v2` is on branch `backend-v2`, but the sandbox grants it read-only access. The approval settings explicitly rejected writing the brand README. I left the original checkout untouched.
+
+### Completed
+
+- Read all eight requested backend documents and source files.
+- Generated the [CRASHO logo](</Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-bb4750f3-e021-4d29-a7e5-44bd91586232.png>), [app icon](</Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-e59a2ef0-3c3d-456b-a5e1-99b05660cf41.png>) and [favicon](</Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-8cbfb690-f7a7-4cbc-a09e-11b4f3549d9c.png>).
+- Started the real v2 server, verified its health, persistent Home data, season API and 300-second match configuration, then stopped it.
+- Backend TypeScript and all five SDK tests passed.
+
+The generated artwork still needs resizing and installation. The client migration, opening animations, browser playtests and QA report remain unfinished.
+
+**Please reopen the task with `projects/scappa-v2` as the writable workspace.** I can then complete the implementation and real multiplayer verification without modifying the original checkout.
