@@ -15,6 +15,8 @@ use ephemeral_rollups_sdk::cpi::DelegateConfig;
 #[allow(deprecated)]
 use ephemeral_rollups_sdk::crank::{CancelCrankCpi, ScheduleCrankCpi, ScheduleTaskArgs};
 use ephemeral_rollups_sdk::ephem::{CallHandler, MagicIntentBundleBuilder};
+use ephemeral_rollups_sdk::access_control::instructions::CreateEphemeralPermissionCpi;
+use ephemeral_rollups_sdk::access_control::structs::{EphemeralMembersArgs, EphemeralPermission, PERMISSION_SEED};
 use ephemeral_rollups_sdk::vrf::anchor::{vrf, vrf_callback};
 use ephemeral_rollups_sdk::vrf::instructions::{create_request_randomness_ix_const, RequestRandomnessParams};
 use ephemeral_rollups_sdk::vrf::types::SerializableAccountMeta;
@@ -62,7 +64,19 @@ pub struct RoomSeeded { pub room: Pubkey, pub on_rollup: bool }
 #[event]
 pub struct RoomStarted { pub room: Pubkey, pub ends_at: i64 }
 #[event]
-pub struct Listed { pub room: Pubkey, pub creatures: [u8; STREET_SLOTS] }
+pub struct Listed {
+    pub room: Pubkey,
+    pub creatures: [u8; STREET_SLOTS],
+    pub sockets: [u8; STREET_SLOTS],
+    pub vault_stocked: bool,
+    pub dev_hour: bool,
+}
+#[event]
+pub struct VaultRevealed { pub room: Pubkey, pub creature: u8, pub slot: u8 }
+#[event]
+pub struct InsiderFound { pub room: Pubkey, pub seat: u8, pub creature: u8, pub x: i32, pub z: i32 }
+#[event]
+pub struct SecretSealed { pub room: Pubkey, pub permission: Pubkey }
 #[event]
 pub struct Grabbed { pub room: Pubkey, pub seat: u8, pub creature: u8, pub slot: u8 }
 #[event]
@@ -315,6 +329,7 @@ pub mod crasho {
             instruction::SeedCallback::DISCRIMINATOR.to_vec(),
             hashv(&[&caller_seed, room.as_ref(), &Clock::get()?.slot.to_le_bytes()]).to_bytes(),
             room,
+            None,
         );
         ctx.accounts.invoke_signed_vrf(&ctx.accounts.host.to_account_info(), &ix)?;
         Ok(())
@@ -329,6 +344,82 @@ pub mod crasho {
         r.seed = randomness;
         r.status = room_status::SEEDED;
         emit!(RoomSeeded { room, on_rollup: false });
+        Ok(())
+    }
+
+    /// Host, on Solana: the room's private RoomSecret, pre-funded with the rent of its MagicBlock permission (it pays
+    /// for that itself on the rollup).
+    pub fn open_secret(ctx: Context<OpenSecret>, _id: u64) -> Result<()> {
+        require!(ctx.accounts.room.load()?.status <= room_status::SEEDED, CrashoError::WrongStatus);
+        {
+            let mut sc = ctx.accounts.secret.load_init()?;
+            sc.room = ctx.accounts.room.key();
+            sc.bump = ctx.bumps.secret;
+        }
+        let rent = ephemeral_rollups_sdk::ephemeral_accounts::rent(EphemeralPermission::size_of(0) as u32);
+        anchor_lang::system_program::transfer(
+            CpiContext::new(
+                ctx.accounts.system_program.to_account_info(),
+                anchor_lang::system_program::Transfer {
+                    from: ctx.accounts.host.to_account_info(),
+                    to: ctx.accounts.secret.to_account_info(),
+                },
+            ),
+            rent,
+        )
+    }
+
+    /// Host, on Solana: hands the RoomSecret to the pinned (TEE) rollup validator (before the room).
+    pub fn delegate_secret(ctx: Context<DelegateSecret>, _id: u64) -> Result<()> {
+        let validator = pinned(&ctx.accounts.config)?;
+        let room = ctx.accounts.room.key();
+        ctx.accounts.delegate_secret(
+            &ctx.accounts.host,
+            &[SECRET_SEED, room.as_ref()],
+            DelegateConfig { validator: Some(validator), ..Default::default() },
+        )?;
+        Ok(())
+    }
+
+    /// Host, on the rollup: makes the RoomSecret private (a MagicBlock access-control permission with no members: no
+    /// RPC client, the host included, can read it; only this program writes it).
+    pub fn seal_secret(ctx: Context<SealSecret>) -> Result<()> {
+        require_keys_eq!(ctx.accounts.host.key(), ctx.accounts.config.host, CrashoError::NotHost);
+        let room = ctx.accounts.room.key();
+        let bump = {
+            let sc = ctx.accounts.secret.load()?;
+            require!(sc.sealed == 0, CrashoError::WrongStatus);
+            sc.bump
+        };
+        CreateEphemeralPermissionCpi {
+            payer: ctx.accounts.secret.to_account_info(),
+            permissioned_account: ctx.accounts.secret.to_account_info(),
+            permission: ctx.accounts.permission.to_account_info(),
+            vault: ctx.accounts.ephemeral_vault.to_account_info(),
+            magic_program: ctx.accounts.magic_program.to_account_info(),
+            permission_program: ctx.accounts.permission_program.to_account_info(),
+            args: EphemeralMembersArgs { is_private: true, members: vec![] },
+        }
+        .invoke_signed(&[&[SECRET_SEED, room.as_ref(), &[bump]]])?;
+        ctx.accounts.secret.load_mut()?.sealed = 1;
+        emit!(SecretSealed { room, permission: ctx.accounts.permission.key() });
+        Ok(())
+    }
+
+    /// Rollup, host, after the bell: commits the RoomSecret back to Solana (its draws are history now; anyone may
+    /// audit them) so close_room can reclaim its rent.
+    pub fn release_secret(ctx: Context<ReleaseSecret>) -> Result<()> {
+        require_keys_eq!(ctx.accounts.host.key(), ctx.accounts.config.host, CrashoError::NotHost);
+        if let Some((status, _, ends_at)) = room_clock(&ctx.accounts.room.to_account_info()) {
+            require!(game::can_release(status, ends_at, Clock::get()?.unix_timestamp), CrashoError::NotOver);
+        }
+        MagicIntentBundleBuilder::new(
+            ctx.accounts.host.to_account_info(),
+            ctx.accounts.magic_context.to_account_info(),
+            ctx.accounts.magic_program.to_account_info(),
+        )
+        .commit_and_undelegate(&[ctx.accounts.secret.to_account_info()])
+        .build_and_invoke()?;
         Ok(())
     }
 
@@ -414,7 +505,8 @@ pub mod crasho {
         h.bump = ctx.bumps.home;
         for (p, slot) in [(0usize, 0usize), (1, 3), (2, 6)] {
             let rand = game::spawn_rand(&mut r, slot);
-            game::set_pad(&mut h, p, roll_creature(&rand, slot, false, false), now - FRESH_SAFE);
+            let t = if slot == 6 { 1 } else { 0 };
+            game::set_pad(&mut h, p, species_of(t, u64::from_le_bytes(rand[..8].try_into().unwrap())), now - FRESH_SAFE);
         }
         r.homes[s] = ctx.accounts.home.key();
         Ok(())
@@ -478,6 +570,11 @@ pub mod crasho {
             let p = market::live(&m, 0, now).ok_or(error!(CrashoError::NoPrice))?;
             (p, m.ts[0])
         };
+        {
+            let sc = ctx.accounts.secret.load()?;
+            // street draws need a private, VRF-seeded stream
+            require!(sc.sealed == 1 && sc.seeded == 1, CrashoError::SecretNotReady);
+        }
         let mut r = ctx.accounts.room.load_mut()?;
         require!(r.status == room_status::SEEDED, CrashoError::WrongStatus);
         for (i, info) in ctx.remaining_accounts[SEATS..].iter().enumerate() {
@@ -504,6 +601,7 @@ pub mod crasho {
             AccountMeta::new_readonly(a.config.key(), false),
             AccountMeta::new(room_key, false),
             AccountMeta::new_readonly(a.market.key(), false),
+            AccountMeta::new(a.secret.key(), false),
             AccountMeta::new(a.magic_fee_vault.key(), false),
             AccountMeta::new_readonly(a.instructions.key(), false),
             // #[commit] appends magic_program, then magic_context
@@ -515,6 +613,7 @@ pub mod crasho {
             a.config.to_account_info(),
             a.room.to_account_info(),
             a.market.to_account_info(),
+            a.secret.to_account_info(),
             a.magic_fee_vault.to_account_info(),
             a.instructions.to_account_info(),
             a.magic_program.to_account_info(),
@@ -542,11 +641,12 @@ pub mod crasho {
         }
         let now = Clock::get()?.unix_timestamp;
         ctx.accounts.keeper.ticks += 1;
-        let dev_hour = ctx.accounts.config.dev_hour;
+        let dev_hour = dev_hour_at(now);
         let over = {
             let m = ctx.accounts.market.load()?;
+            let mut sc = ctx.accounts.secret.load_mut()?;
             play_tick(&ctx.accounts.room, ctx.remaining_accounts, |r, avatars, homes| {
-                game::run_tick(r, room_key, avatars, homes, &m, now, dev_hour)
+                game::run_tick(r, room_key, avatars, homes, &mut sc, &m, now, dev_hour)
             })?
         };
         if !over {
@@ -671,8 +771,9 @@ pub mod crasho {
         let room = ctx.accounts.room.key();
         {
             let mut r = ctx.accounts.room.load_mut()?;
-            require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+            require!(r.status == room_status::SEEDED || r.status == room_status::LIVE, CrashoError::WrongStatus);
             require!(r.vrf_pending == 0, CrashoError::VrfInflight);
+            require!(ctx.accounts.secret.load()?.sealed == 1, CrashoError::SecretNotReady);
             r.vrf_pending = 1;
         }
         let ix = vrf_request(
@@ -681,17 +782,25 @@ pub mod crasho {
             instruction::ReseedCallback::DISCRIMINATOR.to_vec(),
             hashv(&[&caller_seed, room.as_ref(), &Clock::get()?.slot.to_le_bytes()]).to_bytes(),
             room,
+            Some(ctx.accounts.secret.key()),
         );
         ctx.accounts.invoke_signed_vrf(&ctx.accounts.host.to_account_info(), &ix)?;
         Ok(())
     }
 
-    pub fn reseed_callback(ctx: Context<SeedCallback>, randomness: [u8; 32]) -> Result<()> {
+    /// Rollup VRF callback: mixes fresh randomness into the private seed stream (never into public state).
+    pub fn reseed_callback(ctx: Context<SecretCallback>, randomness: [u8; 32]) -> Result<()> {
         let room = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE && r.vrf_pending != 0, CrashoError::WrongStatus);
+        require!(
+            (r.status == room_status::SEEDED || r.status == room_status::LIVE) && r.vrf_pending != 0,
+            CrashoError::WrongStatus
+        );
+        let mut sc = ctx.accounts.secret.load_mut()?;
+        require_keys_eq!(sc.room, room, CrashoError::WrongStatus);
         r.vrf_pending = 0;
-        r.seed = hashv(&[&r.seed, &randomness]).to_bytes();
+        sc.seed = hashv(&[&sc.seed, &randomness]).to_bytes();
+        sc.seeded = 1;
         r.reseeds += 1;
         emit!(RoomSeeded { room, on_rollup: true });
         Ok(())
@@ -728,10 +837,10 @@ pub mod crasho {
         Ok(())
     }
 
-    /// Grab a listed brainrot from a street pad (the Rug Vault only while its door is open).
+    /// Grab a listed brainrot from its street disc (slot 0..40), or the revealed Insider (slot 40). Inside the Rug Vault
+    /// you got there through the door, so no door check.
     pub fn grab(ctx: Context<ActMut>, slot: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
-        let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
         let a = &mut ctx.accounts.avatar;
@@ -739,13 +848,14 @@ pub mod crasho {
         check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
         let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
         let s = slot as usize;
-        require!(s < STREET_SLOTS, CrashoError::Empty);
-        let id = r.street[s].creature;
-        require!(id != 0, CrashoError::Empty);
-        require!(a.level == 0 && within((a.x, a.z), SLOTS[s], GRAB_RADIUS), CrashoError::TooFar);
-        require!(s != VAULT_SLOT || now < r.vault_open_until, CrashoError::VaultShut);
+        let (id, at) = game::listing_at(&r, s).ok_or(CrashoError::Empty)?;
+        require!(a.level == 0 && within((a.x, a.z), at, GRAB_RADIUS), CrashoError::TooFar);
         require!((a.carrying as usize) < carry_cap(carry_lvl), CrashoError::HandsFull);
-        r.street[s] = Listing::default();
+        if s == STREET_SLOTS {
+            r.insider = Listing::default();
+        } else {
+            r.street[s] = Listing::default();
+        }
         let k = a.carrying as usize;
         a.carry[k] = id;
         a.carry_from[k] = 0;
@@ -1202,7 +1312,18 @@ fn store_avatars(infos: &[AccountInfo], avatars: &[Avatar]) -> Result<()> {
     Ok(())
 }
 
-fn vrf_request(payer: Pubkey, queue: Pubkey, discriminator: Vec<u8>, seed: [u8; 32], room: Pubkey) -> Instruction {
+fn vrf_request(
+    payer: Pubkey,
+    queue: Pubkey,
+    discriminator: Vec<u8>,
+    seed: [u8; 32],
+    room: Pubkey,
+    secret: Option<Pubkey>,
+) -> Instruction {
+    let mut metas = vec![SerializableAccountMeta { pubkey: room, is_signer: false, is_writable: true }];
+    if let Some(sc) = secret {
+        metas.push(SerializableAccountMeta { pubkey: sc, is_signer: false, is_writable: true });
+    }
     create_request_randomness_ix_const(
         RequestRandomnessParams {
             payer,
@@ -1210,7 +1331,7 @@ fn vrf_request(payer: Pubkey, queue: Pubkey, discriminator: Vec<u8>, seed: [u8; 
             callback_program_id: crate::ID,
             callback_discriminator: discriminator,
             caller_seed: seed,
-            accounts_metas: Some(vec![SerializableAccountMeta { pubkey: room, is_signer: false, is_writable: true }]),
+            accounts_metas: Some(metas),
             callback_args: None,
         },
         PROGRAM_IDENTITY,
@@ -1238,6 +1359,10 @@ fn settle_action<'info>(r: &Room, room: Pubkey, escrow_auth: AccountInfo<'info>)
 
 fn task_id(room: &Pubkey) -> i64 {
     i64::from_le_bytes(room.to_bytes()[..8].try_into().unwrap()) & i64::MAX
+}
+
+fn permission_of(account: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[PERMISSION_SEED, account.as_ref()], &ephemeral_rollups_sdk::consts::PERMISSION_PROGRAM_ID).0
 }
 
 fn market_task_id(market: &Pubkey, part: u8) -> i64 {
@@ -1497,6 +1622,84 @@ pub struct RequestSeed<'info> {
 
 #[vrf_callback]
 #[derive(Accounts)]
+pub struct SecretCallback<'info> {
+    /// MagicBlock VRF's scoped identity for this program: only the VRF program can sign as it.
+    #[account(address = VRF_IDENTITY)]
+    pub vrf_program_identity: Signer<'info>,
+    #[account(mut)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(mut, seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
+}
+
+#[derive(Accounts)]
+#[instruction(id: u64)]
+pub struct OpenSecret<'info> {
+    #[account(mut)]
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = host @ CrashoError::NotHost)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(init, payer = host, space = SECRET_SPACE, seeds = [SECRET_SEED, room.key().as_ref()], bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
+    pub system_program: Program<'info, System>,
+}
+
+#[delegate]
+#[derive(Accounts)]
+#[instruction(id: u64)]
+pub struct DelegateSecret<'info> {
+    #[account(mut)]
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = host @ CrashoError::NotHost)]
+    pub config: Box<Account<'info, Config>>,
+    /// CHECK: the room PDA, by seeds.
+    #[account(seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
+    pub room: UncheckedAccount<'info>,
+    /// CHECK: the room's secret PDA, by seeds.
+    #[account(mut, del, seeds = [SECRET_SEED, room.key().as_ref()], bump)]
+    pub secret: AccountInfo<'info>,
+}
+
+#[derive(Accounts)]
+pub struct SealSecret<'info> {
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    pub room: AccountLoader<'info, Room>,
+    #[account(mut, seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
+    /// CHECK: the secret's MagicBlock permission PDA.
+    #[account(mut, address = permission_of(&secret.key()))]
+    pub permission: UncheckedAccount<'info>,
+    /// CHECK: MagicBlock permission program.
+    #[account(address = ephemeral_rollups_sdk::consts::PERMISSION_PROGRAM_ID)]
+    pub permission_program: UncheckedAccount<'info>,
+    /// CHECK: MagicBlock ephemeral vault.
+    #[account(mut, address = ephemeral_rollups_sdk::consts::EPHEMERAL_VAULT_ID)]
+    pub ephemeral_vault: UncheckedAccount<'info>,
+    /// CHECK: MagicBlock magic program.
+    #[account(address = ephemeral_rollups_sdk::consts::MAGIC_PROGRAM_ID)]
+    pub magic_program: UncheckedAccount<'info>,
+}
+
+#[commit]
+#[derive(Accounts)]
+pub struct ReleaseSecret<'info> {
+    #[account(mut)]
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    /// CHECK: the finished room (on the rollup, or already home on Solana).
+    pub room: UncheckedAccount<'info>,
+    /// CHECK: the room's secret PDA, by seeds.
+    #[account(mut, seeds = [SECRET_SEED, room.key().as_ref()], bump)]
+    pub secret: AccountInfo<'info>,
+}
+
+#[vrf_callback]
+#[derive(Accounts)]
 pub struct SeedCallback<'info> {
     /// MagicBlock VRF's scoped identity for this program: only the VRF program can sign as it.
     #[account(address = VRF_IDENTITY)]
@@ -1514,6 +1717,8 @@ pub struct RequestReseed<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(mut)]
     pub room: AccountLoader<'info, Room>,
+    #[account(seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
     /// CHECK: the rollup VRF queue, checked in the handler.
     #[account(mut)]
     pub oracle_queue: UncheckedAccount<'info>,
@@ -1557,6 +1762,8 @@ pub struct StartRoom<'info> {
     pub room: AccountLoader<'info, Room>,
     #[account(seeds = [MARKET_SEED], bump = market.load()?.bump)]
     pub market: AccountLoader<'info, Market>,
+    #[account(seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
     #[account(mut, seeds = [KEEPER_SEED], bump = keeper.bump)]
     pub keeper: Box<Account<'info, Keeper>>,
     /// CHECK: the pinned validator's magic fee vault (the keeper is a delegated fee payer).
@@ -1585,6 +1792,8 @@ pub struct Tick<'info> {
     pub room: AccountLoader<'info, Room>,
     #[account(seeds = [MARKET_SEED], bump = market.load()?.bump)]
     pub market: AccountLoader<'info, Market>,
+    #[account(mut, seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
     /// CHECK: the pinned validator's magic fee vault.
     #[account(mut, address = fee_vault_of(&config))]
     pub magic_fee_vault: UncheckedAccount<'info>,
@@ -1771,6 +1980,8 @@ pub struct CloseRoom<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(mut, close = host, seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
     pub room: AccountLoader<'info, Room>,
+    #[account(mut, close = host, seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
     #[account(mut, close = host, seeds = [AVATAR_SEED, room.key().as_ref(), &[0]], bump = a0.bump)]
     pub a0: Box<Account<'info, Avatar>>,
     #[account(mut, close = host, seeds = [AVATAR_SEED, room.key().as_ref(), &[1]], bump = a1.bump)]

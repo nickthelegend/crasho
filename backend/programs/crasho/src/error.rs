@@ -92,4 +92,6 @@ pub enum CrashoError {
     BadLevel,
     #[msg("Send It is cooling down (120 s after the last one ended)")]
     SendItCooldown,
+    #[msg("The room's private secret isn't sealed and VRF-seeded yet")]
+    SecretNotReady,
 }

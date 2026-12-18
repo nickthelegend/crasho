@@ -13,8 +13,8 @@ use crate::logic::*;
 use crate::market;
 use crate::state::*;
 use crate::{
-    BloodInTheStreets, CrashClear, CrashSiren, GameOver, GreenCandleRain, Listed, Liquidated, RainCoin, SendItDone, Swept,
-    Tagged, VaultOpened, YoinkBroken,
+    BloodInTheStreets, CrashClear, CrashSiren, GameOver, GreenCandleRain, InsiderFound, Listed, Liquidated, RainCoin,
+    SendItDone, Swept, Tagged, VaultOpened, VaultRevealed, YoinkBroken,
 };
 
 /// carry_flags bit: the Bounty was on the victim when the hold started.
@@ -213,19 +213,18 @@ pub fn deliver(
     Ok(bonus)
 }
 
-/// Puts a brainrot back on the street: a free pad of its own tier, else the lowest free one (never the vault).
+/// Puts a brainrot back on the street: a free socket of its tier's block, in a free listing entry.
 pub fn relist(r: &mut Room, id: u8, now: i64) -> bool {
-    let t = tier(id);
-    let free = (0..STREET_SLOTS - 1)
-        .find(|&s| SLOT_TIER[s] == t && r.street[s].creature == 0)
-        .or_else(|| (0..STREET_SLOTS - 1).rev().find(|&s| r.street[s].creature == 0));
-    match free {
-        Some(s) => {
-            r.street[s] = Listing { creature: id, listed_at: now, ..Default::default() };
-            true
-        }
-        None => false,
-    }
+    let b = tier_block(tier(id)) as usize;
+    let Some(k) = r.street.iter().position(|l| l.creature == 0) else {
+        return false;
+    };
+    let taken = |sock: usize, r: &Room| r.street.iter().any(|l| l.creature != 0 && l.socket as usize == sock);
+    let Some(sock) = (BLOCK_START[b]..BLOCK_START[b + 1]).find(|&x| !taken(x, r)) else {
+        return false;
+    };
+    r.street[k] = Listing { listed_at: now, creature: id, socket: sock as u8, _pad: [0; 6] };
+    true
 }
 
 /// Empties an avatar's hands: yoinked brainrots fly back to their reserved pads, street finds go back on the street.
@@ -301,9 +300,197 @@ pub fn rain_pos(room: &Pubkey, start: i64, i: usize) -> (i32, i32) {
     let burst = i / 5;
     let block = (i % 5) as u8;
     let h = solana_sha256_hasher::hashv(&[room.as_ref(), &start.to_le_bytes(), &[i as u8]]).to_bytes();
-    let discs: Vec<usize> = (0..STREET_SLOTS).filter(|&s| SLOT_TIER[s] == block).collect();
-    let s = discs[h[0] as usize % discs.len()];
-    (if burst % 2 == 0 { 15 } else { -15 }, SLOTS[s].1)
+    let b = block as usize;
+    let s = BLOCK_START[b] + h[0] as usize % (BLOCK_START[b + 1] - BLOCK_START[b]);
+    let lane = m_to_dm(15);
+    (if burst % 2 == 0 { lane } else { -lane }, socket_pos(s).1)
+}
+
+// ---------------------------------------------------------------- the street (secret draws)
+
+/// Draws from a room's private seed stream: sha256(seed, nonce) blocks, 8 bytes at a time.
+pub struct SecretRng<'a> {
+    s: &'a mut RoomSecret,
+    buf: [u8; 32],
+    used: usize,
+}
+
+impl<'a> SecretRng<'a> {
+    pub fn new(s: &'a mut RoomSecret) -> Self {
+        SecretRng { s, buf: [0; 32], used: 32 }
+    }
+
+    pub fn next(&mut self) -> u64 {
+        if self.used + 8 > 32 {
+            self.s.nonce += 1;
+            self.buf = solana_sha256_hasher::hashv(&[&self.s.seed, &self.s.nonce.to_le_bytes()]).to_bytes();
+            self.used = 0;
+        }
+        let v = u64::from_le_bytes(self.buf[self.used..self.used + 8].try_into().unwrap());
+        self.used += 8;
+        v
+    }
+
+    /// Uniform in 0..n (n > 0).
+    pub fn below(&mut self, n: u64) -> u64 {
+        self.next() % n.max(1)
+    }
+
+    /// The next row of a mode's five-row bag (rows shuffled without replacement).
+    pub fn row(&mut self, mode: usize) -> [u8; BLOCKS] {
+        if self.s.bag_pos[mode] == 0 {
+            let mut order = [0u8, 1, 2, 3, 4];
+            for i in (1..5).rev() {
+                let j = self.below(i as u64 + 1) as usize;
+                order.swap(i, j);
+            }
+            self.s.bag[mode] = order;
+        }
+        let pos = self.s.bag_pos[mode] as usize;
+        self.s.bag_pos[mode] = ((pos + 1) % 5) as u8;
+        BAG_ROWS[mode][self.s.bag[mode][pos] as usize]
+    }
+
+    /// The next species of tier `t` (complete shuffled sets; the last set truncates naturally).
+    pub fn species(&mut self, t: u8) -> u8 {
+        let t = t as usize;
+        let n = tier_size(t as u8) as usize;
+        if n == 0 {
+            return 1;
+        }
+        if self.s.deck_pos[t] == 0 {
+            let mut deck = [0u8; 16];
+            for (k, id) in tier_members(t as u8).enumerate().take(16) {
+                deck[k] = id;
+            }
+            for i in (1..n).rev() {
+                let j = self.below(i as u64 + 1) as usize;
+                deck.swap(i, j);
+            }
+            self.s.deck[t] = deck;
+        }
+        let pos = self.s.deck_pos[t] as usize;
+        self.s.deck_pos[t] = ((pos + 1) % n) as u8;
+        self.s.deck[t][pos]
+    }
+}
+
+/// The minute's refresh (GD §3 Stock): every unclaimed listing and the hidden vault/Insider are replaced by the next
+/// bag row; sockets shuffled within each block; one of the first two Green pairs always active; the Rug Vault's draw
+/// stays hidden until its door opens; maybe an Insider hides; in the Dev hour maybe a Genesis takes the vault.
+pub fn refresh_listings(r: &mut Room, s: &mut RoomSecret, room: Pubkey, now: i64, dev_hour: bool) {
+    let mode = if dev_hour {
+        MODE_DEV
+    } else if r.dump_bonus != 0 {
+        MODE_DUMP
+    } else {
+        MODE_NORMAL
+    };
+    // Dev odds already include the Rare boost: a pending dump bonus is consumed without stacking
+    r.dump_bonus = 0;
+    r.dev_hour = dev_hour as u8;
+    let mega = r.crash_mega != 0 || r.mega_pending != 0;
+    let mut g = SecretRng::new(s);
+    let row = g.row(mode);
+    let mut street = [Listing::default(); STREET_SLOTS];
+    let mut k = 0;
+    for b in 0..BLOCKS - 1 {
+        let (lo, hi) = (BLOCK_START[b], BLOCK_START[b + 1]);
+        let mut idx = [0u8; 24];
+        let n = hi - lo;
+        for i in 0..n {
+            idx[i] = (lo + i) as u8;
+        }
+        let c = (row[b] as usize).min(n);
+        for i in 0..c {
+            let j = i + g.below((n - i) as u64) as usize;
+            idx.swap(i, j);
+        }
+        if b == 0 && c > 0 && !idx[..c].iter().any(|&x| x < 4) {
+            // keep at least one of the first two Green pairs active
+            idx[c - 1] = g.below(2) as u8;
+        }
+        for &sock in idx[..c].iter() {
+            let id = g.species(block_tier(b as u8));
+            street[k] = Listing { listed_at: now, creature: id, socket: sock, _pad: [0; 6] };
+            k += 1;
+        }
+    }
+    let mut vault = if row[BLOCKS - 1] > 0 { g.species(TIER_MYTHIC) } else { 0 };
+    if dev_hour && g.below(1_000) < GENESIS_PER_MILLE {
+        vault = g.species(TIER_GENESIS);
+    }
+    let vault_socket = (BLOCK_START[BLOCKS - 1] as u64 + g.below(2)) as u8;
+    let insider = if g.below(1_000) < INSIDER_PER_MILLE * if mega { 2 } else { 1 } {
+        let id = g.species(TIER_INSIDER);
+        let d = 50 + g.below(2_300) as i32;
+        let w = (STREET_HALF_W - 10) as u64;
+        let x = g.below(2 * w + 1) as i32 - w as i32;
+        Some((id, x, d_to_z(d)))
+    } else {
+        None
+    };
+    s.vault = vault;
+    s.vault_socket = vault_socket;
+    match insider {
+        Some((id, x, z)) => {
+            s.insider = id;
+            s.insider_x = x;
+            s.insider_z = z;
+        }
+        None => s.insider = 0,
+    }
+    r.street = street;
+    r.insider = Listing::default();
+    r.vault_stocked = (vault != 0) as u8;
+    emit!(Listed {
+        room,
+        creatures: r.street.map(|l| l.creature),
+        sockets: r.street.map(|l| l.socket),
+        vault_stocked: vault != 0,
+        dev_hour,
+    });
+}
+
+/// A Mega Crash puts a Whale behind the Rug Vault door (hidden until it opens).
+pub fn stock_whale(r: &mut Room, s: &mut RoomSecret) {
+    let mut g = SecretRng::new(s);
+    let id = g.species(TIER_WHALE);
+    let sock = (BLOCK_START[BLOCKS - 1] as u64 + g.below(2)) as u8;
+    s.vault = id;
+    s.vault_socket = sock;
+    r.vault_stocked = 1;
+}
+
+/// Every tick: an open door shows the vault's listing; a runner on foot near the hidden Insider finds it.
+pub fn reveal(r: &mut Room, s: &mut RoomSecret, avatars: &[Avatar], room: Pubkey, now: i64) {
+    if s.vault != 0 && now < r.vault_open_until {
+        if let Some(k) = r.street.iter().position(|l| l.creature == 0) {
+            r.street[k] = Listing { listed_at: now, creature: s.vault, socket: s.vault_socket, _pad: [0; 6] };
+            s.vault = 0;
+            r.vault_stocked = 0;
+            emit!(VaultRevealed { room, creature: r.street[k].creature, slot: k as u8 });
+        }
+    }
+    if s.insider != 0 {
+        let at = (s.insider_x, s.insider_z);
+        if let Some(a) = avatars.iter().find(|a| a.level == 0 && within((a.x, a.z), at, INSIDER_REVEAL)) {
+            r.insider = Listing { listed_at: now, creature: s.insider, socket: u8::MAX, _pad: [0; 6] };
+            r.insider_x = at.0;
+            r.insider_z = at.1;
+            s.insider = 0;
+            emit!(InsiderFound { room, seat: a.seat, creature: r.insider.creature, x: at.0, z: at.1 });
+        }
+    }
+}
+
+/// Where street listing `slot` (or the revealed Insider, slot STREET_SLOTS) stands.
+pub fn listing_at(r: &Room, slot: usize) -> Option<(u8, (i32, i32))> {
+    if slot == STREET_SLOTS {
+        return (r.insider.creature != 0).then_some((r.insider.creature, (r.insider_x, r.insider_z)));
+    }
+    let l = r.street.get(slot)?;
+    (l.creature != 0).then(|| (l.creature, socket_pos(l.socket as usize)))
 }
 
 /// Swept by a Crash: stolen copies fly home, street riders are lost, the hold ends, back to the home mark.
@@ -324,6 +511,7 @@ pub fn run_tick(
     room: Pubkey,
     avatars: &mut [Avatar],
     homes: &mut [&mut Home],
+    s: &mut RoomSecret,
     m: &Market,
     now: i64,
     dev_hour: bool,
@@ -460,8 +648,7 @@ pub fn run_tick(
         r.crashes += 1;
         r.crash_end = r.crash_at + CRASH_WARN + (crash_len_ms(v) + 999) / 1_000;
         if mega {
-            let rand = spawn_rand(r, VAULT_SLOT);
-            r.street[VAULT_SLOT] = Listing { creature: roll_creature(&rand, VAULT_SLOT, true, dev_hour), listed_at: now, ..Default::default() };
+            stock_whale(r, s);
         }
         emit!(CrashSiren {
             room,
@@ -572,20 +759,12 @@ pub fn run_tick(
         }
     }
 
-    // listings: every minute, empty and stale discs get a fresh brainrot (Rares doubled once after a dump)
+    // listings: every minute, the next bag row (GD §3)
     if now >= r.next_listing {
-        let bonus = r.dump_bonus != 0;
-        for s in 0..STREET_SLOTS {
-            let l = r.street[s];
-            if l.creature == 0 || now - l.listed_at >= LISTING_EVERY {
-                let rand = spawn_rand(r, s);
-                r.street[s] = Listing { creature: roll_creature(&rand, s, bonus, dev_hour), listed_at: now, ..Default::default() };
-            }
-        }
-        r.dump_bonus = 0;
+        refresh_listings(r, s, room, now, dev_hour);
         r.next_listing = now + LISTING_EVERY;
-        emit!(Listed { room, creatures: r.street.map(|l| l.creature) });
     }
+    reveal(r, s, avatars, room, now);
 
     if now >= r.ends_at {
         finish(r, room, avatars, homes, now);
@@ -675,6 +854,12 @@ mod tests {
             bump: 0,
             stride: 0,
         }
+    }
+
+    fn sec() -> Box<RoomSecret> {
+        let mut s: Box<RoomSecret> = Box::new(bytemuck::Zeroable::zeroed());
+        s.seed = [7; 32];
+        s
     }
 
     fn mk() -> Box<Market> {
@@ -790,7 +975,7 @@ mod tests {
         start_hold(&r, &mut av[0], 0, 1, &mut hs[1], 0, 2_000, 1).unwrap();
         av[0].x += 200;
         av[0].level = 0;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mk(), 2_001, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 2_001, false);
         assert_eq!(av[0].yoink_seat, 0);
         assert_eq!(hs[1].pads[0].claim, 0);
         // seat 3 lifts seat 2's brainrot; seat 2 catches up: auto-tag puts it back on its pad
@@ -802,14 +987,14 @@ mod tests {
         av[3].z = BASES[2].1 - 150;
         av[2].x = av[3].x + 10;
         av[2].z = av[3].z;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mk(), 2_013, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 2_013, false);
         assert_eq!(av[3].carrying, 0);
         assert_eq!(hs[2].pads[0].lifted, 0);
         assert_eq!(hs[2].pads[0].creature, 9);
         // seat 4 inside seat 5's base when seat 5 locks: put outside on the apron
         av[4] = avatar(4, BASES[5], 1);
         hs[5].lock_until = 3_000;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mk(), 2_014, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 2_014, false);
         assert!(!at_base((av[4].x, av[4].z), 5));
         assert_eq!(av[4].level, 0);
     }
@@ -821,7 +1006,7 @@ mod tests {
         set_pad(&mut hs[0], 0, 1, 0);
         hs[0].shield_ms = PLAYER_SHIELD_MS;
         let mut av: Vec<Avatar> = (0..8).map(|i| avatar(i, (0, 900), 0)).collect();
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mk(), 1_010, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 1_010, false);
         assert_eq!(hs[0].pile, rate(1) * 10);
         assert_eq!(hs[0].cash, 0, "the pile is banked only by collect");
         assert_eq!(r.score[0], rate(1) * 10);
@@ -857,11 +1042,11 @@ mod tests {
         assert!(level_ok(BASES[0], 0, 1));
         assert!(!level_ok(BASES[0], 0, 2), "one level per step");
         assert!(!level_ok((0, 0), 0, 1), "floors only inside a base");
-        assert!(level_ok((HIGH_GROUND[0].0, HIGH_GROUND[0].1), 0, 4));
+        assert!(level_ok(refuge_point(0, -1), 0, 4));
         assert!(!level_ok((0, 300), 0, 4), "no candle there");
-        assert!(!level_ok(BASES[0], 1, 4) && !level_ok((HIGH_GROUND[0].0, HIGH_GROUND[0].1), 4, 1), "candle only from the street");
-        assert!(!sheltered((HIGH_GROUND[3].0, HIGH_GROUND[3].1), 0));
-        assert!(sheltered((HIGH_GROUND[3].0, HIGH_GROUND[3].1), 4));
+        assert!(!level_ok(BASES[0], 1, 4) && !level_ok(refuge_point(0, -1), 4, 1), "candle only from the street");
+        assert!(!sheltered(refuge_point(3, 1), 0));
+        assert!(sheltered(refuge_point(3, 1), 4));
     }
 
     /// A market with SOL (coin 0) and coin `c` sampled every second for `secs` seconds up to `end`, at `px(s)`.
@@ -888,7 +1073,7 @@ mod tests {
         set_pad(&mut hs[1], 0, 5, 0);
         let mut av = crowd();
         // seat 0 on the street carrying seat 1's brainrot plus a street find; seat 2 on a green candle with a rider
-        let candle = (HIGH_GROUND[3].0, HIGH_GROUND[3].1);
+        let candle = refuge_point(3, 1);
         av[0] = avatar(0, (0, 0), 0);
         av[0].carry = [5, 9, 0];
         av[0].carry_from = [2, 0, 0];
@@ -901,7 +1086,7 @@ mod tests {
         let m = mk();
         let mut t = 2_000;
         while t <= 2_040 {
-            run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, t, false);
+            run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, t, false);
             t += 1;
         }
         assert_eq!(r.crashes, 1);
@@ -927,7 +1112,7 @@ mod tests {
         r.crash_at = end + 1_000;
         let mut hs = eight();
         let mut av = crowd();
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, end, false);
         assert_eq!(r.crashes, 1, "the Mega siren sounds at once");
         assert_eq!(r.crash_mega, 1);
         assert_eq!(r.dump_bonus, 1, "next listing refresh doubles Rares");
@@ -936,7 +1121,7 @@ mod tests {
         let r_before = r.crashes;
         r.crash_end = 0;
         r.crash_at = end + 1_000;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, end, false);
         assert_eq!(r.crashes, r_before);
         assert_eq!(r.mega_pending, 0);
     }
@@ -949,27 +1134,27 @@ mod tests {
         r.crash_at = end + 1_000;
         let mut hs = eight();
         let mut av = crowd();
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, end, false);
         assert_eq!(r.rain_start, end);
         // stand seat 4 on coin 0 (burst 0, Green block) and seat 5 on the same spot: seat 4 (lower seat) takes it
         let at = rain_pos(&Pubkey::default(), end, 0);
         av[4] = avatar(4, at, 0);
         av[5] = avatar(5, at, 0);
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end + 1, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, end + 1, false);
         assert_eq!(hs[4].cash, RAIN_VALUES[0]);
         assert_eq!(hs[5].cash, 0);
         assert_eq!(r.points[4], RAIN_PTS);
         // seat 5 stays on the spot: coin 0 is gone, so only a later burst landing on this disc could pay it
         let before = hs[5].cash;
         av[4] = avatar(4, BASES[4], 0);
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end + 2, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, end + 2, false);
         assert_eq!(hs[4].cash, RAIN_VALUES[0], "taken once");
         let other = (1..15).any(|i| within(rain_pos(&Pubkey::default(), end, i), at, RAIN_RADIUS));
         assert!(other || hs[5].cash == before, "coin 0 can't be taken twice");
         // a coin is gone after its 3 s
         let late = rain_pos(&Pubkey::default(), end, 6);
         av[6] = avatar(6, late, 0);
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end + 5, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, end + 5, false);
         assert_eq!(r.rain_taken[0] & (1 << 6), 0, "burst 1 expired at +4: coin 6 can't be taken");
     }
 
@@ -981,23 +1166,23 @@ mod tests {
         let mut av = crowd();
         let m = mk();
         av[3] = avatar(3, (VAULT_PLATE.0, VAULT_PLATE.1), 0);
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_000, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, 3_000, false);
         assert!(r.vault_open_until <= 3_000, "a tap isn't a hold");
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_001, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, 3_001, false);
         assert_eq!(r.vault_open_until, 3_001 + VAULT_OPEN_SECS);
         assert_eq!(r.points[3], VAULT_PTS);
         // still standing there when it shuts: nothing until the plate is vacated
         for t in 3_002..3_020 {
-            run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, t, false);
+            run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, t, false);
         }
         assert_eq!(r.vault_open_until, 3_001 + VAULT_OPEN_SECS);
         av[3].z += 200;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_020, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, 3_020, false);
         av[3].z -= 200;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_021, false);
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_022, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, 3_021, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, 3_022, false);
         assert_eq!(r.vault_open_until, 3_022 + VAULT_OPEN_SECS, "re-armed");
-        assert!(crosses_vault_wall((0, -700), (0, -760)) && !crosses_vault_wall((0, -700), (0, -720)));
+        assert!(crosses_vault_wall((0, VAULT_WALL_Z + 20), (0, VAULT_WALL_Z - 20)) && !crosses_vault_wall((0, VAULT_WALL_Z + 40), (0, VAULT_WALL_Z + 5)));
     }
 
     #[test]
@@ -1015,21 +1200,21 @@ mod tests {
         hs[2].pads[0].lev_until = now + 120;
         let mut av = crowd();
         r.last_income = now - 1;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, now, false);
         assert_eq!(hs[2].pads[0].creature, id, "flat: alive");
         // lifted: the clock stops
         hs[2].pads[0].lifted = 4;
         let until = hs[2].pads[0].lev_until;
         market::record(&mut m, c, 99_000_000, now + 1, now + 1);
         if c != 0 { market::record(&mut m, 0, 99_000_000, now + 1, now + 1); }
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now + 1, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, now + 1, false);
         assert_eq!(hs[2].pads[0].creature, id, "no liquidation while carried away");
         assert_eq!(hs[2].pads[0].lev_until, until + 1);
         // back on its pad, the coin is down 1% (past 10x's 0.1%): LIQUIDATED, it runs
         hs[2].pads[0].lifted = 0;
         market::record(&mut m, c, 99_000_000, now + 2, now + 2);
         if c != 0 { market::record(&mut m, 0, 99_000_000, now + 2, now + 2); }
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now + 2, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, now + 2, false);
         assert_eq!(hs[2].pads[0].creature, 0);
         assert_eq!(hs[2].send_ready, now + 2 + SEND_IT_COOLDOWN);
         assert_eq!(r.liquidated[2], 1);
@@ -1039,7 +1224,7 @@ mod tests {
         let (at, loose) = runaway_pos((rw.x, rw.z), 30);
         assert!(loose && at.0 == 0 && at.1 < STREET_TOP_Z, "on the street centre line");
         // it gives up after 60 s
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now + 2 + RUNAWAY_LIFE + 1, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, now + 2 + RUNAWAY_LIFE + 1, false);
         assert!(r.runaways.iter().all(|x| x.creature == 0));
     }
 
@@ -1056,7 +1241,7 @@ mod tests {
         hs[1].pads[0].lev_entry = 100_000_000;
         hs[1].pads[0].lev_until = now;
         let mut av = crowd();
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, now, false);
         assert_eq!(hs[1].pads[0].lev, 0);
         assert_eq!(r.points[1], SEND_IT_PTS);
         assert_eq!(hs[1].send_ready, now + SEND_IT_COOLDOWN);
@@ -1079,5 +1264,122 @@ mod tests {
         assert_eq!(bonus, sell_value(id) * 2 + sell_value(id) / 4, "revenge + bounty");
         assert_eq!(r.points[0], tier_pts(&YOINK_PTS, id) + DISCOVERY_PTS + REVENGE_PTS + BOUNTY_PTS);
         assert_eq!(hs[0].robbed_by, 0, "the revenge ticket is used up");
+    }
+
+    fn block_counts(r: &Room) -> [u8; BLOCKS] {
+        let mut c = [0u8; BLOCKS];
+        for l in r.street.iter().filter(|l| l.creature != 0) {
+            c[socket_block(l.socket as usize) as usize] += 1;
+        }
+        c
+    }
+
+    #[test]
+    fn a_normal_bag_lists_gd_counts_and_one_mythic() {
+        let mut r = room();
+        let mut s = sec();
+        let mut mythics = 0;
+        let mut totals = [0u32; BLOCKS];
+        for minute in 0..5 {
+            refresh_listings(&mut r, &mut s, Pubkey::default(), 1_000 + 60 * minute, false);
+            let c = block_counts(&r);
+            let shown: u32 = c.iter().map(|&x| x as u32).sum();
+            assert_eq!(shown + r.vault_stocked as u32, 40, "40 a minute, the vault's hidden");
+            assert_eq!(c[4], 0, "the vault's draw stays secret");
+            mythics += r.vault_stocked as u32;
+            for b in 0..BLOCKS {
+                totals[b] += c[b] as u32;
+            }
+            // every listing on its own socket, in its block's tier, one of the first two Green pairs active
+            let mut seen = [false; SOCKETS];
+            for l in r.street.iter().filter(|l| l.creature != 0) {
+                assert!(!seen[l.socket as usize], "socket reused");
+                seen[l.socket as usize] = true;
+                assert_eq!(tier(l.creature), block_tier(socket_block(l.socket as usize)));
+            }
+            assert!(seen[..4].iter().any(|&x| x));
+        }
+        assert_eq!(mythics, 1, "one full ordinary bag has exactly one Mythic");
+        assert_eq!(totals[..4], [110, 56, 24, 9]);
+    }
+
+    #[test]
+    fn the_vault_shows_its_face_only_through_an_open_door() {
+        let mut r = room();
+        let mut s = sec();
+        // find the bag row with the Mythic
+        let mut t = 1_000;
+        loop {
+            refresh_listings(&mut r, &mut s, Pubkey::default(), t, false);
+            if r.vault_stocked != 0 {
+                break;
+            }
+            t += 60;
+        }
+        let hidden = s.vault;
+        assert_eq!(tier(hidden), TIER_MYTHIC);
+        let av = crowd();
+        reveal(&mut r, &mut s, &av, Pubkey::default(), t);
+        assert!(r.street.iter().all(|l| l.creature != hidden || socket_block(l.socket as usize) != 4));
+        r.vault_open_until = t + 8;
+        reveal(&mut r, &mut s, &av, Pubkey::default(), t + 1);
+        let k = r.street.iter().position(|l| l.creature == hidden && socket_block(l.socket as usize) == 4).expect("shown");
+        assert_eq!(r.vault_stocked, 0);
+        assert_eq!(listing_at(&r, k).unwrap().1, socket_pos(r.street[k].socket as usize));
+    }
+
+    #[test]
+    fn a_mega_stocks_a_whale_and_a_dump_doubles_rares_once() {
+        let mut r = room();
+        let mut s = sec();
+        stock_whale(&mut r, &mut s);
+        assert_eq!(tier(s.vault), TIER_WHALE);
+        assert_eq!(r.vault_stocked, 1);
+        r.dump_bonus = 1;
+        refresh_listings(&mut r, &mut s, Pubkey::default(), 5_000, false);
+        let c = block_counts(&r);
+        assert!(c[1] >= 22, "Rares doubled: {c:?}");
+        assert_eq!(r.dump_bonus, 0);
+        refresh_listings(&mut r, &mut s, Pubkey::default(), 5_060, false);
+        assert!(block_counts(&r)[1] <= 12, "only once");
+        // the Dev hour uses Dev odds and consumes a pending dump bonus without stacking
+        r.dump_bonus = 1;
+        refresh_listings(&mut r, &mut s, Pubkey::default(), 5_120, true);
+        let c = block_counts(&r);
+        assert!(c[0] == 4 && c[1] >= 22, "Dev row: {c:?}");
+        assert_eq!((r.dump_bonus, r.dev_hour), (0, 1));
+    }
+
+    #[test]
+    fn an_insider_shows_itself_to_a_runner_on_foot() {
+        let mut r = room();
+        let mut s = sec();
+        s.insider = 60;
+        s.insider_x = 30;
+        s.insider_z = d_to_z(1000);
+        let mut av = crowd();
+        reveal(&mut r, &mut s, &av, Pubkey::default(), 7_000);
+        assert_eq!(listing_at(&r, STREET_SLOTS), None, "nobody near");
+        av[2] = avatar(2, (30, d_to_z(1000) + INSIDER_REVEAL - 2), 4);
+        reveal(&mut r, &mut s, &av, Pubkey::default(), 7_001);
+        assert_eq!(listing_at(&r, STREET_SLOTS), None, "not from a candle");
+        av[2].level = 0;
+        reveal(&mut r, &mut s, &av, Pubkey::default(), 7_002);
+        assert_eq!(listing_at(&r, STREET_SLOTS), Some((60, (30, d_to_z(1000)))));
+        assert_eq!(s.insider, 0);
+    }
+
+    #[test]
+    fn the_secret_stream_depends_on_the_seed() {
+        let (mut r1, mut r2) = (room(), room());
+        let (mut s1, mut s2) = (sec(), sec());
+        s2.seed = [8; 32];
+        refresh_listings(&mut r1, &mut s1, Pubkey::default(), 1_000, false);
+        refresh_listings(&mut r2, &mut s2, Pubkey::default(), 1_000, false);
+        assert_ne!(r1.street.map(|l| (l.creature, l.socket)), r2.street.map(|l| (l.creature, l.socket)));
+        // and the same seed gives the same street (replayable after the match)
+        let (mut r3, mut s3) = (room(), sec());
+        refresh_listings(&mut r3, &mut s3, Pubkey::default(), 1_000, false);
+        assert_eq!(r1.street.map(|l| (l.creature, l.socket)), r3.street.map(|l| (l.creature, l.socket)));
     }
 }

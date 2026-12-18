@@ -112,7 +112,9 @@ pub struct Pad {
 pub struct Listing {
     pub listed_at: i64,
     pub creature: u8,
-    pub _pad: [u8; 7],
+    /// Which of the 94 street sockets it sits on (logic::socket_pos).
+    pub socket: u8,
+    pub _pad: [u8; 6],
 }
 
 /// A player's persistent base: 3 floors of spots, the brainrots on them, the bank, upgrades and long-game progress.
@@ -231,15 +233,20 @@ pub struct Room {
     pub gate_until: [i64; 8],
     pub runaways: [Runaway; 8],
     pub street: [Listing; STREET_SLOTS],
+    pub insider: Listing,
     /// Seat owners (wallets); bots' seats are the host's.
     pub players: [Pubkey; 8],
-    /// MagicBlock VRF seed (Solana at open, re-rolled on the rollup at every Crash).
+    /// MagicBlock VRF seed from Solana at open: public, used only for bot starter pads. Street draws come from the
+    /// private RoomSecret.
     pub seed: [u8; 32],
     /// Session points (GD score table): decide the winner.
     pub points: [u32; 8],
     pub nonce: u32,
     pub ticks: u32,
     pub runaway_ids: u32,
+    /// A revealed Insider (creature 0 = none showing): it hid at (insider_x, insider_z) and a runner found it.
+    pub insider_x: i32,
+    pub insider_z: i32,
     pub yoinks: [u16; 8],
     pub rugged: [u16; 8],
     pub liquidated: [u16; 8],
@@ -263,8 +270,40 @@ pub struct Room {
     pub ev_back: u8,
     pub plate_armed: u8,
     pub winner: u8,
-    pub _pad: [u8; 2],
+    /// The Rug Vault holds a listing behind its shut door (its face stays secret until the door opens).
+    pub vault_stocked: u8,
+    /// "Dev is doing something" hour was on at the last listing refresh.
+    pub dev_hour: u8,
 }
+
+/// A room's hidden state on MagicBlock's TEE rollup: delegated with the room and made private by an access-control
+/// permission with no members, so no RPC client can read it while the match runs. Holds the seed stream (re-rolled by
+/// the rollup VRF at every Crash), the listing bags and species decks, the hidden Insider and the Rug Vault's contents.
+pub const SECRET_SEED: &[u8] = b"secret";
+
+#[account(zero_copy)]
+pub struct RoomSecret {
+    pub room: Pubkey,
+    pub seed: [u8; 32],
+    pub nonce: u64,
+    pub insider_x: i32,
+    pub insider_z: i32,
+    /// Row order of each mode's five-row bag (normal, after a dump, Dev hour).
+    pub bag: [[u8; 5]; 3],
+    /// Species order per tier, drawn in complete shuffled sets.
+    pub deck: [[u8; 16]; 8],
+    pub bag_pos: [u8; 3],
+    pub deck_pos: [u8; 8],
+    /// The hidden Insider (0 = none) and the Rug Vault's hidden listing and its socket.
+    pub insider: u8,
+    pub vault: u8,
+    pub vault_socket: u8,
+    /// VRF has seeded it on the rollup; its permission is private.
+    pub seeded: u8,
+    pub sealed: u8,
+    pub bump: u8,
+}
+pub const SECRET_SPACE: usize = 8 + core::mem::size_of::<RoomSecret>();
 
 /// MagicBlock oracle history every room reads: filled once a second by the keeper's crank on the rollup.
 pub const SOL_RING: usize = 301;

@@ -24,7 +24,7 @@ custom-panic = []
 bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
 anchor-lang = { version = "0.32.1", features = ["init-if-needed"] }
 # 0.18.0: last release with anchor-compat (Anchor 0.32); runs on validator 1.x (devnet TEE) and 2.0.
-ephemeral-rollups-sdk = { version = "=0.18.0", features = ["anchor-compat", "vrf", "crank"] }
+ephemeral-rollups-sdk = { version = "=0.18.0", features = ["anchor-compat", "vrf", "crank", "access-control"] }
 session-keys = { version = "=3.1.1", features = ["no-entrypoint"] }
 solana-sha256-hasher = "3.1"
 

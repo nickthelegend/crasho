@@ -29,23 +29,70 @@ pub const BASES: [(i32, i32); 8] = [
     (-184, 900 - 184),
 ];
 
-/// Street listing pads by zone: Green (Common) 0..6, Yellow (Rare) 6..10, Orange (Epic) 10..13, Red (Legendary)
-/// 13..15, the Rug Vault (Mythic, or Whale during a Mega Crash) 15.
-pub const STREET_SLOTS: usize = 16;
-pub const SLOTS: [(i32, i32); STREET_SLOTS] = [
-    (-120, 500), (0, 470), (120, 500), (-120, 380), (0, 350), (120, 380),
-    (-120, 220), (120, 220), (-60, 120), (60, 120),
-    (-120, -60), (120, -60), (0, -140),
-    (-100, -340), (100, -340),
-    (0, -800),
+/// GD §2 Degen Street: d metres from the plaza mouth (d = 0, z = STREET_TOP_Z) to the end wall (d = 264,
+/// z = STREET_END_Z), 28 m wide. One GD metre is 1540 / 264 ~ 5.83 dm here.
+pub const fn d_to_z(d_dm: i32) -> i32 {
+    540 - d_dm * 1540 / 2640
+}
+pub const fn m_to_dm(m_dm: i32) -> i32 {
+    m_dm * 1540 / 2640
+}
+pub const STREET_HALF_W: i32 = m_to_dm(140);
+
+/// 40 fresh listings a minute on 94 sockets (GD §3 Stock): each block has 1.6 m discs paired at x = +/-2.5 m and local
+/// d = 2.5 + 5k (k = 0..11), Red without its last two pairs (the vault plate), the Rug Vault one disc at d = 258 (side
+/// chosen per listing). Socket order: block, then k, then west before east.
+pub const STREET_SLOTS: usize = 40;
+pub const SOCKETS: usize = 94;
+pub const BLOCKS: usize = 5;
+pub const BLOCK_START: [usize; BLOCKS + 1] = [0, 24, 48, 72, 92, 94];
+pub const VAULT_BLOCK: u8 = 4;
+const DISC_X: i32 = m_to_dm(25);
+
+pub fn socket_block(s: usize) -> u8 {
+    (0..BLOCKS).find(|&b| s < BLOCK_START[b + 1]).unwrap_or(BLOCKS - 1) as u8
+}
+
+/// Street position of socket `s`.
+pub fn socket_pos(s: usize) -> (i32, i32) {
+    let b = socket_block(s) as usize;
+    let i = (s - BLOCK_START[b]) as i32;
+    let x = if i % 2 == 0 { -DISC_X } else { DISC_X };
+    if b == BLOCKS - 1 {
+        return (x, d_to_z(2580));
+    }
+    (x, d_to_z(600 * b as i32 + 25 + 50 * (i / 2)))
+}
+
+/// GD §3: each minute's counts per block (Green, Yellow, Orange, Red, Rug Vault), five rows per bag, by mode.
+pub const MODE_NORMAL: usize = 0;
+pub const MODE_DUMP: usize = 1;
+pub const MODE_DEV: usize = 2;
+pub const BAG_ROWS: [[[u8; BLOCKS]; 5]; 3] = [
+    [[22, 11, 5, 2, 0], [22, 11, 5, 2, 0], [22, 11, 5, 2, 0], [22, 11, 5, 2, 0], [22, 12, 4, 1, 1]],
+    [[11, 22, 5, 2, 0], [11, 22, 5, 2, 0], [11, 22, 5, 2, 0], [11, 22, 5, 2, 0], [10, 24, 4, 1, 1]],
+    [[4, 22, 10, 4, 0], [4, 22, 10, 4, 0], [4, 22, 10, 4, 0], [4, 23, 9, 3, 1], [4, 23, 9, 3, 1]],
 ];
-pub const VAULT_SLOT: usize = 15;
+
+/// "Dev is doing something": every Saturday 18:00-19:00 UTC, from the clock alone.
+pub fn dev_hour_at(now: i64) -> bool {
+    let day = now.div_euclid(86_400);
+    // 1970-01-01 was a Thursday: (day + 4) % 7 == 6 is Saturday
+    (day + 4).rem_euclid(7) == 6 && now.rem_euclid(86_400) / 3_600 == 18
+}
+
+/// An Insider hides somewhere on the street (d 5..235) and shows itself to a runner on foot within 6 m.
+pub const INSIDER_REVEAL: i32 = m_to_dm(60);
+/// Per-minute chance an Insider hides (in 1/1000; doubled during a Mega Crash), and a Genesis takes the Rug Vault in
+/// the Dev hour.
+pub const INSIDER_PER_MILLE: u64 = 150;
+pub const GENESIS_PER_MILLE: u64 = 100;
 /// The Rug Vault door (GD §2): a wall across the street at VAULT_WALL_Z with a plate on each side. One grounded runner
 /// holding either plate (0.6 s, rounded up to the crank's whole second) opens it for exactly 8 s for everyone; after it
 /// shuts it ignores the plates for 1.5 s (rounded up), and a plate must be vacated before it can trigger again.
-pub const VAULT_PLATE: (i32, i32, i32) = (0, -680, 30);
-pub const VAULT_PLATE_IN: (i32, i32, i32) = (0, -775, 20);
-pub const VAULT_WALL_Z: i32 = -740;
+pub const VAULT_PLATE: (i32, i32, i32) = (0, d_to_z(2340), m_to_dm(16) + 1);
+pub const VAULT_PLATE_IN: (i32, i32, i32) = (0, d_to_z(2460), m_to_dm(16) + 1);
+pub const VAULT_WALL_Z: i32 = d_to_z(2400);
 pub const VAULT_OPEN_SECS: i64 = 8;
 pub const VAULT_HOLD_SECS: i64 = 1;
 pub const VAULT_REARM_SECS: i64 = 2;
@@ -66,13 +113,13 @@ pub const RAIN_SECS: i64 = 20;
 pub const RAIN_COINS: usize = 100;
 pub const RAIN_LIFE: i64 = 3;
 pub const RAIN_VALUES: [u64; 5] = [50, 100, 200, 400, 800];
-pub const RAIN_RADIUS: i32 = 14;
+pub const RAIN_RADIUS: i32 = m_to_dm(14) + 1;
 
 /// A liquidated brainrot (GD §4 Send It): leaps its gate, then runs down the street centre line at 5 m/s (GD scale) to
 /// d = 232 and back, for 60 s; anyone on foot can grab it on the street.
 pub const RUNAWAY_SPEED: i64 = 29;
 pub const RUNAWAY_LIFE: i64 = 60;
-pub const RUNAWAY_TURN_Z: i32 = -813;
+pub const RUNAWAY_TURN_Z: i32 = d_to_z(2320);
 
 /// A runaway's position `t` seconds after it landed at `from`, and whether it is out on the street (catchable).
 pub fn runaway_pos(from: (i32, i32), t: i64) -> ((i32, i32), bool) {
@@ -90,17 +137,16 @@ pub fn runaway_pos(from: (i32, i32), t: i64) -> ((i32, i32), bool) {
     let down = if u <= leg { u } else { 2 * leg - u };
     ((0, top.1 - down as i32), true)
 }
-/// The tier each slot lists (Rug Vault: Mythic, upgraded to Whale in a Mega Crash).
-pub const SLOT_TIER: [u8; STREET_SLOTS] = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4];
-pub const GRAB_RADIUS: i32 = 45;
-pub const TAG_RADIUS: i32 = 35;
+/// GD: grab within 1.8 m (rounded up to whole decimetres, plus one for the client's last step).
+pub const GRAB_RADIUS: i32 = m_to_dm(18) + 1;
+pub const TAG_RADIUS: i32 = m_to_dm(35) + 1;
 
-/// High ground (x, z, radius): stall roofs, awnings, balconies, the fountain, the clock tower, the lighthouse, a bridge
-/// arch. Standing on one keeps you dry in a Crash.
-pub const HIGH_GROUND: [(i32, i32, i32); 10] = [
-    (-210, 430, 45), (210, 300, 45), (-210, 150, 45), (210, 0, 45), (0, 40, 35),
-    (-200, -200, 50), (200, -250, 45), (-150, -500, 45), (150, -560, 50), (0, -420, 35),
-];
+/// GD §2 refuges: 13 centres d, mirrored each side (26 green candles). Each deck spans centre d +/- 3 m and x = 4..14 m
+/// (ramp, then level deck); on chain the upper ramp and deck (x >= 7 m) count.
+pub const REFUGE_D: [i32; 13] = [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230, 252];
+pub const REFUGE_X0: i32 = m_to_dm(70);
+pub const REFUGE_X1: i32 = m_to_dm(140);
+pub const REFUGE_HALF: i32 = m_to_dm(30);
 
 pub fn dist2(a: (i32, i32), b: (i32, i32)) -> i64 {
     let dx = (a.0 - b.0) as i64;
@@ -117,7 +163,13 @@ pub fn in_bounds(p: (i32, i32)) -> bool {
 }
 
 pub fn on_high_ground(p: (i32, i32)) -> bool {
-    HIGH_GROUND.iter().any(|&(x, z, r)| within(p, (x, z), r))
+    let ax = p.0.abs();
+    ax >= REFUGE_X0 && ax <= REFUGE_X1 && REFUGE_D.iter().any(|&d| (p.1 - d_to_z(d * 10)).abs() <= REFUGE_HALF)
+}
+
+/// A point on a refuge deck (side -1 west, +1 east), for tests and bots.
+pub fn refuge_point(i: usize, side: i32) -> (i32, i32) {
+    (side * (REFUGE_X0 + REFUGE_X1) / 2, d_to_z(REFUGE_D[i % 13] * 10))
 }
 
 pub fn at_base(p: (i32, i32), seat: usize) -> bool {
@@ -421,26 +473,20 @@ pub const LOCK_COOLDOWN: i64 = 120;
 
 /// Listings refresh this often.
 pub const LISTING_EVERY: i64 = 60;
-/// Chance per listing that a slot rolls a secret Insider instead (0.25%; doubled in a Mega Crash), and a Genesis while
-/// "Dev is doing something" hour is on (0.05%).
-pub const INSIDER_BPS: u64 = 25;
-pub const GENESIS_BPS: u64 = 5;
+/// The tier a street block lists.
+pub fn block_tier(b: u8) -> u8 {
+    b.min(TIER_MYTHIC)
+}
 
-/// What a street slot lists from 8 random bytes: usually a creature of the slot's tier; rarely an Insider or Genesis.
-pub fn roll_creature(rand: &[u8; 32], slot: usize, mega: bool, dev_hour: bool) -> u8 {
-    let a = u64::from_le_bytes(rand[0..8].try_into().unwrap());
-    let b = u64::from_le_bytes(rand[8..16].try_into().unwrap());
-    let roll = a % 10_000;
-    let special = if dev_hour && roll < GENESIS_BPS {
-        Some(TIER_GENESIS)
-    } else if roll < INSIDER_BPS * if mega { 2 } else { 1 } + if dev_hour { GENESIS_BPS } else { 0 } {
-        Some(TIER_INSIDER)
-    } else {
-        None
-    };
-    let t = special.unwrap_or(if slot == VAULT_SLOT && mega { TIER_WHALE } else { SLOT_TIER[slot] });
+/// The block a returned brainrot of tier `t` is relisted in (Whale, Insider, Genesis: the Rug Vault).
+pub fn tier_block(t: u8) -> u8 {
+    t.min(VAULT_BLOCK)
+}
+
+/// A brainrot of tier `t` picked by `r` (bot starter pads; street listings use the secret decks).
+pub fn species_of(t: u8, r: u64) -> u8 {
     let n = tier_size(t) as u64;
-    tier_members(t).nth((b % n) as usize).unwrap_or(1)
+    tier_members(t).nth((r % n.max(1)) as usize).unwrap_or(1)
 }
 
 // ---------------------------------------------------------------- score
@@ -554,29 +600,59 @@ mod tests {
         let mid = arrival_ms(0, 0).unwrap();
         assert!(!in_band(0, 0, mid - 1) && in_band(0, 0, mid) && !in_band(0, 0, mid + CRASH_TAIL_MS));
         // a green candle keeps you dry; claiming one off the roof doesn't
-        let roof = (HIGH_GROUND[3].0, HIGH_GROUND[3].1);
-        assert!(sheltered(roof, 4) && !sheltered(roof, 0) && !sheltered((400, 0), 4));
+        let roof = refuge_point(3, 1);
+        assert!(sheltered(roof, 4) && !sheltered(roof, 0) && !sheltered((0, roof.1), 4));
     }
 
     #[test]
-    fn spawns_follow_the_zone() {
-        let mut r = [0u8; 32];
-        for s in 0..STREET_SLOTS {
-            for k in 0..200u64 {
-                r[..8].copy_from_slice(&(k * 10_000 + 100 + k).to_le_bytes()); // roll 100..300: no specials
-                r[8..16].copy_from_slice(&(k * 104_729).to_le_bytes());
-                let id = roll_creature(&r, s, false, false);
-                assert_eq!(tier(id), SLOT_TIER[s], "slot {s}");
-                let mega = roll_creature(&r, VAULT_SLOT, true, false);
-                assert_eq!(tier(mega), TIER_WHALE);
+    fn the_street_matches_gd() {
+        assert_eq!(d_to_z(0), STREET_TOP_Z);
+        assert_eq!(d_to_z(2640), STREET_END_Z);
+        // 94 sockets, each in its block's depth range and on its lane
+        for s in 0..SOCKETS {
+            let b = socket_block(s) as i32;
+            let (x, z) = socket_pos(s);
+            assert_eq!(x.abs(), DISC_X, "socket {s}");
+            let (top, end) = (d_to_z(600 * b), d_to_z(if b == 4 { 2640 } else { 600 * (b + 1) }));
+            assert!(z <= top && z > end - 1, "socket {s} at {z} outside block {b}");
+            assert!(!on_plate((x, z)) || b == 4, "socket {s} on a plate");
+        }
+        assert_eq!(BLOCK_START[4] - BLOCK_START[3], 20, "Red omits two pairs");
+        // every bag row lists 40, within each block's sockets; one full normal bag has exactly one Mythic
+        for mode in 0..3 {
+            for row in BAG_ROWS[mode] {
+                assert_eq!(row.iter().map(|&c| c as u32).sum::<u32>(), 40);
+                for b in 0..BLOCKS {
+                    assert!(row[b] as usize <= BLOCK_START[b + 1] - BLOCK_START[b]);
+                }
             }
         }
-        r[..8].copy_from_slice(&3u64.to_le_bytes());
-        assert_eq!(tier(roll_creature(&r, 0, false, false)), TIER_INSIDER);
-        assert_eq!(tier(roll_creature(&r, 0, false, true)), TIER_GENESIS);
-        r[..8].copy_from_slice(&40u64.to_le_bytes());
-        assert_eq!(tier(roll_creature(&r, 0, true, false)), TIER_INSIDER);
-        assert_eq!(tier(roll_creature(&r, 0, false, false)), TIER_COMMON);
+        assert_eq!(BAG_ROWS[MODE_NORMAL].iter().map(|r| r[4]).sum::<u8>(), 1);
+        // the vault wall sits between the plates, the runaway turns before it
+        assert!(VAULT_PLATE.1 > VAULT_WALL_Z && VAULT_PLATE_IN.1 < VAULT_WALL_Z && RUNAWAY_TURN_Z > VAULT_WALL_Z);
+        // refuges: 26 decks, none on the sprint lane
+        assert!(on_high_ground(refuge_point(0, -1)) && on_high_ground(refuge_point(12, 1)));
+        assert!(!on_high_ground((0, d_to_z(100))) && !on_high_ground((DISC_X, d_to_z(100))));
+    }
+
+    #[test]
+    fn dev_hour_is_saturday_1800_utc() {
+        // 2026-12-19 is a Saturday
+        let sat = 1_797_638_400; // 2026-12-19 00:00 UTC
+        assert!(!dev_hour_at(sat + 17 * 3_600 + 3_599));
+        assert!(dev_hour_at(sat + 18 * 3_600));
+        assert!(dev_hour_at(sat + 18 * 3_600 + 3_599));
+        assert!(!dev_hour_at(sat + 19 * 3_600));
+        assert!(!dev_hour_at(sat - 86_400 + 18 * 3_600), "Friday");
+    }
+
+    #[test]
+    fn species_stay_in_their_tier() {
+        for t in 0..=TIER_GENESIS {
+            for r in 0..50 {
+                assert_eq!(tier(species_of(t, r)), t);
+            }
+        }
     }
 
     #[test]

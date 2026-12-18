@@ -29,3 +29,15 @@ vault one-shot door, Send It rules + runaways (closed form), liquidation in the 
 ## Phase C — RoomSecret (ephemeral + private permission), VRF reward rolls, listings/Insider/Whale/Genesis/dev hour.
 ## Phase D — Moonswap, Airdrop, Next Cycle, Collection, Bench, Cold Wallet, hold-to-own, season points + Week.
 ## Phase E — server, bots, SDK, e2e; devnet deploy + live verification of every mechanic.
+
+## Phase C decisions (Dec 18)
+- Street = GD §3: 94 sockets (24/24/24/20/2), 40 listings a minute from shuffled five-row bags (normal, dump, Dev),
+  species from complete shuffled decks per tier; all draws come from the private RoomSecret stream.
+- RoomSecret = a PDA pre-funded with its permission rent, delegated with the room, sealed on the TEE rollup with an
+  access-control permission that has **no members**; the rollup VRF callback mixes randomness into it (first seed
+  before start_room, then one per Crash). Released and closed after the match, so past draws become auditable.
+- Homes keep Nick's ring of 3-floor homes (not GD's garage rows). The street, refuges (26 green candles), vault wall and
+  plates use GD distances at 5.83 dm per metre.
+- Not built, with reason: the two launch-exclusive event editions (need serial-edition pads and a release manifest:
+  Phase D+ if wanted) and Genesis on a +/-5% SOL day (the Market keeps 5 minutes of SOL, not 24 hours). Genesis comes
+  only in the clock-derived Dev hour.
