@@ -29,6 +29,12 @@ for r in rows:
     ImageDraw.Draw(mask).ellipse([0, 0, d * 4 - 1, d * 4 - 1], fill=255)
     mask = mask.resize((d, d), Image.LANCZOS)
     alpha = Image.composite(logo.getchannel('A'), Image.new('L', (d, d), 0), mask)
+    # The transparent glyphs need the same contrast backing as the playfield atlas.
+    # In particular a yellow ZEC glyph disappears on yellow enamel.
+    if r['coin'] in ('ZEC', 'SUI', 'UNI', 'ONDO', 'LTC', 'XAG'):
+        face = Image.new('RGBA', (d, d), (29, 26, 50, 255) if r['coin'] in ('ZEC', 'LTC', 'XAG') else (255, 255, 255, 255))
+        face.alpha_composite(logo)
+        logo, alpha = face, mask
     logo.putalpha(alpha)
     im.alpha_composite(logo, (round(r['x'] * S - d / 2), round(r['y'] * S - d / 2)))
     im.save(os.path.join(out, r['file']))
