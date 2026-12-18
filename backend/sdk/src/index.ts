@@ -278,6 +278,15 @@ export class CrashoClient {
     return new CrashoClient(base, er, o.wallet);
   }
 
+  /**
+   * A second client for the same wallet with its own rollup auth token and connection pool: busy traffic (bots, a
+   * game client's movement) can't starve another client's requests.
+   */
+  async fork(): Promise<CrashoClient> {
+    const erUrl = this.er.rpcEndpoint.replace(/([?&])token=[^&]*&?/, '$1').replace(/[?&]$/, '');
+    return CrashoClient.connect({ baseUrl: this.base.rpcEndpoint, erUrl, wallet: this.wallet });
+  }
+
   // ------------------------------------------------------------ reads
 
   async config() {

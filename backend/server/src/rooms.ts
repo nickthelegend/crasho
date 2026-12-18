@@ -53,7 +53,8 @@ export class RoomRunner {
     this.room = await this.c.room(room);
     this.info.startedAt = this.room!.started;
     this.info.endsAt = this.room!.endsAt;
-    this.squad = new BotSquad(this.c, this.host.host, room, p.homes, p.botSeats);
+    // the bots get their own rollup client, so seven busy bots never starve the host's room lifecycle calls
+    this.squad = new BotSquad(await this.c.fork(), this.host.host, room, p.homes, p.botSeats);
     await this.squad.run();
     this.stopWatch = this.c.watch(room, p.homes, (s) => {
       if (s.room) this.room = s.room;
