@@ -90,4 +90,6 @@ pub enum CrashoError {
     NotAtHome,
     #[msg("You can't climb there (one level per step; floors only in a base, level 4 only on a green candle)")]
     BadLevel,
+    #[msg("Send It is cooling down (120 s after the last one ended)")]
+    SendItCooldown,
 }

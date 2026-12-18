@@ -38,7 +38,8 @@ pub fn read(account: &AccountInfo, expected: &Pubkey) -> Result<(u64, i64)> {
     require!(data.len() > 8 && data[..8] == PRICE_UPDATE_DISCRIMINATOR[..], CrashoError::FeedInvalid);
     let mut body = &data[8..];
     let head = PriceUpdateV2Head::deserialize(&mut body).map_err(|_| error!(CrashoError::FeedInvalid))?;
-    require!(matches!(head.verification_level, VerificationLevel::Full), CrashoError::FeedInvalid);
+    // GD: tag 0 (Partial, with its signature count) and tag 1 (Full) are both accepted
+    let _ = head.verification_level;
     require!(head.message.price > 0, CrashoError::FeedInvalid);
     Ok((head.message.price as u64, head.message.publish_time))
 }

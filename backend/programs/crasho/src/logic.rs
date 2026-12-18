@@ -40,9 +40,56 @@ pub const SLOTS: [(i32, i32); STREET_SLOTS] = [
     (0, -800),
 ];
 pub const VAULT_SLOT: usize = 15;
-/// Standing here opens the Rug Vault door for VAULT_OPEN_SECS (someone has to hold it for a friend, or sprint).
+/// The Rug Vault door (GD §2): a wall across the street at VAULT_WALL_Z with a plate on each side. One grounded runner
+/// holding either plate (0.6 s, rounded up to the crank's whole second) opens it for exactly 8 s for everyone; after it
+/// shuts it ignores the plates for 1.5 s (rounded up), and a plate must be vacated before it can trigger again.
 pub const VAULT_PLATE: (i32, i32, i32) = (0, -680, 30);
+pub const VAULT_PLATE_IN: (i32, i32, i32) = (0, -775, 20);
+pub const VAULT_WALL_Z: i32 = -740;
 pub const VAULT_OPEN_SECS: i64 = 8;
+pub const VAULT_HOLD_SECS: i64 = 1;
+pub const VAULT_REARM_SECS: i64 = 2;
+
+pub fn on_plate(p: (i32, i32)) -> bool {
+    within(p, (VAULT_PLATE.0, VAULT_PLATE.1), VAULT_PLATE.2) || within(p, (VAULT_PLATE_IN.0, VAULT_PLATE_IN.1), VAULT_PLATE_IN.2)
+}
+
+/// Whether a move from `a` to `b` passes through the vault wall.
+pub fn crosses_vault_wall(a: (i32, i32), b: (i32, i32)) -> bool {
+    (a.1 > VAULT_WALL_Z) != (b.1 > VAULT_WALL_Z)
+}
+
+/// Green Candle Rain (GD §4): for 20 s, one burst a second of five coins, one per block (Green .. Rug Vault), worth
+/// 50 / 100 / 200 / 400 / 800 Wen; each lands on the lane at x = +/-1.5 m (alternating per burst) over a listing disc
+/// of its block and lives 3 s; the first runner on foot within 1.4 m takes it, straight to the bank.
+pub const RAIN_SECS: i64 = 20;
+pub const RAIN_COINS: usize = 100;
+pub const RAIN_LIFE: i64 = 3;
+pub const RAIN_VALUES: [u64; 5] = [50, 100, 200, 400, 800];
+pub const RAIN_RADIUS: i32 = 14;
+
+/// A liquidated brainrot (GD §4 Send It): leaps its gate, then runs down the street centre line at 5 m/s (GD scale) to
+/// d = 232 and back, for 60 s; anyone on foot can grab it on the street.
+pub const RUNAWAY_SPEED: i64 = 29;
+pub const RUNAWAY_LIFE: i64 = 60;
+pub const RUNAWAY_TURN_Z: i32 = -813;
+
+/// A runaway's position `t` seconds after it landed at `from`, and whether it is out on the street (catchable).
+pub fn runaway_pos(from: (i32, i32), t: i64) -> ((i32, i32), bool) {
+    let top = (0, STREET_TOP_Z);
+    let s = RUNAWAY_SPEED * t.max(0);
+    let l1 = isqrt(dist2(from, top));
+    if s <= l1 {
+        let f = if l1 == 0 { 0 } else { s * 1_000 / l1 };
+        let x = from.0 as i64 + (top.0 - from.0) as i64 * f / 1_000;
+        let z = from.1 as i64 + (top.1 - from.1) as i64 * f / 1_000;
+        return ((x as i32, z as i32), false);
+    }
+    let leg = (top.1 - RUNAWAY_TURN_Z) as i64;
+    let u = (s - l1) % (2 * leg);
+    let down = if u <= leg { u } else { 2 * leg - u };
+    ((0, top.1 - down as i32), true)
+}
 /// The tier each slot lists (Rug Vault: Mythic, upgraded to Whale in a Mega Crash).
 pub const SLOT_TIER: [u8; STREET_SLOTS] = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4];
 pub const GRAB_RADIUS: i32 = 45;
@@ -297,46 +344,54 @@ pub fn yoink_hold_ms(pad: usize) -> i64 {
 
 // ---------------------------------------------------------------- the Crash
 
-/// First Crash this long after the start, then one every CRASH_EVERY: a WARN-second siren, a RISE-second surge up the
-/// street, HOLD seconds at the top, then it drains.
-pub const FIRST_CRASH: i64 = 45;
-pub const CRASH_EVERY: i64 = 60;
+/// GD §4: Crash n launches at 45 + 48(n - 1) s; its siren sounds 5 s before. A wall of red wax runs from the far end of
+/// Degen Street (d = 264 m, here z = STREET_END_Z) to home (d = 0, z = STREET_TOP_Z) at S = 14 (1 + v/2) m/s; every
+/// point it passes is dangerous for 2.5 s. Height H = 2.10 (1 + v) m (x2 in a Mega) is shown to players; every refuge
+/// deck stands above it, so on chain "safe" means standing on a green candle (level 4).
+pub const FIRST_LAUNCH: i64 = 45;
+pub const CRASH_EVERY: i64 = 48;
 pub const CRASH_WARN: i64 = 5;
-pub const CRASH_RISE: i64 = 4;
-pub const CRASH_HOLD: i64 = 4;
-/// Where the wave starts (the sea) and how high a calm-market wave reaches.
-pub const WAVE_FLOOR: i32 = -1000;
-pub const WAVE_BASE_TOP: i32 = -150;
-/// A Mega Crash (SOL down > 1% in 5 minutes) reaches this much higher.
-pub const MEGA_EXTRA: i32 = 300;
-/// The highest any wave reaches: the plaza (z >= 600) is always dry.
-pub const WAVE_CAP: i32 = 540;
+pub const CRASH_TAIL_MS: i64 = 2_500;
+pub const STREET_END_Z: i32 = -1000;
+pub const STREET_TOP_Z: i32 = 540;
+/// GD's street is 264 m long; ours spans STREET_END_Z..STREET_TOP_Z.
+pub const GD_STREET_MM: i64 = 264_000;
+/// A Mega detected while a Crash runs waits this long after it clears.
+pub const MEGA_GAP: i64 = 3;
 
-/// How far up the street the wave reaches: taller when SOL's real 1-minute move is bigger (5 dm per basis point, capped
-/// at +400), and +300 in a Mega Crash.
-pub fn wave_top(sol_move_bps: i64, mega: bool) -> i32 {
-    let vol = sol_move_bps.unsigned_abs().min(80) as i32;
-    let mut top = WAVE_BASE_TOP + vol * 5;
-    if mega {
-        top += MEGA_EXTRA;
-    }
-    top.min(WAVE_CAP)
+/// Wave speed in GD millimetres per second for v (basis points of the 0.6% cap).
+pub fn wave_speed_mmps(v_bp: u16) -> i64 {
+    14_000 * (20_000 + v_bp as i64) / 20_000
 }
 
-/// The wave's front at `now` for a Crash whose siren started at `start`: None before the surge and after it drains.
-pub fn wave_front(start: i64, now: i64, top: i32) -> Option<i32> {
-    let t = now - start - CRASH_WARN;
-    if t < 0 || t > CRASH_RISE + CRASH_HOLD {
+/// Wave height in centimetres (shown to players; Mega doubles it).
+pub fn wave_height_cm(v_bp: u16, mega: bool) -> i64 {
+    210 * (10_000 + v_bp as i64) / 10_000 * if mega { 2 } else { 1 }
+}
+
+/// Milliseconds after launch the front reaches street position z (None above the street: homes and the plaza).
+pub fn arrival_ms(z: i32, v_bp: u16) -> Option<i64> {
+    if z > STREET_TOP_Z {
         return None;
     }
-    let rise = t.min(CRASH_RISE) as i64;
-    Some(WAVE_FLOOR + (((top - WAVE_FLOOR) as i64) * rise / CRASH_RISE) as i32)
+    let z = z.max(STREET_END_Z);
+    let gd_mm = (z - STREET_END_Z) as i64 * GD_STREET_MM / (STREET_TOP_Z - STREET_END_Z) as i64;
+    Some(gd_mm * 1_000 / wave_speed_mmps(v_bp))
 }
 
-/// Whether an avatar at `p` and height `level` is swept by a wave whose front is at `front` (only a green candle,
-/// level 4, keeps you dry; homes sit above the wave's reach).
-pub fn swept(p: (i32, i32), level: u8, front: i32) -> bool {
-    !(level == crate::state::LEVEL_CANDLE && on_high_ground(p)) && p.1 < front
+/// How long after launch the whole Crash has cleared (the tail passed home).
+pub fn crash_len_ms(v_bp: u16) -> i64 {
+    GD_STREET_MM * 1_000 / wave_speed_mmps(v_bp) + CRASH_TAIL_MS
+}
+
+/// Whether street position z is inside the danger band `t_ms` after launch.
+pub fn in_band(z: i32, v_bp: u16, t_ms: i64) -> bool {
+    arrival_ms(z, v_bp).is_some_and(|a| t_ms >= a && t_ms < a + CRASH_TAIL_MS)
+}
+
+/// Whether a runner at `p` and height `level` is safe from a band passing over them: only on a green candle.
+pub fn sheltered(p: (i32, i32), level: u8) -> bool {
+    level == crate::state::LEVEL_CANDLE && on_high_ground(p)
 }
 
 // ---------------------------------------------------------------- fair stealing
@@ -439,7 +494,7 @@ mod tests {
         for (i, b) in BASES.iter().enumerate() {
             let d = (dist2(*b, PLAZA) as f64).sqrt();
             assert!((d - BASE_RING as f64).abs() < 2.0, "base {i} at {d}");
-            assert!(b.1 - BASE_RADIUS > WAVE_CAP, "base {i} can flood");
+            assert!(b.1 - BASE_RADIUS > STREET_TOP_Z, "base {i} can flood");
         }
     }
 
@@ -486,22 +541,21 @@ mod tests {
     }
 
     #[test]
-    fn wave_rises_and_drains() {
-        let top = wave_top(0, false);
-        assert_eq!(top, WAVE_BASE_TOP);
-        assert_eq!(wave_top(60, false), WAVE_BASE_TOP + 300);
-        assert_eq!(wave_top(1_000, true), WAVE_CAP);
-        assert_eq!(wave_front(100, 104, top), None); // siren
-        assert_eq!(wave_front(100, 105, top), Some(WAVE_FLOOR));
-        assert_eq!(wave_front(100, 109, top), Some(top));
-        assert_eq!(wave_front(100, 113, top), Some(top));
-        assert_eq!(wave_front(100, 114, top), None);
-        // high ground keeps you dry; claiming it off a roof doesn't
+    fn the_wave_follows_gd() {
+        // v = 0: 14 m/s, reaches home after 18.86 s; v = 1: 21 m/s, 12.57 s (GD table)
+        assert_eq!(crash_len_ms(0) - CRASH_TAIL_MS, 18_857);
+        assert_eq!(crash_len_ms(10_000) - CRASH_TAIL_MS, 12_571);
+        assert_eq!(wave_height_cm(0, false), 210);
+        assert_eq!(wave_height_cm(5_000, false), 315);
+        assert_eq!(wave_height_cm(10_000, true), 840);
+        // the far end is hit at launch, home never
+        assert!(in_band(STREET_END_Z, 0, 0) && !in_band(STREET_END_Z, 0, CRASH_TAIL_MS));
+        assert!(!in_band(700, 0, 10_000));
+        let mid = arrival_ms(0, 0).unwrap();
+        assert!(!in_band(0, 0, mid - 1) && in_band(0, 0, mid) && !in_band(0, 0, mid + CRASH_TAIL_MS));
+        // a green candle keeps you dry; claiming one off the roof doesn't
         let roof = (HIGH_GROUND[3].0, HIGH_GROUND[3].1);
-        assert!(!swept(roof, 4, 500));
-        assert!(swept(roof, 0, 500));
-        assert!(swept((400, 0), 4, 500));
-        assert!(!swept((0, 700), 0, 500));
+        assert!(sheltered(roof, 4) && !sheltered(roof, 0) && !sheltered((400, 0), 4));
     }
 
     #[test]

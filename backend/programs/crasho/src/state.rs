@@ -130,6 +130,8 @@ pub struct Home {
     /// Lifetime Wen earned.
     pub earned: u64,
     pub season_points: u64,
+    /// Banked pile income not yet worth a point (+1 per 5,000 Wen).
+    pub collect_rem: u64,
     /// Collection: one bit per creature id - 1.
     pub discovered: u64,
     pub lock_until: i64,
@@ -178,7 +180,23 @@ impl From<(u64, i64)> for Px {
     }
 }
 
-/// A match. Zero-copy (about 4.2 KB): borsh-deserialising it overflowed the 4 KB SBF stack.
+/// A liquidated brainrot running loose down the street (its position is a closed-form path from `start`).
+#[zero_copy]
+#[derive(Default)]
+pub struct Runaway {
+    pub start: i64,
+    /// Where it landed after leaping its gate (the exterior stripe).
+    pub x: i32,
+    pub z: i32,
+    pub id: u32,
+    /// 0 = none.
+    pub creature: u8,
+    /// Its former owner's seat + 1.
+    pub from: u8,
+    pub _pad: [u8; 2],
+}
+
+/// A match. Zero-copy (borsh-deserialising rooms overflowed the 4 KB SBF stack).
 #[account(zero_copy)]
 pub struct Room {
     pub id: u64,
@@ -186,44 +204,51 @@ pub struct Room {
     pub started: i64,
     pub ends_at: i64,
     pub next_listing: i64,
-    pub vault_open_until: i64,
-    /// The current or next Crash: its siren time (its reach is crash_top, Mega if mega != 0).
-    pub crash_at: i64,
-    pub rain_until: i64,
-    pub last_rain: i64,
     pub last_income: i64,
-    /// SOL: latest, ~1 minute ago, ~5 minutes ago.
+    /// The Crash: the current or next siren (launch 5 s later); crash_end is when the live one clears (0 = none live).
+    pub crash_at: i64,
+    pub crash_end: i64,
+    /// Five-minute SOL latch: the next Mega/Rain needs this time and a reading back inside +/-1% (ev_back).
+    pub ev_ready_at: i64,
+    /// Green Candle Rain's start (0 = none) and its 100 coins' taken bits.
+    pub rain_start: i64,
+    pub rain_taken: [u64; 2],
+    /// Rug Vault door: open until, when it last closed, since when the plate has been held, the listing cycle whose
+    /// opening already scored.
+    pub vault_open_until: i64,
+    pub vault_closed_at: i64,
+    pub plate_since: i64,
+    pub vault_paid: i64,
+    /// Latest SOL (for spawn randomness).
     pub sol: Px,
-    pub sol_1m: Px,
-    pub sol_5m: Px,
-    /// Every coin's latest price and the one ~1 minute before (for mood and Send It), with publish times.
-    pub coin_price: [u64; COIN_COUNT],
-    pub coin_ts: [i64; COIN_COUNT],
-    pub coin_ref: [u64; COIN_COUNT],
-    pub coin_ref_ts: [i64; COIN_COUNT],
     /// Each seat's Home (persistent for humans, per-room for bots).
     pub homes: [Pubkey; 8],
-    /// This match's score per seat (Wen earned + bonuses): decides the winner, so a veteran's bank can't.
+    /// Wen each seat earned this match.
     pub score: [u64; 8],
     /// Each seat's production (base Wen/s of its pads), refreshed every tick: the Bounty targets the top one.
     pub prod: [u64; 8],
     /// When each seat's gate opens again (Diamond Lock or the robbed auto-lock, whichever ends later).
     pub gate_until: [i64; 8],
+    pub runaways: [Runaway; 8],
+    pub street: [Listing; STREET_SLOTS],
+    /// Seat owners (wallets); bots' seats are the host's.
+    pub players: [Pubkey; 8],
+    /// MagicBlock VRF seed (Solana at open, re-rolled on the rollup at every Crash).
+    pub seed: [u8; 32],
+    /// Session points (GD score table): decide the winner.
+    pub points: [u32; 8],
+    pub nonce: u32,
+    pub ticks: u32,
+    pub runaway_ids: u32,
     pub yoinks: [u16; 8],
     pub rugged: [u16; 8],
     pub liquidated: [u16; 8],
     pub swept: [u16; 8],
-    pub street: [Listing; STREET_SLOTS],
-    /// Seat owners (wallets); bots' seats are the host's.
-    pub players: [Pubkey; 8],
-    /// MagicBlock VRF seed (Solana at open, re-rolled on the rollup at every Crash); every spawn hashes it with a counter
-    /// and the live SOL price.
-    pub seed: [u8; 32],
-    pub crash_top: i32,
-    pub nonce: u32,
-    pub ticks: u32,
+    pub deliveries: [u16; 8],
     pub reseeds: u16,
     pub crashes: u16,
+    /// v of the live or last Crash, basis points of the 0.6% realised-volatility cap (frozen at its siren).
+    pub crash_v: u16,
     pub bump: u8,
     pub status: u8,
     /// 0 = PvP (humans, bots fill the empty seats), 1 = solo vs bots.
@@ -231,9 +256,40 @@ pub struct Room {
     pub humans: u8,
     pub bots: u8,
     pub vrf_pending: u8,
-    pub mega: u8,
+    /// The live Crash is a Mega; the next siren will be one; the next listing refresh doubles Rares.
+    pub crash_mega: u8,
+    pub mega_pending: u8,
+    pub dump_bonus: u8,
+    pub ev_back: u8,
+    pub plate_armed: u8,
     pub winner: u8,
+    pub _pad: [u8; 2],
 }
+
+/// MagicBlock oracle history every room reads: filled once a second by the keeper's crank on the rollup.
+pub const SOL_RING: usize = 301;
+pub const BUCKETS: usize = 13;
+pub const MARKET_SEED: &[u8] = b"market";
+
+#[account(zero_copy)]
+pub struct Market {
+    pub samples: u64,
+    /// Every coin's latest accepted price and its publish time.
+    pub px: [u64; COIN_COUNT],
+    pub ts: [i64; COIN_COUNT],
+    /// SOL's accepted price per wall-clock second (ring indexed by second).
+    pub sol: [u64; SOL_RING],
+    /// Every coin's last price in each 5-second bucket (13 buckets: now and 60 s back).
+    pub bucket: [[u64; BUCKETS]; COIN_COUNT],
+    /// Which second each SOL slot holds, and which bucket number each coin slot holds (u32 keeps the account under the
+    /// 10 KB an instruction may allocate).
+    pub sol_sec: [u32; SOL_RING],
+    pub bucket_no: [[u32; BUCKETS]; COIN_COUNT],
+    pub bump: u8,
+    pub _pad: [u8; 7],
+}
+
+pub const MARKET_SPACE: usize = 8 + core::mem::size_of::<Market>();
 
 pub const ROOM_SPACE: usize = 8 + core::mem::size_of::<Room>();
 
@@ -266,6 +322,10 @@ pub struct Avatar {
     pub yoink_slot: u64,
     /// The Bounty was on the victim when this hold started (frozen at hold start).
     pub yoink_bounty: u8,
+    /// The last Crash that reached this runner (crashes count), and how: 1 saved (with saved_riders aboard), 2 swept.
+    pub crash_n: u16,
+    pub crash_state: u8,
+    pub saved_riders: u8,
     pub steps: u32,
     pub bump: u8,
     /// Banked running credit in decimetres (see logic::spend_stride).

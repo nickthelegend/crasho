@@ -10,16 +10,15 @@ use anchor_lang::prelude::*;
 use crate::catalog::COIN_COUNT;
 use crate::error::CrashoError;
 use crate::logic::*;
-use crate::price;
+use crate::market;
 use crate::state::*;
 use crate::{
-    CrashSiren, GameOver, GreenCandleRain, Listed, Swept, Tagged, YoinkBroken,
+    BloodInTheStreets, CrashClear, CrashSiren, GameOver, GreenCandleRain, Listed, Liquidated, RainCoin, SendItDone, Swept,
+    Tagged, VaultOpened, YoinkBroken,
 };
 
 /// carry_flags bit: the Bounty was on the victim when the hold started.
 pub const FLAG_BOUNTY: u8 = 1;
-/// A coin whose feed hasn't moved for this long counts as "market closed" (mood x1).
-pub const MARKET_CLOSED_AFTER: i64 = 120;
 
 /// When a Home's gate opens: the later of its Diamond Lock and its robbed auto-lock.
 pub fn gate_until(h: &Home) -> i64 {
@@ -152,11 +151,13 @@ pub fn pick_spot(h: &Home, level: u8, spot: u8) -> Result<usize> {
 }
 
 /// Puts a brainrot on your pad `p` (a new tenure: fresh protection, hold-to-own starts now) and logs the discovery.
-pub fn set_pad(h: &mut Home, p: usize, id: u8, now: i64) {
+pub fn set_pad(h: &mut Home, p: usize, id: u8, now: i64) -> bool {
     h.pads[p] = Pad { creature: id, placed_at: now, held_since: now, ..Default::default() };
-    if (1..=64).contains(&id) {
+    if (1..=64).contains(&id) && h.discovered & (1u64 << (id - 1)) == 0 {
         h.discovered |= 1u64 << (id - 1);
+        return true;
     }
+    false
 }
 
 /// Confirmed loss: a yoinked brainrot is placed at the thief's Home. The victim's pad is cleared, its gate auto-locks
@@ -176,6 +177,10 @@ pub fn deliver(
 ) -> Result<u64> {
     let vp = victim.pads[from_pad as usize];
     require!(vp.lifted == thief_seat as u8 + 1 && vp.creature == id, CrashoError::NotYours);
+    if vp.lev != 0 {
+        // completed theft ends the contract (it never passes to the thief)
+        victim.send_ready = now + SEND_IT_COOLDOWN;
+    }
     victim.pads[from_pad as usize] = Pad::default();
     victim.robbed_at = now;
     victim.robbed_by = thief_seat as u8 + 1;
@@ -184,14 +189,22 @@ pub fn deliver(
         victim.times_yoinked[slot] = victim.times_yoinked[slot].saturating_add(1);
     }
     r.gate_until[victim_seat] = gate_until(victim);
-    set_pad(thief, spot, id, now);
+    let mut pts = tier_pts(&YOINK_PTS, id);
+    if set_pad(thief, spot, id, now) {
+        pts += DISCOVERY_PTS;
+    }
     let mut bonus = 0;
     if thief.robbed_by == victim_seat as u8 + 1 && now - thief.robbed_at <= REVENGE_WINDOW {
         bonus += sell_value(id) * 2;
+        pts += REVENGE_PTS;
+        // the revenge ticket is consumed
+        thief.robbed_by = 0;
     }
     if flags & FLAG_BOUNTY != 0 {
         bonus += sell_value(id) / 4;
+        pts += BOUNTY_PTS;
     }
+    award(r, thief_seat, pts);
     thief.cash += bonus;
     thief.earned += bonus;
     r.score[thief_seat] += bonus;
@@ -216,14 +229,15 @@ pub fn relist(r: &mut Room, id: u8, now: i64) -> bool {
 }
 
 /// Empties an avatar's hands: yoinked brainrots fly back to their reserved pads, street finds go back on the street.
-pub fn drop_all(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], now: i64) -> u8 {
+/// (A Crash erases street riders instead: `erase_street`.)
+pub fn drop_all(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], now: i64, erase_street: bool) -> u8 {
     let lost = a.carrying;
     while a.carrying > 0 {
         let last = a.carrying as usize - 1;
         let (id, from, pad, _) = take_carry(a, last);
         if from != 0 {
             give_back(homes[from as usize - 1], pad, a.seat, now);
-        } else {
+        } else if !erase_street {
             relist(r, id, now);
         }
     }
@@ -234,35 +248,94 @@ pub fn drop_all(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], now: i64)
     lost
 }
 
+/// GD §11 session points.
+pub const YOINK_PTS: [u32; 5] = [50, 90, 150, 250, 450];
+pub const STREET_PTS: [u32; 5] = [20, 45, 95, 190, 400];
+pub const PICKUP_PTS: u32 = 5;
+pub const DISCOVERY_PTS: u32 = 100;
+pub const TAG_PTS: u32 = 80;
+pub const LOCK_PTS: u32 = 20;
+pub const SALE_PTS: u32 = 10;
+pub const BOUNTY_PTS: u32 = 40;
+pub const REVENGE_PTS: u32 = 60;
+pub const SEND_IT_PTS: u32 = 40;
+pub const RUNAWAY_PTS: u32 = 25;
+pub const RAIN_PTS: u32 = 1;
+pub const VAULT_PTS: u32 = 20;
+pub const SURVIVE_PTS: u32 = 35;
+pub const RIDER_PTS: u32 = 15;
+pub const MEGA_SURVIVE_PTS: u32 = 50;
+pub const UPGRADE_PTS: [u32; 4] = [30, 75, 50, 40];
+pub const WEN_PER_COLLECT_PT: u64 = 5_000;
+/// After any Send It ends, its owner waits this long before the next one.
+pub const SEND_IT_COOLDOWN: i64 = 120;
+
+pub fn award(r: &mut Room, seat: usize, pts: u32) {
+    if seat < SEATS {
+        r.points[seat] = r.points[seat].saturating_add(pts);
+    }
+}
+
+pub fn tier_pts(table: &[u32; 5], id: u8) -> u32 {
+    table[(tier(id) as usize).min(4)]
+}
+
+/// LIQUIDATED: the pad is cleared and the brainrot leaps its gate and runs (a runaway anyone can grab).
+pub fn liquidate_pad(r: &mut Room, h: &mut Home, seat: usize, pad: usize, now: i64, room: Pubkey, price: u64) {
+    let p = h.pads[pad];
+    h.pads[pad] = Pad::default();
+    h.send_ready = now + SEND_IT_COOLDOWN;
+    r.liquidated[seat] += 1;
+    r.runaway_ids += 1;
+    let land = eject_point(BASES[seat], seat);
+    let slot = (0..r.runaways.len()).find(|&i| r.runaways[i].creature == 0).unwrap_or_else(|| {
+        // all 8 running: the oldest one gives up
+        (0..r.runaways.len()).min_by_key(|&i| r.runaways[i].start).unwrap_or(0)
+    });
+    r.runaways[slot] = Runaway { start: now, x: land.0, z: land.1, id: r.runaway_ids, creature: p.creature, from: seat as u8 + 1, _pad: [0; 2] };
+    emit!(Liquidated { room, seat: seat as u8, creature: p.creature, lev: p.lev, entry: p.lev_entry, price, runaway: r.runaway_ids });
+}
+
+/// Where rain coin `i` of a shower that started at `start` lands.
+pub fn rain_pos(room: &Pubkey, start: i64, i: usize) -> (i32, i32) {
+    let burst = i / 5;
+    let block = (i % 5) as u8;
+    let h = solana_sha256_hasher::hashv(&[room.as_ref(), &start.to_le_bytes(), &[i as u8]]).to_bytes();
+    let discs: Vec<usize> = (0..STREET_SLOTS).filter(|&s| SLOT_TIER[s] == block).collect();
+    let s = discs[h[0] as usize % discs.len()];
+    (if burst % 2 == 0 { 15 } else { -15 }, SLOTS[s].1)
+}
+
+/// Swept by a Crash: stolen copies fly home, street riders are lost, the hold ends, back to the home mark.
+pub fn sweep(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], room: Pubkey, now: i64) {
+    let lost = drop_all(r, a, homes, now, true);
+    let seat = a.seat as usize;
+    a.x = BASES[seat].0;
+    a.z = BASES[seat].1;
+    a.level = 0;
+    a.respawns += 1;
+    r.swept[seat] += 1;
+    emit!(Swept { room, seat: a.seat, lost });
+}
+
 /// One crank tick on a live room. Returns true when the bell rang (the room is finished).
 pub fn run_tick(
     r: &mut Room,
     room: Pubkey,
     avatars: &mut [Avatar],
     homes: &mut [&mut Home],
-    sol: Option<(u64, i64)>,
+    m: &Market,
     now: i64,
     dev_hour: bool,
 ) -> bool {
     r.ticks += 1;
-    if let Some(new) = sol {
-        let (l, r1) = price::roll(r.sol.t(), r.sol_1m.t(), new, 60);
-        let (_, r5) = price::roll(r.sol.t(), r.sol_5m.t(), new, 300);
-        r.sol = l.into();
-        r.sol_1m = r1.into();
-        r.sol_5m = r5.into();
-        r.coin_price[0] = l.0;
-        r.coin_ts[0] = l.1;
-        r.coin_ref[0] = r1.0;
-        r.coin_ref_ts[0] = r1.1;
+    if let Some(p) = market::live(m, 0, now) {
+        r.sol = Px { price: p, ts: m.ts[0] };
     }
-    let move_1m = price::move_bps(r.sol.price, r.sol_1m.price);
-    let move_5m = price::move_bps(r.sol.price, r.sol_5m.price);
 
-    // income lands on each Home's pile (collect banks it), with each coin's mood and any live Send It
-    let dt = now - r.last_income;
+    // income onto each Home's pile: coin mood x any live Send It (paused while carried away or the coin isn't live)
+    let dt = (now - r.last_income).max(0);
     if dt > 0 {
-        let rain = now < r.rain_until;
         for i in 0..SEATS {
             let h = &mut *homes[i];
             let mut add = 0u64;
@@ -271,11 +344,8 @@ pub fn run_tick(
                     continue;
                 }
                 let c = (coin(p.creature) as usize).min(COIN_COUNT - 1);
-                let mood = if now - r.coin_ts[c] <= MARKET_CLOSED_AFTER { mood_bps(r.coin_price[c], r.coin_ref[c]) } else { 10_000 };
-                add += pad_income(p.creature, dt, mood, p.lev, now < p.lev_until);
-            }
-            if rain {
-                add *= 2;
+                let boost = p.lev != 0 && now < p.lev_until && market::live(m, c, now).is_some();
+                add += pad_income(p.creature, dt, market::mood(m, c, now), p.lev, boost);
             }
             h.pile += add;
             h.earned += add;
@@ -284,6 +354,32 @@ pub fn run_tick(
             h.shield_ms = h.shield_ms.saturating_sub((dt * 1000).min(u32::MAX as i64) as u32);
         }
         r.last_income = now;
+    }
+
+    // Send It: every contract is checked against its fixed entry each tick
+    for i in 0..SEATS {
+        for pad in 0..pad_cap(homes[i].upgrades[2]) {
+            let p = homes[i].pads[pad];
+            if p.creature == 0 || p.lev == 0 {
+                continue;
+            }
+            let c = (coin(p.creature) as usize).min(COIN_COUNT - 1);
+            let live = market::live(m, c, now);
+            if p.lifted != 0 || live.is_none() {
+                // paused: carried away or no live price; the clock stops
+                homes[i].pads[pad].lev_until += dt;
+                continue;
+            }
+            let px = live.unwrap_or(0);
+            if liquidated(p.lev_entry, px, p.lev) {
+                liquidate_pad(r, homes[i], i, pad, now, room, px);
+            } else if now >= p.lev_until {
+                homes[i].pads[pad].lev = 0;
+                homes[i].send_ready = now + SEND_IT_COOLDOWN;
+                award(r, i, SEND_IT_PTS);
+                emit!(SendItDone { room, seat: i as u8, pad: pad as u8 });
+            }
+        }
     }
     for i in 0..SEATS {
         r.prod[i] = production(homes[i]);
@@ -323,6 +419,7 @@ pub fn run_tick(
             if from != 0 && from != t.seat + 1 && within((t.x, t.z), pos[from as usize - 1], TAG_RADIUS) {
                 let (id, _, pad, _) = take_carry(t, k);
                 give_back(homes[from as usize - 1], pad, t.seat, now);
+                award(r, from as usize - 1, TAG_PTS);
                 emit!(Tagged { room, owner: from - 1, thief: t.seat, creature: id });
             } else {
                 k += 1;
@@ -330,60 +427,162 @@ pub fn run_tick(
         }
     }
 
-    // Green Candle Rain: SOL up > 1% in ~5 minutes doubles income for 20 s (at most every 5 minutes)
-    if move_5m >= 100 && now - r.last_rain >= 300 {
-        r.rain_until = now + 20;
-        r.last_rain = now;
-        emit!(GreenCandleRain { room, until: r.rain_until, sol_move_bps: move_5m });
+    // five-minute SOL events, latched: a Mega Crash strictly below -1%, Green Candle Rain strictly above +1%; another
+    // needs 300 s and a reading back inside the band first
+    if let Some(class) = market::sol_5m(m, now) {
+        if class == 0 {
+            r.ev_back = 1;
+        } else if r.ev_back != 0 && now >= r.ev_ready_at {
+            r.ev_back = 0;
+            r.ev_ready_at = now + 300;
+            if class < 0 {
+                r.dump_bonus = 1;
+                r.mega_pending = 1;
+                if r.crash_end == 0 {
+                    r.crash_at = now;
+                }
+                emit!(BloodInTheStreets { room, at: now });
+            } else {
+                r.rain_start = now;
+                r.rain_taken = [0; 2];
+                emit!(GreenCandleRain { room, start: now });
+            }
+        }
     }
 
-    // the Crash: siren, surge, sweep; a Mega Crash (SOL down > 1% in ~5 minutes) reaches higher and lists a Whale
-    if now >= r.crash_at && r.crash_top == 0 {
-        let mega = move_5m <= -100;
-        r.mega = mega as u8;
-        r.crash_top = wave_top(move_1m, mega);
+    // the Crash: siren (v frozen now), launch 5 s later, the band runs the street; saves pay when it clears
+    if r.crash_end == 0 && now >= r.crash_at {
+        let v = market::sol_v_bp(m, now).unwrap_or(0);
+        let mega = r.mega_pending != 0;
+        r.mega_pending = 0;
+        r.crash_v = v;
+        r.crash_mega = mega as u8;
         r.crashes += 1;
+        r.crash_end = r.crash_at + CRASH_WARN + (crash_len_ms(v) + 999) / 1_000;
         if mega {
             let rand = spawn_rand(r, VAULT_SLOT);
             r.street[VAULT_SLOT] = Listing { creature: roll_creature(&rand, VAULT_SLOT, true, dev_hour), listed_at: now, ..Default::default() };
         }
-        emit!(CrashSiren { room, at: r.crash_at, top: r.crash_top, mega, sol_move_bps: move_1m });
+        emit!(CrashSiren {
+            room,
+            n: r.crashes,
+            launch: r.crash_at + CRASH_WARN,
+            v_bp: v,
+            height_cm: wave_height_cm(v, mega) as u32,
+            speed_mmps: wave_speed_mmps(v) as u32,
+            mega,
+        });
     }
-    if r.crash_top != 0 {
-        if let Some(front) = wave_front(r.crash_at, now, r.crash_top) {
+    if r.crash_end != 0 {
+        let t_ms = (now - r.crash_at - CRASH_WARN) * 1_000;
+        if t_ms >= 0 {
+            let (n, v) = (r.crashes, r.crash_v);
             for a in avatars.iter_mut() {
-                if swept((a.x, a.z), a.level, front) {
-                    let lost = drop_all(r, a, homes, now);
-                    let seat = a.seat as usize;
-                    a.x = BASES[seat].0;
-                    a.z = BASES[seat].1;
-                    a.level = 0;
-                    a.respawns += 1;
-                    r.swept[seat] += 1;
-                    emit!(Swept { room, seat: a.seat, lost });
+                if !in_band(a.z, v, t_ms) {
+                    continue;
+                }
+                if sheltered((a.x, a.z), a.level) {
+                    if a.crash_n != n {
+                        a.crash_n = n;
+                        a.crash_state = 1;
+                        a.saved_riders = a.carrying;
+                    }
+                } else if !(a.crash_n == n && a.crash_state == 2) {
+                    a.crash_n = n;
+                    a.crash_state = 2;
+                    sweep(r, a, homes, room, now);
                 }
             }
-        } else if now > r.crash_at + CRASH_WARN + CRASH_RISE + CRASH_HOLD {
-            r.crash_at += CRASH_EVERY;
-            r.crash_top = 0;
-            r.mega = 0;
+            for i in 0..r.runaways.len() {
+                let rw = r.runaways[i];
+                if rw.creature != 0 && in_band(runaway_pos((rw.x, rw.z), now - rw.start).0 .1, v, t_ms) {
+                    r.runaways[i] = Runaway::default();
+                }
+            }
+        }
+        if now >= r.crash_end {
+            let n = r.crashes;
+            let mega = r.crash_mega != 0;
+            let mut saved = 0u8;
+            for a in avatars.iter_mut() {
+                if a.crash_n == n && a.crash_state == 1 {
+                    a.crash_state = 3;
+                    saved += 1;
+                    let pts = SURVIVE_PTS + RIDER_PTS * a.saved_riders as u32 + if mega { MEGA_SURVIVE_PTS } else { 0 };
+                    award(r, a.seat as usize, pts);
+                }
+            }
+            emit!(CrashClear { room, n, saved });
+            r.crash_end = 0;
+            r.crash_mega = 0;
+            r.crash_at = if r.mega_pending != 0 { now + MEGA_GAP } else { r.crash_at + CRASH_EVERY };
         }
     }
 
-    // the Rug Vault door opens while anyone stands on its plate
-    if avatars.iter().any(|a| a.level == 0 && within((a.x, a.z), (VAULT_PLATE.0, VAULT_PLATE.1), VAULT_PLATE.2)) {
-        r.vault_open_until = now + VAULT_OPEN_SECS;
+    // Green Candle Rain coins: the first runner on foot within 1.4 m takes each, straight to the bank
+    if r.rain_start != 0 && now < r.rain_start + RAIN_SECS {
+        let first = (now - r.rain_start - RAIN_LIFE + 1).max(0) as usize;
+        let last = (now - r.rain_start) as usize;
+        for burst in first..=last.min(RAIN_COINS / 5 - 1) {
+            for i in burst * 5..burst * 5 + 5 {
+                if r.rain_taken[i / 64] & (1u64 << (i % 64)) != 0 {
+                    continue;
+                }
+                let at = rain_pos(&room, r.rain_start, i);
+                if let Some(a) = avatars.iter().find(|a| a.level == 0 && within((a.x, a.z), at, RAIN_RADIUS)) {
+                    let seat = a.seat as usize;
+                    let value = RAIN_VALUES[i % 5];
+                    r.rain_taken[i / 64] |= 1u64 << (i % 64);
+                    homes[seat].cash += value;
+                    award(r, seat, RAIN_PTS);
+                    emit!(RainCoin { room, seat: seat as u8, coin: i as u8, value });
+                }
+            }
+        }
     }
 
-    // listings: every minute, empty and stale pads get a fresh brainrot
+    // runaways give up after 60 s on the run
+    for i in 0..r.runaways.len() {
+        if r.runaways[i].creature != 0 && now - r.runaways[i].start > RUNAWAY_LIFE {
+            r.runaways[i] = Runaway::default();
+        }
+    }
+
+    // the Rug Vault door: hold a plate, it opens for 8 s; vacate it to re-arm
+    match avatars.iter().find(|a| a.level == 0 && on_plate((a.x, a.z))).map(|a| a.seat as usize) {
+        Some(seat) => {
+            if r.plate_since == 0 {
+                r.plate_since = now;
+            }
+            let shut = now >= r.vault_open_until;
+            if r.plate_armed != 0 && shut && now >= r.vault_open_until + VAULT_REARM_SECS && now - r.plate_since >= VAULT_HOLD_SECS {
+                r.vault_open_until = now + VAULT_OPEN_SECS;
+                r.vault_closed_at = r.vault_open_until;
+                r.plate_armed = 0;
+                if r.vault_paid != r.next_listing {
+                    r.vault_paid = r.next_listing;
+                    award(r, seat, VAULT_PTS);
+                }
+                emit!(VaultOpened { room, seat: seat as u8, until: r.vault_open_until });
+            }
+        }
+        None => {
+            r.plate_since = 0;
+            r.plate_armed = 1;
+        }
+    }
+
+    // listings: every minute, empty and stale discs get a fresh brainrot (Rares doubled once after a dump)
     if now >= r.next_listing {
+        let bonus = r.dump_bonus != 0;
         for s in 0..STREET_SLOTS {
             let l = r.street[s];
             if l.creature == 0 || now - l.listed_at >= LISTING_EVERY {
                 let rand = spawn_rand(r, s);
-                r.street[s] = Listing { creature: roll_creature(&rand, s, r.mega != 0, dev_hour), listed_at: now, ..Default::default() };
+                r.street[s] = Listing { creature: roll_creature(&rand, s, bonus, dev_hour), listed_at: now, ..Default::default() };
             }
         }
+        r.dump_bonus = 0;
         r.next_listing = now + LISTING_EVERY;
         emit!(Listed { room, creatures: r.street.map(|l| l.creature) });
     }
@@ -409,15 +608,16 @@ pub fn spawn_rand(r: &mut Room, slot: usize) -> [u8; 32] {
         .to_bytes()
 }
 
-/// The bell: carried and held brainrots go back to their pads, the top match score wins.
+/// The bell: carried and held brainrots go back where they came from; most session points wins (then street
+/// deliveries, then the lower seat).
 pub fn finish(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], homes: &mut [&mut Home], now: i64) {
     for a in avatars.iter_mut() {
-        drop_all(r, a, homes, now);
+        drop_all(r, a, homes, now, false);
     }
-    let worth = r.score;
-    r.winner = (0..SEATS).max_by_key(|&i| (worth[i], core::cmp::Reverse(i))).unwrap_or(0) as u8;
+    let (pts, del) = (r.points, r.deliveries);
+    r.winner = (0..SEATS).max_by_key(|&i| (pts[i], del[i], core::cmp::Reverse(i))).unwrap_or(0) as u8;
     r.status = room_status::ENDED;
-    emit!(GameOver { room, winner: r.winner, worth });
+    emit!(GameOver { room, winner: r.winner, points: pts, wen: r.score });
 }
 
 /// Whether a Home may be sent home from `room` (status, bell time) at `now`: after the bell, or the recovery path
@@ -436,6 +636,7 @@ mod tests {
         r.started = 1_000;
         r.ends_at = 10_000;
         r.crash_at = 9_999;
+        r.ev_back = 1;
         r.next_listing = 99_999;
         r.last_income = 1_000;
         r
@@ -467,10 +668,17 @@ mod tests {
             yoink_pad: 0,
             yoink_slot: 0,
             yoink_bounty: 0,
+            crash_n: 0,
+            crash_state: 0,
+            saved_riders: 0,
             steps: 0,
             bump: 0,
             stride: 0,
         }
+    }
+
+    fn mk() -> Box<Market> {
+        Box::new(bytemuck::Zeroable::zeroed())
     }
 
     fn eight() -> Vec<Home> {
@@ -498,7 +706,7 @@ mod tests {
         assert!(pick_spot(&hs[1], 1, 0).is_err());
         // swept: it flies back
         let mut h = refs(&mut hs);
-        drop_all(&mut r, &mut thief, &mut h, 2_010);
+        drop_all(&mut r, &mut thief, &mut h, 2_010, false);
         assert_eq!(hs[1].pads[0].lifted, 0);
         assert_eq!(hs[1].pads[0].creature, 5);
         assert_eq!(hs[1].pads[0].placed_at, 2_010, "a forced return grants fresh protection");
@@ -582,7 +790,7 @@ mod tests {
         start_hold(&r, &mut av[0], 0, 1, &mut hs[1], 0, 2_000, 1).unwrap();
         av[0].x += 200;
         av[0].level = 0;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), None, 2_001, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mk(), 2_001, false);
         assert_eq!(av[0].yoink_seat, 0);
         assert_eq!(hs[1].pads[0].claim, 0);
         // seat 3 lifts seat 2's brainrot; seat 2 catches up: auto-tag puts it back on its pad
@@ -594,14 +802,14 @@ mod tests {
         av[3].z = BASES[2].1 - 150;
         av[2].x = av[3].x + 10;
         av[2].z = av[3].z;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), None, 2_013, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mk(), 2_013, false);
         assert_eq!(av[3].carrying, 0);
         assert_eq!(hs[2].pads[0].lifted, 0);
         assert_eq!(hs[2].pads[0].creature, 9);
         // seat 4 inside seat 5's base when seat 5 locks: put outside on the apron
         av[4] = avatar(4, BASES[5], 1);
         hs[5].lock_until = 3_000;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), None, 2_014, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mk(), 2_014, false);
         assert!(!at_base((av[4].x, av[4].z), 5));
         assert_eq!(av[4].level, 0);
     }
@@ -613,7 +821,7 @@ mod tests {
         set_pad(&mut hs[0], 0, 1, 0);
         hs[0].shield_ms = PLAYER_SHIELD_MS;
         let mut av: Vec<Avatar> = (0..8).map(|i| avatar(i, (0, 900), 0)).collect();
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), None, 1_010, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mk(), 1_010, false);
         assert_eq!(hs[0].pile, rate(1) * 10);
         assert_eq!(hs[0].cash, 0, "the pile is banked only by collect");
         assert_eq!(r.score[0], rate(1) * 10);
@@ -652,7 +860,224 @@ mod tests {
         assert!(level_ok((HIGH_GROUND[0].0, HIGH_GROUND[0].1), 0, 4));
         assert!(!level_ok((0, 300), 0, 4), "no candle there");
         assert!(!level_ok(BASES[0], 1, 4) && !level_ok((HIGH_GROUND[0].0, HIGH_GROUND[0].1), 4, 1), "candle only from the street");
-        assert!(swept((HIGH_GROUND[3].0, HIGH_GROUND[3].1), 0, 500));
-        assert!(!swept((HIGH_GROUND[3].0, HIGH_GROUND[3].1), 4, 500));
+        assert!(!sheltered((HIGH_GROUND[3].0, HIGH_GROUND[3].1), 0));
+        assert!(sheltered((HIGH_GROUND[3].0, HIGH_GROUND[3].1), 4));
+    }
+
+    /// A market with SOL (coin 0) and coin `c` sampled every second for `secs` seconds up to `end`, at `px(s)`.
+    fn market_with(c: usize, end: i64, secs: i64, px: impl Fn(i64) -> u64) -> Box<Market> {
+        let mut m = mk();
+        for s in (end - secs)..=end {
+            market::record(&mut m, 0, px(s), s, s);
+            if c != 0 {
+                market::record(&mut m, c, px(s), s, s);
+            }
+        }
+        m
+    }
+
+    fn crowd() -> Vec<Avatar> {
+        (0..8).map(|i| avatar(i, BASES[i as usize], 0)).collect()
+    }
+
+    #[test]
+    fn the_crash_sweeps_the_street_and_pays_the_saved() {
+        let mut r = room();
+        r.crash_at = 2_000;
+        let mut hs = eight();
+        set_pad(&mut hs[1], 0, 5, 0);
+        let mut av = crowd();
+        // seat 0 on the street carrying seat 1's brainrot plus a street find; seat 2 on a green candle with a rider
+        let candle = (HIGH_GROUND[3].0, HIGH_GROUND[3].1);
+        av[0] = avatar(0, (0, 0), 0);
+        av[0].carry = [5, 9, 0];
+        av[0].carry_from = [2, 0, 0];
+        av[0].carry_pad = [0, 0, 0];
+        av[0].carrying = 2;
+        hs[1].pads[0].lifted = 1;
+        av[2] = avatar(2, candle, 4);
+        av[2].carry = [9, 0, 0];
+        av[2].carrying = 1;
+        let m = mk();
+        let mut t = 2_000;
+        while t <= 2_040 {
+            run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, t, false);
+            t += 1;
+        }
+        assert_eq!(r.crashes, 1);
+        assert_eq!(av[0].carrying, 0, "swept");
+        assert_eq!((av[0].x, av[0].z), BASES[0], "back to the home mark");
+        assert_eq!(hs[1].pads[0].lifted, 0, "the stolen copy flew home");
+        assert_eq!(r.swept[0], 1);
+        assert_eq!(av[2].carrying, 1, "a green candle keeps you dry");
+        assert_eq!(r.points[2], SURVIVE_PTS + RIDER_PTS, "saved with one rider, paid when it cleared");
+        assert_eq!(r.points[0], 0);
+        assert_eq!(r.crash_end, 0);
+        assert_eq!(r.crash_at, 2_000 + CRASH_EVERY, "the next siren 48 s later");
+        // homes stay dry
+        assert_eq!(r.swept[3], 0);
+    }
+
+    #[test]
+    fn a_dump_brings_a_mega_crash_once() {
+        // SOL falls 1.2% over five minutes, then stays down
+        let end = 50_000;
+        let m = market_with(0, end, 300, |s| if s == end { 98_800_000 } else { 100_000_000 });
+        let mut r = room();
+        r.crash_at = end + 1_000;
+        let mut hs = eight();
+        let mut av = crowd();
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end, false);
+        assert_eq!(r.crashes, 1, "the Mega siren sounds at once");
+        assert_eq!(r.crash_mega, 1);
+        assert_eq!(r.dump_bonus, 1, "next listing refresh doubles Rares");
+        assert_eq!(r.ev_back, 0, "latched");
+        // still below -1% a second later: no second event until a reading back inside the band and 300 s
+        let r_before = r.crashes;
+        r.crash_end = 0;
+        r.crash_at = end + 1_000;
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end, false);
+        assert_eq!(r.crashes, r_before);
+        assert_eq!(r.mega_pending, 0);
+    }
+
+    #[test]
+    fn green_candle_rain_pays_the_first_runner_once() {
+        let end = 60_000;
+        let m = market_with(0, end, 300, |s| if s == end { 101_200_000 } else { 100_000_000 });
+        let mut r = room();
+        r.crash_at = end + 1_000;
+        let mut hs = eight();
+        let mut av = crowd();
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end, false);
+        assert_eq!(r.rain_start, end);
+        // stand seat 4 on coin 0 (burst 0, Green block) and seat 5 on the same spot: seat 4 (lower seat) takes it
+        let at = rain_pos(&Pubkey::default(), end, 0);
+        av[4] = avatar(4, at, 0);
+        av[5] = avatar(5, at, 0);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end + 1, false);
+        assert_eq!(hs[4].cash, RAIN_VALUES[0]);
+        assert_eq!(hs[5].cash, 0);
+        assert_eq!(r.points[4], RAIN_PTS);
+        // seat 5 stays on the spot: coin 0 is gone, so only a later burst landing on this disc could pay it
+        let before = hs[5].cash;
+        av[4] = avatar(4, BASES[4], 0);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end + 2, false);
+        assert_eq!(hs[4].cash, RAIN_VALUES[0], "taken once");
+        let other = (1..15).any(|i| within(rain_pos(&Pubkey::default(), end, i), at, RAIN_RADIUS));
+        assert!(other || hs[5].cash == before, "coin 0 can't be taken twice");
+        // a coin is gone after its 3 s
+        let late = rain_pos(&Pubkey::default(), end, 6);
+        av[6] = avatar(6, late, 0);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, end + 5, false);
+        assert_eq!(r.rain_taken[0] & (1 << 6), 0, "burst 1 expired at +4: coin 6 can't be taken");
+    }
+
+    #[test]
+    fn the_vault_door_needs_a_held_plate_and_rearms() {
+        let mut r = room();
+        r.plate_armed = 1;
+        let mut hs = eight();
+        let mut av = crowd();
+        let m = mk();
+        av[3] = avatar(3, (VAULT_PLATE.0, VAULT_PLATE.1), 0);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_000, false);
+        assert!(r.vault_open_until <= 3_000, "a tap isn't a hold");
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_001, false);
+        assert_eq!(r.vault_open_until, 3_001 + VAULT_OPEN_SECS);
+        assert_eq!(r.points[3], VAULT_PTS);
+        // still standing there when it shuts: nothing until the plate is vacated
+        for t in 3_002..3_020 {
+            run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, t, false);
+        }
+        assert_eq!(r.vault_open_until, 3_001 + VAULT_OPEN_SECS);
+        av[3].z += 200;
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_020, false);
+        av[3].z -= 200;
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_021, false);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, 3_022, false);
+        assert_eq!(r.vault_open_until, 3_022 + VAULT_OPEN_SECS, "re-armed");
+        assert!(crosses_vault_wall((0, -700), (0, -760)) && !crosses_vault_wall((0, -700), (0, -720)));
+    }
+
+    #[test]
+    fn send_it_liquidates_into_a_runaway_and_pauses_while_carried() {
+        let mut r = room();
+        r.crash_at = 99_000;
+        let mut hs = eight();
+        let id = 1u8; // its coin
+        let c = coin(id) as usize;
+        set_pad(&mut hs[2], 0, id, 0);
+        let now = 80_000;
+        let mut m = market_with(c, now, 70, |_| 100_000_000);
+        hs[2].pads[0].lev = 10;
+        hs[2].pads[0].lev_entry = 100_000_000;
+        hs[2].pads[0].lev_until = now + 120;
+        let mut av = crowd();
+        r.last_income = now - 1;
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now, false);
+        assert_eq!(hs[2].pads[0].creature, id, "flat: alive");
+        // lifted: the clock stops
+        hs[2].pads[0].lifted = 4;
+        let until = hs[2].pads[0].lev_until;
+        market::record(&mut m, c, 99_000_000, now + 1, now + 1);
+        if c != 0 { market::record(&mut m, 0, 99_000_000, now + 1, now + 1); }
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now + 1, false);
+        assert_eq!(hs[2].pads[0].creature, id, "no liquidation while carried away");
+        assert_eq!(hs[2].pads[0].lev_until, until + 1);
+        // back on its pad, the coin is down 1% (past 10x's 0.1%): LIQUIDATED, it runs
+        hs[2].pads[0].lifted = 0;
+        market::record(&mut m, c, 99_000_000, now + 2, now + 2);
+        if c != 0 { market::record(&mut m, 0, 99_000_000, now + 2, now + 2); }
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now + 2, false);
+        assert_eq!(hs[2].pads[0].creature, 0);
+        assert_eq!(hs[2].send_ready, now + 2 + SEND_IT_COOLDOWN);
+        assert_eq!(r.liquidated[2], 1);
+        let rw = r.runaways.iter().find(|x| x.creature == id).copied().expect("a runaway");
+        let (_, loose) = runaway_pos((rw.x, rw.z), 0);
+        assert!(!loose, "still leaping its gate");
+        let (at, loose) = runaway_pos((rw.x, rw.z), 30);
+        assert!(loose && at.0 == 0 && at.1 < STREET_TOP_Z, "on the street centre line");
+        // it gives up after 60 s
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now + 2 + RUNAWAY_LIFE + 1, false);
+        assert!(r.runaways.iter().all(|x| x.creature == 0));
+    }
+
+    #[test]
+    fn send_it_survives_and_scores() {
+        let mut r = room();
+        r.crash_at = 99_000;
+        let mut hs = eight();
+        set_pad(&mut hs[1], 0, 1, 0);
+        let c = coin(1) as usize;
+        let now = 90_000;
+        let m = market_with(c, now, 70, |_| 100_000_000);
+        hs[1].pads[0].lev = 2;
+        hs[1].pads[0].lev_entry = 100_000_000;
+        hs[1].pads[0].lev_until = now;
+        let mut av = crowd();
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &m, now, false);
+        assert_eq!(hs[1].pads[0].lev, 0);
+        assert_eq!(r.points[1], SEND_IT_PTS);
+        assert_eq!(hs[1].send_ready, now + SEND_IT_COOLDOWN);
+    }
+
+    #[test]
+    fn delivery_scores_and_consumes_revenge() {
+        let mut r = room();
+        let mut hs = eight();
+        set_pad(&mut hs[1], 0, 5, 0);
+        hs[0].robbed_by = 2;
+        hs[0].robbed_at = 1_990;
+        let mut thief = avatar(0, BASES[1], 1);
+        r.prod[1] = 50;
+        start_hold(&r, &mut thief, 0, 1, &mut hs[1], 0, 2_000, 1).unwrap();
+        lift(&mut thief, 0, &mut hs[1], 2_002).unwrap();
+        let (id, _, pad, flags) = take_carry(&mut thief, 0);
+        let (a, b) = hs.split_at_mut(1);
+        let bonus = deliver(&mut r, &mut a[0], 0, &mut b[0], 1, pad, id, flags, 0, 2_030).unwrap();
+        assert_eq!(bonus, sell_value(id) * 2 + sell_value(id) / 4, "revenge + bounty");
+        assert_eq!(r.points[0], tier_pts(&YOINK_PTS, id) + DISCOVERY_PTS + REVENGE_PTS + BOUNTY_PTS);
+        assert_eq!(hs[0].robbed_by, 0, "the revenge ticket is used up");
     }
 }
