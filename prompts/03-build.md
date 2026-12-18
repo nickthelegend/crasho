@@ -1,3 +1,9 @@
+NOTE FROM THE TEAM (do this first, it overrides anything earlier): the game name stays CRASHO (one word), but the
+creatures, the host and the bots now have funny multi-word names. Re-read CHARACTERS.md. Rename the art files to the new
+names (creature-01-solablast.png -> creature-01-wenny-lambo.png, ... creature-16-crashking.png ->
+creature-16-candle-king-of-crash.png, nana.png -> nana-margin-call.png; keep the images, update art/concept/prompts.md and
+ART_DIRECTION.md), and update GAME_DESIGN.md to the new names. Then build.
+
 Now build the complete game in ./game (create it; keep all code there), following GAME_DESIGN.md and art/ART_DIRECTION.md exactly.
 
 Do not ask me questions. Make creative decisions independently. Build, run, test and fix the game before finishing.
