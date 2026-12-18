@@ -1,7 +1,10 @@
 You are an award-winning creative director, game designer and creative developer. Build an exceptionally polished,
 fully playable, genuinely funny 3D browser game called **CRASHO** in a single run. Treat it as a flagship
 demonstration of what you can build autonomously. Do not ask me questions. Make creative decisions independently.
-Plan, design, generate the art, build, run, play-test and fix the game before you finish.
+Plan, design, generate the art, build, run, play-test and fix the game before you finish. Be extremely ambitious:
+iterate, record gameplay, critique your own work against the best games in this genre and keep improving it. Do more
+than you think you can. Start by making one small slice incredibly good (the plaza, the first zone and one Crash), then
+expand to the whole street.
 
 ## CONCEPT
 CRASHO is an original game in the "collect brainrots, escape the wave, earn while idle, steal from each other" genre,
@@ -46,13 +49,27 @@ moment ("wen lambo", "ser", "few understand", "probably nothing", "it's so over 
   and Genesis brainrots bespoke flourishes. No flat billboards in the world, no placeholder cubes.
 
 ## THE WORLD
-- **The plaza**: 8 colourful bases in a ring, each with pads (4 at start, up to 12), a cash pile, a lock gate, a skin.
-- **Degen Street** runs away from the plaza through five zones, each a stronger colour and a nicer neighbourhood:
-  Green (Common), Yellow (Rare), Orange (Epic), Red (Legendary), and at the far end **the Rug Vault**, a bank vault whose
-  door opens for 8 s when someone stands on its pressure plate (Mythic; Whale during a Mega Crash).
-- High ground everywhere: market-stall roofs, scaffolding, a fountain, a clock tower with stairs, bridge arches,
-  billboards. Giant street billboards show each coin's live price and 60 s change next to its brainrot's face.
-- Brainrots stand on glowing street pads and re-list every 60 s ("New listings in 0:42").
+A sun-drenched seaside market town, cartoon-bright and crowded (think a cosy harbour town where every stall sells
+crypto nonsense).
+- **The plaza** sits at the TOP of the hill: 8 colourful bases in a ring, each with pads (4 at start, up to 12), a cash
+  pile, a lock gate and a skin. Bases visibly grow as they earn: gold coins pile up, the base gets taller and shinier.
+  On the title screen, show the plaza and town from above as a living miniature diorama.
+- **Degen Street** runs DOWNHILL from the plaza to the harbour through five zones, each a stronger colour: Green
+  (Common), Yellow (Rare), Orange (Epic), Red (Legendary), and at the bottom, on the docks, **the Rug Vault**, a harbour
+  bank whose door opens for 8 s when someone stands on its pressure plate (Mythic; Whale during a Mega Crash). The
+  deeper you run, the closer to the sea, the rarer the brainrots and the more dangerous the Crash.
+- **The Crash comes from the sea**: a molten-red tsunami of candlesticks rises in the bay, crashes over the docks and
+  surges UP the street. Telegraph it clearly: Nana's siren, the sea pulling back, a red horizon line, a countdown, and
+  arrows to the nearest high ground.
+- **High ground** everywhere, reached by rooftop parkour: market-stall roofs, awnings, balconies, scaffolding, a
+  fountain, a clock tower with stairs, a lighthouse, bridge arches. Climbing must feel great (auto-mantle onto ledges,
+  wall-jump, a short glide off awnings).
+- **A living crowd**: shoppers, scooters, street vendors shouting deals, a fake-social billboard feed of degen posts
+  ("ser the wave is coming", "probably nothing"), seagulls stealing fries. Giant billboards show each coin's live price
+  and 60 s change next to its brainrot's face.
+- Brainrots stand on glowing street pads and re-list every 60 s ("New listings in 0:42"); each has an idle animation
+  and a short, funny grab animation (a 1-second mini-cutscene the first time you catch each one).
+- Build the town procedurally in Three.js (instanced buildings, stalls, crowd) so it loads fast without huge models.
 
 ## CORE GAMEPLAY (exact numbers; tune so the first rebirth lands at 8-12 minutes)
 - **Run and grab**: WASD/arrows + Space to jump + E to grab/place/yoink on desktop; on phones an on-screen joystick with
@@ -243,8 +260,11 @@ base, Wenny stares at it.
   (hides at home, "I'm just watching"), **Forever Bag Benny** (never sells, clutches burning brainrots), **Copy Cat Carl**
   (copies whoever is first, "I was doing that"), **Diamond Dan** (locks his base all the time), **Airdrop Andy** (lives
   for the Airdrop timer), **Short Sally** (roots for the Crash and robs people during panics).
-- Modes: Solo vs the 7 bots (one click from the title screen) and an Autopilot toggle (your degen runs sensible routes
-  until you touch the controls). Structure the code so real 8-player rooms can be added later.
+- Modes: Solo vs the 7 bots (one click from the title screen), an Autopilot toggle (your degen runs sensible routes
+  until you touch the controls), and **Play with friends**: "send a link and your friend is standing next to you in a
+  few seconds, no login". Rooms of up to 8; bots fill empty seats; the host's browser runs the authoritative
+  `src/game/` tick and a small WebSocket relay in `server/` (Node + ws) passes actions and snapshots. Stealing from a
+  real friend must feel as good as stealing from a bot.
 
 ## VIRAL HOOKS IN THE GAME
 - A **"YOU GOT RUGGED"** share card (thief, brainrot, loss in Wen, a funny line) and a base-value card, each one tap to
