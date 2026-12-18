@@ -1,708 +1,2170 @@
-import { legacy } from '../game/state'
-import { medal, enamel } from './medals'
-import { assemble } from './parts'
-export const rigId = (id: number) => (legacy.indexOf(id) > 0 ? legacy.indexOf(id) : id + 100)
 import * as T from 'three'
-import { C, PI, ball, bake, box, cut, cyl, group, lathe, ring, shape, tube } from './kit'
+import { bake, C } from './kit'
+import { enamel } from './medals'
+import { parts, type Parts, sides, half, tau } from './parts'
+import { Cue as Q } from './acting'
+
+export const rigId = (id: number) => id
+export function toy(id: number, edition = false, close = false) {
+  const root = new T.Group()
+  const kit = parts(root, id, close)
+  sculpt(kit, id, close)
+  if (edition) kit.around(5, (x, y) => kit.star(C.gold, x * 0.49, 1.1 + y * 0.1, -0.08, 0.055))
+  const mesh = bake(root, enamel, true),
+    geo = mesh.geometry,
+    bounds = geo.boundingBox!
+  const size = bounds.getSize(new T.Vector3()),
+    centre = bounds.getCenter(new T.Vector3())
+  const base = bounds.min.y
+  const scale = ([38, 39, 40, 47, 63].includes(id) ? 1.44 : 1.26) / Math.max(size.x, size.y, size.z)
+  const { pivot, travel } = geo.attributes
+  for (let j = 0; j < pivot.count; j++) {
+    pivot.setXYZ(
+      j,
+      (pivot.getX(j) - centre.x) * scale,
+      (pivot.getY(j) - base) * scale,
+      (pivot.getZ(j) - centre.z) * scale,
+    )
+    travel.setXYZ(j, travel.getX(j) * scale, travel.getY(j) * scale, travel.getZ(j) * scale)
+  }
+  geo.translate(-centre.x, -base, -centre.z)
+  geo.scale(scale, scale, scale)
+  geo.computeBoundingBox()
+  return mesh
+}
 const {
   red,
   berry,
+  cream,
+  white,
+  ink,
+  eye,
   orange,
-  lime,
-  leaf,
   yellow,
   gold,
   honey,
   sky,
   blue,
+  pink,
+  lime,
+  leaf,
+  green,
   violet,
   plum,
-  pink,
-  rose,
-  cream,
-  white,
-  ink,
-  eye,
   silver,
   cyan,
 } = C
-const pair = [-1, 1]
-function face(p: T.Object3D, y: number, z: number, w: number, angry = true, style = 'grin') {
-  const f = group(p, 0, y, z)
-  f.scale.setScalar(w)
-  f.userData.role = 1
-  for (const j of pair) {
-    const x = j * 0.137,
-      b = style === 'goofy' && j > 0 ? 0.75 : 1
-    ball(f, white, x, 0, 0, 0.26 * b, 0.301 * b, 0.149)
-    ball(f, eye, x - j * 0.017, 0.005, 0.061, 0.156 * b, 0.194 * b, 0.069)
-    ball(f, 0xffffff, x - 0.032, 0.05, 0.094, 0.051, 0.056, 0.022, 7)
-    ball(f, 0xffffff, x + 0.023, 0.019, 0.095, 0.023, 0.023, 0.014, 6)
-    if (angry)
-      ball(f, style === 'fang' ? berry : eye, x, 0.136, 0.058, 0.269, 0.059, 0.066, 10).rotation.z =
-        j * (style === 'fang' ? 0.47 : style === 'smug' ? 0.19 : 0.31)
-  }
-  if (style === 'smug' || style === 'mad') {
-    tube(
-      f,
-      eye,
-      0.016,
-      [
-        [-0.115, -0.17, 0.04],
-        [0, style === 'mad' ? -0.14 : -0.205, 0.052],
-        [0.12, -0.15, 0.04],
-      ],
-      5,
-    )
-  } else if (style === 'beak') {
-    ball(f, orange, 0, -0.14, 0.077, 0.14, 0.1, 0.135)
-  } else {
-    const mouth = group(f, 0, style === 'small' ? -0.168 : -0.202, 0.035)
-    mouth.scale.setScalar(style === 'small' ? 0.62 : 1)
-    if (style === 'yell') ball(mouth, 0x67102b, 0, 0, 0, 0.18, 0.204, 0.076)
-    else
-      cut(
-        mouth,
-        0x5e1124,
-        0,
-        0,
-        -0.022,
-        [
-          [-0.18, 0.08],
-          [-0.089, 0.06],
-          [0.066, 0.066],
-          [0.175, 0.097],
-          [0.155, 0.018],
-          [0.099, -0.058],
-          [0.031, -0.092],
-          [-0.048, -0.088],
-          [-0.117, -0.045],
-        ],
-        0.043,
-        0.008,
-      )
-    ball(mouth, pink, 0.014, -0.043, 0.028, 0.147, 0.083, 0.029)
-    if (style !== 'yell') ball(mouth, white, 0, 0.039, 0.032, 0.273, 0.044, 0.024)
-    if (style === 'goofy')
-      for (const j of pair) box(mouth, white, 0.04 * j, 0.025, 0.05, 0.078, 0.095, 0.048, 0.012)
-    if (style === 'fang')
-      for (const j of pair) cyl(mouth, white, 0.092 * j, 0.013, 0.05, 0.038, 0.11, 0.002, 6)
-  }
-  return f
-}
-function shades(parent: T.Object3D, y: number, z: number, w: number) {
-  const p = group(parent)
-  p.userData.role = 2
-  for (const j of pair) {
-    const m = ball(p, ink, j * w * 0.14, y, z, w * 0.265, w * 0.117, 0.066, 8)
-    m.rotation.z = j * 0.19
-    box(p, plum, j * 0.14 * w, y + 0.041 * w, z + 0.024, 0.29 * w, 0.024, 0.03).rotation.z = j * 0.19
-    ball(p, 0xb69dfb, j * 0.14 * w - 0.045, y + 0.015, z + 0.035, 0.044, 0.017, 0.01, 6).rotation.z = 0.5
-  }
-  box(p, ink, 0, y + 0.028, z, 0.064, 0.025, 0.025)
-}
-function boot(p: T.Object3D, x: number, y: number, z: number, c: number, jet = false) {
-  const g = group(p, x, y, z)
-  if (jet) {
-    lathe(
-      g,
-      silver,
-      0,
-      0,
-      0,
-      [
-        [0, 0],
-        [0.135, 0.02],
-        [0.13, 0.15],
-        [0.082, 0.24],
-        [0, 0.24],
-      ],
-      12,
-    )
-    for (const yy of [0.04, 0.176])
-      ring(g, yy > 0.1 ? gold : lime, 0, yy, 0, 0.122, 0.019, 12).rotation.x = PI / 2
-    cut(
-      g,
-      sky,
-      Math.sign(x) * 0.11,
-      0.1,
-      -0.04,
-      [
-        [0, 0],
-        [Math.sign(x) * 0.103, 0.07],
-        [0, 0.099],
-      ],
-      0.04,
-    )
-    tube(g, red, 0.034, [
-      [0, 0.018, 0],
-      [0, -0.07, -0.05],
-      [0.03, -0.09, -0.21],
-    ])
-  } else {
-    box(g, white, 0, 0.045, 0.04, 0.236, 0.083, 0.32, 0.035)
-    ball(g, c, 0, 0.109, 0.04, 0.248, 0.19, 0.332)
-    for (const a of [0, 0.059]) box(g, yellow, 0, 0.195 - a * 0.46, a + 0.074, 0.126, 0.018, 0.025)
-  }
-}
-function helmet(p: T.Object3D, c: number, y: number) {
-  ball(p, c, 0, y, 0, 0.74, 0.44, 0.67)
-  for (let j = -2; j <= 2; j++)
-    box(p, ink, j * 0.091, y + 0.064, 0.306 - Math.abs(j) * 0.022, 0.043, 0.119, 0.018)
-  ring(p, gold, 0, y - 0.01, 0, 0.362, 0.025).rotation.x = PI / 2
-  cyl(p, gold, 0, y + 0.212, 0, 0.08, 0.095)
-  for (let j = 0; j < 3; j++)
-    ball(p, red, 0.08 + j * 0.063, y + 0.305, -0.07 * j, 0.18, 0.238, 0.32).rotation.z = 0.8
-}
-function gem(p: T.Object3D, x: number, y: number, z: number, r: number) {
-  return shape(p, new T.OctahedronGeometry(r), cyan, x, y, z)
-}
-function icing(p: T.Object3D, c: number, y: number, r: number) {
-  for (let i = 0; i < 7; i++) {
-    const x = (i - 3) * r * 0.27
-    ball(p, c, x, y - 0.026 * (i % 3), r * Math.cos(x / r), 0.1, 0.14 + 0.048 * (i % 3), 0.1, 7)
-  }
-}
-function sprinkles(p: T.Object3D, y: number, r: number) {
-  for (let j = 0; j < 15; j++) {
-    const a = j * 2.4,
-      b = (j % 4) * 0.22 + 0.15
-    ball(
-      p,
-      [red, lime, gold, sky, pink][j % 5],
-      Math.sin(a) * r * Math.cos(b),
-      y + r * Math.sin(b),
-      Math.cos(a) * r * Math.cos(b),
-      0.076,
-      0.026,
-      0.031,
-      6,
-    ).rotation.z = j * 0.9
-  }
-}
-export function toy(id: number, edition = false) {
-  const k = rigId(id)
-  const p = new T.Group()
-  switch (k) {
-    case 1:
-      for (let i = -1; i <= 1; i++)
-        ball(
-          p,
-          0xa807b8,
-          i * 0.207,
-          0.628,
-          0,
-          0.587,
-          0.69 - 0.09 * Math.abs(i),
-          0.7 - 0.08 * Math.abs(i),
-          14,
+const tan = 0xdb8540,
+  cocoa = 0x6b321b,
+  mint = 0x44e2bd,
+  black = 0x201b2a,
+  lilac = 0xca9aff,
+  steel = 0x596485
+function sculpt(kit: Parts, id: number, close: boolean) {
+  const {
+    sub,
+    b,
+    p,
+    o,
+    d,
+    pipe,
+    slab,
+    spin,
+    gem,
+    badge,
+    act,
+    around,
+    face,
+    glasses,
+    ears,
+    paws,
+    arms,
+    coin,
+    flame,
+    puff,
+    star,
+    hat,
+    wheel,
+    fan,
+    dog,
+  } = kit
+  switch (id) {
+    // Commons
+    // BONKcussion
+    case 1: {
+      const wood = 0x9e4920
+      d(wood, 0.37, 0.26, 0, 0.166, 0.52, 0.202)
+      for (const j of sides)
+        pipe(
+          tan,
+          0.016,
+          [0.37 + j * 0.085, 0.02, 0.145],
+          [0.37 + j * 0.061, 0.27, 0.17],
+          [0.37 + j * 0.09, 0.49, 0.13],
         )
-      for (let j = 0; j < 6; j++) {
-        const a = (j * PI) / 3
-        const g = group(p, 0, 0.92, 0)
-        g.rotation.y = a
-        ball(g, lime, 0.14, 0.043, 0, 0.42, 0.105, 0.153).rotation.z = -0.29
+      badge(0.37, 0.295, 0.18, 0.112, orange)
+      if (close) {
+        b(leaf, 0.535, 0.342, 0, 0.16, 0.077, 0.04).rotation.z = 0.75
+        for (let i = -1; i <= 1; i++)
+          p(yellow, 0.537, 0.659 + i * 0.069, 0, 0.123, 0.032, 0.031).rotation.z = 0.621 * i
       }
-      tube(p, leaf, 0.037, [
-        [0, 0.93, 0],
-        [0, 1.08, 0],
-        [0.093, 1.134, 0],
-      ])
-      for (const j of pair) {
-        ball(p, red, j * 0.185, 0.36, 0, 0.143, 0.29, 0.15)
-        boot(p, j * 0.2, 0.11, j * 0.072, violet, true)
-      }
-      cyl(p, honey, 0.46, 0.75, 0.148, 0.103, 0.229, 0.082)
-      for (const j of pair) {
-        cyl(p, gold, j * 0.505, 0.345, 0, 0.026, 0.698)
-        ball(p, gold, j * 0.505, 0.706, 0, 0.093)
-      }
-      face(p, 0.705, 0.317, 1.14)
-      break
-    case 2: {
-      const b = group(p, -0.17, 0.07, 0)
-      b.rotation.z = -0.22
-      lathe(b, 0xe28a2a, 0, 0, 0, [
-        [0, -0.04],
-        [0.11, 0],
-        [0.1, 0.355],
-        [0.17, 0.48],
-        [0.31, 0.65],
-        [0.32, 0.8],
-        [0.235, 0.95],
-        [0, 0.99],
-      ])
-      for (let i = 0; i < 15; i++)
-        ball(
-          b,
-          cream,
-          Math.sin(i * 4.1) * 0.09,
-          0.099 + i * 0.028,
-          0.086 + i * 0.003,
-          0.051,
-          0.018,
-          0.02,
-          6,
-        ).rotation.z = i
-      for (let i = 0; i < 3; i++)
-        ball(b, cream, 0.003, 0.21 + i * 0.105, 0.109, 0.18, 0.034, 0.055, 7).rotation.z = 0.47
-      helmet(b, gold, 0.921)
-      face(b, 0.76, 0.296, 0.906, false, 'goofy')
+      sub(-0.194, 0, 0, 1, () => {
+        paws(orange, 0.137)
+        b(cream, 0, 0.411, 0, 0.429, 0.565, 0.388)
+        for (const j of sides)
+          b(black, j * 0.194, 0.424, -0.035, 0.176, 0.454, 0.287).rotation.z = -j * 0.53
+        act(Q.Chomp, 0.079, -0.08, -0.18, () => {
+          b(cream, 0, 0.758, 0, 0.556, 0.534, 0.464)
+          for (let i = 0; i < 3; i++)
+            b(red, -0.055 - i * 0.064, 0.967 - i * 0.06, -0.033, 0.521, 0.204, 0.425).rotation.z = 0.3
+          for (const j of sides) b(0x5b204f, j * 0.118, 0.774, 0.184, 0.269, 0.255, 0.124)
+          face(0.013, 0.79, 0.244, 0.735, 'eyes')
+          b(pink, -0.044, 0.58, 0.256, 0.097, 0.161, 0.06)
+          d(tan, 0.232, 0.683, 0.287, 0.059, 0.338).rotation.z = half
+          for (const j of sides) b(0x712753, 0.011 + 0.103 * j, 0.743, 0.264, 0.216, 0.091, 0.067)
+          for (let i = 0; i < 3; i++)
+            b(red, -0.215, 0.946 - 0.035 * i, 0.011, 0.161, 0.313, 0.243).rotation.z = 0.471 + i * 0.328
+          d(wood, 0.406, 0.682, 0.282, 0.117, 0.304).rotation.z = -0.21
+          for (const y of [0.562, 0.803]) d(0x613129, 0.405, y, 0.28, 0.122, 0.034)
+        })
+        act(Q.Swing, 0.05, 0.014, 0.21, () =>
+          around(3, (x, y) => star(gold, x * 0.269, 1.084 + y * 0.081, 0.11, 0.072)),
+        )
+      })
       break
     }
+    // Hat Wif No Dog
+    case 2:
+      for (const j of sides)
+        act(Q.Stride, j * 0.031, 0.14, 0.31 * j, () => {
+          b(tan, j * 0.123, 0.27, 0, 0.118, 0.32, 0.14).rotation.z = j * 0.25
+          p(pink, j * 0.183, 0.121, 0.062, 0.241, 0.166, 0.324)
+          p(white, j * 0.183, 0.063, 0.082, 0.256, 0.067, 0.366)
+          for (const y of [0.13, 0.172]) p(cream, j * 0.183, y, 0.222, 0.154, 0.022, 0.033, 0)
+        })
+      b(0xfb5d97, 0, 0.662, 0, 0.776, 0.83, 0.751, 16)
+      d(0xff76a3, 0, 0.485, 0, 0.39, 0.223, 0.434, 24)
+      around(24, (x, z) => b(pink, x * 0.386, 0.49, z * 0.38, 0.066, 0.209, 0.065, 6))
+      if (close) around(28, (x, z) => b(0xff87ad, x * 0.355, 0.732, z * 0.351, 0.049, 0.34, 0.049))
+      face(0, 0.56, 0.431, 0.79, 'mad')
+      act(Q.Swing, 0.072, -0.017, 0.09, () => puff(0xff7397, 0, 1.063, 0, 0.193, 8))
+      badge(0, 0.865, close ? 0.391 : 0.349, 0.109, 0xff81ae)
+      break
+    // Fartcoin Rear Force One
     case 3:
-      for (const j of pair) {
-        cyl(p, plum, j * 0.16, 0.295, 0, 0.062, 0.218)
-        boot(p, j * 0.16, 0, 0.03, pink)
-      }
-      lathe(p, pink, 0, 0, 0, [
-        [0, 0.36],
-        [0.432, 0.407],
-        [0.4, 0.727],
-        [0.306, 0.925],
-        [0.12, 1.042],
-        [0, 1.067],
-      ])
-      for (let i = 0; i < 15; i++) {
-        const g = group(p)
-        g.rotation.y = (i * PI * 2) / 15
-        tube(
-          g,
-          0xff94ca,
-          0.027,
-          [
-            [0, 0.57, 0.401],
-            [0.041, 0.733, 0.39],
-            [-0.023, 0.842, 0.342],
-            [0, 1.03, 0.144],
-          ],
-          5,
+      act(Q.Pulse, 0, 0, 0.19, () => {
+        puff(0x92ed18, 0.512, 0.599, -0.28, 0.321)
+        b(lime, 0.303, 0.552, -0.17, 0.379, 0.215, 0.216)
+      })
+      sub(-0.175, 0, 0, 1, () => {
+        b(pink, 0.043, 0.409, 0, 0.676, 0.536, 0.563)
+        b(0x87d800, 0.413, 0.528, -0.247, 0.566, 0.247, 0.187)
+        for (const j of sides) {
+          b(pink, j * 0.206, 0.246, 0.229, 0.166, 0.318, 0.173).rotation.z = -0.56
+          b(cocoa, j * 0.206 - 0.061, 0.122, 0.26, 0.119, 0.093, 0.156)
+          b(pink, j * 0.324, 0.852, 0, 0.243, 0.227, 0.14).rotation.z = -0.45 * j
+        }
+        b(cocoa, 0, 0.704, 0, 0.736, 0.684, 0.632)
+        b(0xff89a2, 0, 0.636, 0.117, 0.675, 0.534, 0.507)
+        face(0, 0.694, 0.35, 0.93, 'happy')
+        glasses(0, 0.696, 0.407, 0.952, honey)
+        b(pink, -0.053, 0.591, 0.451, 0.259, 0.162, 0.116)
+        for (const j of sides) b(berry, -0.053 + 0.056 * j, 0.591, 0.507, 0.041, 0.067, 0.014)
+        o(red, 0, 0.414, 0.022, 0.305, 0.062).rotation.x = half
+        act(Q.Flutter, 0.009, 0.054, 0.19, () =>
+          pipe(red, 0.064, [0.241, 0.45, 0], [0.52, 0.774, 0], [0.536, 0.92, 0], [0.726, 1, 0]),
         )
-      }
-      cyl(p, rose, 0, 0.527, 0, 0.45, 0.266, 0.478, 20)
-      for (let j = 0; j < 17; j++)
-        ball(
-          p,
-          pink,
-          0.08 * Math.cos(j * 2.4),
-          1.104 + 0.059 * Math.sin(j),
-          0.07 * Math.sin(j * 2.4),
-          0.178,
-          0.179,
-          0.16,
-          6,
-        )
-      face(p, 0.578, 0.461, 0.837, true, 'small')
+        badge(0, 0.946, 0.276, 0.114)
+      })
       break
+    // Ultra Rare Pepe Pepper
     case 4:
-      for (let j = 0; j < 24; j++) {
-        const u = (j * PI) / 12
-        ball(p, ink, 0.477 * Math.cos(u), 0.546 + 0.477 * Math.sin(u), -0.023, 0.165, 0.167, 0.152, 7)
+      p(0x95c9de, 0, 0.615, -0.099, 0.911, 1.165, 0.131, 0.058)
+      p(0x244d60, 0, 0.61, -0.029, 0.819, 1.075, 0.035)
+      for (const j of sides) {
+        p(gold, 0, 0.611 + j * 0.479, 0, 0.801, 0.025, 0.021)
+        p(gold, j * 0.384, 0.61, 0, 0.028, 0.975, 0.021)
       }
-      ball(p, 0x96d613, 0, 0.546, 0, 1.07, 1.07, 0.66, 16)
-      ring(p, 0x8bc400, 0, 0.54, 0, 0.515, 0.032, 26)
-      cyl(p, lime, -0.308, 1.035, 0, 0.119, 0.24, 0.07).rotation.z = 0.56
-      face(p, 0.647, 0.31, 1.1, true, 'goofy')
-      shades(p, 0.576, 0.41, 1.12)
-      for (const j of pair)
-        tube(p, eye, 0.054, [
-          [0, 0.475, 0.431],
-          [j * 0.192, 0.424, 0.448],
-          [j * 0.344, 0.43, 0.412],
-          [j * 0.362, 0.521, 0.401],
-        ])
+      act(Q.Flash, 0.12, 0.11, 0.14, () => star(0xffeb9c, 0.28, 1.102, 0.083, 0.076))
+      for (const j of [-1, 0, 1]) b(red, j * 0.177, 0.587, 0.07, 0.362, 0.617, 0.398)
+      pipe(leaf, 0.047, [0, 0.818, 0], [0, 1.036, 0], [0.118, 1.056, 0])
+      face(0, 0.671, 0.261, 0.93, 'happy')
+      act(Q.Tilt, 0, 0.047, 0.077, () => glasses(0, 0.685, 0.369, 1.045, eye, true))
+      badge(0, 0.177, 0.169, 0.129, 0x69ad21)
       break
+    // Useless Chocolate Teapot
     case 5:
-      for (const j of pair) ball(p, orange, j * 0.163, 0.067, 0.07, 0.212, 0.13, 0.266)
-      for (let i = 0; i < 3; i++) {
-        ball(p, [0xb2ecff, sky, 0x858dff][i], 0, 0.276 + 0.315 * i, 0, 0.72 - i * 0.045, 0.55, 0.623)
-        if (!i || i === 2) sprinkles(p, 0.256 + 0.315 * i, 0.313)
+      b(cocoa, 0, 0.494, 0, 0.85, 0.769, 0.68, 16)
+      o(cocoa, -0.414, 0.556, 0, 0.223, 0.073)
+      pipe(cocoa, 0.089, [0.304, 0.5, 0.014], [0.496, 0.537, 0], [0.581, 0.821, 0], [0.648, 0.875, 0])
+      d(cocoa, 0, 0.872, 0, 0.205, 0.117, 0.339)
+      b(cocoa, 0, 0.991, 0, 0.192, 0.159, 0.186)
+      face(0, 0.698, 0.357, 0.814, 'smug')
+      if (close)
+        for (let i = 0; i < 9; i++)
+          b(0x864420, 0.439 * Math.cos(i * 1.4), 0.052, 0.267 * Math.sin(i * 1.4), 0.336, 0.087, 0.28)
+      b(cocoa, 0.595, 0.84, 0.009, 0.218, 0.133, 0.162).rotation.z = 0.233
+      b(0x994d23, 0, 0.057, 0, 1.117, 0.107, 0.831)
+      for (const j of [-1, 0, 1]) {
+        b(0x38191d, j * 0.285, 0.263, 0.267, 0.119, 0.118, 0.089)
+        act(Q.Flutter, j * 0.02, 0.018, j * 0.055, () =>
+          pipe(
+            orange,
+            0.029,
+            [j * 0.29, 0.259, 0.242],
+            [j * 0.372, 0.217, 0.296],
+            [j * 0.423, 0.065, 0.346],
+          ),
+        )
       }
-      for (const j of pair) {
-        ball(p, white, j * 0.085, 0.906, 0.233, 0.315, 0.328, 0.16)
-        ball(p, ink, j * 0.233, 0.587, 0.214, 0.137, 0.405, 0.188).rotation.z = -j * 0.76
-      }
-      face(p, 0.92, 0.315, 0.732, false, 'beak')
-      cut(
-        p,
-        blue,
-        0,
-        0.51,
-        0.333,
-        [
-          [0, 0],
-          [-0.149, 0.122],
-          [-0.121, 0.197],
-          [-0.067, 0.21],
-          [0, 0.16],
-          [0.083, 0.21],
-          [0.14, 0.17],
-          [0.141, 0.116],
-        ],
-        0.048,
-      )
-      if (edition) {
-        cyl(p, cyan, 0, 0.17, 0, 0.52, 0.32, 0.4)
-        for (const j of pair) {
-          ball(p, sky, 0.36 * j, 0.49, 0, 0.28)
-          face(p, 0.52, 0.15, 0.34, false, 'beak').position.x = 0.36 * j
-          box(p, cream, j * 0.411, 0.328, 0.28, 0.16, 0.17, 0.09, 0.03)
-        }
-      }
+      badge(0, 0.341, 0.341, 0.119, yellow)
       break
+    // Solana Outage Otter
     case 6:
-      cut(
-        p,
-        gold,
-        0,
-        0.093,
-        -0.213,
-        [
-          [-0.456, 0.024],
-          [0.406, 0.024],
-          [0.171, 0.762],
-          [-0.156, 0.684],
-        ],
-        0.469,
-        0.031,
+      b(0x432455, 0, 0.48, 0, 0.535, 0.549, 0.457)
+      b(ink, 0, 0.45, 0.156, 0.432, 0.454, 0.243)
+      for (const j of sides) b(mint, j * 0.131, 0.456, 0.25, 0.073, 0.279, 0.039).rotation.z = 0.34 * j
+      pipe(plum, 0.076, [-0.13, 0.375, -0.15], [-0.519, 0.36, -0.07], [-0.459, 0.6, -0.12])
+      ears(0x482556, 0.239, 0.916, 0, 0.189, cream)
+      b(0x482556, 0, 0.811, 0, 0.687, 0.543, 0.539)
+      b(cream, 0, 0.753, 0.147, 0.621, 0.347, 0.308)
+      face(0, 0.829, 0.28, 0.836, 'shock')
+      b(eye, 0, 0.733, 0.363, 0.11, 0.064, 0.057)
+      arms(0x452558, 0.321, 0.534, 0.078)
+      for (const j of sides)
+        act(Q.Stutter, 0, j * 0.079, 0.13 * j, () => {
+          b(violet, j * 0.203, 0.245, 0, 0.225, 0.311, 0.231)
+          d(silver, j * 0.203, 0.169, 0, 0.129, 0.088)
+          d(mint, j * 0.203, 0.078, 0, 0.074, 0.156, 0.008)
+        })
+      act(Q.Spin, 0, 0, 1, () =>
+        around(
+          9,
+          (x, y, i, a) =>
+            (b(i < 5 ? violet : mint, 0.115 * x, 1.197 + 0.115 * y, 0, 0.083, 0.043, 0.045).rotation.z =
+              a),
+        ),
       )
-      for (const j of pair) {
-        ball(p, honey, j * 0.281, 0.963, -0.014, 0.25, 0.471, 0.28).rotation.z = j * 0.39
-        ball(p, orange, j * 0.224, 0.44, 0.278, 0.145, 0.184, 0.111)
-        ball(p, honey, j * 0.263, 0.259, 0.26, 0.089)
-        ball(p, orange, j * 0.196, 0.082, 0, 0.168, 0.135, 0.207)
-      }
-      ball(p, gold, 0, 0.821, 0, 0.61, 0.589, 0.476)
-      face(p, 0.849, 0.241, 0.845, false)
-      ball(p, eye, 0, 0.745, 0.353, 0.102, 0.066, 0.066)
-      box(p, ink, 0.306, 0.562, 0.32, 0.225, 0.388, 0.076, 0.039).rotation.z = -0.281
-      box(p, sky, 0.306, 0.562, 0.361, 0.192, 0.324, 0.026, 0.026).rotation.z = -0.281
-      if (edition) helmet(p, gold, 1.027)
+      badge(0, 0.467, 0.293, 0.09, mint)
       break
+    // XRP Army Ant
     case 7:
-      for (const j of pair) {
-        ball(p, red, j * 0.16, 0.307, 0, 0.121, 0.35, 0.125)
-        boot(p, j * 0.188, 0, 0, leaf)
-        ball(p, red, j * 0.13, 0.464, 0, 0.509, 0.333, 0.667)
+      for (const j of [-1, 0, 1])
+        for (let i = 0; i < 2; i++)
+          p(white, j * 0.281, 0.13 + i * 0.24, 0, 0.277, 0.239 + (j === 0 ? 0.063 : 0), 0.31)
+      b(ink, 0, 0.698, 0, 0.247, 0.307, 0.22)
+      b(black, 0, 0.922, 0, 0.528, 0.389, 0.381)
+      face(0, 0.916, 0.191, 0.597, 'happy')
+      for (const j of sides) {
+        b(ink, 0.091 * j, 0.572, 0.03, 0.113, 0.215, 0.134)
+        pipe(ink, 0.02, [0.117 * j, 1.06, 0], [0.225 * j, 1.24, 0], [0.273 * j, 1.22, 0])
+        b(ink, 0.274 * j, 1.22, 0, 0.066)
       }
-      for (let j = -1; j <= 1; j++)
-        ball(p, 0xe82917, j * 0.218, 0.673, 0, 0.45, 0.67 - 0.038 * Math.abs(j), 0.605)
-      tube(p, leaf, 0.062, [
-        [0, 0.94, 0],
-        [0.025, 1.104, 0],
-        [0.152, 1.145, 0],
-      ])
-      box(p, 0xaffc60, 0, 0.581, -0.351, 1.019, 1.28, 0.087, 0.036)
-      for (const j of pair) {
-        box(p, silver, j * 0.504, 0.58, 0.021, 0.045, 1.326, 0.092)
-        box(p, silver, 0, 0.58 + 0.636 * j, 0, 1.059, 0.059, 0.092)
-      }
-      face(p, 0.749, 0.317, 1, true, 'smug')
-      shades(p, 0.699, 0.41, 1.07)
-      break
-    case 8: {
-      cut(
-        p,
-        silver,
-        0,
-        0.03,
-        0,
-        [
-          [-0.075, 0],
-          [0.075, 0],
-          [0.04, 0.54],
-          [-0.04, 0.54],
-        ],
-        0.07,
-        0.029,
+      p(gold, 0, 0.631, 0.116, 0.238, 0.047, 0.041)
+      p(honey, 0, 0.635, 0.14, 0.056, 0.063, 0.019)
+      pipe(ink, 0.038, [0.121, 0.708, 0], [0.231, 0.674, 0.063], [0.357, 0.774, 0.05])
+      hat(0x536632, 0, 1.117, 0, 0.791)
+      act(Q.Tilt, -0.023, 0.039, -0.23, () =>
+        pipe(ink, 0.039, [-0.113, 0.737, 0], [-0.308, 0.754, 0.11], [-0.198, 0.981, 0.14]),
       )
-      ball(p, red, 0, 0.173, 0.076, 0.115, 0.22, 0.04)
-      const pts = Array.from({ length: 28 }, (_, j) => [
-        0.292 * Math.sin((j * PI) / 14),
-        0.342 * Math.cos((j * PI) / 14),
+      slab(red, -0.11, 0.762, -0.14, [
+        [-0.035, 0.032],
+        [-0.329, -0.207],
+        [-0.112, -0.185],
       ])
-      cut(p, silver, 0, 0.852, -0.014, pts, 0.065, 0.01, [
-        [0, 0.238, 0.046],
-        [-0.204, 0.095, 0.044],
-        [0.204, 0.095, 0.044],
-        [-0.114, -0.217, 0.041],
-        [0.114, -0.217, 0.041],
-      ])
-      face(p, 0.844, 0.065, 0.7, true, 'smug')
-      ring(p, gold, 0.106, 0.848, 0.151, 0.117, 0.012)
-      tube(p, gold, 0.008, [
-        [0.215, 0.843, 0.16],
-        [0.205, 0.66, 0.14],
-        [0.165, 0.739, 0.13],
-      ]).userData.role = 3
+      act(Q.Swing, 0, 0.024, -0.1, () => {
+        d(cocoa, 0.389, 0.798, 0, 0.023, 0.511)
+        p(tan, 0.389, 1.02, 0, 0.373, 0.242, 0.052)
+        pipe(
+          leaf,
+          0.019,
+          [0.247, 0.953, 0.04],
+          [0.353, 1.047, 0.04],
+          [0.425, 1, 0.04],
+          [0.512, 1.091, 0.04],
+        )
+        b(ink, 0.357, 0.774, 0.05, 0.125)
+      })
+      badge(0, 1.129, 0.312, 0.086, blue)
       break
-    }
+    // Cardano Roadmap Snail
+    case 8:
+      b(0x82d7ff, 0, 0.143, 0, 1.17, 0.277, 0.438)
+      b(0x2632ab, -0.193, 0.512, 0, 0.772, 0.798, 0.583)
+      o(blue, -0.18, 0.531, 0.236, 0.274, 0.047)
+      b(0xa0dcff, 0.275, 0.475, 0.052, 0.377, 0.674, 0.319)
+      b(0x86caff, 0.276, 0.823, 0.056, 0.542, 0.486, 0.433)
+      face(0.275, 0.85, 0.268, 0.794, 'smug')
+      act(Q.Tilt, 0, 0.035, 0.055, () => glasses(0.275, 0.723, 0.383, 0.644, honey))
+      for (const j of sides) {
+        pipe(blue, 0.021, [0.275 + 0.094 * j, 0.948, 0.068], [0.28 + 0.198 * j, 1.128, 0.083])
+        b(blue, 0.28 + 0.198 * j, 1.128, 0.083, 0.075)
+      }
+      act(Q.Swing, 0.018, 0, 0.084, () => {
+        for (let i = -2; i <= 2; i++)
+          d(cream, -0.345 + 0.085 * i, 0.797, -0.076, 0.055, 0.527 + 0.043 * (i % 2)).rotation.z =
+            -i * 0.15
+      })
+      for (const j of sides)
+        b(blue, 0.27 + 0.071 * j, 0.282, 0.206, 0.168, 0.092, 0.061).rotation.z = j * 0.34
+      p(cocoa, -0.386, 0.498, 0.234, 0.386, 0.325, 0.208)
+      badge(-0.386, 0.502, 0.363, 0.122, blue)
+      break
+    // NEAR-sighted Mole
     case 9:
-      for (const j of pair) {
-        ball(p, ink, j * 0.136, 0.238, 0, 0.172, 0.417, 0.198).rotation.z = 0.22 * j
-        boot(p, j * 0.188, 0.061, 0, ink)
-        box(p, j === 1 ? red : lime, j * 0.201, 0.046, -0.052, 0.476, 0.089, 0.131).rotation.z =
-          -0.49 * j
-        ball(p, ink, j * 0.254, 0.557, 0, 0.141, 0.363, 0.171).rotation.z = -0.699 * j
+      b(cocoa, 0, 0.44, 0, 0.799, 0.762, 0.652)
+      b(cocoa, 0, 0.847, 0, 0.789, 0.59, 0.611)
+      for (const j of sides) {
+        b(tan, 0.373 * j, 0.166, 0.144, 0.284, 0.342, 0.221)
+        b(pink, 0.373 * j, 0.141, 0.264, 0.172, 0.19, 0.06)
+        b(cocoa, 0.291 * j, 0.458, 0.27, 0.217, 0.322, 0.218)
       }
-      box(p, ink, 0, 0.482, 0, 0.417, 0.343, 0.303, 0.065)
-      box(p, white, 0, 0.517, 0.164, 0.137, 0.253, 0.05)
-      cyl(p, cream, 0, 0.819, 0, 0.393, 0.337, 0.199)
-      for (let j = -2; j <= 2; j++)
-        tube(
-          p,
-          0xdd79ec,
-          0.051,
-          Array.from({ length: 13 }, (_, i) => [
-            (i - 6) * 0.06,
-            0.991 + Math.cos(i + j) * 0.053,
-            j * 0.094,
-          ]),
-          16,
-        )
-      face(p, 0.827, 0.302, 0.782, true, 'grin')
-      box(p, red, -0.448, 0.63, 0.097, 0.162, 0.243, 0.061).rotation.z = -0.36
+      face(0, 0.886, 0.297, 0.966, 'eyes')
+      glasses(0, 0.887, 0.389, 1.094, 0x009b98)
+      b(pink, 0, 0.773, 0.412, 0.202, 0.128, 0.131)
+      act(Q.Chomp, 0.025, 0.065, 0.056, () => {
+        p(red, 0, 0.411, 0.377, 0.372, 0.465, 0.172)
+        d(red, -0.05, 0.405, 0.37, 0.024, 0.625)
+        for (const j of sides) b(orange, j * 0.127, 0.31 + j * 0.107, 0.464, 0.058)
+        badge(0, 0.428, 0.476, 0.112, cream)
+      })
+      for (const j of sides) p(white, j * 0.038, 0.684, 0.432, 0.068, 0.097, 0.053)
       break
+    // Shiba Burn Toast
     case 10:
-      ball(p, 0x00ac98, 0, 0.635, 0, 0.678, 0.643, 0.64, 14)
-      face(p, 0.644, 0.31, 1.023, true, 'yell')
-      cyl(p, 0x14564e, 0, 0.208, 0, 0.153, 0.416, 0.27)
-      for (const j of pair) {
-        ball(p, gold, j * 0.081, 0.286, 0.174, 0.057)
-        for (let i = 0; i < 4; i++) {
-          const y = 0.187 + i * 0.219
-          tube(p, 0x00ac98, 0.045, [
-            [j * 0.124, 0.157 + i * 0.149, -0.04],
-            [j * 0.405, y - 0.066, -0.067],
-            [j * 0.556, y + 0.061, -0.012],
-            [j * 0.622, y, 0.054],
-          ])
-          for (let u = 0; u < 3; u++)
-            ball(
-              p,
-              0x7defa3,
-              j * (0.385 + 0.064 * u),
-              y - 0.096 + 0.045 * u,
-              -0.038,
-              0.048,
-              0.039,
-              0.028,
-              6,
-            )
-          const cup = group(p, j * 0.627, y, 0.083)
-          cup.rotation.z = -j * 0.56
-          cyl(cup, cream, 0, 0, 0, 0.068, 0.132, 0.058, 8)
-          cyl(cup, honey, 0, 0.067, 0, 0.057, 0.008, 0.057, 8)
-          cyl(cup, red, 0, -0.049, 0, 0.061, 0.038, 0.059, 8)
-        }
-      }
+      paws(red, 0.188, 0.102, 0.05, true)
+      p(0xb4480f, 0, 0.589, 0, 0.764, 0.693, 0.291, 0.115)
+      b(honey, 0, 0.879, 0, 0.821, 0.345, 0.309)
+      p(0xffb03c, 0, 0.621, 0.142, 0.671, 0.615, 0.103)
+      b(0xffc451, 0, 0.877, 0.129, 0.692, 0.244, 0.147)
+      face(0, 0.761, 0.227, 0.956, 'happy')
+      for (const j of sides)
+        act(Q.Jump, 0.014 * j, 0.09, 0.21 * j, () => {
+          pipe(tan, 0.058, [j * 0.321, 0.51, 0], [j * 0.482, 0.726, 0], [j * 0.502, 0.869, 0])
+          b(orange, j * 0.502, 0.886, 0.022, 0.178)
+        })
+      p(red, 0.452, 0.926, 0.064, 0.087, 0.208, 0.088)
+      flame(0.377, 1, 0.02, 0.65)
+      badge(0, 0.395, 0.22, 0.109, red)
       break
-    case 11: {
-      ball(p, 0xdb7522, 0, 0.47, 0, 0.879, 0.874, 0.862, 18)
-      sprinkles(p, 0.442, 0.418)
-      const g = group(p, 0, 0.392, 0)
-      g.rotation.z = 0.147
-      g.rotation.x = 0.22
-      g.userData.role = 4
-      ring(g, white, 0, 0, 0, 0.526, 0.093, 26).rotation.x = PI / 2
-      for (let i = 0; i < 17; i++)
-        ball(
-          g,
-          [pink, gold, lime, sky][i % 4],
-          0.55 * Math.cos(i * 2.4),
-          0.074,
-          0.55 * Math.sin(i * 2.4),
-          0.084,
-          0.03,
-          0.052,
-          6,
+    // Transparent Zcash Panda
+    case 11:
+      ears(ink, 0.245, 0.982, 0, 0.219, black)
+      Object.assign(b(0xb2d8f0, 0, 0.464, 0, 0.718, 0.72, 0.568), {
+        name: 'glass',
+        userData: { glass: 0.44 },
+      })
+      for (const j of sides)
+        pipe(
+          white,
+          0.016,
+          [0.271 * j, 0.306, 0.105],
+          [0.311 * j, 0.463, 0.114],
+          [0.258 * j, 0.655, 0.111],
         )
-      face(p, 0.615, 0.401, 1.04, false)
-      for (const j of pair) {
-        gem(p, j * 0.125, 0.588, 0.502, 0.034)
-        ball(p, white, j * 0.129, 0.979, 0, 0.068, 0.238, 0.08).rotation.z = -j * 0.72
-        ball(p, blue, j * 0.06, 0.91, 0.097, 0.078)
+      Object.assign(b(0xe8f3ff, 0, 0.792, 0, 0.697, 0.534, 0.524), {
+        name: 'glass',
+        userData: { glass: 0.44 },
+      })
+      face(0, 0.815, 0.271, 0.825, 'panda')
+      for (const j of sides) {
+        b(0xff8fa5, j * 0.218, 0.726, 0.246, 0.132, 0.068, 0.072)
+        b(black, j * 0.162, 0.131, 0, 0.231, 0.177, 0.227)
+        pipe(
+          white,
+          0.012,
+          [j * 0.246, 0.967, 0.186],
+          [j * 0.317, 0.847, 0.113],
+          [j * 0.313, 0.782, 0.106],
+        )
       }
-      ball(p, white, 0, 0.957, 0, 0.176, 0.215, 0.152)
-      ball(p, white, 0, 1.126, 0, 0.256)
-      ball(p, ink, 0, 1.128, 0.09, 0.195, 0.176, 0.091)
-      ring(p, gold, 0, 1.129, 0.107, 0.094, 0.014)
+      act(Q.Tilt, 0, 0.102, 0.08, () => {
+        for (const j of sides) {
+          b(0xb0caed, 0.206 * j, 0.526, 0.198, 0.161, 0.389, 0.194).rotation.z = 0.41 * j
+          b(ink, 0.149 * j, 0.444, 0.301, 0.144)
+        }
+        slab(gold, 0, 0.35, 0.311, [
+          [-0.17, 0.082],
+          [0, 0.15],
+          [0.17, 0.082],
+          [0, -0.231],
+        ])
+        badge(0, 0.349, 0.382, 0.106, yellow)
+      })
       break
-    }
+    // Ethena Depegasus
     case 12:
-      for (const [x, y, z] of [
-        [-0.259, 0.395, 0],
-        [0.254, 0.395, 0.013],
-        [0, 0.901, -0.052],
-      ]) {
-        ball(p, 0xad3713, x, y, z, 0.62, 0.606, 0.569)
-        for (let i = 0; i < 13; i++)
-          ball(
-            p,
-            i % 3 ? orange : gold,
-            x + 0.254 * Math.sin(i * 0.486),
-            y + 0.251 * Math.cos(i * 0.486),
-            z + 0.092,
-            0.111,
-            0.118,
-            0.141,
-            6,
+      act(
+        Q.Swing,
+        0.065,
+        -0.029,
+        0.127,
+        () => {
+          b(lime, 0.023, 0.511, 0, 0.599, 0.389, 0.334)
+          b(lime, -0.203, 0.643, 0, 0.385, 0.465, 0.291)
+          b(lime, -0.315, 0.765, 0.007, 0.465, 0.448, 0.358)
+          d(lime, -0.192, 0.973, 0, 0.016, 0.222, 0.081).rotation.z = -0.299
+          pipe(
+            leaf,
+            0.061,
+            [-0.412, 0.898, 0.064],
+            [-0.545, 0.709, 0.033],
+            [-0.443, 0.583, 0.09],
+            [-0.389, 0.653, 0.101],
           )
-        const f = group(p, x, y, z)
-        face(f, 0.035, 0.262, 0.714, true, 'mad')
-        for (const j of pair) {
-          ball(f, red, j * 0.109, 0.035, 0.34, 0.052)
-          tube(f, red, 0.016, [
-            [j * 0.109, 0.035, 0.354],
-            [j * 0.109 + 0.504, 0.126, 0.563],
+          b(leaf, -0.394, 0.894, 0, 0.477, 0.273, 0.255).rotation.z = 0.39
+          face(-0.302, 0.755, 0.188, 0.576, 'shock')
+          pipe(
+            leaf,
+            0.076,
+            [0.204, 0.543, 0],
+            [0.446, 0.779, -0.04],
+            [0.625, 0.612, 0],
+            [0.469, 0.395, 0],
+            [0.62, 0.287, 0],
+          )
+          for (const j of [-1, 1])
+            for (const u of [-1, 1]) {
+              const x = 0.172 * j + 0.058 * u
+              b(lime, x, 0.295, u * 0.073, 0.096, 0.355, 0.114).rotation.z = -0.23
+              b(cream, x - 0.036, 0.142, u * 0.073, 0.106, 0.093, 0.128)
+            }
+          slab(white, 0, 0.689, 0, [
+            [-0.098, -0.046],
+            [-0.061, 0.258],
+            [0.101, 0.061],
+            [0.044, -0.033],
           ])
+          b(white, 0.16, 0.578, 0.093, 0.339, 0.31, 0.239)
+          slab(white, 0.165, 0.656, 0.091, [
+            [-0.104, 0],
+            [0.017, 0.346],
+            [0.107, 0],
+          ])
+          badge(0.174, 0.591, 0.227, 0.086, 0x007d77)
+        },
+        0,
+        [0.198, 1.04, 0],
+      )
+      p(steel, 0.369, 1.133, 0, 0.421, 0.151, 0.21)
+      for (const j of sides)
+        p(tan, 0.169 + j * 0.035, 1.041, 0.045, 0.044, 0.259, 0.068).rotation.z = -j * 0.108
+      break
+    // Litecoin Diet Soda
+    case 13:
+      for (const j of sides) {
+        const x = j * 0.257,
+          y = j < 0 ? 0.476 : 0.712,
+          z = j < 0 ? 0.12 : -0.111,
+          c = j < 0 ? silver : gold
+        d(c, x, y, z, 0.229, 0.527, 0.229, 20)
+        for (const h of [-1, 1])
+          o(j < 0 ? white : honey, x, y + h * 0.26, z, 0.216, 0.023).rotation.x = half
+        o(steel, x, y + 0.291, z, 0.052, 0.018).rotation.x = 1.09
+        face(x, y + 0.086, z + 0.218, 0.701, j < 0 ? 'sad' : 'smug')
+        for (const u of sides) {
+          b(j < 0 ? ink : honey, x + 0.118 * u, y - 0.343, z, 0.117, 0.196, 0.123)
+          b(j < 0 ? ink : gold, x + 0.118 * u, y - 0.409, z + 0.059, 0.159, 0.112, 0.206)
         }
       }
+      for (const j of sides)
+        act(Q.Flex, 0, 0.05, j * 0.143, () => {
+          b(gold, 0.257 + j * 0.289, 0.797, -0.105, 0.182, 0.21, 0.175)
+          b(gold, 0.257 + j * 0.367, 0.916, -0.13, 0.146, 0.206, 0.139)
+          b(gold, 0.257 + j * 0.328, 1.005, -0.107, 0.135)
+        })
+      act(Q.Steam, 0.032, 0.167, 0.189, () => {
+        for (let i = 0; i < 4; i++)
+          b(white, -0.411 + i * 0.074, 0.792 + 0.041 * Math.sin(i * 5), 0.173, 0.045)
+      })
+      badge(-0.257, 0.365, 0.354, 0.113, sky)
       break
-    case 13: {
-      const g = group(p)
-      g.rotation.y = -0.62
-      for (let j = 0; j < 6; j++)
-        box(g, [red, gold, cream][j % 3], 0, 0.165 + j * 0.065, 0, 0.816, 0.11, 1.236, 0.047)
-      for (let j = 0; j < 10; j++)
-        for (const side of pair)
-          ball(
-            g,
-            gold,
-            0.402 * side,
-            0.476 - (j % 3) * 0.022,
-            0.544 - 0.12 * j,
-            0.092,
-            0.124 + (j % 3) * 0.038,
-            0.152,
-            7,
-          )
-      box(g, sky, 0, 0.563, -0.057, 0.688, 0.353, 0.668, 0.122)
-      box(g, gold, 0, 0.746, -0.072, 0.731, 0.089, 0.613, 0.043)
-      for (const j of pair) {
-        box(g, violet, 0.21 * j, 0.54, -0.547, 0.048, 0.27, 0.068)
-        for (const b of pair) {
-          const wheel = group(g, 0.423 * j, 0.204, b * 0.398)
-          wheel.rotation.z = PI / 2
-          cyl(wheel, ink, 0, 0, 0, 0.198, 0.129)
-          cyl(wheel, violet, 0, -j * 0.068, 0, 0.135, 0.027)
-          cyl(wheel, lime, 0, -j * 0.082, 0, 0.064, 0.032)
-        }
-        ball(g, leaf, j * 0.067, 0.524, 0.467, 0.209, 0.056, 0.097).rotation.y = j * 0.45
-      }
-      box(g, yellow, 0, 0.691, -0.583, 0.89, 0.089, 0.168, 0.04)
-      face(g, 0.592, 0.259, 1.069, true, 'smug')
-      ball(g, eye, 0, 0.298, 0.61, 0.404, 0.223, 0.088)
-      ball(g, white, 0, 0.35, 0.646, 0.339, 0.066, 0.034)
-      ball(g, pink, 0, 0.244, 0.643, 0.209, 0.069, 0.042)
-      break
-    }
+    // Apple Polish Pro
     case 14:
-      ball(p, 0xff6817, 0, 0.419, 0, 1.009, 0.846, 0.778, 14)
-      ball(p, 0xff6817, 0, 0.825, 0, 0.996, 0.722, 0.806, 16)
-      ball(p, cream, 0, 0.682, 0.153, 0.901, 0.426, 0.623)
-      ball(p, cream, 0, 0.323, 0.36, 0.619, 0.49, 0.133)
-      for (const j of pair) {
-        ball(p, orange, 0.473 * j, 0.511, 0.265, 0.22, 0.43, 0.23).rotation.z = j * 0.84
-        ball(p, silver, j * 0.196, 1.012, 0.348, 0.236, 0.072, 0.06).rotation.z = j * 0.27
-        ring(p, gold, j * 0.139, 0.875, 0.467, 0.124, 0.012)
-        ball(p, orange, 0.585 + 0.119 * j, 0.84, -0.292, 0.228, 0.394, 0.16).rotation.z = -j * 0.69
+      p(gold, 0, 0.161, 0, 1.084, 0.301, 0.19).rotation.z = 0.101
+      o(honey, -0.495, 0.137, 0.091, 0.063, 0.022)
+      b(white, -0.057, 0.49, 0, 0.635, 0.393, 0.392)
+      for (const j of sides) {
+        b(red, -0.057 + 0.128 * j, 0.765, 0, 0.44, 0.495, 0.456)
+        p(cream, -0.057 + j * 0.119, 0.543, 0.218, 0.377, 0.102, 0.068).rotation.z = j * 0.421
       }
-      face(p, 0.882, 0.389, 1.05, false, 'smug')
-      cyl(p, honey, -0.523, 0.749, 0.344, 0.028, 0.483)
-      ball(p, gold, -0.523, 1.044, 0.344, 0.227)
-      ball(p, red, -0.523, 1.044, 0.344, 0.233, 0.096, 0.233)
+      pipe(cocoa, 0.034, [-0.05, 0.913, 0], [0.026, 1.107, 0])
+      b(leaf, -0.154, 1.043, 0, 0.336, 0.129, 0.176).rotation.z = 0.336
+      face(-0.044, 0.803, 0.248, 0.849, 'smug')
+      for (const j of sides) b(cream, -0.057 + j * 0.16, 0.35, 0.123, 0.146, 0.131, 0.18)
+      act(Q.Flutter, 0.028, 0.079, 0.135, () => {
+        b(red, 0.289, 0.611, 0.189, 0.164, 0.18, 0.151)
+        p(mint, 0.247, 0.697, 0.29, 0.142, 0.237, 0.072).rotation.z = -0.273
+      })
+      badge(0.355, 0.193, 0.107, 0.131, red)
       break
-    case 15: {
-      const path = (a: number) => 0.38 * Math.cos(a * PI * 2)
-      for (let j = 0; j < 18; j++) {
-        const a = j / 18,
-          b = (j + 1) / 18,
-          z = (path(a) + path(b)) / 2,
-          l = Math.hypot(0.061, path(a) - path(b))
-        const g = group(p, 0.25 * (z - 0.38), 0.072 + (1.08 * (a + b)) / 2, z)
-        g.rotation.x = Math.atan2(path(b) - path(a), 0.06)
-        box(g, 0x59016a, 0, 0, 0, 0.962, l + 0.025, 0.041)
-        for (const i of pair) {
-          box(g, 0x10e49c, 0.446 * i, 0, 0, 0.064, l + 0.024, 0.057)
-          box(g, j % 2 ? sky : white, 0.387 * i, 0, 0, 0.076, l + 0.012, 0.064)
+    // Rare
+    // SOL Tippo Hippo
+    case 15:
+      b(0x9943b7, 0, 0.733, 0, 0.776, 0.432, 0.578)
+      for (const j of sides) {
+        b(0xd44da3, 0.153 * j, 0.911, 0.063, 0.4, 0.381, 0.372)
+        for (const i of [0, 1])
+          act(Q.Flutter, 0, 0.059 * j, 0.19 * j, () => {
+            const x = j * (i ? 0.335 : 0.385)
+            b(violet, x, i ? 1.025 : 0.775, 0, 0.174, 0.294, 0.185).rotation.z = j * (i ? -0.69 : -1.17)
+            b(pink, x + j * 0.092, i ? 1.138 : 0.831, 0.044, 0.132, 0.095, 0.113)
+          })
+      }
+      o(pink, 0, 1.103, 0, 0.062, 0.022)
+      b(lilac, 0, 0.411, 0, 0.622, 0.468, 0.511)
+      face(0, 0.485, 0.254, 0.693, 'eyes')
+      b(0xe873c2, 0, 0.341, 0.291, 0.409, 0.203, 0.171)
+      for (const j of sides) b(plum, j * 0.095, 0.357, 0.368, 0.065, 0.068, 0.026)
+      for (const y of [0.069, 0.661]) o(0xbde8ff, 0, y, 0, 0.324, 0.026, 24).rotation.x = half
+      for (const j of sides) {
+        pipe(0x98d9ef, 0.025, [j * 0.32, 0.066, 0], [j * 0.413, 0.35, 0], [j * 0.305, 0.656, 0])
+        pipe(white, 0.012, [j * 0.321, 0.258, 0.205], [j * 0.356, 0.44, 0.16], [j * 0.282, 0.586, 0.195])
+        for (let i = 0; i < 3; i++) coin(j * (0.174 + i * 0.066), 0.149 + 0.051 * i, 0.218, 0.065)
+        act(Q.Spill, -0.08 * j, -0.36, 0.5, () => coin(0.534 * j, 0.734, 0.087, 0.065))
+      }
+      badge(0, 0.186, 0.352, 0.128, mint)
+      Object.assign(b(0xb5eaff, 0, 0.353, 0, 0.721, 0.623, 0.644), {
+        name: 'glass',
+        userData: { glass: 0.17 },
+      })
+      break
+    // PENGU Slush Fund
+    case 16:
+      p(0x0089ef, 0, 0.766, 0, 0.675, 0.744, 0.397, 0.181)
+      p(0xfffadf, 0, 0.744, 0.147, 0.555, 0.643, 0.194, 0.094)
+      face(0, 0.919, 0.248, 0.8, 'eyes')
+      b(orange, 0, 0.758, 0.264, 0.262, 0.221, 0.092)
+      b(eye, 0, 0.744, 0.326, 0.189, 0.161, 0.05)
+      p(tan, 0, 0.244, 0, 0.106, 0.371, 0.084)
+      act(Q.Pulse, 0, 0, 0.134, () => b(cyan, 0, 0.065, 0, 0.813, 0.117, 0.632))
+      for (const j of sides) {
+        act(
+          Q.Flutter,
+          0,
+          0.029,
+          -j * 0.282,
+          () => (b(blue, 0.395 * j, 0.725, 0, 0.133, 0.406, 0.152).rotation.z = j * 0.493),
+        )
+        b(cyan, j * 0.199, 0.793, 0.243, 0.063, 0.186, 0.06)
+        b(orange, j * 0.231, 0.408, 0.116, 0.154, 0.181, 0.156)
+        act(Q.Spill, 0, -0.253, 0.05, () => b(cyan, j * 0.312, 0.428, 0.118, 0.079, 0.181, 0.069))
+      }
+      badge(0, 0.549, 0.252, 0.131, sky)
+      break
+    // Doge Ding-a-Ling
+    case 17:
+      b(tan, 0, 0.401, 0, 0.533, 0.388, 0.473)
+      paws(red, 0.193, 0.094, 0.096, true)
+      for (const j of sides) {
+        b(tan, j * 0.262, 0.321, 0.023, 0.141, 0.336, 0.132).rotation.z = -j * 0.61
+      }
+      act(Q.Flutter, 0.019, 0, 0.124, () => {
+        spin(gold, 0, 0.501, 0, [
+          [0, 0],
+          [0.448, 0],
+          [0.418, 0.058],
+          [0.327, 0.158],
+          [0.297, 0.393],
+          [0.23, 0.487],
+          [0, 0.54],
+        ])
+        o(honey, 0, 0.501, 0, 0.432, 0.034, 22).rotation.x = half
+        o(gold, 0, 1.082, 0, 0.074)
+        for (const j of sides)
+          b(tan, j * 0.389, 0.758, -0.021, 0.221, 0.396, 0.233).rotation.z = j * 0.666
+        face(0, 0.739, 0.311, 0.754, 'happy')
+        b(cocoa, 0, 0.671, 0.402, 0.117, 0.077, 0.059)
+        b(pink, 0.065, 0.574, 0.411, 0.132, 0.173, 0.049)
+        b(cyan, 0.096, 0.476, 0.422, 0.05, 0.111, 0.041)
+        badge(0, 0.948, 0.34, 0.101, orange)
+      })
+      act(Q.Swing, 0.188, 0, 0, () => b(gold, 0, 0.431, 0.256, 0.135))
+      break
+    // ETH Bridge Troll
+    case 18:
+      if (close)
+        for (const j of sides) {
+          p(silver, j * 0.522, 0.363, -0.09, 0.227, 0.142, 0.216)
+          b(lime, 0.504 * j, 0.226, -0.014, 0.091, 0.164, 0.078)
         }
-        if (j % 3 === 1) {
-          box(g, 0x10e49c, 0, 0, 0, 0.191, 0.191, 0.063).rotation.z = PI / 4
-          box(g, violet, 0, 0, 0, 0.112, 0.112, 0.071).rotation.z = PI / 4
+
+      p(0x803724, 0, 0.405, 0.215, 0.395, 0.052, 0.055)
+      p(gold, 0, 0.407, 0.25, 0.079, 0.079, 0.032)
+      for (const j of sides) {
+        b(0x788c54, j * 0.484, 0.197, -0.11, 0.329, 0.193, 0.342)
+        d(steel, j * 0.489, 0.489, -0.112, 0.072, 0.554)
+      }
+      for (let i = 0; i < 9; i++) {
+        const a = (i * Math.PI) / 8
+        p(
+          0xa79e96,
+          0.486 * Math.cos(a),
+          0.722 + 0.423 * Math.sin(a),
+          -0.086,
+          0.156,
+          0.189,
+          0.217,
+          0.019,
+        ).rotation.z = a
+      }
+      b(0x88338b, 0, 0.362, 0.051, 0.489, 0.451, 0.369)
+      b(0xb64fc4, 0, 0.675, 0.064, 0.55, 0.39, 0.377)
+      for (const j of sides) {
+        d(0xbd4bb3, 0.276 * j, 0.688, 0.056, 0.006, 0.267, 0.093).rotation.z = -j * 1.14
+        b(violet, j * 0.132, 0.169, 0.111, 0.221, 0.119, 0.234)
+      }
+      face(0, 0.687, 0.263, 0.67, 'mad')
+      b(pink, 0, 0.61, 0.325, 0.133, 0.103, 0.08)
+      for (const j of [-1, 0, 1])
+        b(0x029fa1, 0.072 * j, 0.896, 0.028, 0.091, 0.198, 0.176).rotation.z = 0.21 + j * 0.22
+      act(Q.Tilt, 0, 0.076, 0.23, () => b(0xc761e4, -0.288, 0.431, 0.199, 0.278, 0.123, 0.221))
+      d(honey, 0.359, 0.521, 0, 0.019, 0.638)
+      d(cream, 0.359, 0.783, 0.093, 0.156, 0.081).rotation.x = half
+      o(gold, 0.359, 0.783, 0.145, 0.156, 0.02)
+      act(
+        Q.Spin,
+        0,
+        0,
+        -1,
+        () => p(black, 0.359, 0.831, 0.152, 0.012, 0.111, 0.019, 0),
+        0,
+        [0.359, 0.783, 0.152],
+      )
+      badge(0, 1.142, 0.048, 0.097, blue)
+      break
+    // AVAX Bunalanche
+    case 19:
+      for (let i = close ? 3 : 2; i >= 0; i--) {
+        const s = [1, 0.612, 0.392, 0.251][i],
+          x = [-0.204, 0.208, 0.389, 0.521][i]
+        act(Q.Stride, (i % 2 ? 1 : -1) * 0.047, 0.083, 0.132, () =>
+          sub(x, 0.024 + i * 0.296, -i * 0.126, s, () => {
+            b(white, 0, 0.364, 0, 0.545, 0.493, 0.399)
+            b(white, 0, 0.648, 0, 0.596, 0.534, 0.479)
+            for (const j of sides) {
+              b(white, 0.168 * j, 0.97, 0, 0.166, 0.449, 0.123).rotation.z = -j * 0.461
+              b(pink, 0.168 * j, 0.973, 0.046, 0.101, 0.326, 0.064).rotation.z = -0.461 * j
+              b(white, 0.173 * j, 0.203, 0.144, 0.206, 0.261, 0.191)
+            }
+            face(0, 0.672, 0.242, 0.795, 'shock')
+            b(pink, 0, 0.606, 0.332, 0.081, 0.047, 0.039)
+            o(red, 0, 0.446, 0, 0.251, 0.065).rotation.x = half
+            if (i === 0) {
+              pipe(red, 0.059, [0.173, 0.451, 0], [0.512, 0.414, 0.077], [0.62, 0.488, 0.064])
+              badge(0.18, 0.449, 0.332, 0.093, berry)
+            }
+          }),
+        )
+      }
+      break
+    // SUI Tusk Fund
+    case 20:
+      b(0x0658ab, 0, 0.448, 0, 0.906, 0.776, 0.623)
+      b(0x1679d9, 0, 0.837, 0, 0.676, 0.509, 0.546)
+      face(0, 0.926, 0.269, 0.827, 'shock')
+      for (const j of sides) {
+        b(sky, j * 0.132, 0.802, 0.307, 0.279, 0.153, 0.146)
+        b(0x155ab0, j * 0.289, 0.132, 0.045, 0.338, 0.182, 0.269)
+        b(blue, j * 0.417, 0.481, 0.226, 0.152, 0.332, 0.161).rotation.z = -j * 0.52
+      }
+      b(0xec9929, 0, 0.414, 0.19, 0.744, 0.581, 0.518)
+      puff(tan, 0.329, 0.724, 0.025, 0.117)
+      for (const j of sides)
+        d(cream, 0.207 * j, 0.674, 0.401, 0.053, 0.369, 0.008).rotation.z = 0.241 * j
+      for (const j of [-1, 0, 1])
+        act(Q.Spill, j * 0.192, 0.208 + j * 0.054, j, () => coin(j * 0.036, 0.697, 0.451, 0.051))
+      if (close) for (let i = 0; i < 4; i++) coin(0.03 + 0.037 * i, 0.784 - i * 0.038, 0.411, 0.033)
+      badge(0, 0.403, 0.456, 0.13, sky)
+      break
+    // LINK Choo Choo
+    case 21:
+      for (const r of [0.417, 0.566]) o(silver, 0, 0.104, 0, r, 0.019, 22).rotation.x = half
+      around(
+        14,
+        (x, z, i, a) => (p(steel, x * 0.49, 0.075, z * 0.49, 0.208, 0.033, 0.054, 0).rotation.y = -a),
+      )
+      act(Q.Tilt, 0.06, 0.022, 0.068, () => {
+        p(blue, 0.103, 0.435, 0, 0.656, 0.451, 0.354)
+        p(blue, 0.27, 0.724, -0.075, 0.324, 0.358, 0.353)
+        p(gold, 0.27, 0.921, -0.08, 0.407, 0.066, 0.424)
+        p(cyan, 0.27, 0.774, 0.116, 0.21, 0.11, 0.023)
+        if (close) {
+          for (let i = 0; i < 5; i++) {
+            o(silver, 0.079 + i * 0.047, 0.524, 0.194, 0.1, 0.037).rotation.y = i * 0.33
+          }
+          for (const j of sides)
+            d(gold, -0.199 + j * 0.173, 0.415, 0.441, 0.039, 0.049).rotation.x = half
+        }
+        d(blue, -0.177, 0.606, 0.101, 0.211, 0.552).rotation.z = half
+        for (let i = 0; i < 5; i++)
+          o(silver, -0.292 + i * 0.093, 0.562, 0.319, 0.15, 0.029, 12).rotation.y = i * 0.38
+        for (const j of sides) b(cream, -0.2 + 0.114 * j, 0.569, 0.368, 0.148, 0.161, 0.082)
+        face(-0.197, 0.616, 0.417, 0.677, 'mad')
+        d(blue, -0.252, 0.903, 0, 0.106, 0.291, 0.06)
+        d(gold, -0.252, 1.041, 0, 0.116, 0.033)
+        for (let i = 0; i < 3; i++) wheel(-0.032 + i * 0.191, 0.301, 0.212, 0.115)
+        p(red, -0.203, 0.317, 0.336, 0.48, 0.147, 0.156)
+        badge(-0.19, 0.318, 0.438, 0.105, blue)
+      })
+      act(Q.Steam, 0.252, 0.046, 0.107, () => puff(white, -0.106, 1.176, 0.008, 0.171))
+      break
+    // Aave Loan Shark
+    case 22:
+      b(mint, 0, 0.66, 0, 0.823, 0.895, 0.593)
+      d(0x00b4bf, -0.211, 1.032, -0.151, 0.005, 0.376, 0.177).rotation.z = 0.713
+      face(0, 0.922, 0.216, 1.029, 'eyes')
+      b(berry, 0, 0.734, 0.29, 0.405, 0.127, 0.067)
+      pipe(cream, 0.025, [-0.234, 0.794, 0.245], [0, 0.698, 0.334], [0.234, 0.794, 0.245])
+      pipe(mint, 0.072, [-0.179, 0.27, 0], [-0.431, 0.198, 0], [-0.517, 0.307, 0])
+      p(silver, 0.019, 0.511, 0.485, 0.099, 0.106, 0.041)
+      o(steel, 0.02, 0.566, 0.48, 0.034, 0.011)
+      b(black, 0.02, 0.518, 0.513, 0.029)
+      for (const j of sides) {
+        b(0x009ba2, j * 0.263, 0.132, 0.011, 0.28, 0.162, 0.31)
+        b(mint, j * 0.344, 0.5, 0.366, 0.179, 0.299, 0.202).rotation.z = j * 0.66
+      }
+      p(0x58e1dc, 0.031, 0.381, 0.294, 0.632, 0.444, 0.172)
+      p(0x23566a, 0.031, 0.381, 0.391, 0.529, 0.344, 0.028)
+      for (const j of sides)
+        act(Q.Flutter, 0, j * 0.02, j * 0.036, () => {
+          b(pink, 0.011, 0.38 + j * 0.111, 0.425, 0.412, 0.091, 0.078)
+          for (let i = -2; i < 3; i++)
+            d(
+              white,
+              0.015 + i * 0.071,
+              0.38 + j * 0.068,
+              0.456,
+              j === 1 ? 0.035 : 0.005,
+              0.088,
+              j === 1 ? 0.005 : 0.035,
+              7,
+            )
+        })
+      badge(0.263, 0.269, 0.481, 0.097, lilac)
+      break
+    // Ondo T-Bill Duck
+    case 23:
+      b(gold, -0.045, 0.396, 0, 0.606, 0.569, 0.472)
+      paws(orange, 0.146)
+      b(orange, -0.209, 0.663, 0.224, 0.411, 0.153, 0.17)
+      for (let i = 0; i < 3; i++)
+        b(gold, 0.232, 0.363 + 0.057 * i, -0.029, 0.243, 0.127, 0.102).rotation.z = 0.457 * i
+      b(gold, -0.08, 0.82, 0, 0.653, 0.633, 0.542)
+      for (const j of sides)
+        b(cocoa, -0.08 + 0.122 * j, 0.913, 0.322, 0.25, 0.065, 0.073).rotation.z = 0.22 * j
+      for (const j of sides)
+        b(gold, -0.08 + j * 0.064, 1.112, 0, 0.089, 0.209, 0.116).rotation.z = j * 0.76
+      face(-0.08, 0.83, 0.273, 0.905, 'eyes')
+      act(Q.Tilt, 0, 0.018, 0.048, () => {
+        d(0xd1e598, -0.092, 0.66, 0.321, 0.086, 0.477).rotation.z = half
+        for (let i = 1; i < 4; i++) o(0x51853d, 0.116, 0.661, 0.392, i * 0.024, 0.007, 12)
+      })
+      slab(blue, -0.065, 0.519, 0.25, [
+        [-0.045, 0.032],
+        [0.045, 0.032],
+        [0.072, -0.185],
+        [0, -0.243],
+        [-0.073, -0.185],
+      ])
+      act(Q.Swing, 0.018, 0.017, 0.19, () => {
+        p(cocoa, 0.296, 0.325, 0.24, 0.369, 0.266, 0.145)
+        o(tan, 0.296, 0.466, 0.247, 0.059, 0.015)
+        b(gold, 0.265, 0.519, 0.217, 0.16)
+        badge(0.299, 0.324, 0.325, 0.09, 0x153769)
+      })
+      break
+    // Still Render-ing Gecko
+    case 24: {
+      b(red, 0.007, 0.505, 0, 0.856, 0.275, 0.292)
+      for (const j of sides)
+        for (let i = 0; i < 3; i++)
+          b(red, j * (0.402 + 0.052 * (i - 1)), 0.173, 0.167, 0.061, 0.043, 0.102).rotation.y =
+            (i - 1) * 0.47
+      pipe(
+        red,
+        0.067,
+        [0.32, 0.524, 0],
+        [0.603, 0.644, 0],
+        [0.503, 0.923, 0],
+        [0.362, 0.863, 0],
+        [0.404, 0.778, 0],
+      )
+      b(red, -0.382, 0.653, 0, 0.45, 0.418, 0.353)
+      face(-0.378, 0.679, 0.179, 0.654, 'mad')
+      for (const j of sides) {
+        for (const k of sides)
+          b(red, j * 0.353, 0.31, k * 0.131, 0.146, 0.266, 0.177).rotation.z = -j * 0.52
+        fan(0.143 * j + 0.017, 0.745, 0, 0.128, red)
+      }
+      p(white, 0.081, 0.484, 0.143, 0.82, 0.183, 0.101)
+      p(black, 0.081, 0.484, 0.201, 0.76, 0.132, 0.034)
+      for (let i = 0; i < 6; i++) p(red, -0.244 + 0.096 * i, 0.484, 0.225, 0.084, 0.098, 0.021, 0.009)
+      act(Q.Tick, 0.012, 0, 0, () => p(orange, 0.281, 0.484, 0.241, 0.021, 0.098, 0.011, 0))
+      p(ink, 0.38, 0.484, 0.248, 0.141, 0.126, 0.023, 0)
+      for (const j of sides) {
+        const x = 0.379 + 0.034 * j
+        const bars = (list: string) => {
+          for (const c of list) {
+            const i = Number(c),
+              v = i >= 3
+            p(
+              yellow,
+              x + (v ? (i % 2 ? 0.024 : -0.024) : 0),
+              0.484 + (v ? (i < 5 ? 0.022 : -0.022) : (1 - i) * 0.044),
+              0.263,
+              v ? 0.009 : 0.052,
+              v ? 0.047 : 0.009,
+              0.008,
+              0,
+            )
+          }
+        }
+        if (j < 0) bars('0123456')
+        else {
+          bars('05')
+          act(Q.Counter, 0, 0, 0, () => bars('3'))
+          act(Q.Vanish, 0, 0, 0, () => bars('1246'))
         }
       }
-      for (const y of [0.035, 1.185])
-        for (let i = -7; i <= 7; i++) ball(p, 0x70ffad, i * 0.064, y, 0.338, 0.064, 0.138, 0.081, 6)
-      face(p, 1.013, 0.38, 1.14, true)
-      p.rotation.y = 0.12
+      badge(-0.427, 0.445, 0.255, 0.083, red)
       break
     }
-    case 16:
-      ball(p, plum, 0, 0.373, -0.1, 0.953, 0.707, 0.464)
-      for (const j of pair) {
-        tube(p, cream, 0.045, [
-          [j * 0.186, 0.631, 0.038],
-          [j * 0.361, 0.519, 0.074],
-          [j * 0.484, 0.098, 0],
-        ])
-        tube(p, red, 0.054, [
-          [j * 0.194, 0.521, 0.149],
-          [j * 0.357, 0.392, 0.18],
-          [j * 0.236, 0.306, 0.213],
-        ])
-        ball(p, red, j * 0.223, 0.315, 0.223, 0.138)
+    // TAOtally Sure Parrot
+    case 25:
+      p(honey, 0.219, 0.605, 0.006, 0.432, 0.972, 0.14)
+      p(gold, 0.219, 0.605, 0.082, 0.389, 0.917, 0.033)
+      b(lime, -0.211, 0.438, 0, 0.424, 0.585, 0.354)
+      b(mint, -0.181, 0.824, 0, 0.446, 0.399, 0.41)
+      face(-0.164, 0.842, 0.21, 0.613, 'eyes')
+      d(ink, -0.041, 0.743, 0.227, 0.088, 0.173, 0.004)
+      act(Q.Pulse, 0, 0, 0.122, () => puff(violet, -0.182, 1.021, 0, 0.162, 6))
+      for (const j of sides)
+        b(0x00a491, -0.351, 0.415 + j * 0.08, 0.142, 0.181, 0.363, 0.129).rotation.z = -0.26
+      act(Q.Tilt, 0.028, 0.052, 0.089, () => {
+        b(gold, 0.203, 0.708, 0.213, 0.376, 0.375, 0.271)
+        b(0x08a889, 0.225, 0.873, 0.232, 0.227, 0.095, 0.133)
+        b(0x13b49c, -0.065, 0.575, 0.287, 0.273, 0.147, 0.087).rotation.z = 0.47
+        p(cream, 0.435, 0.503, 0.22, 0.139, 0.204, 0.021).rotation.z = 0.143
+        b(tan, 0.435, 0.52, 0.253, 0.082, 0.099, 0.032)
+        b(cocoa, 0.435, 0.55, 0.259, 0.086, 0.044, 0.026)
+      })
+      sub(-0.194, 0, 0, 1, () => paws(steel, 0.106, 0.13, 0.019))
+      badge(0.208, 0.31, 0.108, 0.113, black)
+      break
+    // Gold Shiny Rock Boomer
+    case 26:
+      if (close)
+        for (const j of sides) {
+          b(cream, 0.073 * j, 0.694, 0.344, 0.14, 0.088, 0.093).rotation.z = 0.15 * j
+          o(honey, 0.12 * j, 0.868, 0.352, 0.101, 0.014)
+          for (let i = 0; i < 5; i++) b(cocoa, j * 0.255, 0.333 + i * 0.052, 0.238, 0.092, 0.068, 0.045)
+        }
+      for (const j of sides) {
+        p(gold, 0.164 * j, 0.134, 0, 0.211, 0.236, 0.263)
+        p(gold, 0.244 * j, 0.978, 0, 0.199, 0.204, 0.138)
       }
-      lathe(p, red, 0, 0, 0, [
-        [0, 0],
-        [0.43, 0.026],
-        [0.26, 0.112],
-        [0.246, 0.634],
-        [0.28, 0.931],
-        [0, 0.931],
-      ])
-      for (let i = 0; i < 10; i++)
-        ball(
-          p,
-          red,
-          0.374 * Math.cos(i * 0.628),
-          0.041,
-          0.364 * Math.sin(i * 0.628),
-          0.201,
-          0.083,
-          0.203,
-          7,
+      p(cocoa, 0, 0.456, 0, 0.622, 0.536, 0.471, 0.093)
+      for (let j = 0; j < 4; j++)
+        p(j % 2 ? tan : cocoa, 0, 0.266 + 0.104 * j, 0.182, 0.602, 0.066, 0.151, 0.032)
+      p(gold, 0, 0.859, 0, 0.639, 0.431, 0.494, 0.082)
+      face(0, 0.846, 0.252, 0.901, 'mad')
+      for (const j of sides)
+        b(cream, j * 0.125, 0.946, 0.345, 0.241, 0.071, 0.043).rotation.z = j * 0.332
+      for (const j of sides) {
+        b(cream, j * 0.073, 0.746, 0.337, 0.173, 0.062, 0.062).rotation.z = 0.36 * j
+        b(cocoa, j * 0.344, 0.55, 0, 0.183, 0.364, 0.183).rotation.z = -j * 0.65
+      }
+      act(Q.Flutter, 0.036, 0.052, 0.193, () => {
+        p(eye, 0.462, 0.827, 0.161, 0.18, 0.342, 0.064)
+        p(gold, 0.45, 0.685, 0.15, 0.18, 0.148, 0.116)
+      })
+      badge(0, 0.454, 0.278, 0.094)
+      break
+    // ETH Lab Rat
+    case 27:
+      pipe(pink, 0.024, [-0.2, 0.19, 0], [-0.52, 0.29, 0], [-0.539, 0.462, 0], [-0.431, 0.424, 0])
+      paws(pink, 0.267)
+      d(white, -0.034, 0.332, 0, 0.218, 0.461, 0.393)
+      act(Q.Chomp, 0.025, -0.045, -0.148, () => {
+        sub(
+          -0.096,
+          0.831,
+          0,
+          0.91,
+          () => {
+            ears(steel, 0.283, 0.146, 0, 0.332)
+            b(steel, 0, 0, 0, 0.673, 0.558, 0.496)
+            face(0, 0.012, 0.222, 0.88, 'gums')
+            glasses(0, 0.019, 0.313, 0.923, silver)
+            b(pink, 0.034, -0.062, 0.34, 0.128, 0.085, 0.074)
+            p(white, 0.02, -0.136, 0.357, 0.101, 0.086, 0.035, 0.01)
+          },
+          0.29,
         )
-      icing(p, red, 0.883, 0.254)
-      face(p, 0.736, 0.244, 0.912, true, 'fang')
-      cyl(p, red, 0, 0.971, 0, 0.028, 0.129)
-      cyl(p, 0xb687fa, 0, 1.054, 0, 0.305, 0.129, 0.258)
-      for (let i = -1; i <= 1; i++) {
-        gem(p, i * 0.201, 1.078, 0.28 - 0.069 * Math.abs(i), 0.044)
-        ball(p, 0xed58ff, i * 0.208, 1.191, 0, 0.139, 0.24 - 0.06 * Math.abs(i), 0.116)
-        ball(p, yellow, i * 0.205, 1.181, 0.046, 0.082, 0.148, 0.066)
+      })
+      for (const j of sides) b(pink, 0.095 + 0.176 * j, 0.484, 0.331, 0.121, 0.163, 0.082)
+      for (const j of sides)
+        pipe(
+          white,
+          0.059,
+          [0.187 * j, 0.547, 0],
+          [0.278 * j, 0.421, 0.171],
+          [0.095 + 0.176 * j, 0.484, 0.315],
+        )
+      p(0xcecfdd, -0.22, 0.338, 0.207, 0.122, 0.146, 0.032)
+      b(lime, -0.207, 0.404, 0.228, 0.036, 0.105, 0.018)
+      p(lime, 0.1, 0.394, 0.216, 0.292, 0.619, 0.204)
+      p(leaf, 0.122, 0.444, 0.198, 0.037, 0.875, 0.039, 0).rotation.z = -0.076
+      for (let i = 0; i < 3; i++)
+        act(Q.Spill, 0.13 + 0.055 * i, 0.14 - 0.074 * i, 0.7, () => gem(lime, 0.18, 0.7, 0.3, 0.036))
+      badge(0.1, 0.395, 0.33, 0.114, violet)
+      break
+    // HYPE 100x Calamari
+    case 28:
+      b(white, 0, 0.162, 0, 1.11, 0.239, 0.886)
+      around(7, (u, v) => (o(0xec870f, u * 0.394, 0.313, v * 0.29, 0.113, 0.05, 12).rotation.x = 0.822))
+      b(red, -0.03, 0.626, 0, 0.574, 0.581, 0.49)
+      face(-0.03, 0.645, 0.24, 0.91, 'shock')
+      for (const j of sides) b(sky, j * 0.182 - 0.03, 0.539, 0.305, 0.068, 0.177, 0.058)
+      pipe(red, 0.071, [0.06, 0.365, 0.053], [0.432, 0.54, 0.111], [0.41, 0.743, 0.078])
+      act(Q.Tilt, 0, 0.039, 0.344, () => {
+        b(red, 0.407, 0.779, 0.074, 0.195)
+        b(red, 0.373, 0.878, 0.088, 0.08, 0.182, 0.087).rotation.z = 0.216
+        for (let i = 0; i < 3; i++) b(berry, 0.447, 0.729 + i * 0.048, 0.148, 0.125, 0.043, 0.052)
+      })
+      badge(0, 0.153, 0.46, 0.124, lime)
+      break
+    // Jupuary Jellyroll
+    case 29:
+      b(pink, 0, 0.614, 0, 0.883, 0.606, 0.765)
+      for (let i = 0; i < 3; i++)
+        o(i === 1 ? pink : tan, -0.286, 0.644, 0.235, 0.164 - i * 0.051, 0.036).rotation.y = -0.658
+      for (const j of sides) b(cream, 0.041 + j * 0.269, 0.496, 0.344, 0.137, 0.1, 0.106)
+      face(0.058, 0.688, 0.364, 0.896, 'sleep')
+      act(Q.Pulse, 0, 0, 0.54, () => b(cyan, 0.211, 0.566, 0.434, 0.175, 0.141, 0.109))
+      act(Q.Tilt, 0, 0.032, 0.142, () =>
+        sub(
+          -0.27,
+          0.917,
+          0,
+          1,
+          () => {
+            d(pink, 0, 0, 0, 0.022, 0.261, 0.135)
+            d(cream, 0, 0, 0, 0.061, 0.052, 0.088)
+            puff(gold, 0, 0.144, 0, 0.066)
+          },
+          0.391,
+        ),
+      )
+      d(cream, 0, 0.323, 0, 0.31, 0.39, 0.484)
+      for (let i = -2; i <= 2; i++) p(sky, i * 0.121, 0.29, 0.406, 0.009, 0.231, 0.01, 0)
+      for (let i = 0; i < 3; i++) p(sky, 0, 0.194 + i * 0.083, 0.415, 0.648, 0.009, 0.018, 0)
+      p(red, 0, 0.481, 0.331, 0.673, 0.078, 0.106)
+      for (const j of sides) {
+        b(cream, j * 0.345, 0.159, 0.288, 0.212, 0.219, 0.209)
+        b(pink, j * 0.345, 0.131, 0.39, 0.118, 0.09, 0.032)
       }
-      gem(p, 0, 0.439, 0.264, 0.076)
+      badge(0, 0.347, 0.437, 0.126, lime)
+      break
+    // UNIcorn Piggy Bank
+    case 30:
+      b(pink, 0.066, 0.494, 0, 0.977, 0.624, 0.541)
+      for (const j of sides) {
+        paws(pink, 0.274, 0.212, j * 0.106)
+        d(pink, -0.213 + j * 0.19, 0.729, 0.075, 0.017, 0.216, 0.096)
+      }
+      b(pink, -0.218, 0.565, 0.085, 0.651, 0.568, 0.469)
+      face(-0.218, 0.589, 0.316, 0.862, 'mad')
+      b(0xff75b7, -0.229, 0.509, 0.411, 0.252, 0.153, 0.091)
+      for (const j of sides) b(berry, -0.231 + j * 0.051, 0.504, 0.454, 0.037, 0.076, 0.025)
+      for (let i = 0; i < 3; i++)
+        pipe(
+          [pink, sky, gold][i],
+          0.039,
+          [0.404, 0.534, 0.031],
+          [0.603, 0.715 - i * 0.043, 0.004],
+          [0.716, 0.601 - i * 0.047, 0.009],
+        )
+      if (close)
+        for (let i = -2; i < 3; i++)
+          p(
+            yellow,
+            -0.211 + 0.104 * Math.sin(0.787 * i),
+            1.003 + 0.111 * Math.cos(0.787 * i),
+            0.144,
+            0.023,
+            0.073,
+            0.026,
+            0,
+          ).rotation.z = -0.787 * i
+      p(white, -0.211, 0.898, 0.092, 0.148, 0.257, 0.101)
+      act(Q.Tick, 0, 0.051, 0, () => p(gold, -0.211, 0.881, 0.15, 0.082, 0.131, 0.058))
+      act(Q.Fall, -0.028, -0.272, 0.215, () => coin(0.236, 1.016, 0))
+      for (let i = 0; i < 4; i++) d(gold, -0.494, 0.086 + 0.036 * i, 0.084, 0.03, 0.089)
+      flame(-0.485, 0.26, 0.089, 0.706)
+      badge(0.289, 0.521, close ? 0.285 : 0.253, 0.147, pink)
+      break
+    // BNB SAFUsaurus
+    case 31:
+      pipe(
+        gold,
+        0.094,
+        [-0.192, 0.465, -0.075],
+        [-0.499, 0.639, 0],
+        [-0.532, 0.889, 0],
+        [-0.436, 0.974, 0.021],
+      )
+      b(gold, -0.189, 0.585, 0, 0.523, 0.716, 0.512)
+      b(cream, -0.114, 0.512, 0.212, 0.326, 0.44, 0.136)
+      paws(gold, 0.372)
+      for (const j of sides) b(gold, 0.303 * j, 0.299, 0, 0.219, 0.436, 0.237).rotation.z = 0.313 * j
+      sub(
+        -0.034,
+        0.906,
+        0,
+        0.92,
+        () => {
+          b(gold, 0, 0, 0, 0.641, 0.558, 0.566)
+          face(0.041, 0.058, 0.258, 0.943, 'vamp')
+          b(orange, 0.095, -0.014, 0.309, 0.43, 0.091, 0.135)
+        },
+        -0.149,
+      )
+      for (const j of sides)
+        act(Q.Flex, 0.038 * j, -0.026, 0.49 * j, () =>
+          b(gold, -0.08 + j * 0.231, 0.656, 0.259, 0.082, 0.198, 0.089),
+        )
+      if (close)
+        for (const j of sides)
+          for (let i = -1; i < 2; i++)
+            d(cream, j * 0.373 + i * 0.054, 0.095, 0.149, 0.023, 0.101, 0.037).rotation.x = 1.92
+      p(steel, 0, 0.283, 0.304, 0.487, 0.479, 0.339)
+      p(eye, 0, 0.285, 0.472, 0.401, 0.386, 0.056)
+      for (let i = 0; i < 11; i++)
+        d(gold, ((i % 3) - 1) * 0.111, 0.133 + 0.061 * Math.floor(i / 3), 0.527, 0.076, 0.049, 0.08, 9)
+      d(silver, 0.426, 0.284, 0.412, 0.224, 0.122).rotation.x = half
+      badge(0.421, 0.284, 0.493, 0.154)
+      break
+    // Tesla Self-Driving Eel
+    case 32:
+      p(red, 0, 0.322, 0, 0.854, 0.31, 0.489, 0.101)
+      for (const j of sides) wheel(j * 0.281, 0.21, 0.191, 0.161)
+      pipe(red, 0.086, [-0.149, 0.458, 0], [-0.462, 0.718, 0], [-0.336, 0.921, 0], [-0.237, 0.834, 0])
+      act(Q.Tilt, 0.022, 0.025, -0.094, () => {
+        b(red, 0.056, 0.652, 0, 0.577, 0.436, 0.415)
+        face(0.106, 0.665, 0.201, 0.804, 'sleep')
+        b(cyan, 0.311, 0.626, 0.228, 0.142)
+      })
+      o(ink, 0.124, 0.478, 0.215, 0.129, 0.036)
+      act(Q.Bounce, 0.053, 0.023, -0.165, () => {
+        p(orange, 0.46, 0.086, 0.229, 0.317, 0.06, 0.276)
+        d(orange, 0.46, 0.254, 0.24, 0.033, 0.336, 0.129)
+        d(white, 0.46, 0.266, 0.24, 0.075, 0.059, 0.097)
+      })
+      badge(0, 0.315, 0.31, 0.131, red)
+      break
+    // Nvidia Hot Plug Cheetah
+    case 33:
+      paws(gold, 0.173)
+      b(gold, -0.044, 0.421, 0, 0.45, 0.556, 0.391)
+      pipe(gold, 0.052, [-0.143, 0.241, 0], [-0.483, 0.298, 0], [-0.49, 0.494, 0])
+      ears(gold, 0.232, 0.952, 0)
+      b(gold, 0, 0.798, 0, 0.649, 0.561, 0.519)
+      face(0, 0.798, 0.245, 0.921, 'smug')
+      for (let i = 0; i < 4; i++) b(eye, -0.48, 0.294 + 0.071 * i, 0, 0.129, 0.044, 0.121)
+      if (close)
+        for (const j of sides) {
+          for (let i = 0; i < 3; i++)
+            p(eye, 0.272 * j, 0.709 + 0.079 * i, 0.137, 0.057, 0.051, 0.031, 0).rotation.z = 0.433 * i
+          b(tan, 0.23 * j, 0.147, 0.127, 0.155, 0.151, 0.123)
+        }
+      for (let i = 0; i < 10; i++)
+        p(
+          eye,
+          i < 5 ? -0.138 + 0.042 * i : -0.222 + 0.028 * (i % 2),
+          i < 5 ? 0.996 + (i % 2) * 0.044 : 0.098 + 0.06 * (i - 4),
+          0.171,
+          0.061,
+          0.061,
+          0.036,
+          0.009,
+        )
+      act(Q.Tilt, 0.01, -0.035, -0.242, () => {
+        pipe(lime, 0.023, [0.198, 0.181, 0], [0.435, 0.167, 0], [0.321, 0.487, 0.027])
+        p(lime, 0.349, 0.575, 0.026, 0.264, 0.21, 0.169)
+        for (const j of sides) {
+          p(steel, 0.354 + j * 0.071, 0.732, 0.032, 0.042, 0.121, 0.053)
+          b(yellow, 0.365 + j * 0.091, 0.536, 0.108, 0.049, 0.201, 0.041)
+        }
+        b(gold, 0.304, 0.454, 0.102, 0.152)
+      })
+      act(Q.Steam, 0.042, 0.169, 0.57, () =>
+        pipe(silver, 0.022, [0.392, 0.81, 0], [0.48, 0.917, 0], [0.42, 0.971, 0], [0.49, 1.051, 0]),
+      )
+      badge(0, 0.411, 0.217, 0.108, lime)
+      break
+    // Zcash Dead Cat Bounce
+    case 34:
+      p(plum, 0, 0.375, -0.198, 0.638, 0.615, 0.139).rotation.x = -0.28
+      d(plum, 0, 0.151, 0, 0.346, 0.229, 0.278, 6)
+      d(0xba1a96, 0, 0.258, 0, 0.366, 0.065, 0.343, 6)
+      for (let i = 0; i < 4; i++)
+        act(
+          Q.Bounce,
+          0,
+          0.046 * i,
+          0,
+          () => (o(silver, 0, 0.303 + i * 0.066, 0, 0.113, 0.026, 12).rotation.x = 1.258),
+        )
+      for (const j of sides)
+        slab(
+          gold,
+          0.151 * j,
+          0.168,
+          0.278,
+          [
+            [0, 0],
+            [0.114 * j, 0.062],
+            [0.123 * j, -0.024],
+            [0.063 * j, -0.012],
+            [0.052 * j, -0.083],
+          ],
+          0.026,
+          0.001,
+        )
+      act(Q.Bounce, 0, 0.187, 0.089, () => {
+        for (const j of sides) {
+          d(mint, j * 0.2, 0.79, 0, 0.009, 0.243, 0.119).rotation.z = -j * 0.33
+          b(mint, j * 0.277, 0.531, 0.168, 0.173)
+          b(pink, j * 0.277, 0.534, 0.249, 0.082)
+        }
+        b(mint, 0, 0.666, 0, 0.604, 0.433, 0.433)
+        face(0, 0.663, 0.207, 0.858, 'happy')
+        p(cream, -0.15, 0.792, 0.157, 0.259, 0.067, 0.032).rotation.z = 0.321
+        for (const j of sides) p(ink, 0.207, 0.627, 0.197, 0.078, 0.02, 0.022, 0).rotation.z = j * 0.65
+      })
+      badge(0, 0.159, 0.382, 0.121)
+      break
+    // XRP Stood-Up Lobster
+    case 35:
+      p(silver, -0.324, 0.607, -0.14, 0.389, 0.505, 0.144)
+      o(steel, -0.324, 0.596, -0.03, 0.141, 0.023)
+      b(steel, -0.324, 0.596, 0, 0.087)
+      b(ink, 0, 0.418, 0, 0.445, 0.509, 0.376)
+      for (const j of sides) {
+        for (let i = 0; i < 3; i++)
+          b(ink, j * (0.119 + 0.059 * i), 0.167 + 0.045 * i, 0, 0.058, 0.219, 0.093).rotation.z =
+            j * 0.351
+        b(ink, j * 0.281, 0.351, 0.156, 0.211, 0.287, 0.232)
+      }
+      b(cream, 0, 0.419, 0.182, 0.19, 0.302, 0.082)
+      for (const j of sides) b(cream, j * 0.266, 0.363, 0.269, 0.043, 0.096, 0.041)
+      for (const j of sides) {
+        b(ink, j * 0.337, 0.363, 0.188, 0.107, 0.267, 0.149).rotation.z = 0.42 * j
+        if (close)
+          for (let i = -1; i <= 1; i++)
+            b(cream, j * 0.262, 0.353 + i * 0.029, 0.273, 0.059, 0.026, 0.056)
+      }
+      b(black, 0, 0.682, 0, 0.546, 0.438, 0.471)
+      face(0, 0.657, 0.231, 0.861, 'sad')
+      hat(black, 0, 0.888, 0, 0.938)
+      act(Q.Tilt, 0.018, -0.05, -0.296, () => {
+        for (let i = -1; i <= 1; i++) {
+          p(leaf, 0.363 + i * 0.035, 0.521, 0.211, 0.016, 0.382, 0.017, 0).rotation.z = -i * 0.227
+          puff(i ? berry : pink, 0.371 + 0.081 * i, 0.723 - 0.056 * Math.abs(i), 0.24, 0.084, 4)
+        }
+      })
+      badge(0, 0.943, 0.352, 0.104, ink)
+      break
+    // Cardano Hydra Hot Dog
+    case 36:
+      b(orange, 0, 0.385, 0, 1.148, 0.482, 0.514)
+      pipe(
+        yellow,
+        0.029,
+        ...Array.from({ length: 11 }, (_, i) => [-0.49 + 0.098 * i, 0.501 + 0.027 * (i % 2), 0.212]),
+      )
+      for (let i = -2; i <= 2; i++) {
+        const x = i * 0.207
+        b(red, x, 0.694 - 0.028 * Math.abs(i), 0, 0.207, 0.553, 0.18)
+        b(berry, x, 0.972 - 0.028 * Math.abs(i), 0, 0.095, 0.081, 0.079)
+        b(red, x, 0.16, 0, 0.17, 0.149, 0.181)
+        d(berry, x, 0.195, 0, 0.043, 0.108)
+        face(x, 0.829 - 0.028 * Math.abs(i), 0.084, 0.356, 'eyes')
+        b(eye, x, 0.737 - 0.028 * Math.abs(i), 0.093, 0.083, 0.047, 0.026)
+        act(Q.Flutter, 0, 0.015, 0.16, () => {
+          p(white, x, 0.621, 0.112, 0.17, 0.152, 0.039, 0)
+          p(leaf, x, 0.621, 0.136, 0.152, 0.134, 0.024, 0)
+          slab(
+            white,
+            x,
+            0.62,
+            0.15,
+            [
+              [0, 0.06],
+              [-0.032, -0.008],
+              [0, -0.008],
+              [-0.011, -0.055],
+              [0.036, 0.009],
+              [0.01, 0.009],
+            ],
+            0.008,
+            0,
+          )
+        })
+      }
+      badge(0, 0.371, 0.271, 0.128, blue)
+      break
+    // PENGU Early Bird
+    case 37:
+      sub(-0.267, 0.02, 0, 0.73, () => {
+        b(ink, 0, 0.385, 0, 0.721, 0.797, 0.601)
+        b(cream, 0, 0.333, 0.197, 0.539, 0.599, 0.257)
+        face(0, 0.533, 0.284, 0.982, 'sad')
+        for (const j of sides) {
+          b(orange, 0.149 * j, 0.063, 0.111, 0.228, 0.126, 0.28)
+          b(black, 0.156 * j, 0.342, 0.293, 0.149, 0.241, 0.14).rotation.z = -j * 0.71
+        }
+        act(Q.Stutter, 0.026, 0.019, 0.093, () => coin(0, 0.368, 0.373, 0.084, honey))
+      })
+      b(cream, 0.249, 0.184, 0, 0.547, 0.402, 0.424)
+      for (let i = -1; i <= 1; i++) d(cream, 0.254 + 0.159 * i, 0.353, 0.127, 0.003, 0.175, 0.093, 6)
+      badge(0.249, 0.218, 0.214, 0.131, sky)
+      act(Q.Jump, 0, 0.209, -0.131, () => {
+        b(gold, 0.245, 0.682, 0, 0.372, 0.373, 0.317)
+        face(0.247, 0.708, 0.158, 0.564)
+        for (const j of sides) {
+          b(gold, 0.252 + j * 0.182, 0.692, 0, 0.23, 0.089, 0.103).rotation.z = 0.564 * j
+          d(steel, 0.25 + 0.105 * j, 0.51, 0, 0.061, 0.135, 0.079)
+          d(orange, 0.25 + 0.105 * j, 0.394, 0, 0.057, 0.149, 0.002)
+        }
+      })
+      break
+    // BTC Laser Meatballs
+    case 38:
+      for (let i = -1; i <= 1; i++)
+        sub(i * 0.29, i ? 0.315 : 0.733, 0, 0.9, () => {
+          b(0xc6440c, 0, 0, 0, 0.66, 0.621, 0.59)
+          around(10, (x, y, j) =>
+            b(j % 2 ? honey : 0xde5c13, 0.256 * x, 0.243 * y, 0.041, 0.156, 0.151, 0.154, 6),
+          )
+          face(0, 0.059, 0.291, 0.903, 'mad')
+          for (const j of sides)
+            act(Q.Pulse, 0, 0, 0.283, () => {
+              p(red, 0.291 + 0.115 * j, 0.093, 0.403, 0.567, 0.04, 0.035, 0).rotation.z = j * 0.112
+              p(0xffef93, 0.29 + 0.115 * j, 0.093, 0.423, 0.566, 0.013, 0.01, 0).rotation.z = j * 0.112
+            })
+          if (close)
+            for (let k = 0; k < 13; k++)
+              b(
+                k % 2 ? 0xef6b25 : 0xb5330d,
+                0.271 * Math.cos(k * 0.83),
+                0.257 * Math.sin(k * 0.83),
+                0.154,
+                0.078,
+              )
+          for (let k = -1; k <= 1; k++)
+            p(gold, k * 0.106, 0.241, 0.209, 0.104, 0.032, 0.046, 0).rotation.z = k * 0.405
+        })
+      badge(0, 0.208, 0.347, 0.154, orange)
+      break
+    // Solana Lasagna Lambo
+    case 39:
+      for (let i = 0; i < 5; i++)
+        p([mint, plum, gold, berry, yellow][i], 0, 0.234 + 0.054 * i, 0, 1.055, 0.089, 0.535)
+      for (const j of sides) {
+        wheel(j * 0.332, 0.219, 0.243, 0.177)
+        wheel(j * 0.332, 0.219, -0.334, 0.177)
+      }
+      p(berry, -0.433, 0.629, 0, 0.064, 0.396, 0.091)
+      p(violet, -0.443, 0.812, 0, 0.324, 0.077, 0.694)
+      b(orange, -0.036, 0.539, 0, 0.765, 0.446, 0.478)
+      face(-0.02, 0.569, 0.241, 0.849, 'eyes')
+      p(mint, 0, 0.354, 0.281, 0.597, 0.196, 0.105)
+      if (close) for (let i = 0; i < 7; i++) b(red, -0.393 + 0.099 * i, 0.527, 0.209, 0.087, 0.041, 0.11)
+      p(silver, -0.314, 0.341, 0.361, 0.154, 0.19, 0.03)
+      for (let i = 0; i < 4; i++) p(black, -0.366 + 0.033 * i, 0.341, 0.388, 0.014, 0.153, 0.018, 0)
+      b(eye, 0.021, 0.351, 0.339, 0.344, 0.126, 0.058)
+      b(red, 0.023, 0.315, 0.377, 0.151, 0.035, 0.024)
+      b(white, 0.02, 0.384, 0.372, 0.268, 0.036, 0.031)
+      pipe(
+        orange,
+        0.033,
+        ...Array.from({ length: 11 }, (_, i) => [-0.499 + 0.099 * i, 0.481 + 0.041 * (i % 2), 0.291]),
+      )
+      for (let i = -2; i <= 2; i++)
+        act(Q.Flex, 0, -0.061, 0.068 * i, () => b(yellow, i * 0.187, 0.439, 0.296, 0.066, 0.127, 0.062))
+      badge(0.411, 0.364, 0.348, 0.109, mint)
+      break
+    // BTC Still Early Whale
+    case 40:
+      b(orange, 0, 0.497, -0.066, 0.993, 0.773, 0.681)
+      pipe(orange, 0.083, [0.309, 0.403, 0], [0.553, 0.64, -0.065], [0.551, 0.865, 0])
+      for (const j of sides) {
+        b(orange, 0.555 + j * 0.117, 0.948, 0, 0.361, 0.147, 0.156).rotation.z = j * 0.559
+        b(orange, 0.427 * j, 0.336, 0.121, 0.378, 0.111, 0.218).rotation.z = -0.733 * j
+      }
+      around(14, (x, y) => b(pink, x * 0.332, 0.697 + y * 0.287, -0.031, 0.162, 0.144, 0.17))
+      b(orange, 0, 0.696, 0.056, 0.674, 0.577, 0.504)
+      face(0, 0.728, 0.322, 1, 'sad')
+      act(Q.Swing, 0.012, -0.019, 0.074, () => {
+        for (let i = -3; i <= 3; i++)
+          b(white, 0.108 * i, 0.352, 0.187, 0.179, 0.616 - 0.061 * Math.abs(i), 0.267).rotation.z =
+            i * 0.102
+      })
+      for (const j of sides) b(white, 0.128 * j, 0.88, 0.263, 0.253, 0.082, 0.091).rotation.z = 0.206 * j
+      b(sky, 0, 0.417, 0.317, 0.509, 0.439, 0.127)
+      act(Q.Pulse, 0, 0, 0.19, () => {
+        b(pink, 0, 0.593, 0.421, 0.292, 0.201, 0.102)
+        o(0xff93b1, 0, 0.523, 0.48, 0.078, 0.027)
+      })
+      badge(0, 0.335, 0.407, 0.113, orange)
+      break
+    // Silver Squeeze Tube
+    case 41:
+      d(silver, -0.134, 0.368, 0, 0.104, 0.554, 0.243)
+      p(steel, -0.129, 0.108, 0, 0.441, 0.051, 0.163)
+      d(steel, -0.137, 0.657, 0, 0.071, 0.099)
+      face(-0.14, 0.479, 0.154, 0.765, 'shock')
+      if (close)
+        for (const j of sides)
+          pipe(
+            ink,
+            0.009,
+            ...Array.from({ length: 23 }, (_, i) => [
+              -0.14 + j * 0.107 + i * 0.0027 * Math.cos(i * 0.64),
+              0.477 + i * 0.0027 * Math.sin(i * 0.64),
+              0.256,
+            ]),
+          )
+      for (const j of sides) {
+        b(mint, -0.14 + j * 0.317, 0.134, 0.063, 0.131, 0.231, 0.171).rotation.z = -0.387 * j
+        pipe(
+          silver,
+          0.03,
+          [-0.14 + j * 0.149, 0.32, 0],
+          [-0.14 + j * 0.287, 0.364, 0],
+          [-0.14 + j * 0.163, 0.488, 0.076],
+        )
+      }
+      act(Q.Wobble, 0.033, 0.046, 0.072, () => {
+        const pts = Array.from({ length: 20 }, (_, i) => {
+          const u = (Math.PI * 1.143 * i) / 19
+          return [0.103 - 0.244 * Math.cos(u), 0.688 + 0.268 * Math.sin(u), 0]
+        })
+        pipe(mint, 0.083, ...pts)
+        pipe(
+          white,
+          0.036,
+          ...pts.map(([x, y], i) => [x + 0.053 * Math.cos(i), y + 0.024 * Math.sin(i), 0.063]),
+        )
+        pipe(mint, 0.057, [0.32, 0.572, 0], [0.24, 0.405, 0], [0.384, 0.289, 0], [0.219, 0.217, 0])
+        p(ink, 0.11, 1.028, 0, 0.016, 0.228, 0.014, 0)
+        slab(silver, 0.113, 1.122, 0, [
+          [0, 0],
+          [0.17, -0.038],
+          [0, -0.078],
+        ])
+      })
+      act(Q.Spill, 0.104, -0.085, 0.15, () => b(mint, 0.375, 0.247, 0.071, 0.208, 0.066, 0.157))
+      badge(-0.126, 0.258, close ? 0.242 : 0.211, 0.109, silver)
+      break
+    // SOL Flash Fry Chicken
+    case 42:
+      p(silver, 0, 0.23, 0, 0.636, 0.358, 0.492, 0.08)
+      p(ink, 0, 0.427, 0, 0.616, 0.081, 0.494)
+      p(steel, -0.122, 0.563, -0.219, 0.542, 0.391, 0.092).rotation.z = 0.19
+      p(steel, 0.342, 0.534, 0, 0.291, 0.048, 0.049).rotation.z = 0.48
+      p(red, 0.515, 0.599, 0, 0.214, 0.07, 0.086)
+      for (let i = 0; i < 7; i++)
+        act(Q.Pop, (i - 3) * 0.023, 0.047 + 0.086 * (i % 3), 0.118, () =>
+          b(gold, (i - 3) * 0.077, 0.441, 0.162, 0.068),
+        )
+      act(Q.Bounce, 0.016, 0.155, -0.113, () => {
+        b(honey, 0, 0.582, 0, 0.33, 0.319, 0.311)
+        if (close)
+          around(12, (x, y, i) =>
+            b(i % 2 ? orange : 0xe17d0a, 0.139 * x, 0.572 + 0.138 * y, 0.073, 0.079, 0.085, 0.084),
+          )
+        d(white, 0, 0.461, 0, 0.043, 0.191)
+        b(white, 0, 0.38, 0, 0.139, 0.086, 0.079)
+        for (const j of sides)
+          for (let i = 0; i < 3; i++)
+            b(cream, j * 0.211, 0.675 + i * 0.052, 0, 0.283, 0.073, 0.096).rotation.z =
+              j * (0.24 + i * 0.189)
+        b(white, 0, 0.799, 0, 0.37, 0.359, 0.295)
+        face(0, 0.804, 0.147, 0.579, 'shock')
+        b(orange, 0, 0.753, 0.203, 0.103, 0.052, 0.04)
+        for (let i = -1; i <= 1; i++)
+          b(red, 0.051 * i, 0.969 - 0.025 * Math.abs(i), 0, 0.073, 0.121, 0.064)
+      })
+      b(ink, 0.229, 0.231, 0.259, 0.073)
+      badge(0, 0.229, 0.267, 0.125, violet)
+      break
+    // Hyperliquidation Llama
+    case 43:
+      for (const j of sides)
+        act(Q.Wobble, 0.031 * j, 0.01, j * 0.085, () => {
+          for (let i = 0; i < 8; i++)
+            d(
+              i % 2 ? red : cream,
+              j * (0.136 + 0.023 * Math.sin(i * 1.05)),
+              0.088 + i * 0.062,
+              0,
+              0.019,
+              0.072,
+              0.019,
+              7,
+            ).rotation.z = -0.39 * j * Math.cos(i)
+          d(ink, j * 0.14, 0.051, 0, 0.032, 0.061, 0.042)
+          p(gold, j * 0.135, 0.573, 0, 0.128, 0.038, 0.118)
+        })
+      act(Q.Tilt, 0.021, 0.019, 0.062, () => {
+        b(mint, -0.039, 0.729, 0, 0.445, 0.328, 0.334)
+        puff(0x29b993, -0.219, 0.808, -0.048, 0.091)
+        b(mint, 0.055, 0.904, 0, 0.223, 0.411, 0.244)
+        for (const j of sides) {
+          b(ink, j * 0.141, 0.611, 0, 0.105, 0.104, 0.121)
+          b(mint, 0.041 + j * 0.093, 1.126, 0, 0.072, 0.184, 0.081).rotation.z = -0.36 * j
+          b(pink, 0.046 + j * 0.091, 1.132, 0.032, 0.042, 0.116, 0.03)
+          b(cyan, 0.046 + j * 0.201, 0.984, 0.046, 0.043, 0.075, 0.049)
+        }
+        for (let i = 0; i < 8; i++)
+          b(
+            i % 2 ? mint : 0x14ac98,
+            -0.174 + i * 0.047,
+            0.76 + 0.072 * Math.sin(i * 1.23),
+            0.117,
+            0.117,
+            0.106,
+            0.085,
+          )
+        b(cream, 0.041, 1.025, 0, 0.294, 0.242, 0.251)
+        face(0.049, 1.029, 0.123, 0.498, 'shock')
+        badge(0.061, 0.726, 0.189, 0.086, mint)
+      })
+      break
+    // TAO Ouroburrito
+    case 44:
+      o(tan, 0, 0.54, 0, 0.361, 0.149, 24)
+      for (const j of sides)
+        for (let i = 0; i < 5; i++) {
+          const a = i * 0.19 - 0.43
+          b(
+            [leaf, red, gold][i % 3],
+            j * 0.363 * Math.cos(a),
+            0.54 + 0.369 * Math.sin(a),
+            0.142,
+            0.127,
+            0.086,
+            0.049,
+          )
+        }
+      for (let i = 0; i < 4; i++)
+        b(silver, 0.354 - i * 0.032, 0.685 + i * 0.052, 0.092, 0.216, 0.105, 0.269).rotation.z = 0.48
+      act(Q.Chomp, 0.034, -0.046, -0.142, () => {
+        b(0xffb847, 0.048, 0.887, 0.031, 0.461, 0.299, 0.27)
+        face(0.119, 0.878, 0.208, 0.699, 'vamp')
+      })
+      puff(pink, 0, 0.518, 0.001, 0.126, 7)
+      act(Q.Pop, -0.054, 0.113, 0.422, () => {
+        b(cream, -0.029, 0.439, 0.161, 0.209, 0.108, 0.105)
+        b(leaf, 0.05, 0.449, 0.184, 0.064)
+        b(silver, -0.094, 0.441, 0.178, 0.108, 0.107, 0.104)
+      })
+      badge(0, 0.171, 0.155, 0.118, ink)
+      break
+    // Nvidia Chipmunk
+    case 45:
+      paws(tan, 0.253)
+      b(tan, 0, 0.331, 0, 0.519, 0.447, 0.381)
+      ears(tan, 0.209, 0.979, 0, 0.191)
+      b(tan, 0, 0.797, 0, 0.568, 0.525, 0.421)
+      face(0, 0.801, 0.21, 0.86, 'shock')
+      p(white, 0, 0.658, 0.281, 0.084, 0.076, 0.031)
+      for (const j of sides) {
+        b(cream, j * 0.247, 0.685, 0.051, 0.313, 0.377, 0.334)
+        p(ink, j * 0.394, 0.688, 0.068, 0.271, 0.226, 0.157)
+        p(lime, j * 0.387, 0.694, 0.147, 0.189, 0.162, 0.022, 0)
+        fan(j * 0.386, 0.699, 0.169, 0.091)
+        b(tan, 0.23 * j, 0.386, 0.179, 0.238, 0.112, 0.161).rotation.z = -j * 0.39
+      }
+      pipe(tan, 0.079, [-0.126, 0.212, 0], [-0.422, 0.28, 0], [-0.437, 0.436, 0], [-0.298, 0.389, 0])
+      act(Q.Tilt, 0, 0.022, 0.14, () => {
+        p(red, 0, 0.325, 0.207, 0.228, 0.337, 0.067)
+        badge(0, 0.262, 0.252, 0.105, lime)
+      })
+      break
+    // Bonkbardier Baker
+    case 46:
+      b(orange, 0, 0.928, 0, 0.872, 0.313, 0.469)
+      for (let i = -3; i <= 3; i++) {
+        b(i % 2 ? orange : cream, i * 0.114, 0.937 - 0.011 * i * i, 0.133, 0.185, 0.244, 0.291)
+        if (i)
+          pipe(tan, 0.008, [0.207 * Math.sign(i), 0.344, 0], [0.109 * i, 0.888 - 0.016 * i * i, 0.126])
+      }
+      b(white, 0, 0.246, 0, 0.412, 0.361, 0.279)
+      dog(orange, 0, 0.48, 0.01, 0.604)
+      for (const j of sides) b(orange, 0.217 * j, 0.147, 0.076, 0.152, 0.158, 0.196)
+      for (const j of sides)
+        pipe(
+          white,
+          0.041,
+          [0.076 * j, 0.361, 0.057],
+          [0.162 * j, 0.346, 0.102],
+          [0.243 * j, 0.386, 0.132],
+        )
+      pipe(red, 0.033, [0.128, 0.326, 0], [0.298, 0.363, 0.012], [0.407, 0.331, 0], [0.47, 0.379, 0.013])
+      p(red, 0, 0.302, 0.174, 0.342, 0.052, 0.067)
+      puff(cream, 0, 0.729, 0.029, 0.165)
+      p(cream, 0, 0.671, 0.075, 0.295, 0.107, 0.224)
+      act(
+        Q.Swing,
+        -0.02,
+        0.018,
+        0.444,
+        () =>
+          sub(
+            -0.317,
+            0.489,
+            0.122,
+            1,
+            () => {
+              b(0xe88722, 0, 0, 0, 0.147, 0.589, 0.128)
+              for (let i = -1; i < 2; i++)
+                b(cream, 0, 0.104 + i * 0.117, 0.061, 0.124, 0.038, 0.019).rotation.z = 0.51
+              b(cream, 0, -0.184, 0, 0.139)
+            },
+            0.47,
+          ),
+        0,
+        [-0.228, 0.35, 0.1],
+      )
+      badge(0, 0.706, 0.205, 0.083, orange)
+      break
+    // Solana Rugzilla
+    case 47:
+      act(Q.Wobble, 0.079, 0.013, 0.112, () => {
+        for (let i = 0; i < 16; i++) {
+          const a = 0.344 * i,
+            x = 0.171 * Math.sin(a),
+            y = 0.099 + 0.057 * i
+          p(plum, x, y, 0, 0.639, 0.107, 0.063).rotation.z = 0.144 * Math.sin(a)
+          p(i % 4 ? 0x610f91 : mint, x, y, 0.032, 0.593, 0.063, 0.023, 0)
+          for (const j of sides)
+            p(mint, x + 0.317 * j, y, 0.009, 0.071, 0.026, 0.041, 0).rotation.z = 0.347 * j
+        }
+        if (close)
+          for (let i = 0; i < 7; i++) {
+            const yy = 0.157 + i * 0.106
+            o(0xc64ce9, 0.161 * Math.sin((yy - 0.099) * 5.9) - 0.171, yy, 0.06, 0.034, 0.01, 10)
+          }
+
+        face(-0.159, 0.88, 0.09, 0.729, 'mad')
+        badge(-0.11, 0.59, 0.153, 0.102, mint)
+        for (const j of sides)
+          pipe(
+            mint,
+            0.018,
+            ...Array.from({ length: 10 }, (_, i) => [
+              0.171 * Math.sin(i * 0.57) + 0.307 * j,
+              0.098 + i * 0.095,
+              0.046,
+            ]),
+          )
+      })
+      break
+    // Count Ethcula
+    case 48:
+      for (const j of sides) {
+        slab(
+          0x45105e,
+          0,
+          0,
+          -0.181,
+          [
+            [0, 0.119],
+            [j * 0.485, 0.05],
+            [j * 0.272, 0.474],
+            [j * 0.388, 0.706],
+            [0, 0.594],
+          ],
+          0.267,
+          0.02,
+        )
+        for (let i = 0; i < 5; i++)
+          b(lilac, j * (0.104 + i * 0.084), 0.116 + 0.019 * Math.cos(i), 0.088, 0.115, 0.102, 0.092)
+        b(lilac, j * 0.205, 0.435, 0.158, 0.313, 0.119, 0.096).rotation.z = j * 0.34
+      }
+      for (const j of sides) {
+        pipe(red, 0.037, [0.085 * j, 0.373, 0.052], [0.24 * j, 0.31, 0.076], [0.16 * j, 0.226, 0.112])
+        b(red, 0.17 * j, 0.262, 0.119, 0.087)
+        b(red, 0.146 * j, 0.592, 0.096, 0.052, 0.256, 0.053)
+      }
+
+      d(berry, 0, 0.433, 0, 0.166, 0.678, 0.224)
+      d(red, 0, 0.639, 0, 0.181, 0.297, 0.172)
+      face(0, 0.652, 0.172, 0.631, 'mad')
+      for (const j of sides) {
+        d(white, j * 0.088, 0.503, 0.263, 0.029, 0.156, 0.002)
+        act(Q.Spill, 0, -0.138, 0, () => b(red, j * 0.089, 0.452, 0.272, 0.034, 0.071, 0.032))
+      }
+      d(silver, 0, 0.808, 0, 0.192, 0.054, 0.161)
+      for (let i = -1; i < 2; i++) {
+        gem(violet, 0.135 * i, 0.859 - 0.036 * Math.abs(i), 0.016, 0.091)
+        flame(0.135 * i, 0.913 - 0.038 * Math.abs(i), 0.023, 0.486)
+      }
+      badge(0, 0.387, 0.229, 0.084, lilac)
+      break
+    // Doge Moon Rover
+    case 49:
+      b(tan, -0.036, 0.452, 0, 0.717, 0.383, 0.352)
+      for (const j of sides) b(gold, 0.242 * j, 0.306, 0.11, 0.124, 0.246, 0.135)
+      dog(gold, 0.171, 0.647, 0.016, 0.774)
+      pipe(gold, 0.044, [-0.266, 0.484, 0], [-0.412, 0.672, 0], [-0.357, 0.765, 0])
+      p(blue, -0.233, 0.623, 0.104, 0.191, 0.129, 0.069).rotation.z = -0.355
+      pipe(steel, 0.013, [-0.235, 0.682, 0.017], [-0.236, 0.785, 0.018], [-0.217, 0.847, 0])
+      d(silver, -0.242, 0.846, 0, 0.079, 0.056, 0.029).rotation.z = 0.668
+      if (close)
+        for (const j of sides)
+          for (const k of sides) b(0xd88427, 0.246 * j, 0.343, 0.101 * k, 0.113, 0.271, 0.113)
+      for (const j of sides) wheel(0.245 * j, 0.185, 0.149, 0.123)
+      wheel(0.27, 0.191, -0.212, 0.124)
+      act(Q.Tilt, -0.013, 0.078, 0.178, () => wheel(-0.37, 0.457, 0.083, 0.106))
+      b(steel, -0.533, 0.088, 0.056, 0.228, 0.132, 0.211)
+      p(gold, -0.58, 0.245, 0, 0.017, 0.31, 0.019, 0)
+      p(cream, -0.513, 0.356, 0, 0.139, 0.075, 0.021, 0)
+      for (let i = 0; i < 3; i++)
+        act(Q.Spill, -0.04, -0.074, 0.4, () =>
+          b(yellow, -0.328 - 0.059 * i, 0.388 - 0.072 * i, 0.141, 0.027, 0.058, 0.029),
+        )
+      badge(0.215, 0.384, 0.278, 0.101)
+      break
+    // XRP Case-Closed Kraken
+    case 50:
+      b(ink, 0, 0.719, 0, 0.434, 0.451, 0.392)
+      face(0, 0.736, 0.222, 0.714, 'mad')
+      b(berry, 0, 0.576, 0.268, 0.223, 0.099, 0.052)
+      for (let i = -1; i <= 1; i++) b(white, 0.058 * i, 0.62, 0.302, 0.057, 0.036, 0.028)
+      for (const j of sides) {
+        for (let i = 0; i < 5; i++)
+          b(cream, j * (0.225 - 0.025 * Math.max(i - 2, 0)), 0.612 + 0.078 * i, 0, 0.111, 0.143, 0.282)
+        for (let i = 0; i < 3; i++) {
+          const x = j * (0.439 + 0.011 * i),
+            y = 0.147 + 0.259 * i
+          pipe(0x584169, 0.045, [0.11 * j, 0.536, 0], [j * 0.333, y + 0.132, 0], [x, y + 0.031, 0])
+          act(Q.Plunge, 0, -0.058, 0.083 * j, () => {
+            p(honey, x, y + 0.083, 0.05, 0.031, 0.184, 0.041)
+            d(honey, x, y, 0.051, 0.058, 0.14).rotation.z = half
+            for (const k of sides) p(gold, x + k * 0.047, y, 0.054, 0.014, 0.104, 0.109, 0.003)
+          })
+        }
+      }
+      puff(cream, 0, 0.975, 0, 0.137)
+      p(orange, 0, 0.194, 0.164, 0.531, 0.304, 0.117)
+      p(cream, 0, 0.32, 0.151, 0.436, 0.109, 0.08)
+      for (let i = 0; i < 12; i++)
+        act(Q.Spill, 0.263 * Math.cos(i), 0.115 + 0.028 * (i % 7), 3, () =>
+          p([red, blue, lime, yellow][i % 4], 0.12 * Math.sin(i), 0.323, 0.274, 0.041, 0.069, 0.016, 0),
+        )
+      pipe(berry, 0.014, [0.047, 0.206, 0.235], [0.102, 0.156, 0.235], [0.204, 0.251, 0.235])
+      badge(-0.11, 0.184, 0.236, 0.109, blue)
+      break
+    // Zcash Peek-a-Bao
+    case 51:
+      paws(ink, 0.226)
+      b(black, 0, 0.339, 0, 0.662, 0.391, 0.496)
+      b(cream, 0, 0.662, 0, 0.756, 0.557, 0.537)
+      for (let i = -2; i <= 2; i++)
+        b(cream, 0.072 * i, 0.889, 0, 0.176, 0.206, 0.219).rotation.z = -0.303 * i
+      face(0, 0.672, 0.263, 1.094, 'shock')
+      b(red, 0, 0.464, 0, 0.709, 0.123, 0.562)
+      for (let j = 0; j < 2; j++)
+        act(Q.Flutter, 0.019, 0.033, 0.144, () =>
+          pipe(
+            red,
+            0.044,
+            [0.176, 0.465, 0],
+            [0.463, 0.42 + j * 0.119, 0],
+            [0.565, 0.513 + j * 0.069, 0],
+          ),
+        )
+      act(Q.Chomp, 0, -0.082, 0.196, () => {
+        p(0x070513, 0, 0.7, 0.359, 0.637, 0.139, 0.069, 0.013).rotation.z = -0.239
+        for (const j of sides) b(cream, 0.313 * j, 0.687 - 0.074 * j, 0.359, 0.136, 0.166, 0.127)
+      })
+      badge(0, 0.289, 0.372, 0.115)
+      break
+    // Aave Flash Loan Flasher
+    case 52:
+      pipe(0x97ceff, 0.082, [0, 0.603, 0], [-0.109, 0.301, 0], [0.079, 0.212, 0], [-0.091, 0.136, 0])
+      act(Q.Steam, 0.067, 0.068, 0.399, () => puff(lilac, 0.055, 0.127, 0, 0.128))
+      b(sky, 0, 0.586, 0, 0.428, 0.486, 0.309)
+      b(0x9edcff, 0, 0.824, 0, 0.441, 0.418, 0.359)
+      pipe(0x9edcff, 0.061, [-0.096, 0.945, 0], [0, 1.043, 0], [0.129, 1.038, 0])
+      face(0, 0.811, 0.178, 0.725, 'mad')
+      for (const j of sides)
+        act(Q.Tilt, 0.054 * j, 0, 0.198 * j, () => {
+          p(tan, 0.317 * j, 0.548, -0.041, 0.303, 0.531, 0.122).rotation.z = j * 0.124
+          p(cream, 0.411 * j, 0.67, 0.028, 0.137, 0.331, 0.091).rotation.z = -j * 0.421
+          for (let i = 0; i < 6; i++)
+            d(i % 2 ? gold : 0xdb7f0b, 0.282 * j, 0.361 + 0.059 * i, 0.111, 0.086, 0.046, 0.089, 10)
+          b(sky, 0.419 * j, 0.731, 0.103, 0.124, 0.184, 0.131)
+        })
+      badge(0, 0.562, 0.251, 0.102, violet)
+      break
+    // Sui Sui Sushi
+    case 53:
+      act(Q.Tilt, 0.052, 0.062, 0.166, () => {
+        o(0x763017, 0, 0.524, -0.241, 0.386, 0.071, 23)
+        around(12, (x, y, i) =>
+          b(i % 2 ? sky : tan, x * 0.441, 0.524 + 0.431 * y, -0.185, 0.057, 0.085, 0.065),
+        )
+        b(sky, 0, 0.149, 0, 0.792, 0.097, 0.258).rotation.z = 0.127
+        d(black, 0, 0.532, 0, 0.277, 0.411, 0.229)
+        d(cream, 0, 0.749, 0, 0.274, 0.079, 0.266)
+        b(orange, 0, 0.799, 0, 0.389, 0.139, 0.368)
+        for (const j of sides) p(white, j * 0.074, 0.844, 0.11, 0.029, 0.067, 0.124).rotation.z = -0.324
+        face(0, 0.633, 0.272, 0.815, 'mad')
+        arms(black, 0.302, 0.535, 0.134)
+        paws(black, 0.153, 0.244, 0)
+        badge(0, 0.394, 0.348, 0.094, sky)
+      })
+      break
+    // Gold Goose Reserve
+    case 54:
+      b(white, 0.075, 0.478, 0, 0.816, 0.557, 0.511)
+      b(cream, 0.065, 0.493, 0.16, 0.561, 0.326, 0.243).rotation.z = 0.199
+      for (let i = 0; i < 4; i++)
+        b(white, 0.031 + 0.038 * i, 0.414 + i * 0.046, 0.247, 0.359, 0.094, 0.094).rotation.z = 0.319
+      for (const j of sides) {
+        b(orange, j * 0.218, 0.165, 0, 0.079, 0.212, 0.083)
+        b(orange, 0.233 * j, 0.063, 0.056, 0.18, 0.073, 0.198)
+      }
+      for (let i = 0; i < 3; i++)
+        b(white, 0.393 + i * 0.05, 0.652, 0.016, 0.116, 0.279, 0.132).rotation.z = -0.386 - i * 0.149
+      act(Q.Chomp, 0, 0.058, -0.106, () => {
+        b(white, -0.23, 0.712, 0, 0.327, 0.457, 0.263)
+        face(-0.235, 0.758, 0.134, 0.536, 'mad')
+        b(orange, -0.236, 0.708, 0.193, 0.196, 0.083, 0.101)
+        b(orange, -0.232, 0.605, 0.161, 0.143, 0.071, 0.086)
+        b(berry, -0.232, 0.657, 0.174, 0.151, 0.099, 0.081)
+        hat(ink, -0.219, 0.944, 0, 0.624)
+        badge(-0.218, 0.95, 0.255, 0.082)
+      })
+      act(Q.Fall, 0.133, -0.169, -0.17, () => {
+        p(gold, 0.401, 0.254, 0, 0.272, 0.121, 0.188)
+        p(yellow, 0.401, 0.317, 0, 0.222, 0.024, 0.161)
+      })
+      break
+    // BTC Halving Hamburger
+    case 55:
+      for (const j of sides)
+        act(Q.Split, j * 0.097, 0, -0.093 * j, () => {
+          sub(j * 0.003, 0, 0, 1, () => {
+            const bun = j === 1 ? gold : orange
+            const layer = (c: number, y: number, h: number, r: number) => {
+              const pts = Array.from({ length: 13 }, (_, i) => [
+                j * Math.sin((i * Math.PI) / 12) * r,
+                Math.cos((i * Math.PI) / 12) * r,
+              ])
+              slab(c, 0, y, 0, pts, h, 0.009).rotation.x = half
+            }
+            layer(bun, 0.214, 0.126, 0.455)
+            for (let i = 0; i < 2; i++) {
+              layer(cocoa, 0.336 + i * 0.164, 0.089, 0.471)
+              layer(gold, 0.412 + i * 0.164, 0.042, 0.476)
+            }
+            const grid: number[] = [],
+              tri: number[] = []
+            const rows = close ? 13 : 6,
+              cols = close ? 24 : 12
+            for (let h = 0; h <= rows; h++)
+              for (let q = 0; q <= cols; q++) {
+                const a = (q * Math.PI) / cols,
+                  theta = (Math.PI * h) / (2 * rows),
+                  r = 0.47 * Math.cos(theta)
+                grid.push(j * r * Math.sin(a), 0.613 + 0.276 * Math.sin(theta), r * Math.cos(a))
+                if (q && h) {
+                  const k = h * (cols + 1) + q
+                  const face = [k - cols - 2, k - cols - 1, k, k, k - 1, k - cols - 2]
+                  tri.push(...(j === 1 ? face : face.reverse()))
+                }
+              }
+            const dome = new T.BufferGeometry()
+            dome.setAttribute('position', new T.Float32BufferAttribute(grid, 3))
+            dome.setAttribute(
+              'uv',
+              new T.Float32BufferAttribute(new Float32Array((grid.length / 3) * 2), 2),
+            )
+            dome.setIndex(tri)
+            dome.computeVertexNormals()
+            kit.custom(bun, dome)
+            slab(
+              bun,
+              0,
+              0.613,
+              0,
+              Array.from({ length: 15 }, (_, k) => [
+                0.47 * Math.cos((k * Math.PI) / 14),
+                0.276 * Math.sin((k * Math.PI) / 14),
+              ]),
+              0.017,
+              0,
+            ).rotation.y = half
+            layer(bun, 0.601, 0.041, 0.469)
+            for (let i = 0; i < 4; i++)
+              b(cream, j * (0.076 + 0.082 * i), 0.858 - i * 0.026, 0.18, 0.046, 0.026, 0.09)
+            for (let i = 0; i < 2; i++)
+              slab(
+                gold,
+                0.23 * j,
+                0.41 + i * 0.164,
+                0.376,
+                [
+                  [-0.098, 0],
+                  [0, -0.073],
+                  [0.09, 0],
+                ],
+                0.041,
+                0.004,
+              )
+            b(white, j * 0.103, 0.702, 0.435, 0.179, 0.188, 0.087)
+            b(eye, j * 0.093, 0.701, 0.482, 0.092, 0.112, 0.043)
+            b(eye, 0.055 * j, 0.556, 0.48, 0.117, 0.117, 0.038)
+            b(red, 0.043 * j, 0.548, 0.501, 0.082, 0.034, 0.02)
+            if (j === 1) badge(0.291, 0.681, 0.488, 0.11, orange)
+          })
+        })
+      break
+    // ETH Ultrasound Baby
+    case 56:
+      p(0x8534ce, 0.173, 0.661, 0, 0.699, 0.582, 0.282, 0.074)
+      p(0x300948, 0.173, 0.661, 0.141, 0.622, 0.495, 0.042)
+      p(lilac, 0.173, 0.284, 0, 0.65, 0.276, 0.422)
+      for (let i = -2; i <= 2; i++) b(pink, 0.183 + 0.11 * i, 0.403, 0.193, 0.062, 0.041, 0.034)
+      pipe(
+        lilac,
+        0.022,
+        [-0.078, 0.657, 0.186],
+        [0.02, 0.516, 0.188],
+        [0.167, 0.49, 0.191],
+        [0.41, 0.653, 0.179],
+      )
+      gem(0xd783ff, 0.172, 0.687, 0.22, 0.189)
+      b(0xe89aff, 0.17, 0.664, 0.327, 0.156, 0.132, 0.052)
+      for (const j of sides) b(0xf1b9ff, 0.168 + j * 0.105, 0.58, 0.334, 0.079, 0.081, 0.066)
+      face(0.17, 0.686, 0.358, 0.419, 'sleep')
+      act(Q.Pulse, 0, 0.018, 0.39, () => o(pink, 0.176, 0.601, 0.361, 0.045, 0.017))
+      badge(0.17, 0.283, 0.228, 0.119, lilac)
+      act(Q.Stutter, 0.014, 0.013, 0.065, () =>
+        sub(-0.329, 0.088, 0.136, 0.57, () => {
+          paws(tan, 0.119)
+          b(lilac, 0, 0.415, 0, 0.579, 0.599, 0.366)
+          b(cream, 0, 0.813, 0, 0.566, 0.486, 0.437)
+          for (const j of sides) {
+            o(cocoa, j * 0.197, 1.032, 0, 0.106, 0.046)
+            b(cream, j * 0.298, 0.808, 0, 0.244, 0.132, 0.141).rotation.z = j * 0.403
+            b(tan, j * 0.156, 0.586, 0.211, 0.111, 0.245, 0.111)
+          }
+          face(0, 0.824, 0.218, 0.874, 'shock')
+        }),
+      )
+      break
+    // Solana Sunburn Sundae
+    case 57:
+      p(cream, 0, 0.081, 0, 0.932, 0.052, 0.484)
+      for (let i = -2; i <= 2; i++) p(gold, 0.197 * i, 0.09, 0, 0.091, 0.052, 0.474, 0)
+      spin(0xffab8b, 0, 0.123, 0, [
+        [0.205, 0],
+        [0.055, 0.041],
+        [0.045, 0.129],
+        [0.204, 0.254],
+        [0.24, 0.418],
+        [0.191, 0.423],
+      ])
+      b(red, 0, 0.689, 0, 0.609, 0.582, 0.514)
+      b(0xffc08b, 0, 0.355, 0, 0.302, 0.288, 0.21)
+      puff(white, 0, 0.961, 0, 0.089)
+      b(berry, 0.069, 1.043, 0, 0.111)
+      glasses(0, 0.899, 0.167, 0.981, gold, true)
+      face(0, 0.709, 0.251, 0.877)
+      arms(red, 0.295, 0.532, 0.139)
+      for (let i = -2; i <= 2; i++)
+        act(Q.Spill, 0.021, -0.223, 0.099, () => b(red, 0.118 * i, 0.543, 0.211, 0.064, 0.195, 0.063))
+      o(0xffd092, 0, 0.216, 0, 0.117, 0.019).rotation.x = half
+      if (close)
+        for (let i = -2; i <= 2; i++)
+          b(red, 0.116 * i, 0.494, 0.153, 0.081, 0.197 - 0.031 * Math.cos(i * 3), 0.072)
+
+      p(orange, -0.269, 0.816, 0, 0.043, 0.419, 0.044).rotation.z = 0.428
+      d(gold, 0.344, 0.201, 0.079, 0.084, 0.249).rotation.z = -1.02
+      act(Q.Spill, -0.119, -0.067, 0, () => b(cream, 0.261, 0.13, 0.236, 0.108, 0.051, 0.088))
+      badge(0, 0.431, 0.343, 0.114, mint)
+      break
+    // Ondo Bull In A Hoodie
+    case 58: {
+      const navy = 0x142655
+      paws(cocoa, 0.219)
+      b(navy, 0, 0.465, 0, 0.799, 0.734, 0.534)
+      b(navy, -0.043, 0.654, -0.117, 0.853, 0.563, 0.427)
+      b(cocoa, 0, 0.816, 0, 0.583, 0.538, 0.412)
+      face(0, 0.801, 0.198, 0.773, 'mad')
+      b(tan, 0, 0.712, 0.258, 0.291, 0.127, 0.094)
+      o(gold, 0, 0.676, 0.321, 0.05, 0.015)
+      hat(sky, 0, 1.043, 0, 0.821)
+      p(ink, 0, 1.01, 0.232, 0.123, 0.057, 0.038)
+      for (const j of sides)
+        p(cream, j * 0.126, 0.407, 0.29, 0.013, 0.167, 0.014, 0).rotation.z = 0.144 * j
+      for (const j of sides) {
+        pipe(
+          gold,
+          0.053,
+          [0.165 * j, 0.927, 0],
+          [0.387 * j, 0.947, 0.017],
+          [0.397 * j, 1.083, 0],
+          [0.352 * j, 1.159, 0],
+        )
+        b(navy, 0.277 * j, 0.521, 0.15, 0.289, 0.304, 0.331)
+        act(Q.Stutter, -0.039 * j, 0.021, 0.146 * j, () =>
+          b(cocoa, 0.132 * j, 0.53, 0.352, 0.178, 0.161, 0.121),
+        )
+      }
+      p(black, 0, 0.575, 0.406, 0.168, 0.231, 0.051).rotation.z = -0.14
+      b(steel, -0.043, 0.647, 0.438, 0.032)
+      badge(0, 0.318, 0.266, 0.098, navy)
+      break
+    }
+    // Useless Dev Cooking
+    case 59:
+      b(gold, -0.048, 0.451, 0, 0.744, 0.653, 0.466)
+      b(gold, -0.217, 0.253, 0.146, 0.317, 0.281, 0.246)
+      b(yellow, -0.049, 0.767, 0, 0.747, 0.578, 0.51)
+      ears(tan, 0.239, 1.009, 0, 0.151)
+      b(cream, -0.034, 0.726, 0.097, 0.596, 0.444, 0.372)
+      face(-0.034, 0.742, 0.274, 0.793, 'sad')
+      p(ink, 0.012, 0.503, 0.272, 0.39, 0.054, 0.166)
+      p(silver, 0.035, 0.329, 0.187, 0.572, 0.366, 0.341, 0.081)
+      p(ink, 0.021, 0.524, 0.181, 0.426, 0.039, 0.173)
+      for (const j of sides) {
+        b(cream, j * 0.274, 0.174, 0.244, 0.153, 0.178, 0.134)
+        act(Q.Stride, 0.011 * j, -0.047, 0.097 * j, () =>
+          b(tan, 0.091 * j, 0.565, 0.222, 0.163, 0.103, 0.153),
+        )
+      }
+      p(cocoa, 0.223, 0.673, 0.268, 0.311, 0.311, 0.045).rotation.z = -0.15
+      p(eye, 0.221, 0.674, 0.293, 0.267, 0.273, 0.014, 0).rotation.z = -0.15
+      act(Q.Jump, 0, 0.105, 0.036, () => p(tan, 0.234, 0.828, 0.158, 0.225, 0.163, 0.063))
+      badge(0.027, 0.331, 0.376, 0.113)
+      break
+    // BNB Wallet Weasel
+    case 60:
+      pipe(
+        tan,
+        0.076,
+        [-0.219, 0.342, 0],
+        [-0.459, 0.749, -0.083],
+        [-0.383, 0.948, 0],
+        [-0.223, 0.918, 0],
+      )
+      for (const j of sides) {
+        p(steel, j * 0.231, 0.091, -0.198, 0.219, 0.142, 0.285).rotation.x = -0.24
+        b(cocoa, j * 0.221, 0.217, -0.127, 0.172, 0.275, 0.297)
+        pipe(
+          0xc4833b,
+          0.065,
+          [0.081 * j, 0.54, 0.191],
+          [j * 0.299, 0.366, 0.19],
+          [j * 0.354, 0.149, 0.22],
+        )
+        b(tan, 0.36 * j, 0.111, 0.254, 0.165, 0.097, 0.207)
+        if (close)
+          for (let i = -1; i <= 1; i++)
+            b(cocoa, 0.361 * j + 0.047 * i, 0.102, 0.333, 0.044, 0.051, 0.093)
+      }
+      b(0xcb873c, -0.032, 0.476, 0, 0.745, 0.472, 0.424)
+      for (const j of sides)
+        p(0xffbc6e, 0.078 + j * 0.179, 0.554, 0.198, 0.244, 0.141, 0.051).rotation.z = 0.815 * j
+      for (let i = 0; i < 5; i++)
+        act(Q.Spill, -0.134, -0.198, 0.59, () =>
+          coin(-0.284 - 0.032 * i, 0.447 + 0.046 * i, 0.149, 0.048),
+        )
+      act(Q.Tilt, 0.042, 0.018, -0.143, () => {
+        sub(0.148, 0.766, 0, 0.717, () => {
+          ears(tan, 0.212, 0.218, 0, 0.178)
+          b(tan, 0, 0, 0, 0.665, 0.538, 0.481)
+          b(cream, 0.071, -0.112, 0.114, 0.535, 0.312, 0.326)
+          face(0.047, 0.022, 0.273, 0.895, 'smug')
+          b(cocoa, 0.068, -0.042, 0.343, 0.138, 0.073, 0.06)
+        })
+        for (const j of sides)
+          p(red, 0.101 + j * 0.078, 0.531, 0.202, 0.051, 0.223, 0.052).rotation.z = -0.53 * j
+        badge(0.099, 0.424, 0.248, 0.104)
+      })
+      break
+    // SHIB Bagel Holder
+    case 61: {
+      const bag = (x: number, y: number, z: number, c: number) => {
+        p(c, x, y, z, 0.192, 0.214, 0.136, 0.017)
+        o(c, x, y + 0.123, z, 0.056, 0.014, 10)
+      }
+      o(0xdf8734, 0, 0.419, 0, 0.201, 0.124, 19)
+      for (let i = 0; i < 17; i++) {
+        const a = (tau * i) / 17
+        b(
+          cream,
+          0.245 * Math.cos(a),
+          0.424 + 0.216 * Math.sin(a),
+          0.117,
+          0.029,
+          0.048,
+          0.022,
+        ).rotation.z = a
+      }
+      face(0, 0.595, 0.096, 0.733, 'sad')
+      paws(tan, 0.147, 0.12, -0.019)
+      act(
+        Q.Flutter,
+        0.026,
+        0.069,
+        0.288,
+        () => (b(tan, 0.272, 0.197, -0.013, 0.197, 0.098, 0.112).rotation.z = 0.73),
+      )
+      for (const j of sides) {
+        b(tan, j * 0.263, 0.635, 0, 0.153, 0.293, 0.163).rotation.z = 0.582 * j
+        b(tan, j * 0.314, 0.514, 0.084, 0.103)
+        act(Q.Swing, 0.032 * j, 0.026, 0.182 * j, () => {
+          bag(0.422 * j, 0.333, 0, j > 0 ? gold : red)
+          bag(0.339 * j, 0.311, 0.119, j > 0 ? leaf : lilac)
+        })
+      }
+      act(Q.Tilt, 0.018, 0.031, 0.078, () => {
+        for (let i = -2; i <= 2; i++)
+          bag(i * 0.144, 0.951 - 0.039 * i * i, 0, [gold, leaf, orange, lilac, red][i + 2])
+        bag(0, 0.926, 0.14, red)
+        badge(0, 0.928, 0.226, 0.107, red)
+      })
+      break
+    }
+    // AVAX Slope Goat
+    case 62:
+      sub(
+        0,
+        0.557,
+        0,
+        1,
+        () => {
+          p(red, 0, 0, 0, 0.313, 0.852, 0.208)
+          p(berry, 0, 0, 0, 0.042, 1.083, 0.053)
+          badge(0, -0.324, 0.141, 0.091, red)
+        },
+        0.29,
+      )
+      act(Q.Swing, 0.064, 0.016, 0.121, () => {
+        for (const j of sides) {
+          b(blue, 0.044 + j * 0.101, 0.518, 0.258, 0.099, 0.056, 0.46).rotation.x = 0.768
+          p(white, 0.044 + j * 0.101, 0.401, 0.386, 0.085, 0.031, 0.062).rotation.x = 0.72
+          b(blue, 0.386 * j, 0.432, 0.185, 0.081, 0.043, 0.057)
+          b(ink, j * 0.103, 0.518, 0.214, 0.077, 0.122, 0.129)
+          pipe(cocoa, 0.035, [0.019, 0.781, 0.137], [0.123 * j, 0.967, 0.071], [0.194 * j, 0.859, 0.07])
+          p(blue, 0.292 * j, 0.584, 0.183, 0.026, 0.372, 0.031).rotation.z = 0.766 * j
+          b(cocoa, 0.181 * j, 0.713, 0.17, 0.106)
+        }
+        b(cream, 0, 0.631, 0.161, 0.299, 0.282, 0.262)
+        b(white, 0, 0.811, 0.129, 0.363, 0.303, 0.31)
+        face(0, 0.812, 0.287, 0.608, 'shock')
+        glasses(0, 0.932, 0.234, 0.463, blue, true)
+      })
+      act(Q.Flutter, -0.031, 0.027, 0.133, () =>
+        pipe(
+          blue,
+          0.041,
+          [0, 0.724, 0.127],
+          [-0.227, 0.766, 0.107],
+          [-0.318, 0.692, 0.083],
+          [-0.431, 0.787, 0.065],
+        ),
+      )
+      break
+    // Two BTC Pizzas
+    case 63:
+      o(cream, 0, 0.573, -0.081, 0.421, 0.007, 32).scale.y = 0.65
+      for (const j of sides) star(gold, j * 0.304, 0.573 - 0.199 * j, -0.074, 0.051)
+      for (const j of sides)
+        act(Q.Orbit, 0.355, 0.267, j === 1 ? 0 : Math.PI, () => {
+          sub(
+            0.355 * j,
+            0.573 + 0.267 * j,
+            0,
+            j > 0 ? 0.684 : 1,
+            () => {
+              d(orange, 0, 0, 0, 0.334, 0.12, 0.322, 20).rotation.x = half
+              o(gold, 0, 0, 0.069, 0.294, 0.047, 20)
+              around(9, (x, y, i) =>
+                b(i % 2 ? red : berry, 0.234 * x, 0.216 * y, 0.078, 0.108, 0.107, 0.046),
+              )
+              face(0, 0.041, 0.089, 0.861)
+              d(gold, 0, 0.31, 0, 0.128, 0.092, 0.097)
+              for (let i = -1; i < 2; i++) b(gold, 0.09 * i, 0.38, 0, 0.077)
+              if (j === -1) badge(0, -0.233, 0.182, 0.093, orange)
+            },
+            -0.269,
+          )
+        })
+      break
+    // SOL Number Go Up God
+    case 64:
+      for (const j of sides) {
+        for (let i = 0; i < 4; i++) {
+          const x = j * (0.317 + 0.069 * i),
+            y = 1.039 - i * 0.127
+          act(Q.Bounce, 0, 0.065, 0.04 * j, () => {
+            pipe(gold, 0.019, [0.08 * j, 0.724, 0], [x, 0.729 - 0.092 * i, 0], [x, y, 0])
+            slab(
+              gold,
+              x,
+              y,
+              0,
+              [
+                [-0.06, 0],
+                [0.06, 0],
+                [0, 0.083],
+              ],
+              0.046,
+              0.005,
+            )
+          })
+        }
+        b(cream, 0.284 * j, 0.264, 0, 0.204, 0.539, 0.286).rotation.z = 0.371 * j
+        b(green, j * 0.297, 0.099, 0, 0.157, 0.093, 0.208)
+        b(white, j * 0.196, 0.548, 0.057, 0.333, 0.157, 0.204).rotation.z = -0.434 * j
+        b(green, j * 0.325, 0.489, 0.076, 0.143)
+      }
+      o(gold, 0, 0.897, -0.094, 0.223, 0.023)
+      d(green, 0, 0.777, 0, 0.159, 0.364, 0.163)
+      p(leaf, 0, 0.998, 0, 0.036, 0.151, 0.04)
+      face(0, 0.807, 0.139, 0.541)
+      d(cream, 0, 0.529, 0, 0.155, 0.274, 0.284)
+      for (const j of sides) {
+        pipe(gold, 0.016, [0.351 * j, 0.103, 0.14], [0.207 * j, 0.338, 0.172], [0, 0.369, 0.195])
+        b(cream, j * 0.246, 0.284, 0.037, 0.226, 0.366, 0.254).rotation.z = 0.556 * j
+      }
+      badge(0, 0.549, 0.238, 0.103, mint)
+      sub(-0.068, 0.205, 0.139, 0.363, () => {
+        ears(tan, 0.194, 0.221, 0, 0.187)
+        b(tan, 0, -0.033, 0, 0.681, 0.683, 0.465)
+        face(0, 0.017, 0.224, 0.84, 'mad')
+      })
+      pipe(ink, 0.011, [0.006, 0.086, 0.197], [0.132, 0.091, 0.12], [0.066, 0.39, 0.049])
+      d(gold, -0.043, 0.123, 0.246, 0.031, 0.101)
+      act(Q.Plunge, 0, -0.066, 0, () => {
+        p(gold, -0.043, 0.194, 0.245, 0.015, 0.163, 0.02, 0)
+        p(black, -0.043, 0.241, 0.24, 0.139, 0.022, 0.036)
+        for (const j of sides) b(tan, -0.043 + j * 0.059, 0.243, 0.257, 0.045)
+      })
       break
     default:
-      assemble(p, id, face)
-      break
+      throw new RangeError('Unknown brainrot ' + id)
   }
-  const mount = group(p)
-  if (k === 15) mount.rotation.y = -p.rotation.y
-  if (k === 13) mount.rotation.y = -0.62
-  medal(mount, id)
-  const mesh = bake(p, enamel, true),
-    g = mesh.geometry,
-    b = g.boundingBox!,
-    v = b.getCenter(new T.Vector3()),
-    size = b.getSize(new T.Vector3())
-  const baseY = b.min.y
-  g.translate(-v.x, -baseY, -v.z)
-  const s = ([13, 14, 15].includes(k) ? 1.55 : 1.2) / Math.max(size.x, size.y, size.z)
-  const tag = g.getAttribute('pivot')
-  for (let i = 0; i < tag.count; i++) tag.setY(i, (tag.getY(i) - baseY) * s)
-  g.scale(s, s, s)
-  g.computeBoundingBox()
-  return mesh
 }

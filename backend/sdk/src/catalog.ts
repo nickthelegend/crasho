@@ -13,11 +13,13 @@ export const CATALOG = {
  "creatures": [
   {
    "id": 1,
-   "name": "Sir Bonkalot",
+   "name": "BONKcussion",
    "tier": 0,
    "coin": 8,
    "symbol": "BONK",
-   "rate": 5
+   "rate": 5,
+   "look": "Woodpecker whose beak is a wooden mallet, two huge self-inflicted black eyes, stars circling, still mid-peck at a tree trunk",
+   "line": "One more. I almost remember."
   },
   {
    "id": 2,
@@ -25,15 +27,19 @@ export const CATALOG = {
    "tier": 0,
    "coin": 28,
    "symbol": "WIF",
-   "rate": 5
+   "rate": 5,
+   "look": "Empty pink knitted beanie marching on stubby legs",
+   "line": "Hat stays on. Dog left."
   },
   {
    "id": 3,
-   "name": "Fartcoin Toot Toot",
+   "name": "Fartcoin Rear Force One",
    "tier": 0,
    "coin": 11,
    "symbol": "FARTCOIN",
-   "rate": 6
+   "rate": 6,
+   "look": "Round pink aviator pig in goggles and a scarf, jet-propelled through the sky by an enormous green fart cloud, cheeks flapping",
+   "line": "Please fasten your cheeks."
   },
   {
    "id": 4,
@@ -41,15 +47,19 @@ export const CATALOG = {
    "tier": 0,
    "coin": 20,
    "symbol": "PEPE",
-   "rate": 6
+   "rate": 6,
+   "look": "A smug red bell pepper in sunglasses, sealed in a collector's trading-card slab with a holo shine",
+   "line": "Graded 10. Worth 0.0000001."
   },
   {
    "id": 5,
-   "name": "Sir Uselessalot",
+   "name": "Useless Chocolate Teapot",
    "tier": 0,
    "coin": 27,
    "symbol": "USELESS",
-   "rate": 6
+   "rate": 6,
+   "look": "Proud chocolate teapot melting into a puddle while hot tea gushes out of the holes it melts, still smiling",
+   "line": "Does nothing. Up 10x."
   },
   {
    "id": 6,
@@ -57,15 +67,19 @@ export const CATALOG = {
    "tier": 0,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 7
+   "rate": 7,
+   "look": "Tiny otter in rocket boots that freezes mid-sprint, loading spinner over its head",
+   "line": "Restarting\u2026 still faster."
   },
   {
    "id": 7,
-   "name": "XRP Not-A-Security Ant",
+   "name": "XRP Army Ant",
    "tier": 0,
    "coin": 31,
    "symbol": "XRP",
-   "rate": 7
+   "rate": 7,
+   "look": "Tiny ant general in a helmet saluting on top of a sugar-cube fortress, holding a hand-painted 589 sign",
+   "line": "Five eighty-nine. Hold the line."
   },
   {
    "id": 8,
@@ -73,15 +87,19 @@ export const CATALOG = {
    "tier": 0,
    "coin": 5,
    "symbol": "ADA",
-   "rate": 7
+   "rate": 7,
+   "look": "Professor snail with a backpack of whitepapers and reading glasses",
+   "line": "Peer reviewed. Eventually."
   },
   {
    "id": 9,
-   "name": "Near Miss Mouse",
+   "name": "NEAR-sighted Mole",
    "tier": 0,
    "coin": 16,
    "symbol": "NEAR",
-   "rate": 7
+   "rate": 7,
+   "look": "Mole in huge coke-bottle glasses happily biting into a red bear candle it thinks is cheese",
+   "line": "Chain abstraction? I can't see any chain."
   },
   {
    "id": 10,
@@ -89,7 +107,9 @@ export const CATALOG = {
    "tier": 0,
    "coin": 22,
    "symbol": "SHIB",
-   "rate": 8
+   "rate": 8,
+   "look": "A slice of toast that keeps setting a tiny corner of itself on fire and cheering",
+   "line": "Burned one crumb. Moon soon."
   },
   {
    "id": 11,
@@ -97,15 +117,19 @@ export const CATALOG = {
    "tier": 0,
    "coin": 32,
    "symbol": "ZEC",
-   "rate": 8
+   "rate": 8,
+   "look": "A see-through glass panda, blushing, trying to hide behind a tiny privacy shield that doesn't cover anything",
+   "line": "Privacy coin. Public wallet."
   },
   {
    "id": 12,
-   "name": "Ethena Not-A-Stablecoin Sock",
+   "name": "Ethena Depegasus",
    "tier": 0,
    "coin": 10,
    "symbol": "ENA",
-   "rate": 8
+   "rate": 8,
+   "look": "Winged green dollar-sign pony dangling over a cliff edge by its underpants from a single wooden clothespin",
+   "line": "The peg's holding. The pants aren't."
   },
   {
    "id": 13,
@@ -113,87 +137,109 @@ export const CATALOG = {
    "tier": 0,
    "coin": 15,
    "symbol": "LTC",
-   "rate": 9
+   "rate": 9,
+   "look": "The sad little silver soda can is the hero, big in front with a tiny sad face and fizz; a huge muscular gold can flexes far behind it, half out of frame",
+   "line": "Zero calories. Zero hype."
   },
   {
    "id": 14,
-   "name": "Apple Pro Max Ultra",
+   "name": "Apple Polish Pro",
    "tier": 0,
    "coin": 3,
    "symbol": "AAPL",
-   "rate": 9
+   "rate": 9,
+   "look": "Smug red apple in a white bathrobe buffing its own shine with a tiny cloth on a giant $19 price tag",
+   "line": "It's a cloth. It's $19. You'll buy two."
   },
   {
    "id": 15,
-   "name": "Solana Priority Fee Plum",
+   "name": "SOL Tippo Hippo",
    "tier": 1,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 25
+   "rate": 25,
+   "look": "Purple hippo jammed headfirst into a tiny glass tip jar, stubby legs kicking, coins spilling",
+   "line": "My tip went through. I didn't."
   },
   {
    "id": 16,
-   "name": "Pengu Brain Freeze Huddle",
+   "name": "PENGU Slush Fund",
    "tier": 1,
    "coin": 19,
    "symbol": "PENGU",
-   "rate": 27
+   "rate": 27,
+   "look": "Horrified penguin-shaped ice popsicle on a stick, sitting in a spreading puddle of its own melted bottom",
+   "line": "My assets were frozen this morning."
   },
   {
    "id": 17,
-   "name": "Doge Waiting For A Tweet",
+   "name": "Doge Ding-a-Ling",
    "tier": 1,
    "coin": 9,
    "symbol": "DOGE",
-   "rate": 29
+   "rate": 29,
+   "look": "Drooling golden puppy whose whole head is a giant brass notification bell, vibrating out of its sneakers",
+   "line": "Someone posted a comma. BUY."
   },
   {
    "id": 18,
-   "name": "Ethereum Gas Fee Goat",
+   "name": "ETH Bridge Troll",
    "tier": 1,
    "coin": 2,
    "symbol": "ETH",
-   "rate": 30
+   "rate": 30,
+   "look": "Squat glossy troll under a toy bridge between two tiny islands, holding a sign with a 7-day clock, palm out for a toll",
+   "line": "Seven days, friend. Rules are rules."
   },
   {
    "id": 19,
-   "name": "Avalanche Subnet Snowman",
+   "name": "AVAX Bunalanche",
    "tier": 1,
    "coin": 6,
    "symbol": "AVAX",
-   "rate": 32
+   "rate": 32,
+   "look": "Snowball bunny sprinting downhill, chased by an avalanche of identical, ever tinier snowball bunnies",
+   "line": "I left two alone for one block."
   },
   {
    "id": 20,
-   "name": "Sui Unlock Day Walrus",
+   "name": "SUI Tusk Fund",
    "tier": 1,
    "coin": 23,
    "symbol": "SUI",
-   "rate": 34
+   "rate": 34,
+   "look": "Panicking blue walrus plugging two holes in a bursting coin sack with its tusks while a third hole sprays coins in its face",
+   "line": "I'm out of tusks."
   },
   {
    "id": 21,
-   "name": "Chainlink Sideways Owl",
+   "name": "LINK Choo Choo",
    "tier": 1,
    "coin": 14,
    "symbol": "LINK",
-   "rate": 36
+   "rate": 36,
+   "look": "Furious blue chain-link locomotive racing full steam around a ridiculously tiny circular track",
+   "line": "All aboard. Next stop: here."
   },
   {
    "id": 22,
-   "name": "Aave Ghost Loan",
+   "name": "Aave Loan Shark",
    "tier": 1,
    "coin": 4,
    "symbol": "AAVE",
-   "rate": 38
+   "rate": 38,
+   "look": "Gummy toothless shark grinning, its giant dentures locked inside a little glass vault it hugs",
+   "line": "I put my teeth up as collateral."
   },
   {
    "id": 23,
-   "name": "Ondo Boring Yield Turtle",
+   "name": "Ondo T-Bill Duck",
    "tier": 1,
    "coin": 18,
    "symbol": "ONDO",
-   "rate": 40
+   "rate": 40,
+   "look": "Duck in a tie whose bill is a rolled-up treasury bill, carrying a tiny briefcase, deeply unimpressed",
+   "line": "Four percent. Quack."
   },
   {
    "id": 24,
@@ -201,15 +247,19 @@ export const CATALOG = {
    "tier": 1,
    "coin": 21,
    "symbol": "RENDER",
-   "rate": 41
+   "rate": 41,
+   "look": "A gecko made of a loading bar stuck at 87%, glowing GPU fans on its back",
+   "line": "87%\u2026 87%\u2026 87%\u2026"
   },
   {
    "id": 25,
-   "name": "TAO Hallucinating Squirrel",
+   "name": "TAOtally Sure Parrot",
    "tier": 1,
    "coin": 24,
    "symbol": "TAO",
-   "rate": 43
+   "rate": 43,
+   "look": "Parrot with a glowing robot brain proudly hugging a brass doorknob it has labelled ACORN 99%",
+   "line": "99% sure. 100% wrong."
   },
   {
    "id": 26,
@@ -217,23 +267,29 @@ export const CATALOG = {
    "tier": 1,
    "coin": 30,
    "symbol": "XAU",
-   "rate": 45
+   "rate": 45,
+   "look": "A grumpy bear made of gold bars in a cardigan, yelling at a phone",
+   "line": "Back in my day: rocks."
   },
   {
    "id": 27,
-   "name": "Ethereum Foundation Sold Noodles",
+   "name": "ETH Lab Rat",
    "tier": 2,
    "coin": 2,
    "symbol": "ETH",
-   "rate": 120
+   "rate": 120,
+   "look": "Goggle-wearing lab rat in a white coat gleefully biting the very top off a towering green candle",
+   "line": "This bite funds research."
   },
   {
    "id": 28,
-   "name": "Hyperliquid Octo Leverage",
+   "name": "HYPE 100x Calamari",
    "tier": 2,
    "coin": 12,
    "symbol": "HYPE",
-   "rate": 128
+   "rate": 128,
+   "look": "Devastated octopus reduced to seven fried calamari rings on a plate, its one remaining tentacle giving a thumbs-up",
+   "line": "Still got one position open."
   },
   {
    "id": 29,
@@ -241,23 +297,29 @@ export const CATALOG = {
    "tier": 2,
    "coin": 13,
    "symbol": "JUP",
-   "rate": 136
+   "rate": 136,
+   "look": "Jellyroll cake in a party hat snoozing under a giant January calendar page used as a blanket, drooling",
+   "line": "See you next Jupuary."
   },
   {
    "id": 30,
-   "name": "Uniswap Fee Switch Unicorn",
+   "name": "UNIcorn Piggy Bank",
    "tier": 2,
    "coin": 26,
    "symbol": "UNI",
-   "rate": 144
+   "rate": 144,
+   "look": "Pink unicorn piggy bank whose horn is a light switch flipped ON, coins dropping into its back while a lit match burns a little coin stack",
+   "line": "Switch on. Finally."
   },
   {
    "id": 31,
-   "name": "BNB SAFU Crab",
+   "name": "BNB SAFUsaurus",
    "tier": 2,
    "coin": 7,
    "symbol": "BNB",
-   "rate": 152
+   "rate": 152,
+   "look": "Huge golden T. rex guarding a wide-open vault, waving its hilariously tiny arms that can't reach the coins",
+   "line": "I can't touch your funds. Look."
   },
   {
    "id": 32,
@@ -265,55 +327,69 @@ export const CATALOG = {
    "tier": 2,
    "coin": 25,
    "symbol": "TSLA",
-   "rate": 160
+   "rate": 160,
+   "look": "An eel asleep at the wheel of a tiny battery car that is driving into a cone",
+   "line": "Hands off. Eyes closed."
   },
   {
    "id": 33,
-   "name": "Nvidia Buy More Save More Cheetah",
+   "name": "Nvidia Hot Plug Cheetah",
    "tier": 2,
    "coin": 17,
    "symbol": "NVDA",
-   "rate": 168
+   "rate": 168,
+   "look": "Cheetah with chip spots holding a power plug melted like cheese, smoke curling from it, sheepish grin",
+   "line": "600 watts. Smells like gaming."
   },
   {
    "id": 34,
-   "name": "Zcash Back From The Dead Shark",
+   "name": "Zcash Dead Cat Bounce",
    "tier": 2,
    "coin": 32,
    "symbol": "ZEC",
-   "rate": 176
+   "rate": 176,
+   "look": "Delighted bandaged zombie cat springing ten feet out of its own coffin on a giant coil spring",
+   "line": "Who said I only bounce once?"
   },
   {
    "id": 35,
-   "name": "XRP Banks Are Coming Lobster",
+   "name": "XRP Stood-Up Lobster",
    "tier": 2,
    "coin": 31,
    "symbol": "XRP",
-   "rate": 184
+   "rate": 184,
+   "look": "A lobster in a tiny XRP army helmet waiting at a bank door with flowers that are wilting",
+   "line": "Any day now. Any day."
   },
   {
    "id": 36,
-   "name": "Cardano Soon Soon Antelope",
+   "name": "Cardano Hydra Hot Dog",
    "tier": 2,
    "coin": 5,
    "symbol": "ADA",
-   "rate": 192
+   "rate": 192,
+   "look": "Hot dog with five sausage heads, each proudly holding a 1M TPS sign, none of them moving at all",
+   "line": "A million TPS. On paper."
   },
   {
    "id": 37,
-   "name": "Pengu Sold The Airdrop",
+   "name": "PENGU Early Bird",
    "tier": 2,
    "coin": 19,
    "symbol": "PENGU",
-   "rate": 200
+   "rate": 200,
+   "look": "Broke little penguin clutching one copper penny while a golden rocket chick hatches from the egg it just sold",
+   "line": "I sold it as an egg."
   },
   {
    "id": 38,
-   "name": "Bitcoin Laser Eyes Meatballs",
+   "name": "BTC Laser Meatballs",
    "tier": 3,
    "coin": 1,
    "symbol": "BTC",
-   "rate": 600
+   "rate": 600,
+   "look": "A pile of golden meatballs shooting red laser beams from their eyes, very serious",
+   "line": "Laser eyes till a million."
   },
   {
    "id": 39,
@@ -321,31 +397,39 @@ export const CATALOG = {
    "tier": 3,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 638
+   "rate": 638,
+   "look": "Supercar of lasagna layers, cheese dripping from the wheels",
+   "line": "Wen lambo? Lasagna."
   },
   {
    "id": 40,
-   "name": "Bitcoin Still Early Whale",
+   "name": "BTC Still Early Whale",
    "tier": 3,
    "coin": 1,
    "symbol": "BTC",
-   "rate": 675
+   "rate": 675,
+   "look": "Enormous ancient orange whale with a floor-length white beard, wearing a baby bonnet and bib, sucking a pacifier",
+   "line": "I'm only four halvings old."
   },
   {
    "id": 41,
-   "name": "Silver Squeeze Gorilla",
+   "name": "Silver Squeeze Tube",
    "tier": 3,
    "coin": 29,
    "symbol": "XAG",
-   "rate": 712
+   "rate": 712,
+   "look": "Dizzy silver toothpaste tube squeezed flat, its paste shot up in a spiral to a $100 flag and splatted back on the floor",
+   "line": "Squeezed to a hundred. Splat."
   },
   {
    "id": 42,
-   "name": "Solana Instant Ramen Validator",
+   "name": "SOL Flash Fry Chicken",
    "tier": 3,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 750
+   "rate": 750,
+   "look": "Shocked chicken rocketing out of a deep fryer, already a golden crispy drumstick from the neck down",
+   "line": "I was raw one slot ago."
   },
   {
    "id": 43,
@@ -353,31 +437,39 @@ export const CATALOG = {
    "tier": 3,
    "coin": 12,
    "symbol": "HYPE",
-   "rate": 788
+   "rate": 788,
+   "look": "Big sweaty llama balancing on two absurdly tall leverage stilts that bend and wobble, eyes huge with panic; the llama fills the frame",
+   "line": "Long llama. Short life."
   },
   {
    "id": 44,
-   "name": "TAO Burrito Inside A Burrito",
+   "name": "TAO Ouroburrito",
    "tier": 3,
    "coin": 24,
    "symbol": "TAO",
-   "rate": 825
+   "rate": 825,
+   "look": "Glossy burrito serpent eagerly swallowing its own foil-wrapped tail in a perfect circle, tiny glowing brain inside",
+   "line": "Source? Me."
   },
   {
    "id": 45,
-   "name": "Nvidia Sold Out Gorilla",
+   "name": "Nvidia Chipmunk",
    "tier": 3,
    "coin": 17,
    "symbol": "NVDA",
-   "rate": 862
+   "rate": 862,
+   "look": "Chipmunk with cheeks stuffed so full of graphics cards their fans stick out, SOLD OUT tag round its neck",
+   "line": "Shortage? Mmph-mmph."
   },
   {
    "id": 46,
-   "name": "Bonk Airdrop Bonker",
+   "name": "Bonkbardier Baker",
    "tier": 3,
    "coin": 8,
    "symbol": "BONK",
-   "rate": 900
+   "rate": 900,
+   "look": "Shiba-faced baker parachuting down, swinging a giant baguette at the crowd below like a hammer",
+   "line": "Airdrop incoming. Duck."
   },
   {
    "id": 47,
@@ -385,47 +477,59 @@ export const CATALOG = {
    "tier": 4,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 3000
+   "rate": 3000,
+   "look": "Giant flying rug with a sly grin that tries to fly off with other creatures",
+   "line": "Bye bye, liquidity."
   },
   {
    "id": 48,
-   "name": "Ether Candle King of Crash",
+   "name": "Count Ethcula",
    "tier": 4,
    "coin": 2,
    "symbol": "ETH",
-   "rate": 3250
+   "rate": 3250,
+   "look": "Vampire king of dripping red candlesticks with a flame crown and long fangs dripping red wax, cape spread",
+   "line": "I vant to suck your liquidity."
   },
   {
    "id": 49,
-   "name": "Doge Such Moon Cheese",
+   "name": "Doge Moon Rover",
    "tier": 4,
    "coin": 9,
    "symbol": "DOGE",
-   "rate": 3500
+   "rate": 3500,
+   "look": "Golden puppy with wheels for legs, lifting one rear tyre to pee on a little flag planted on the moon",
+   "line": "Much moon. Very mine."
   },
   {
    "id": 50,
-   "name": "XRP Settlement Kraken",
+   "name": "XRP Case-Closed Kraken",
    "tier": 4,
    "coin": 31,
    "symbol": "XRP",
-   "rate": 3750
+   "rate": 3750,
+   "look": "Kraken in a judge's wig, every gavel slammed down, confetti bursting out of a CASE CLOSED folder",
+   "line": "Case closed. Bags open."
   },
   {
    "id": 51,
-   "name": "Zcash Zero Knowledge Dumpling",
+   "name": "Zcash Peek-a-Bao",
    "tier": 4,
    "coin": 32,
    "symbol": "ZEC",
-   "rate": 4000
+   "rate": 4000,
+   "look": "Steamed-bun ninja dragging a huge black censor bar across its own terrified eyes",
+   "line": "Prove I'm stuffed."
   },
   {
    "id": 52,
-   "name": "Aave Flash Loan Phantom",
+   "name": "Aave Flash Loan Flasher",
    "tier": 4,
    "coin": 4,
    "symbol": "AAVE",
-   "rate": 4250
+   "rate": 4250,
+   "look": "Ghost in a trench coat flinging it open to reveal piles of borrowed coins pinned inside, half vanishing in a puff of smoke",
+   "line": "Borrowed. Flashed. Repaid."
   },
   {
    "id": 53,
@@ -433,95 +537,119 @@ export const CATALOG = {
    "tier": 4,
    "coin": 23,
    "symbol": "SUI",
-   "rate": 4500
+   "rate": 4500,
+   "look": "A sushi roll surfing on its own wave of soy sauce, very wet, very proud",
+   "line": "Raw fish. Raw gains."
   },
   {
    "id": 54,
-   "name": "Grandpa Gold Vault",
+   "name": "Gold Goose Reserve",
    "tier": 5,
    "coin": 30,
    "symbol": "XAU",
-   "rate": 15000
+   "rate": 15000,
+   "look": "Fat glossy goose in a bank-guard cap laying a gold bar with a mighty honk",
+   "line": "Central banks bought again. Honk."
   },
   {
    "id": 55,
-   "name": "Bitcoin Halving Hamburger",
+   "name": "BTC Halving Hamburger",
    "tier": 5,
    "coin": 1,
    "symbol": "BTC",
-   "rate": 16250
+   "rate": 16250,
+   "look": "Giant burger that slices itself in half every few minutes and gets shinier",
+   "line": "Half the patty. Double the price."
   },
   {
    "id": 56,
-   "name": "Ethereum Ultrasound Noodle Dragon",
+   "name": "ETH Ultrasound Baby",
    "tier": 5,
    "coin": 2,
    "symbol": "ETH",
-   "rate": 17500
+   "rate": 17500,
+   "look": "Giant glowing sonogram monitor showing a chubby diamond-shaped baby sucking a pacifier, a nervous parent goat beside it",
+   "line": "It's a\u2026 slightly inflationary."
   },
   {
    "id": 57,
-   "name": "Solana Summer Sun",
+   "name": "Solana Sunburn Sundae",
    "tier": 5,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 18750
+   "rate": 18750,
+   "look": "Ice-cream sundae in sunglasses on a beach towel, bright red and melting but grinning, an SPF 100x bottle tipped over",
+   "line": "Should've used SPF 100x."
   },
   {
    "id": 58,
-   "name": "Ondo TradFi In A Hoodie",
+   "name": "Ondo Bull In A Hoodie",
    "tier": 5,
    "coin": 18,
    "symbol": "ONDO",
-   "rate": 20000
+   "rate": 20000,
+   "look": "Bronze stock-market bull in an oversized hoodie and backwards cap, hunched over a phone, scrolling",
+   "line": "Boomer money. Degen drip."
   },
   {
    "id": 59,
-   "name": "Useless Dev Is Doing Something",
+   "name": "Useless Dev Cooking",
    "tier": 6,
    "coin": 27,
    "symbol": "USELESS",
-   "rate": 60000
+   "rate": 60000,
+   "look": "Hooded hamster typing furiously on a toaster laptop",
+   "line": "Trust me bro. Big things."
   },
   {
    "id": 60,
-   "name": "BNB Insider Wallet Weasel",
+   "name": "BNB Wallet Weasel",
    "tier": 6,
    "coin": 7,
    "symbol": "BNB",
-   "rate": 66667
+   "rate": 66667,
+   "look": "Weasel in a trench coat stuffed with coins, crouched in the starting blocks of a race already wearing the gold medal",
+   "line": "Bought before the listing."
   },
   {
    "id": 61,
-   "name": "Shib Exit Liquidity Lad",
+   "name": "SHIB Bagel Holder",
    "tier": 6,
    "coin": 22,
    "symbol": "SHIB",
-   "rate": 73333
+   "rate": 73333,
+   "look": "Sesame bagel puppy buckling under a mountain of other people's shopping bags, tail still wagging",
+   "line": "You guys coming back?"
   },
   {
    "id": 62,
-   "name": "Avax Probably Nothing",
+   "name": "AVAX Slope Goat",
    "tier": 6,
    "coin": 6,
    "symbol": "AVAX",
-   "rate": 80000
+   "rate": 80000,
+   "look": "Terrified mountain goat on skis hurtling down a nearly vertical red candlestick",
+   "line": "They said it was a green run."
   },
   {
    "id": 63,
-   "name": "Two Bitcoin Pizzas of Destiny",
+   "name": "Two BTC Pizzas",
    "tier": 7,
    "coin": 1,
    "symbol": "BTC",
-   "rate": 250000
+   "rate": 250000,
+   "look": "Two glowing golden pizzas with tiny crowns, orbiting each other",
+   "line": "Ten thousand coins. Worth it."
   },
   {
    "id": 64,
-   "name": "Solana Number Go Up God",
+   "name": "SOL Number Go Up God",
    "tier": 7,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 300000
+   "rate": 300000,
+   "look": "Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating hamster frantically works a bicycle pump into its base",
+   "line": "Up only. Don't look down."
   }
  ],
  "coins": [

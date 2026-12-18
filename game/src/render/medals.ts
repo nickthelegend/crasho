@@ -1,86 +1,33 @@
 import * as T from 'three'
 import { cast } from '../game/cast'
 import { C, ring, shape, cyl, vinyl } from './kit'
-
-// All 33 faces share one map. The white cell at the bottom also textures plain vinyl.
 export const enamel = vinyl.clone()
 const atlas = new T.TextureLoader().load('./art/medals.png')
 atlas.colorSpace = T.SRGBColorSpace
 atlas.anisotropy = 4
 enamel.map = atlas
-// Exceptions compensate for the difference between portrait perspective and a neutral rig.
-const anchors: Record<number, number[]> = {
-  1: [0.063, 1.007, 0.398],
-  2: [0, 0.875, 0.397],
-  3: [0, 0.223, 0.356],
-  4: [0, 0.139, 0.205],
-  5: [0, 0.154, 0.107],
-  6: [0, 0.387, 0.277],
-  7: [0, 0.409, 0.226],
-  8: [-0.334, 0.422, 0.304],
-  9: [0, 0.354, 0.301],
-  10: [0, 0.386, 0.276],
-  11: [0, 0.361, 0.374],
-  12: [-0.05, 0.297, 0.209],
-  13: [-0.313, 0.16, 0.244],
-  14: [0.522, 0.64, 0.25],
-  15: [0, 0.314, 0.417],
-  16: [0, 0.592, 0.424],
-  17: [0, 0.291, 0.28],
-  18: [0, 0.357, 0.302],
-  19: [0, 0.537, 0.351],
-  20: [0.231, 0.374, 0.46],
-  21: [0, 0.456, 0.339],
-  22: [0, 0.361, 0.339],
-  23: [0, 0.266, 0.361],
-  24: [-0.397, 0.364, 0.366],
-  25: [0, 0.308, 0.326],
-  26: [0, 0.435, 0.362],
-  27: [0, 0.432, 0.212],
-  28: [0, 0.234, 0.24],
-  29: [0, 0.207, 0.625],
-  30: [0, 0.421, 0.27],
-  31: [0, 0.312, 0.306],
-  32: [0, 0.258, 0.491],
-  33: [0.314, 0.269, 0.384],
-  34: [-0.094, 0.252, 0.205],
-  35: [0, 1.058, 0.344],
-  36: [0, 0.1, 0.338],
-  37: [0, 0.227, 0.386],
-  38: [0, 0.202, 0.307],
-  39: [0.309, 0.295, 0.626],
-  40: [0, 0.306, 0.451],
-  41: [0, 0.545, 0.343],
-  42: [0, 0.354, 0.425],
-  43: [0, 0.724, 0.245],
-  44: [0.19, 0.183, 0.457],
-  45: [0, 0.589, 0.393],
-  46: [0, 0.334, 0.383],
-  47: [0, 0.583, 0.193],
-  48: [0, 0.398, 0.329],
-  49: [0.083, 0.34, 0.407],
-  50: [0, 0.353, 0.29],
-  51: [-0.066, 0.336, 0.464],
-  52: [0, 0.449, 0.31],
-  53: [0, 0.307, 0.39],
-  54: [0, 0.3, 0.343],
-  55: [0.317, 0.677, 0.414],
-  56: [-0.121, 0.432, 0.345],
-  57: [0, 0.22, 0.166],
-  58: [0, 0.384, 0.352],
-  59: [0, 0.264, 0.473],
-  60: [0, 0.427, 0.283],
-  61: [-0.349, 0.281, 0.336],
-  62: [0, 0.243, 0.352],
-  63: [-0.172, 0.214, 0.352],
-  64: [0, 0.217, 0.35],
-}
-export function medal(g: T.Group, id: number) {
-  const c = cast[id],
-    [x, y, z] = anchors[id]
-  const r = c.medal[2] * 1.23
-  cyl(g, C.honey, x, y, z - 0.036, r + 0.015, 0.08, r + 0.015, 24).rotation.x = Math.PI / 2
-  ring(g, c.tier === 6 ? C.green : C.gold, x, y, z + 0.01, r + 0.004, 0.013, 24)
-  const disc = shape(g, new T.CircleGeometry(r, 32), 0xffffff, x, y, z + 0.011)
-  disc.userData.mark = c.mark
+enamel.roughness = 0.245
+// Same atlas and UVs as the playfield. Clearcoat is reserved for the close-up.
+export const collector = new T.MeshPhysicalMaterial({
+  map: atlas,
+  vertexColors: true,
+  roughness: 0.255,
+  metalness: 0.04,
+  clearcoat: 0.38,
+  clearcoatRoughness: 0.19,
+  side: T.DoubleSide,
+})
+export function medal(
+  g: T.Object3D,
+  id: number,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  trim = C.gold,
+) {
+  cyl(g, 0x874019, x, y, z - 0.024, r + 0.016, 0.052, r + 0.016, 18).rotation.x = Math.PI / 2
+  ring(g, trim, x, y, z, r + 0.005, 0.012, 18)
+  const disc = shape(g, new T.CircleGeometry(r, 32), 0xffffff, x, y, z + 0.006)
+  disc.userData.mark = cast[id].mark
 }

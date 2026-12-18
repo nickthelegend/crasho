@@ -8,6 +8,9 @@ test('the 64 online IDs use the same portraits, names and coin symbols as Practi
   assert.equal(CATALOG.creatures.length, 64)
   for (const [i, c] of CATALOG.creatures.entries()) {
     assert.equal(c.name, cast[i + 1].name)
+    assert.equal(c.tier, cast[i + 1].tier)
+    assert.equal(c.look, cast[i + 1].look)
+    assert.equal(c.line, cast[i + 1].line)
     assert.equal(rules.sellValue(i + 1), 40 * c.rate)
     assert.equal(c.symbol, cast[i + 1].coin)
   }

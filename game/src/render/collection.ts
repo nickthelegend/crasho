@@ -1,16 +1,26 @@
 import * as T from 'three'
-import { toy } from './toys'
-// One small turntable renderer reused for all sixteen Collection pages.
+import { toy, rigId } from './toys'
+import { animate, perform, stageTime } from './acting'
+import { collector } from './medals'
+// One small turntable renderer reused for all 64 Collection pages.
 export function turntable() {
+  const finish = perform(collector),
+    glaze = perform(collector)
+  glaze.transparent = true
+  glaze.forceSinglePass = true
   const scene = new T.Scene(),
-    cam = new T.OrthographicCamera(-1.1, 1.1, 1, -1, 0.1, 10)
+    cam = new T.OrthographicCamera(-0.916, 0.916, 0.833, -0.833, 0.1, 10)
   const sun = new T.DirectionalLight(0xffdfa7, 2.45)
   sun.position.set(-4, 6, 3)
-  scene.add(new T.HemisphereLight(0xc9edff, 0xffcfb4, 2.35), sun)
+  const rim = new T.DirectionalLight(0x95dfff, 3.05)
+  rim.position.set(3, 4, -3)
+  const softbox = new T.DirectionalLight(0xfff6ed, 0.86)
+  softbox.position.set(2, 2, 6)
+  scene.add(new T.HemisphereLight(0xfff8ef, 0xffd6cd, 1.87), sun, rim, softbox)
   cam.position.set(0, 1.3, 5)
   cam.lookAt(0, 0.609, 0)
   let renderer: T.WebGLRenderer | undefined,
-    model: T.Mesh | undefined,
+    model: T.InstancedMesh | undefined,
     last = 0,
     spin = 0,
     lastFrame = 0
@@ -37,14 +47,30 @@ export function turntable() {
     if (k !== last || !model) {
       if (model) {
         scene.remove(model)
+        model.dispose()
         model.geometry.dispose()
       }
-      model = toy(k)
+      const src = toy(k, false, true)
+      const bounds = src.geometry.boundingBox!
+      const height = bounds.max.y
+      cam.position.set(0, height * 0.5 + 0.65, 5)
+      cam.lookAt(0, height * 0.5, 0)
+      cam.zoom = k === 63 ? 0.796 : [19, 34, 46].includes(k) ? 1.01 : 1.108
+      cam.updateProjectionMatrix()
+      model = new T.InstancedMesh(src.geometry, finish, 1)
+      model.setMatrixAt(0, new T.Matrix4())
+      animate(model, src.geometry.attributes.color.itemSize === 4 ? glaze : finish).setXYZ(
+        0,
+        rigId(k),
+        0.82,
+        0,
+      )
       scene.add(model)
       spin = 0
       last = k
     }
-    model.rotation.y = spin + (reduce ? 0 : 0.47 * Math.sin(now / 920))
+    stageTime.value = reduce ? 0 : now / 1000
+    model.rotation.y = spin + (reduce ? 0 : 0.31 * Math.sin(now / 920))
     model.position.y = reduce ? 0 : 0.03 * Math.sin(now / 311)
     renderer.render(scene, cam)
   }

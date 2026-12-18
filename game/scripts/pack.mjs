@@ -25,7 +25,9 @@ export const coins = Object.keys(addresses) as (keyof typeof addresses)[]
 export const traditional = new Set<string>(${JSON.stringify(feeds.filter((r) => r[1] !== 'Crypto').map((r) => r[0]))})
 `,
 )
-const cast = [{ name: '', coin: '', tier: 0, base: 0, line: '', art: '', medal: [0, 0, 0], mark: 0 }]
+const cast = [
+  { name: '', coin: '', tier: 0, base: 0, look: '', line: '', art: '', medal: [0, 0, 0], mark: 0 },
+]
 const rates = [
   [5, 6, 7, 8, 9, 5, 6, 7, 8, 9, 6, 8, 7, 9],
   [25, 28, 30, 32, 34, 36, 38, 40, 41, 42, 44, 45],
@@ -53,13 +55,17 @@ for (const [i, [coin]] of feeds.entries()) {
     .toBuffer()
   stamps[coin] = png
   writeFileSync(dir + 'logos/' + coin + '.png', png)
-  atlas.push({ input: png, left: (i % 8) * 128, top: Math.floor(i / 8) * 128 })
+  const token = await sharp(png)
+    .flatten({ background: ['ZEC', 'LTC', 'XAG'].includes(coin) ? '#1d1a32' : '#ffffff' })
+    .png()
+    .toBuffer()
+  atlas.push({ input: token, left: (i % 8) * 128, top: Math.floor(i / 8) * 128 })
 }
 await sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#fff' } })
   .composite(atlas)
   .png()
   .toFile(dir + 'medals.png')
-for (const [idx, label, name, coin, , phrase] of roster) {
+for (const [idx, label, name, coin, look, phrase] of roster) {
   const [id, link, symbol, coords] = placements[+idx - 1]
   assert.equal(+id, +idx)
   assert.equal(coin, symbol)
@@ -77,6 +83,7 @@ for (const [idx, label, name, coin, , phrase] of roster) {
     coin,
     tier,
     base,
+    look,
     line: phrase.slice(1, -1),
     art,
     medal,

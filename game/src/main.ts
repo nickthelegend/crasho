@@ -633,6 +633,7 @@ async function boot() {
       lab: {
         s,
         view,
+        renderBook,
         step,
         flush: effects,
         draw: () => draw(performance.now()),

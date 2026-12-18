@@ -209,6 +209,9 @@ export const vinyl = new T.MeshStandardMaterial({
 export const solid = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
 export function bake(p: T.Object3D, material: T.Material = vinyl, puppet = false) {
   p.updateMatrixWorld(true)
+  // Only the translucent panda and glass jar need a fourth colour component.
+  const alpha = puppet && !!p.getObjectByProperty('name', 'glass')
+  const stride = alpha ? 4 : 3
   const items: T.BufferGeometry[] = [],
     v = new T.Vector3()
   p.traverse((m) => {
@@ -217,21 +220,29 @@ export function bake(p: T.Object3D, material: T.Material = vinyl, puppet = false
     g.applyMatrix4(m.matrixWorld)
     const a = g.getAttribute('normal'),
       tint = m.material.color as T.Color,
-      data = new Float32Array(a.count * 3)
+      data = new Float32Array(a.count * stride)
     for (let j = 0; j < a.count; j++) {
       const b = 0.91 + 0.09 * v.fromBufferAttribute(a, j).y
-      data.set([tint.r * b, tint.g * b, tint.b * b], j * 3)
+      data.set([tint.r * b, tint.g * b, tint.b * b], j * stride)
+      if (alpha) data[j * stride + 3] = m.userData.glass ?? 1
     }
     if (puppet) {
-      const tag = new Float32Array(a.count * 2),
-        role = m.userData.role ?? m.parent?.userData.role ?? 0
-      for (let i = 0; i < a.count; i++) {
-        tag[i * 2] = role
-        tag[i * 2 + 1] = m.parent?.matrixWorld.elements[13] || 0
+      let part: T.Object3D | null = m
+      while (part && !part.userData.cue) part = part.parent
+      const tag = new Float32Array(a.count * 4),
+        moves = new Float32Array(a.count * 4)
+      if (part) {
+        const centre = part.userData.centre as T.Vector3
+        const values = [centre.x, centre.y, centre.z, part.userData.cue]
+        for (let i = 0; i < a.count; i++) {
+          tag.set(values, 4 * i)
+          moves.set(part.userData.travel, 4 * i)
+        }
       }
-      g.setAttribute('pivot', new T.BufferAttribute(tag, 2))
+      g.setAttribute('pivot', new T.BufferAttribute(tag, 4))
+      g.setAttribute('travel', new T.BufferAttribute(moves, 4))
     }
-    g.setAttribute('color', new T.BufferAttribute(data, 3))
+    g.setAttribute('color', new T.BufferAttribute(data, stride))
     if (puppet) {
       const uv = g.getAttribute('uv'),
         mark = m.userData.mark

@@ -1,58 +1,204 @@
 import * as T from 'three'
 import { enamel } from './medals'
-// The artist's pivots are encoded before merging, so independent performances batch by species.
-export const acting = enamel.clone()
-export const stageTime = { value: 0 }
-acting.onBeforeCompile = (shader) => {
-  shader.uniforms.stageTime = stageTime
-  shader.vertexShader =
-    'uniform float stageTime; attribute vec3 act; attribute vec2 pivot;\n' +
-    shader.vertexShader.replace(
-      '#include <begin_vertex>',
-      `
-  #include <begin_vertex>
-  float clock = stageTime + act.y;
-  float species = act.x;
-  float mood = act.z;
-  float beat = sin(clock * 3.49);
-  float fizz = 0.5 + 0.5*sin(clock * 2.0944);
-  float blink = smoothstep(0.,0.055,abs(mod(clock,3.76)-.055));
-  if(pivot.x==1.) {
-    transformed.y = pivot.y+(position.y-pivot.y)*(.11+.89*blink);
-  }
-  if(species==163. && position.x>.07 && position.y>.55)transformed.y+=.055*beat;
-  if(species==164. && abs(position.x)>.3) transformed.y+=.067*sin(clock*4.+position.y*6.);
-  if((species==150.||species==156.) && abs(position.x)>.31)transformed.z+=.072*sin(5.*position.y+clock*4.);
-  if(species==152. && position.y<.32)transformed.x+=.08*sin(position.y*9.+clock*3.);
-  if (species==1. && position.y < .33) transformed.z += sign(position.x)*beat*.065;
-  if (species==2. && position.y>.86) transformed.x += .065*sin(clock*5.)*(position.y-.86)*3.;
-  if (species==3.) {
-    if(position.y<.34)transformed.y+=max(0.,sin(clock*6.5)*sign(position.x))*.087;
-    if(position.y>.85)transformed.x+=.045*beat;
-    if(mood<0. && pivot.x==1.) transformed.z-=.4*fizz;
-  }
-  if (species==4.) transformed.z *= 1.+beat*.07;
-  if (species==5. && position.y<.75) transformed.x*=1.-.08*fizz;
-  if (species==6. && position.y<.25) transformed.y+=.09*max(0.,beat*sign(position.x));
-  if (species==7. && pivot.x==2.) transformed.y-=(mood<0.?.45:.018)*fizz;
-  if (species==8. && pivot.x==3.) transformed.x+=.027*beat;
-  if (species==9. && position.y>.43) transformed.x+=.045*sin(position.y*9.+clock*3.);
-  if (species==10.) transformed.y+=smoothstep(.22,.53,abs(position.x))*.052*sin(position.y*13.+clock*(mood>0.?12.:5.));
-  if (species==11. && pivot.x==4.) {
-    float a=clock*(mood>0.?3.:.58);
-    transformed.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xz;
-  }
-  if (species==12. && position.x<-.33) transformed.y+=.095*pow(fizz,6.);
-  if (species==13. && position.y>.35) transformed.y+=.019*abs(sin(clock*12.));
-  if (species==14. && pivot.x==5.) {transformed.y+=.077*fizz;transformed.x+=.146*fizz;}
-  if (species==15.) transformed.z+=.079*sin(clock*3.+position.y*5.);
-  if (species==16. && position.y>.864) transformed.y+=.035*beat;
- `,
-    )
+// A per-part pivot, cue and travel vector survive baking and LOD. Each toy costs
+// one draw, even when it has several moving characters or a separate prop.
+export enum Cue {
+  Fixed,
+  Blink,
+  Swing,
+  Jump,
+  Fall,
+  Pop,
+  Spin,
+  Flutter,
+  Fire,
+  Bounce,
+  Tick,
+  Flex,
+  Split,
+  Orbit,
+  Wheel,
+  Spill,
+  Wobble,
+  Pulse,
+  Tilt,
+  Stutter,
+  Plunge,
+  Steam,
+  Stride,
+  Counter,
+  Vanish,
+  Flash,
+  Chomp,
 }
-export function animate(mesh: T.InstancedMesh) {
-  const attr = new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count * 3), 3)
+export const stageTime = { value: 0 }
+// One entry per sculpt, in roster order. X/Y are pump/dump tempo. Z/W
+// control the stroke of each sculpt's own gag, not the whole avatar.
+const timing = [
+  [1, 1, 1, 1],
+  // Common
+  [2, 0.56, 1.2, 0.52],
+  [1.52, 0.77, 1.57, 0.42],
+  [1.38, 0.34, 1.8, 0.09],
+  [1.62, 0.81, 1.18, 1.2],
+  [1.4, 0.51, 1.54, 0.32],
+  [2, 0, 1.26, 0],
+  [2.2, 0.68, 1.15, 0.57],
+  [1.35, 0.55, 1.63, 0.38],
+  [1.31, 1.84, 1.45, 0.37],
+  [1.6, 0.21, 1.48, 0.11],
+  [1.76, 0.65, 1.35, 0.69],
+  [1.78, 0.36, 1.19, 0.3],
+  [1.57, 0.38, 1.61, 0.32],
+  [2.4, 0.58, 1.21, 0.56],
+  // Rare
+  [1.87, 0.54, 1.29, 0.21],
+  [2, 0.44, 1.57, 0.24],
+  [3, 0.35, 1.09, 0.16],
+  [1.78, 0.17, 1.38, 0.38],
+  [1.93, 0.37, 1.4, 0.16],
+  [1.7, 0.41, 1.23, 0.37],
+  [1.93, 0.06, 1.43, 0.13],
+  [2.2, 0.48, 1.46, 0.32],
+  [1.84, 0.36, 1.36, 0.29],
+  [1.99, 0.49, 1, 0.61],
+  [1.51, 0.4, 1.54, 0.21],
+  [2, 0.43, 1.4, 0.31],
+  // Epic
+  [1.74, 0.44, 1.31, 0.19],
+  [1.74, 0.51, 1.31, 0.29],
+  [1.32, 0.6, 1.55, 1.17],
+  [1.7, 0.28, 1.3, 0.17],
+  [2.38, 0.36, 1.5, 0.33],
+  [1.89, 0.41, 1.46, 1.31],
+  [1.81, 0.69, 1.31, 0.59],
+  [2, 0.31, 1.36, 0.08],
+  [1.24, 0.44, 1.19, 0.63],
+  [2, 0.39, 1.66, 0.21],
+  [1.38, 0.59, 1.38, 0.09],
+  // Legendary
+  [1.59, 0.52, 1.51, 0.12],
+  [1.98, 0, 1.3, 0.04],
+  [1.72, 0.34, 1.4, 0.36],
+  [1.49, 0.39, 1.56, 0.32],
+  [1.52, 0.53, 1.67, 0.08],
+  [1.8, 0.71, 1.41, 0.42],
+  [2, 0.71, 1.36, 0.6],
+  [2.23, 0.33, 1.36, 0.46],
+  [1.62, 0.63, 1.25, 0.54],
+  // Mythic
+  [1.67, 0.59, 1.26, 0.44],
+  [1.31, 0.5, 1.46, 0.18],
+  [1.44, 0.45, 1.28, 0.16],
+  [1.82, 0.29, 1.21, 0.24],
+  [1.77, 0.57, 1.48, 0.05],
+  [1.31, 0.44, 1.33, 0.39],
+  [1.44, 0.61, 1.56, 0.39],
+  // Whale, Insider, Genesis
+  [2.22, 0.05, 1.1, 0.02],
+  [1.44, 0.69, 1.49, 0.13],
+  [1.66, 1.79, 1.29, 1.42],
+  [1.52, 0.54, 1.52, 0.33],
+  [2.18, 0.29, 1.21, 0.31],
+  [2.37, 0.07, 1.42, 0.07],
+  [1.8, 0.51, 1.27, 0.47],
+  [1.63, 0.41, 1.35, 0.22],
+  [1.5, 0.82, 1.37, 1.19],
+  [1.8, 0.33, 1, 1],
+  [1.93, 0.31, 1.3, 0.38],
+].map((v) => new T.Vector4(...v))
+
+export function perform(material: T.MeshStandardMaterial) {
+  const m = material.clone()
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.stageTime = stageTime
+    shader.uniforms.timing = { value: timing }
+    shader.vertexShader =
+      'uniform vec4 timing[65]; uniform float stageTime; attribute vec3 act; attribute vec4 pivot; attribute vec4 travel;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+    #include <begin_vertex>
+    float cue=pivot.w;
+    float mood=act.z;
+    float id=act.x;
+    vec4 profile=timing[int(id)];
+    float tempo=mood>0.?profile.x:mood<0.?profile.y:1.;
+    float clock=(stageTime+act.y)*tempo;
+    float age=fract(clock*.48);
+    float angle=age*6.2831853;
+    float beat=sin(angle);
+    float pulse=.5-.5*cos(angle);
+    float drive=mood>0.?profile.z:mood<0.?profile.w:1.;
+    if(cue==1.) {
+      float blink=smoothstep(.003,.061,abs(mod(clock,3.72)-.064));
+      transformed.y=pivot.y+(position.y-pivot.y)*(.12+.88*blink);
+    }else if(cue>1.){
+      float a=beat;
+      float size=1.;
+      if(cue==3.) a=abs(beat);
+      if(cue==4.) a=age*age;
+      if(cue==5.) {a=sin(3.14159*age);size=smoothstep(.01,.25,a);}
+      if(cue==6.) a=angle;
+      if(cue==7.) a=sin(3.*angle);
+      if(cue==8.) {a=sin(4.*angle);size=(.65+.35*pulse)*drive;}
+      if(cue==9.) a=pulse*pulse;
+      if(cue==10.) a=step(.333,age);
+      if(cue==11.) a=pulse;
+      if(cue==12.) a=smoothstep(.35,.78,pulse);
+      if(cue==13.) {float v=angle+travel.w;transformed.xy+=vec2(cos(v)-cos(travel.w),sin(v)-sin(travel.w))*travel.xy;}
+      if(cue==14.) a=angle*2.;
+      if(cue==15.) {a=age;size=sin(age*3.14159);}
+      if(cue==16.) a=sin(angle+position.y*3.)*position.y;
+      if(cue==17.) {a=0.;size=1.+travel.w*pulse*drive;}
+      if(cue==18.) a=beat+.65*mood;
+      if(cue==19.) a=sin(5.*angle)*step(.42,age);
+      if(cue==20.) a=1.-pow(1.-pulse,5.);
+      if(cue==21.) {a=age;size=1.-age*age;}
+      if(cue==22.) a=max(0.,beat*sign(travel.x));
+      if(cue==23.) size=step(.333,mood<0.?1.-age:age);
+      if(cue==24.) size=1.-step(.333,mood<0.?1.-age:age);
+      if(cue==25.) {a=pulse;size=.15+1.1*pulse;}
+      if(cue==26.) a=pow(pulse,5.);
+      if(mood!=0.) {
+        if(cue==18. && (id==4. || id==28. || id==49. || id==52.)) a=beat*.48+mood;
+        if(id==35.) a=beat*.27-mood;
+        if(id==51.) a=mood<0.?0.:-pulse;
+        if(id==50. && cue==20. && mood<0.) a=1./drive;
+        if(id==44. && cue==5. && mood<0.) a=-a;
+        if(id==64. && cue==20. && mood<0.) a=floor(pulse*4.)*.25;
+        if(mood<0. && (id==14. || id==23. || id==33. || id==45. || id==58.))a+=1.2;
+      }
+      if(cue!=13.){
+        a*=cue==6.||cue==14.||cue==10.?1.:drive;
+        float z=a*travel.w;
+        vec3 local=(position-pivot.xyz)*size;
+        local.xy=mat2(cos(z),sin(z),-sin(z),cos(z))*local.xy;
+        transformed=pivot.xyz+local+travel.xyz*a;
+      }
+    }
+    if(mood<0. && (id==2. || id==5. || id==8. || id==16. || id==20. || id==26. || id==27. || id==40. || id==43. || id==55. || id==57. || id==61.)){
+      transformed.y*=.84+.033*beat;
+      transformed.x*=1.052;
+    }
+    `,
+      )
+  }
+  return m
+}
+export const acting = perform(enamel)
+const glass = perform(enamel)
+glass.transparent = true
+glass.forceSinglePass = true
+export function animate(
+  mesh: T.Mesh,
+  material: T.Material = mesh.geometry.attributes.color.itemSize === 4 ? glass : acting,
+) {
+  const attr = new T.InstancedBufferAttribute(
+    new Float32Array((mesh instanceof T.InstancedMesh ? mesh.instanceMatrix.count : 1) * 3),
+    3,
+  )
   mesh.geometry.setAttribute('act', attr)
-  mesh.material = acting
+  mesh.material = material
   return attr
 }

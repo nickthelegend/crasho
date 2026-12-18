@@ -1,13 +1,14 @@
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
 import { spotXZ, storey } from '../game/home'
-import { rainPositions, band, income, loot, runaway, refuges, sockets, type Market } from './rules'
+import { rainPositions, band, income, loot, runaway, refuges, sockets, mood, type Market } from './rules'
 import * as T from 'three'
 import { MAP, rules, type RoomState, type HomeState, type AvatarState } from '@crasho/sdk'
 import { C, group, ball, cyl, box, ring, bake, solid, colors, stamp } from '../render/kit'
 import { building, tree, market, tower, ground, arrow } from '../render/town'
 import { runner, coats } from '../render/runner'
 import { toy } from '../render/toys'
+import { animate, stageTime } from '../render/acting'
 import { levels, prepareLOD } from '../render/lod'
 import { logo } from '../ui/format'
 import { store } from '../save'
@@ -235,6 +236,7 @@ export async function arena() {
   )
   pickups.frustumCulled = false
   world.add(pickups)
+  let moodMap: Market
   const master = new Map<number, T.Mesh[]>(),
     pool: T.Mesh[] = []
   let count = 0
@@ -251,15 +253,27 @@ export async function arena() {
     if (!k || dist > 36) return
     if (!master.has(k)) {
       const a = toy(k)
-      master.set(k, [a, ...levels(a)])
+      const set = [a, ...levels(a)]
+      for (const model of set) animate(model).setXYZ(0, k, k * 0.31, 0)
+      master.set(k, set)
     }
     const src = master.get(k)![dist < 8 ? 0 : dist < 17 ? 1 : 2]
     let m = pool[count++]
     if (!m) {
-      m = new T.Mesh(src.geometry, src.material)
+      const instance = new T.InstancedMesh(src.geometry, src.material, 1)
+      instance.setMatrixAt(0, new T.Matrix4())
+      instance.frustumCulled = false
+      m = instance
       pool.push(m)
       world.add(m)
     }
+    const attr = src.geometry.getAttribute('act')
+    const state = Math.sign(mood(moodMap, rules.creature(k).coin, Math.floor(Date.now() / 1000)) - 10000)
+    if (attr.getZ(0) !== state) {
+      attr.setZ(0, state)
+      attr.needsUpdate = true
+    }
+    m.material = src.material
     m.geometry = src.geometry
     m.visible = true
     m.position.set(x, y + 0.082 * Math.sin(4 * t + k), z)
@@ -337,6 +351,8 @@ export async function arena() {
     floor: number,
     overview: boolean,
   ) {
+    moodMap = prices
+    stageTime.value = store.prefs.reduce ? 0 : t
     const dt = Math.min(0.12, t - last)
     last = t
     const phone = innerWidth < 768

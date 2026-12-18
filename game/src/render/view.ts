@@ -332,21 +332,7 @@ export function createView() {
       const tilt = mod * (k === 2 ? 0.147 : k === 7 ? 0.111 : 0.051) * Math.sin(phase * 0.72)
       const h = w * (1 + mod * 0.029 * Math.sin(phase) - (dump ? 0.12 : 0))
       if (body === undefined) shadow.add(x, y + 0.013, -d, 0, w * 1.34, 1.12 * w, 1, -PI / 2)
-      const beat = Math.sin(phase),
-        wavelet = mod * Math.sin(t * 2.09 + a.uid)
-      const turn =
-        k === 13
-          ? -0.38 + 0.08 * wavelet
-          : k === 6
-            ? -0.38
-            : k === 11
-              ? 0.18 * wavelet
-              : k === 8
-                ? 0.12 * wavelet
-                : k === 15
-                  ? 0.14 * wavelet
-                  : 0
-      const pose = pump && (k === 3 || k === 15) ? t * 3 : turn
+      const pose = (k === 39 ? -0.27 : 0) + (pump && [2, 47].includes(k) ? t * 3 * mod : 0)
       const range = Math.hypot(x - centre.x, d - centre.d)
       const model = a.edition
         ? special[a.k - 16]
@@ -355,35 +341,23 @@ export function createView() {
           : range > (opt.low ? 7 : 12)
             ? lod[a.k - 1][0]
             : toys[a.k - 1]
-      const squash = dump ? ([4, 6, 15].includes(k) ? 0.54 : k === 5 ? 0.8 : 1) : 1
-      const length = (k === 6 ? 1 + 0.13 * wavelet : 1) * (pump && k === 6 ? 1.25 : 1)
-      const angle =
-        k === 8 && pump
-          ? 0.6 * Math.max(0, beat)
-          : k === 2 && dump
-            ? 0.5 * beat
-            : k === 14
-              ? 0.075 * wavelet
-              : 0
-      const lift =
-        k === 1 && dump
-          ? 0.16
-          : k === 7
-            ? (pump ? 0.24 : 0.078) * Math.abs(Math.sin(phase * 1.7)) * mod
-            : 0
-      const roll = k === 15 && pump ? phase * 1.2 : k === 2 ? tilt * 2.3 : tilt
+      const squash = dump && [5, 16, 41, 55, 57, 61].includes(k) ? 0.71 : 1
+      const length = k === 47 ? 1 + 0.12 * Math.sin(phase) * mod : 1
+      const angle = k === 39 && pump ? 0.09 * Math.sin(phase) * mod : 0
+      const lift = k === 34 ? 0.1 * Math.abs(Math.sin(phase)) * mod : 0
+      const roll = k === 43 ? tilt * 2.1 : tilt
       rigs.get(model)!.setXYZ(model.mesh.count, k, (a.uid % 117) * 0.91, pump ? 1 : dump ? -1 : 0)
       model.add(
         x,
         y + Math.max(0, bounce) + lift,
         -d,
         yaw + pose,
-        w * (dump && k === 6 ? 1.25 : 1),
-        h * squash * (k === 16 && pump ? 1.22 : 1),
+        w,
+        h * squash * (k === 48 && pump ? 1.22 : 1),
         w * length,
         angle,
         roll,
-        k === 16 && dump ? 0x372642 : 0xffffff,
+        k === 48 && dump ? 0x372642 : 0xffffff,
       )
       if (cast[a.k].tier >= 4 && body === undefined && range < 17) {
         const hue = [0xff3985, 0x23eada, 0x64ff64, 0xffef98][cast[a.k].tier - 4]

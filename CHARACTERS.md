@@ -1,34 +1,77 @@
-# CRASHO: the cast (v5, Dec 18: game name is ONE word; creature names are funny multi-word names that fit each coin's vibe)
+# CRASHO · The cast v8
 
-The game is **CRASHO** (one word; possible ticker $CRASHO). Every creature has a funny name (several words are fine) that a
-holder of its coin instantly gets. Style for every creature: surreal, glossy, toy-like 3D, half food or object, half crypto joke,
-with big expressive eyes, chunky proportions and a clear silhouette at 48 px. All are original: no existing brainrot
-meme characters, no real people, no logos, no Pepe the Frog, no Pudgy Penguins likeness, and no slurs.
+[Final roster](judge/FINAL-ROSTER.md) · [Tier ladder and feeds](ROSTER.md) · [Coin placements](art/logo/README.md)
 
-| # | Name | Coin | Rarity | Base $/s | Funny look | Catchphrase | Pump / dump |
-|---|---|---|---|---|---|---|---|
-| 1 | Solana Priority Fee Plum | SOL | Common | 5 | A tomato in rocket boots blasting juice trails, way too fast | "Outage? Still faster." | Boots blast / freezes mid-air, buffering |
-| 2 | Sir Bonkalot | BONK | Common | 6 | A breadstick club with googly eyes and a tiny knight helmet | "Bonk to everyone." | Bonks the air / bonks itself |
-| 3 | Hat Wif No Dog | WIF | Common | 7 | A pink knitted beanie walking on two stubby legs, the dog has left | "Hat stays on. Dog left." | Spins / pulls itself over its eyes |
-| 4 | Fartcoin Toot Toot | FARTCOIN | Common | 8 | A green whoopee cushion with a curly moustache and tiny sunglasses | "This is the gas." | Toots a victory lap / deflates with a squeak |
-| 5 | Pengu Brain Freeze Huddle | PENGU | Rare | 25 | A penguin made of three stacked ice-cream scoops, always hugging something | "Huddle for warmth. Melting anyway." | Sprinkle burst + group hug / melts a scoop |
-| 6 | Doge Waiting For A Tweet | DOGE | Rare | 30 | A stretchy cheese puppy that stretches longer the more excited it gets | "Much wow, such moon." | Stretches sky-high / flattens to a puddle |
-| 7 | Ultra Rare Pepe Pepper | PEPE | Rare | 35 | A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog) | "Probably nothing. Feels good." | Hops higher, steams / shades slide off |
-| 8 | Sir Uselessalot | USELESS | Rare | 40 | A proud silver spoon full of holes, wearing a monocle | "Most honest coin." | Bows / soup leaks straight through |
-| 9 | Ethereum Foundation Sold Noodles | ETH | Epic | 120 | A ghost of glowing noodles rising from a gas can, holding a tiny invoice | "Ultrasound? Ultrafee." | Swirls brighter / tangles itself |
-| 10 | Hyperliquid Octo Leverage | HYPE | Epic | 140 | An octopus barista pouring eight drinks at once, yelling orders | "Fifty x or nothing." | Pours faster / spills everything |
-| 11 | Jupuary Jellyroll | JUP | Epic | 160 | A pastry planet with cream rings and a tiny astronaut who just aped in | "JUP and to the right." | Rings spin / astronaut falls off |
-| 12 | Bitcoin Laser Eyes Meatballs | BTC | Legendary | 600 | A meatball knight in gold-and-diamond armour with a fork lance | "Digital gold, meat edition." | Armour sparkles / shield up, unmoved |
-| 13 | Solana Lasagna Lambo | SOL | Legendary | 700 | A supercar made of lasagna layers, cheese dripping from the wheels | "Wen lambo? Lasagna." | Revs and drifts / stalls in smoke |
-| 14 | Bitcoin Still Early Whale | BTC | Legendary | 800 | An old whale in a pinstripe suit sipping espresso during the crash | "Buying dips since forever." | Tips hat / smirks and buys |
-| 15 | Solana Rugzilla | SOL | Mythic | 3000 | A giant flying rug with a sly grin that tries to fly off with other creatures | "Bye bye, liquidity." | Loops / rolls itself up and hides |
-| 16 | Ether Candle King of Crash | ETH | Mythic | 3500 | A king of dripping molten red candlesticks with a flame crown, boss of the street | "Red candles. Bow." | Grows, drips gold / cools to black wax |
+Practice and devnet keep their existing Wen/s schedules. Each row shows both rates in that order. The action column describes the idle gag, followed by the market reactions. Symbols and colour carry the sign jokes in the text-free portraits.
 
-Running gag: Solana Priority Fee Plum (common tomato) desperately wants to be Solana Lasagna Lambo (legendary). When both are on your base,
-Solana Priority Fee Plum stares at it.
+| # | Name | Coin | Tier | Practice / devnet | Look | Catchphrase | Idle | Pump | Dump |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | BONKcussion | BONK | Common | 5 / 5 | Woodpecker whose beak is a wooden mallet, two huge self-inflicted black eyes, stars circling, still mid-peck at a tree trunk | "One more. I almost remember." | Pecks the log and reels under orbiting stars | Double strike | Dazed recoil |
+| 2 | Hat Wif No Dog | WIF | Common | 6 / 5 | Empty pink knitted beanie marching on stubby legs | "Hat stays on. Dog left." | Marching sneakers and bobbing pompom | High step | Cuff sinks |
+| 3 | Fartcoin Rear Force One | FARTCOIN | Common | 7 / 6 | Round pink aviator pig in goggles and a scarf, jet-propelled through the sky by an enormous green fart cloud, cheeks flapping | "Please fasten your cheeks." | Jet stream pulses behind flapping scarf | Supersonic puff | Engine coughs |
+| 4 | Ultra Rare Pepe Pepper | PEPE | Common | 8 / 6 | A smug red bell pepper in sunglasses, sealed in a collector's trading-card slab with a holo shine | "Graded 10. Worth 0.0000001." | Trading slab flashes a holo streak | Shade salute | Glasses slip |
+| 5 | Useless Chocolate Teapot | USELESS | Common | 9 / 6 | Proud chocolate teapot melting into a puddle while hot tea gushes out of the holes it melts, still smiling | "Does nothing. Up 10x." | Hot tea jets from a sagging chocolate shell | Fountain gush | Trickle and sag |
+| 6 | Solana Outage Otter | SOL | Common | 5 / 7 | Tiny otter in rocket boots that freezes mid-sprint, loading spinner over its head | "Restarting… still faster." | Rocket boots sprint then spinner stalls | Boot flare | Buffer midair |
+| 7 | XRP Army Ant | XRP | Common | 6 / 7 | Tiny ant general in a helmet saluting on top of a sugar-cube fortress, holding a hand-painted 589 sign | "Five eighty-nine. Hold the line." | Salutes and waves the rally placard | Rapid salute | Placard droops |
+| 8 | Cardano Roadmap Snail | ADA | Common | 7 / 7 | Professor snail with a backpack of whitepapers and reading glasses | "Peer reviewed. Eventually." | Whitepapers wobble as glasses slip | Papers fan | Head retreats |
+| 9 | NEAR-sighted Mole | NEAR | Common | 8 / 7 | Mole in huge coke-bottle glasses happily biting into a red bear candle it thinks is cheese | "Chain abstraction? I can't see any chain." | Chomps the cheese candle | Takes a bigger bite | Shakes off crumbs |
+| 10 | Shiba Burn Toast | SHIB | Common | 9 / 8 | A slice of toast that keeps setting a tiny corner of itself on fire and cheering | "Burned one crumb. Moon soon." | Ignites a corner and raises both fists | Flame cheers | Ember fizzles |
+| 11 | Transparent Zcash Panda | ZEC | Common | 6 / 8 | A see-through glass panda, blushing, trying to hide behind a tiny privacy shield that doesn't cover anything | "Privacy coin. Public wallet." | Cowers behind a rising tiny shield | Shield flashes up | Hides and peeks |
+| 12 | Ethena Depegasus | ENA | Common | 8 / 8 | Winged green dollar-sign pony dangling over a cliff edge by its underpants from a single wooden clothespin | "The peg's holding. The pants aren't." | Elastic briefs bounce under the clip | Wings flap | Hangs limp |
+| 13 | Litecoin Diet Soda | LTC | Common | 7 / 9 | The sad little silver soda can is the hero, big in front with a tiny sad face and fizz; a huge muscular gold can flexes far behind it, half out of frame | "Zero calories. Zero hype." | Fizzes while the gold rival flexes | Fizz geyser | Last sad bubble |
+| 14 | Apple Polish Pro | AAPL | Common | 9 / 9 | Smug red apple in a white bathrobe buffing its own shine with a tiny cloth on a giant $19 price tag | "It's a cloth. It's $19. You'll buy two." | Buffs the shiny cheek | Polish frenzy | Cloth slips |
+| 15 | SOL Tippo Hippo | SOL | Rare | 25 / 25 | Purple hippo jammed headfirst into a tiny glass tip jar, stubby legs kicking, coins spilling | "My tip went through. I didn't." | Feet kick above the jar and spill coins | Coins pop out | Stuck deeper |
+| 16 | PENGU Slush Fund | PENGU | Rare | 28 / 27 | Horrified penguin-shaped ice popsicle on a stick, sitting in a spreading puddle of its own melted bottom | "My assets were frozen this morning." | Melts in alarm over a growing puddle | Flippers flap | Sinks into slush |
+| 17 | Doge Ding-a-Ling | DOGE | Rare | 30 / 29 | Drooling golden puppy whose whole head is a giant brass notification bell, vibrating out of its sneakers | "Someone posted a comma. BUY." | Bell clapper rings above loose shoes | Triple ring | Dull clunk |
+| 18 | ETH Bridge Troll | ETH | Rare | 32 / 30 | Squat glossy troll under a toy bridge between two tiny islands, holding a sign with a 7-day clock, palm out for a toll | "Seven days, friend. Rules are rules." | Toll hand reaches and clock ticks | Hand demands more | Clock slows |
+| 19 | AVAX Bunalanche | AVAX | Rare | 34 / 32 | Snowball bunny sprinting downhill, chased by an avalanche of identical, ever tinier snowball bunnies | "I left two alone for one block." | Bunnies roll after a sprinting leader | Stampede | Pileup |
+| 20 | SUI Tusk Fund | SUI | Rare | 36 / 34 | Panicking blue walrus plugging two holes in a bursting coin sack with its tusks while a third hole sprays coins in its face | "I'm out of tusks." | Coins squirt past both tusks | Burst of coins | Bag deflates |
+| 21 | LINK Choo Choo | LINK | Rare | 38 / 36 | Furious blue chain-link locomotive racing full steam around a ridiculously tiny circular track | "All aboard. Next stop: here." | Leans around the loop and puffs steam | Express steam | Engine stalls |
+| 22 | Aave Loan Shark | AAVE | Rare | 40 / 38 | Gummy toothless shark grinning, its giant dentures locked inside a little glass vault it hugs | "I put my teeth up as collateral." | Clutches locked dentures as jaw bobs | Dentures chatter | Gums sag |
+| 23 | Ondo T-Bill Duck | ONDO | Rare | 41 / 40 | Duck in a tie whose bill is a rolled-up treasury bill, carrying a tiny briefcase, deeply unimpressed | "Four percent. Quack." | Briefcase swings and bond bill nods | Business strut | Briefcase drags |
+| 24 | Still Render-ing Gecko | RENDER | Rare | 42 / 41 | A gecko made of a loading bar stuck at 87%, glowing GPU fans on its back | "87%… 87%… 87%…" | Loading segments tick 86 to 87 and stall | Fans race | Bar backs up |
+| 25 | TAOtally Sure Parrot | TAO | Rare | 44 / 43 | Parrot with a glowing robot brain proudly hugging a brass doorknob it has labelled ACORN 99% | "99% sure. 100% wrong." | Proudly presents the wrong acorn | Brain pulses | Knob droops |
+| 26 | Gold Shiny Rock Boomer | XAU | Rare | 45 / 45 | A grumpy bear made of gold bars in a cardigan, yelling at a phone | "Back in my day: rocks." | Barks into a rattling phone | Shakes phone | Slumps behind it |
+| 27 | ETH Lab Rat | ETH | Epic | 120 / 120 | Goggle-wearing lab rat in a white coat gleefully biting the very top off a towering green candle | "This bite funds research." | Bites the candle tip with flying crumbs | Gnaws faster | Slides down |
+| 28 | HYPE 100x Calamari | HYPE | Epic | 130 / 128 | Devastated octopus reduced to seven fried calamari rings on a plate, its one remaining tentacle giving a thumbs-up | "Still got one position open." | Last tentacle gives a thumbs-up over rings | Enthusiastic thumb | Limp thumb |
+| 29 | Jupuary Jellyroll | JUP | Epic | 140 / 136 | Jellyroll cake in a party hat snoozing under a giant January calendar page used as a blanket, drooling | "See you next Jupuary." | Drool inflates under the calendar blanket | Party hat pops | Snores |
+| 30 | UNIcorn Piggy Bank | UNI | Epic | 145 / 144 | Pink unicorn piggy bank whose horn is a light switch flipped ON, coins dropping into its back while a lit match burns a little coin stack | "Switch on. Finally." | Switch flicks and coins fall into slot | Burn accelerates | Switch dims |
+| 31 | BNB SAFUsaurus | BNB | Epic | 150 / 152 | Huge golden T. rex guarding a wide-open vault, waving its hilariously tiny arms that can't reach the coins | "I can't touch your funds. Look." | Tiny hands strain after unreachable coins | Frantic reach | Short arms sink |
+| 32 | Tesla Self-Driving Eel | TSLA | Epic | 160 / 160 | An eel asleep at the wheel of a tiny battery car that is driving into a cone | "Hands off. Eyes closed." | Car rocks toward a traffic cone | Races forward | Cone bounces |
+| 33 | Nvidia Hot Plug Cheetah | NVDA | Epic | 170 / 168 | Cheetah with chip spots holding a power plug melted like cheese, smoke curling from it, sheepish grin | "600 watts. Smells like gaming." | Cheese plug droops and smokes | Sparks fly | Plug melts |
+| 34 | Zcash Dead Cat Bounce | ZEC | Epic | 175 / 176 | Delighted bandaged zombie cat springing ten feet out of its own coffin on a giant coil spring | "Who said I only bounce once?" | Spring uncoils out of coffin | Double bounce | Compresses |
+| 35 | XRP Stood-Up Lobster | XRP | Epic | 180 / 184 | A lobster in a tiny XRP army helmet waiting at a bank door with flowers that are wilting | "Any day now. Any day." | Bouquet wilts at the closed door | Flowers perk | Flowers droop |
+| 36 | Cardano Hydra Hot Dog | ADA | Epic | 190 / 192 | Hot dog with five sausage heads, each proudly holding a 1M TPS sign, none of them moving at all | "A million TPS. On paper." | Five heads stay still while signs twitch | Signs wave | Signs fold down |
+| 37 | PENGU Early Bird | PENGU | Epic | 200 / 200 | Broke little penguin clutching one copper penny while a golden rocket chick hatches from the egg it just sold | "I sold it as an egg." | Copper penny trembles as golden chick launches | Rocket launch | Chick falls |
+| 38 | BTC Laser Meatballs | BTC | Legendary | 600 / 600 | A pile of golden meatballs shooting red laser beams from their eyes, very serious | "Laser eyes till a million." | Laser beams pulse from golden eyes | Long beams | Lights fade |
+| 39 | Solana Lasagna Lambo | SOL | Legendary | 700 / 638 | Supercar of lasagna layers, cheese dripping from the wheels | "Wen lambo? Lasagna." | Wheels spin and cheese stretches | Rev and drift | Wheels stall |
+| 40 | BTC Still Early Whale | BTC | Legendary | 800 / 675 | Enormous ancient orange whale with a floor-length white beard, wearing a baby bonnet and bib, sucking a pacifier | "I'm only four halvings old." | Pacifier bobs behind sweeping beard | Baby bounce | Beard sags |
+| 41 | Silver Squeeze Tube | XAG | Legendary | 625 / 712 | Dizzy silver toothpaste tube squeezed flat, its paste shot up in a spiral to a $100 flag and splatted back on the floor | "Squeezed to a hundred. Splat." | Toothpaste spiral erupts and flops | Tall squeeze | Splat |
+| 42 | SOL Flash Fry Chicken | SOL | Legendary | 675 / 750 | Shocked chicken rocketing out of a deep fryer, already a golden crispy drumstick from the neck down | "I was raw one slot ago." | Drumstick pops from the basket | High launch | Drops back |
+| 43 | Hyperliquidation Llama | HYPE | Legendary | 725 / 788 | Big sweaty llama balancing on two absurdly tall leverage stilts that bend and wobble, eyes huge with panic; the llama fills the frame | "Long llama. Short life." | Stilts bend in opposite directions | High wobble | Knees buckle |
+| 44 | TAO Ouroburrito | TAO | Legendary | 775 / 825 | Glossy burrito serpent eagerly swallowing its own foil-wrapped tail in a perfect circle, tiny glowing brain inside | "Source? Me." | Swallows its tail and pops a baby burrito | Extra bite | Spits it out |
+| 45 | Nvidia Chipmunk | NVDA | Legendary | 850 / 862 | Chipmunk with cheeks stuffed so full of graphics cards their fans stick out, SOLD OUT tag round its neck | "Shortage? Mmph-mmph." | Cheek fans spin and tag swings | Fans turbo | Tag droops |
+| 46 | Bonkbardier Baker | BONK | Legendary | 900 / 900 | Shiba-faced baker parachuting down, swinging a giant baguette at the crowd below like a hammer | "Airdrop incoming. Duck." | Parachute rocks as baguette swings | Hammer strike | Bread droops |
+| 47 | Solana Rugzilla | SOL | Mythic | 3000 / 3000 | Giant flying rug with a sly grin that tries to fly off with other creatures | "Bye bye, liquidity." | Rug curls and flaps its fringe | Loop | Rolls up |
+| 48 | Count Ethcula | ETH | Mythic | 3500 / 3250 | Vampire king of dripping red candlesticks with a flame crown and long fangs dripping red wax, cape spread | "I vant to suck your liquidity." | Vampire fangs drip wax under dancing flames | Flames surge | Black wax |
+| 49 | Doge Moon Rover | DOGE | Mythic | 3250 / 3500 | Golden puppy with wheels for legs, lifting one rear tyre to pee on a little flag planted on the moon | "Much moon. Very mine." | Rear wheel lifts and droplets arc at flag | Claim the moon | Wheel lowers |
+| 50 | XRP Case-Closed Kraken | XRP | Mythic | 3750 / 3750 | Kraken in a judge's wig, every gavel slammed down, confetti bursting out of a CASE CLOSED folder | "Case closed. Bags open." | Gavels pound as folder bursts with confetti | Confetti shower | Gavels rest |
+| 51 | Zcash Peek-a-Bao | ZEC | Mythic | 4000 / 4000 | Steamed-bun ninja dragging a huge black censor bar across its own terrified eyes | "Prove I'm stuffed." | Censor bar slips then snaps back | Peek above bar | Eyes covered |
+| 52 | Aave Flash Loan Flasher | AAVE | Mythic | 4250 / 4250 | Ghost in a trench coat flinging it open to reveal piles of borrowed coins pinned inside, half vanishing in a puff of smoke | "Borrowed. Flashed. Repaid." | Lapels flash the loot, smoke puffs | Coat opens | Coat closes |
+| 53 | Sui Sui Sushi | SUI | Mythic | 4500 / 4500 | A sushi roll surfing on its own wave of soy sauce, very wet, very proud | "Raw fish. Raw gains." | Sushi balances over surging soy | Rides high | Wipes out |
+| 54 | Gold Goose Reserve | XAU | Whale | 15000 / 15000 | Fat glossy goose in a bank-guard cap laying a gold bar with a mighty honk | "Central banks bought again. Honk." | Goose honks as a gold bar drops | Gold rush | Bar sticks |
+| 55 | BTC Halving Hamburger | BTC | Whale | 16250 / 16250 | Giant burger that slices itself in half every few minutes and gets shinier | "Half the patty. Double the price." | Burger halves split and reunite | Extra split | Patties flatten |
+| 56 | ETH Ultrasound Baby | ETH | Whale | 17500 / 17500 | Giant glowing sonogram monitor showing a chubby diamond-shaped baby sucking a pacifier, a nervous parent goat beside it | "It's a… slightly inflationary." | Pacifier bobs as a nervous goat shivers | Baby kicks | Goat trembles |
+| 57 | Solana Sunburn Sundae | SOL | Whale | 18750 / 18750 | Ice-cream sundae in sunglasses on a beach towel, bright red and melting but grinning, an SPF 100x bottle tipped over | "Should've used SPF 100x." | Sundae melts and sunscreen spills | Lotion gush | Slumps |
+| 58 | Ondo Bull In A Hoodie | ONDO | Whale | 20000 / 20000 | Bronze stock-market bull in an oversized hoodie and backwards cap, hunched over a phone, scrolling | "Boomer money. Degen drip." | A hoof scrolls over the phone | Doomscroll faster | Phone lowers |
+| 59 | Useless Dev Cooking | USELESS | Insider | 60000 / 60000 | Hooded hamster typing furiously on a toaster laptop | "Trust me bro. Big things." | Hamster paws hammer toaster keys | Toast pops | Keyboard stalls |
+| 60 | BNB Wallet Weasel | BNB | Insider | 65000 / 66667 | Weasel in a trench coat stuffed with coins, crouched in the starting blocks of a race already wearing the gold medal | "Bought before the listing." | Runner rocks in starting blocks as medal swings | False start | Slides back |
+| 61 | SHIB Bagel Holder | SHIB | Insider | 75000 / 73333 | Sesame bagel puppy buckling under a mountain of other people's shopping bags, tail still wagging | "You guys coming back?" | Wags tail while bags sway overhead | Bags bounce | Buckles |
+| 62 | AVAX Slope Goat | AVAX | Insider | 80000 / 80000 | Terrified mountain goat on skis hurtling down a nearly vertical red candlestick | "They said it was a green run." | Skis carve and scarf flails | Jumps up | Skids down |
+| 63 | Two BTC Pizzas | BTC | Genesis | 250000 / 250000 | Two glowing golden pizzas with tiny crowns, orbiting each other | "Ten thousand coins. Worth it." | Crowned pizzas orbit one another | Fast orbit | Slow drift |
+| 64 | SOL Number Go Up God | SOL | Genesis | 300000 / 300000 | Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating hamster frantically works a bicycle pump into its base | "Up only. Don't look down." | Hamster pumps while eight arrows rise | All arrows surge | Pump stutters |
 
-Host (not collectible): **Nana Margin Call**, a tiny furious grandma in a tracksuit on a rooftop with a megaphone. She yells
-"MARGIN CALL!" before every wave, "YOU GOT RUGGED!" when someone steals, and "NEXT CYCLE!" on rebirth.
+The **Crash Bear** rides the lava and calls “MARGIN CALL!” before each wave. He is the host and cannot be collected.
 
 Bots: **100x Larry** (over-leveraged, always one candle from liquidation), **Stable Sid** (hides at home, "I'm just
 watching"), **Forever Bag Benny** (never sells, clutches burning creatures), **Copy Cat Carl** (copies whoever is first, "I was
@@ -39,6 +82,3 @@ Glossary: wave = **the Crash**; street = **Degen Street**; vault = **the Rug Vau
 (e.g. "1.2k Wen/s"); steal = **Yoink**; robbed alert = **YOU GOT RUGGED!**; base lock = **Diamond Lock**; rebirth =
 **Next Cycle**; trade-up = **Moonswap**; sell shop = **the Pawn Shop**; free gift every 5 min = **Airdrop**;
 insurance = **Rug Insurance**; steal-proof storage = **Cold Wallet**; leverage = **Send It** (2x / 5x / 10x).
-
-FULL ROSTER: 64 brainrots in 8 tiers (Common, Rare, Epic, Legendary, Mythic, Whale, Insider, Genesis) are in ROSTER.md,
-which wins on tiers and $/s. The 16 above are the first wave and keep their art.
