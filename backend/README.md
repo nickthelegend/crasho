@@ -74,7 +74,7 @@ season points. The Home is delegated into each match and comes back afterwards.
 - **Fair stealing:**
   - shields: the new-player shield (600 s of live play), the fresh-brainrot shield and the robbed-base lock;
   - holds: 1.5 s (+0.75 s per floor up), and pads are reserved, never destroyed;
-  - Diamond Lock with a cooldown; it lasts 60 s + 30 s per extra floor + 30 s per Lock level, so a bigger base
+  - Diamond Lock with a cooldown; it lasts 60 s + 30 s per extra floor + 15 s per Lock level, so a bigger base
     stays shut longer;
   - Owned copies (hold-to-own) can't be stolen.
 
