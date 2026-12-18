@@ -643,13 +643,13 @@ export const CATALOG = {
   },
   {
    "id": 64,
-   "name": "SOL Number Go Up God",
+   "name": "The Tolyscar",
    "tier": 7,
    "coin": 0,
    "symbol": "SOL",
    "rate": 300000,
-   "look": "Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating bull calf frantically works a bicycle pump into its base",
-   "line": "Up only. Don't look down."
+   "look": "The Solana Ambassador Award come alive: a gold low-poly statuette of Toly with spiky folded wings, hugging the three Solana bars to his chest, standing on a navy three-slab base, a winged gold crown hovering over his head",
+   "line": "I'd like to thank the validators."
   }
  ],
  "coins": [

@@ -71,4 +71,4 @@ Original judging rules: coin in every name, <= 24 characters, no real-person quo
 | 61 | Insider | SHIB | 6 | 8 | NEW | SHIB Bagel Holder | Sesame bagel puppy buckling under a mountain of other people's shopping bags, tail still wagging | "You guys coming back?" |
 | 62 | Insider | AVAX | 4 | 6 | NEW | AVAX Slope Goat | Terrified mountain goat on skis hurtling down a nearly vertical red candlestick | "They said it was a green run." |
 | 63 | Genesis | BTC | 8 | 8 | RENAME | Two BTC Pizzas | Two glowing golden pizzas with tiny crowns, orbiting each other | "Ten thousand coins. Worth it." |
-| 64 | Genesis | SOL | 7 | 8 | REDRAW | SOL Number Go Up God | Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating bull calf frantically works a bicycle pump into its base | "Up only. Don't look down." |
+| 64 | Genesis | SOL | — | — | NEW | The Tolyscar | The Solana Ambassador Award come alive: a gold low-poly statuette of Toly with spiky folded wings, hugging the three Solana bars to his chest, standing on a navy three-slab base, a winged gold crown hovering over his head | "I'd like to thank the validators." |

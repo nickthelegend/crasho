@@ -69,7 +69,7 @@ pub const CREATURES: [(u8, u8, u32); CREATURE_COUNT] = [
     (6, 22, 73333), // 61 SHIB Bagel Holder (SHIB)
     (6, 6, 80000), // 62 AVAX Slope Goat (AVAX)
     (7, 1, 250000), // 63 Two BTC Pizzas (BTC)
-    (7, 0, 300000), // 64 SOL Number Go Up God (SOL)
+    (7, 0, 300000), // 64 The Tolyscar (SOL)
 ];
 
 /// MagicBlock oracle (PriceUpdateV2) account of each coin, by coin index.

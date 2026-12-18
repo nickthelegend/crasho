@@ -84,7 +84,7 @@ Every brainrot shows "$X/s" above its head and its price tag in the Pawn Shop (4
 | 61 | Insider | SHIB Bagel Holder | SHIB | Sesame bagel puppy buckling under a mountain of other people's shopping bags, tail still wagging | "You guys coming back?" |
 | 62 | Insider | AVAX Slope Goat | AVAX | Terrified mountain goat on skis hurtling down a nearly vertical red candlestick | "They said it was a green run." |
 | 63 | Genesis | Two BTC Pizzas | BTC | Two glowing golden pizzas with tiny crowns, orbiting each other | "Ten thousand coins. Worth it." |
-| 64 | Genesis | SOL Number Go Up God | SOL | Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating bull calf frantically works a bicycle pump into its base | "Up only. Don't look down." |
+| 64 | Genesis | The Tolyscar | SOL | The Solana Ambassador Award come alive: a gold low-poly statuette of Toly with spiky folded wings, hugging the three Solana bars to his chest, standing on a navy three-slab base, a winged gold crown hovering over his head | "I'd like to thank the validators." |
 
 Feed coverage: all 33 feeds in FEEDS.md have at least one brainrot. Stocks and metals keep their last price when
 their market is closed (show "market closed", no mood swing).

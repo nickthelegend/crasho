@@ -69,7 +69,7 @@ Practice and devnet keep their existing Wen/s schedules. Each row shows both rat
 | 61 | SHIB Bagel Holder | SHIB | Insider | 75000 / 73333 | Sesame bagel puppy buckling under a mountain of other people's shopping bags, tail still wagging | "You guys coming back?" | Wags tail while bags sway overhead | Bags bounce | Buckles |
 | 62 | AVAX Slope Goat | AVAX | Insider | 80000 / 80000 | Terrified mountain goat on skis hurtling down a nearly vertical red candlestick | "They said it was a green run." | Skis carve and scarf flails | Jumps up | Skids down |
 | 63 | Two BTC Pizzas | BTC | Genesis | 250000 / 250000 | Two glowing golden pizzas with tiny crowns, orbiting each other | "Ten thousand coins. Worth it." | Crowned pizzas orbit one another | Fast orbit | Slow drift |
-| 64 | SOL Number Go Up God | SOL | Genesis | 300000 / 300000 | Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating bull calf frantically works a bicycle pump into its base | "Up only. Don't look down." | Bull calf pumps while eight arrows rise | All arrows surge | Pump stutters |
+| 64 | The Tolyscar | SOL | Genesis | 300000 / 300000 | The Solana Ambassador Award come alive: a gold low-poly statuette of Toly with spiky folded wings, hugging the three Solana bars to his chest, standing on a navy three-slab base, a winged gold crown hovering over his head | "I'd like to thank the validators." | Acceptance speech: bows, wings unfold, crown hovers | Spotlight, wings spread, confetti | Tarnishes and tips off the base |
 
 The **Crash Bear** rides the lava and calls “MARGIN CALL!” before each wave. He is the host and cannot be collected.
 

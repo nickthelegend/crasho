@@ -75,4 +75,4 @@ Each entry gives the location, centre `(x, y)` and usable radius `r` as fraction
 | 61 | [SHIB Bagel Holder](creature-61-shib-bagel-holder.png) | SHIB | Scarlet on front shopping bag · (0.4902, 0.2520) · 0.0957 | Yes |
 | 62 | [AVAX Slope Goat](creature-62-avax-slope-goat.png) | AVAX | Red on front of candle · (0.5254, 0.7471) · 0.0918 | Yes |
 | 63 | [Two BTC Pizzas](creature-63-two-btc-pizzas.png) | BTC | Larger pizza, front crust · (0.4365, 0.8047) · 0.0889 | Yes |
-| 64 | [SOL Number Go Up God](creature-64-sol-number-go-up-god.png) | SOL | Teal sash at waist · (0.5020, 0.4775) · 0.0781 | Yes |
+| 64 | [The Tolyscar](creature-64-the-tolyscar.png) | SOL | Gold-rimmed navy disc on the top plinth slab · (0.4883, 0.7783) · 0.0449 | Yes |

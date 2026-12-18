@@ -2464,107 +2464,127 @@ function sculpt(kit: Parts, id: number, close: boolean) {
           )
         })
       break
-    // SOL Number Go Up God
-    case 64:
+    // The Tolyscar: the Solana Ambassador Award come alive, mid acceptance speech.
+    case 64: {
+      const navy = 0x1c2340,
+        bronze = 0xb07f2a,
+        bar = (c: number, y: number, z: number, w: number, h: number, lean: number, depth: number) =>
+          slab(
+            c,
+            0,
+            y,
+            z - depth / 2,
+            [
+              [-w / 2 - lean, -h / 2],
+              [w / 2 - lean, -h / 2],
+              [w / 2 + lean, h / 2],
+              [-w / 2 + lean, h / 2],
+            ],
+            depth,
+            0.01,
+          )
+      // Navy plinth: the three Solana bars stacked on a round foot.
+      d(navy, 0, 0.03, 0, 0.27, 0.06)
+      bar(navy, 0.105, 0, 0.58, 0.085, 0.06, 0.26)
+      bar(navy, 0.2, 0, 0.58, 0.085, -0.06, 0.26)
+      bar(navy, 0.295, 0, 0.58, 0.085, 0.06, 0.26)
+      badge(0, 0.295, 0.145, 0.062, gold)
+      // Faceted gold statuette of Toly, feet together.
+      for (const j of sides) p(gold, 0.045 * j, 0.365, 0.02, 0.08, 0.05, 0.13, 0)
+      p(gold, 0, 0.52, 0, 0.18, 0.28, 0.12, 0)
+      p(bronze, 0, 0.52, 0.061, 0.012, 0.24, 0.005, 0)
+      p(gold, 0, 0.76, 0, 0.25, 0.24, 0.15, 0)
       for (const j of sides) {
-        for (let i = 0; i < 4; i++) {
-          const x = j * (0.317 + 0.069 * i),
-            y = 1.039 - i * 0.127
-          act(Q.Bounce, 0, 0.065, 0.04 * j, () => {
-            pipe(gold, 0.019, [0.08 * j, 0.724, 0], [x, 0.729 - 0.092 * i, 0], [x, y, 0])
+        p(gold, 0.07 * j, 0.81, 0.06, 0.11, 0.1, 0.05, 0).rotation.y = -0.35 * j
+        // Spiky folded wings from the shoulder blades flap on the speech beat.
+        act(
+          Q.Flutter,
+          0,
+          0.01,
+          0.12 * j,
+          () =>
             slab(
               gold,
-              x,
-              y,
-              0,
+              0.1 * j,
+              0.83,
+              -0.06,
               [
-                [-0.06, 0],
-                [0.06, 0],
-                [0, 0.083],
+                [0, 0],
+                [0.14 * j, 0.03],
+                [0.2 * j, 0.1],
+                [0.25 * j, 0.03],
+                [0.32 * j, 0.06],
+                [0.3 * j, -0.04],
+                [0.24 * j, -0.02],
+                [0.22 * j, -0.1],
+                [0.12 * j, -0.05],
+                [0.04 * j, -0.07],
               ],
-              0.046,
-              0.005,
-            )
-          })
-        }
-        b(cream, 0.284 * j, 0.264, 0, 0.236, 0.539, 0.286).rotation.z = 0.371 * j
-        b(green, j * 0.307, 0.048, 0.08, 0.165, 0.103, 0.25)
-        pipe(
-          gold,
-          0.016,
-          [0.426 * j, 0.061, 0.097],
-          [0.307 * j, 0.129, 0.19],
-          [0.238 * j, 0.253, 0.177],
-          [0.179 * j, 0.363, 0.168],
+              0.03,
+              0.006,
+            ),
+          0,
+          [0.1 * j, 0.83, -0.05],
         )
-        b(cream, j * 0.214, 0.231, 0.051, 0.161, 0.417, 0.192).rotation.z = 0.448 * j
-        b(white, j * 0.196, 0.548, 0.057, 0.333, 0.157, 0.204).rotation.z = -0.434 * j
-        b(green, j * 0.325, 0.489, 0.076, 0.143)
       }
-      o(gold, 0, 0.897, -0.094, 0.223, 0.023)
-      d(green, 0, 0.777, 0, 0.159, 0.364, 0.163)
-      p(leaf, 0, 0.998, 0, 0.036, 0.151, 0.04)
-      if (close)
-        around(
-          26,
-          (x, y, i, a) =>
-            (p(yellow, x * 0.184, 0.897 + y * 0.184, -0.095, 0.088, 0.012, 0.015, 0).rotation.z = a),
-        )
-      face(0, 0.834, 0.137, 0.486, 'eyes')
-      kit.grin(0, 0.769, 0.168, 0.582)
-      for (const j of sides) b(leaf, j * 0.064, 0.91, 0.178, 0.122, 0.028, 0.031).rotation.z = j * 0.36
-      d(cream, 0, 0.529, 0, 0.155, 0.274, 0.284)
-      for (const j of sides) {
-        pipe(gold, 0.016, [0.351 * j, 0.103, 0.14], [0.207 * j, 0.37, 0.172], [0, 0.413, 0.195])
-        b(cream, j * 0.246, 0.284, 0.037, 0.226, 0.366, 0.254).rotation.z = 0.556 * j
-      }
-      badge(0, 0.556, 0.269, 0.108, gold)
-      for (const j of sides) {
-        for (let i = 0; i < 3; i++)
-          pipe(
-            i === 2 ? gold : cream,
-            0.026,
-            [0, 0.45 + 0.039 * i, 0.203],
-            [0.153 * j, 0.421 + 0.039 * i, 0.194],
-            [0.242 * j, 0.341 + 0.044 * i, 0.149],
+      // One arm hugs the Solana bars; the other waits to wave.
+      p(gold, 0.15, 0.74, 0.03, 0.065, 0.2, 0.07, 0).rotation.z = 0.15
+      p(gold, 0.03, 0.73, 0.1, 0.21, 0.055, 0.06, 0).rotation.z = -0.12
+      for (let i = 0; i < 3; i++)
+        bar(gold, 0.69 + i * 0.045, 0.1, 0.17, 0.034, i === 1 ? -0.025 : 0.025, 0.04)
+      act(
+        Q.Swing,
+        0,
+        0,
+        -0.35,
+        () => {
+          p(gold, -0.155, 0.84, 0.02, 0.06, 0.16, 0.07, 0).rotation.z = 0.5
+          p(gold, -0.21, 0.94, 0.04, 0.055, 0.11, 0.05, 0).rotation.z = -0.2
+          p(gold, -0.22, 1.01, 0.04, 0.06, 0.05, 0.03, 0)
+        },
+        0,
+        [-0.13, 0.82, 0.02],
+      )
+      // Faceted head: bald dome, beard, serious brow, a tiny tear of joy.
+      gem(gold, 0, 1.0, 0, 0.11).scale.set(0.85, 1.15, 0.9)
+      gem(bronze, 0, 0.935, 0.035, 0.075).scale.set(1, 0.75, 0.7)
+      p(bronze, 0, 1.03, 0.075, 0.13, 0.022, 0.03, 0)
+      for (const j of sides) b(ink, 0.034 * j, 1.0, 0.085, 0.022, 0.012, 0.01)
+      act(Q.Spill, 0, -0.04, 0, () => b(sky, 0.045, 0.975, 0.09, 0.014, 0.022, 0.012))
+      // The winged crown hovers over his head.
+      act(Q.Bounce, 0, 0.035, 0, () => {
+        gem(gold, 0, 1.2, 0, 0.065).scale.set(1.3, 0.8, 1)
+        for (const j of sides)
+          slab(
+            gold,
+            0.05 * j,
+            1.2,
+            -0.015,
+            [
+              [0, 0],
+              [0.18 * j, 0.025],
+              [0.38 * j, -0.01],
+              [0.3 * j, -0.03],
+              [0.24 * j, -0.06],
+              [0.12 * j, -0.03],
+            ],
+            0.03,
+            0.005,
           )
-        for (let i = -1; i <= 1; i++)
-          b(green, j * (0.362 + 0.023 * i), 0.479 + 0.005 * i, 0.131, 0.043, 0.051, 0.088)
-      }
-      // The real engine of the market, working under the robe.
-      b(cream, -0.079, 0.127, 0.144, 0.145, 0.177, 0.132)
-      for (const j of sides) {
-        b(black, -0.089 + 0.051 * j, 0.067, 0.167, 0.063, 0.076, 0.085)
-        b(black, -0.094 + 0.046 * j, 0.125, 0.195, 0.039, 0.061, 0.032)
-      }
-      sub(-0.061, 0.261, 0.187, 1, () => {
-        b(cream, 0, 0, 0, 0.191, 0.157, 0.152)
-        b(ink, -0.042, 0.022, 0.044, 0.101, 0.091, 0.072)
-        b(black, -0.007, 0.067, 0.022, 0.089, 0.048, 0.084).rotation.z = -0.261
-        for (const j of sides) {
-          b(ink, 0.1 * j, 0.005, 0, 0.083, 0.044, 0.054).rotation.z = 0.31 * j
-          b(pink, 0.103 * j, 0.004, 0.022, 0.061, 0.022, 0.025).rotation.z = 0.31 * j
-          pipe(cream, 0.019, [0.061 * j, 0.044, 0], [0.085 * j, 0.071, 0.004], [0.084 * j, 0.089, 0.009])
-          d(cream, 0.08 * j, 0.102, 0.01, 0.001, 0.046, 0.021).rotation.z = 0.32 * j
-          b(white, j * 0.034, 0.016, 0.068, 0.064, 0.069, 0.039)
-          b(eye, j * 0.033, 0.014, 0.088, 0.029, 0.044, 0.018)
-          b(white, j * 0.033 - 0.005, 0.023, 0.098, 0.011)
-          b(black, j * 0.035, 0.052, 0.093, 0.077, 0.018, 0.023).rotation.z = 0.417 * j
-          act(Q.Spill, 0.018 * j, -0.084, 0, () => b(cyan, 0.089 * j, 0.032, 0.083, 0.026, 0.043, 0.027))
-        }
-        b(pink, 0, -0.03, 0.085, 0.126, 0.073, 0.064)
-        for (const j of sides) b(cocoa, j * 0.029, -0.027, 0.115, 0.018, 0.026, 0.011)
-        b(ink, 0, -0.066, 0.067, 0.044, 0.024, 0.023)
       })
-      pipe(ink, 0.011, [0.006, 0.052, 0.233], [0.124, 0.094, 0.135], [0.066, 0.39, 0.049])
-      d(gold, -0.043, 0.061, 0.246, 0.029, 0.097)
-      p(black, -0.043, 0.019, 0.246, 0.119, 0.021, 0.064)
-      act(Q.Plunge, 0, -0.056, 0, () => {
-        p(gold, -0.043, 0.125, 0.245, 0.016, 0.106, 0.02, 0)
-        p(black, -0.043, 0.167, 0.24, 0.147, 0.023, 0.034)
-        for (const j of sides) b(ink, -0.043 + j * 0.059, 0.171, 0.257, 0.049, 0.043, 0.053)
-      })
+      // Spotlight confetti.
+      for (let i = 0; i < 4; i++)
+        act(Q.Flash, 0, 0, 0, () =>
+          star(
+            [gold, pink, sky, lime][i],
+            (i % 2 ? 1 : -1) * (0.3 + 0.04 * i),
+            0.55 + 0.17 * i,
+            0.12,
+            0.035,
+          ),
+        )
       break
+    }
     default:
       throw new RangeError('Unknown brainrot ' + id)
   }
