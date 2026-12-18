@@ -520,10 +520,17 @@ export class CrashoClient {
     tx.feePayer = signers[0].publicKey;
     tx.recentBlockhash = (await this.base.getLatestBlockhash('confirmed')).blockhash;
     tx.sign(...signers);
-    const sig = await this.base.sendRawTransaction(tx.serialize()).catch((e: any) => {
+    const raw = tx.serialize();
+    const sig = await this.base.sendRawTransaction(raw).catch((e: any) => {
       throw new Error(`Solana rejected the transaction: ${e.message}\n${(e.logs ?? []).join('\n')}`);
     });
-    await confirm(this.base, sig, 60_000);
+    // public devnet RPCs drop transactions: re-broadcast the same signed bytes (same signature) until it lands
+    const again = setInterval(() => this.base.sendRawTransaction(raw, { skipPreflight: true }).catch(() => {}), 2_000);
+    try {
+      await confirm(this.base, sig, 60_000);
+    } finally {
+      clearInterval(again);
+    }
     return sig;
   }
 }

@@ -157,10 +157,14 @@ process.on('SIGINT', () => { kill(); process.exit(1); });
 try {
   for (let i = 0; i < 60 && !serverLog.join('').includes('CRASHO server on'); i++) await sleep(500);
   if (!serverLog.join('').includes('CRASHO server on')) throw new Error(`server did not start:\n${serverLog.join('')}`);
-  const results = await Promise.all([player('alice', 'pvp'), player('bob', 'pvp'), player('carol', 'bots')]);
+  // every player's outcome is recorded, even if one room fails
+  const names: [string, 'pvp' | 'bots'][] = [['alice', 'pvp'], ['bob', 'pvp'], ['carol', 'bots']];
+  const settled = await Promise.allSettled(names.map(([n, m]) => player(n, m)));
+  const results: Result[] = settled.map((x, i) => x.status === 'fulfilled' ? x.value
+    : { name: names[i][0], wallet: '', mode: names[i][1], steps: 0, rejectedSteps: 0, resyncs: 0, grabs: 0, places: 0, airdrops: 0, collects: 0, errors: [String((x.reason as Error).message).split('\n')[0]] });
   const rooms = await (await fetch(`http://127.0.0.1:${PORT}/rooms`)).json();
   const c = await CrashoClient.connect({ baseUrl: BASE_URL, erUrl: ER_URL, wallet: host });
-  const closed = await Promise.all(results.map(async (r) => ({ room: r.room, onSolana: !!(await c.base.getAccountInfo(new PublicKey(r.room!))) })));
+  const closed = await Promise.all(results.filter((r) => r.room).map(async (r) => ({ room: r.room, onSolana: !!(await c.base.getAccountInfo(new PublicKey(r.room!))) })));
   const evidence = { at: new Date().toISOString(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.split('?')[0], results, rooms, closed };
   mkdirSync('evidence', { recursive: true });
   const file = `evidence/e2e-devnet-${Date.now()}.json`;

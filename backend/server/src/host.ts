@@ -124,13 +124,24 @@ export class Host {
     return Number(cfg.rooms.toString());
   }
 
+  /** Room ids are claimed one at a time (two rooms opening together would race for the same id). */
+  private opening: Promise<unknown> = Promise.resolve();
+  private claimed = new Set<number>();
+
   /** Solana: open + VRF seed, seat the Homes, open the secret, delegate everything. Returns once the rollup sees it. */
   async prepare(players: PublicKey[], mode: 'pvp' | 'bots'): Promise<Prepared> {
     await this.ensureProfiles(players);
     await this.ensureHomes(players);
+    const turn = this.opening.then(() => this.open(players, mode));
+    this.opening = turn.catch(() => {});
+    return this.seat(await turn, players);
+  }
+
+  private async open(players: PublicKey[], mode: 'pvp' | 'bots') {
     let id = await this.nextId();
     // another host process may have taken the id: step forward until the PDA is free
-    while (await this.c.base.getAccountInfo(P.room(id))) id++;
+    while (this.claimed.has(id) || (await this.c.base.getAccountInfo(P.room(id)))) id++;
+    this.claimed.add(id);
     const room = P.room(id);
     const av = P.avatars(room);
     const open = await this.m.openRoom(new BN(id), mode === 'bots' ? 1 : 0, players).accountsPartial({
@@ -143,6 +154,11 @@ export class Host {
     const t0 = Date.now();
     await this.base([open, seed]);
     log(`room ${id} opened on Solana, VRF requested`);
+    return { id, room, t0 };
+  }
+
+  private async seat({ id, room, t0 }: { id: number; room: PublicKey; t0: number }, players: PublicKey[]): Promise<Prepared> {
+    const av = P.avatars(room);
     await until('the VRF seed', 45_000, async () => (await this.c.room(room, 'base'))?.status === 'seeded');
     log(`room ${id} seeded by MagicBlock VRF in ${Date.now() - t0} ms`);
 
@@ -225,6 +241,42 @@ export class Host {
     await this.er([ix]);
   }
 
+  /** Rebuilds a room's Prepared from chain state (for recovery after a server crash). */
+  async preparedOf(id: number): Promise<Prepared> {
+    const room = P.room(id);
+    const r = (await this.c.room(room, 'er')) ?? (await this.c.room(room, 'base'));
+    if (!r) throw new Error(`room ${id} not found on the rollup or Solana`);
+    const botSeats = Array.from({ length: SEATS }, (_, s) => s).filter((s) => r.bots & (1 << s));
+    return { id, room, homes: r.homes, botSeats };
+  }
+
+  /**
+   * Recovery: brings a room abandoned by a crashed server home. Waits for its bell (ending it by host if the crank
+   * died), then settles, releases the Homes, avatars and secret, and closes it.
+   */
+  async recover(id: number): Promise<'magic action' | 'by hand' | 'never started'> {
+    const p = await this.preparedOf(id);
+    const onEr = await this.c.room(p.room, 'er');
+    const now = Math.floor(Date.now() / 1000);
+    if (onEr && (onEr.status === 'open' || onEr.status === 'seeded')) {
+      // never started: the program frees its Homes RECOVER_AFTER (600 s) after the room was created
+      const at = onEr.created + 605;
+      if (now < at) log(`room ${id} never started; its Homes can be released at ${new Date(at * 1000).toISOString()}`);
+      await new Promise((r) => setTimeout(r, Math.max(0, at - now) * 1000));
+      await this.release(p);
+      log(`room ${id} never started: Homes, avatars and secret released`);
+      return 'never started' as const;
+    }
+    if (onEr?.status === 'live') {
+      if (now < onEr.endsAt + 20) {
+        log(`room ${id} is live until ${new Date(onEr.endsAt * 1000).toISOString()}; waiting for its bell`);
+        await until('the bell', (onEr.endsAt + 25 - now) * 1000, async () => (await this.c.room(p.room, 'er'))?.status !== 'live', 2000).catch(() => null);
+      }
+      if ((await this.c.room(p.room, 'er'))?.status === 'live') await this.endByHost(p);
+    }
+    return this.wrapUp(p);
+  }
+
   /** The host's own end, only if the crank never rang the bell. */
   async endByHost(p: Prepared) {
     const ix = await this.em.endRoom().accountsPartial({
@@ -253,7 +305,25 @@ export class Host {
       const ix = await this.m.settleRoom().accountsPartial({ room }).remainingAccounts(metas(accounts)).instruction();
       await this.base([ix]);
     }
-    // Homes (season points, banked Wen, long-game progress) and avatars come home 4 per commit (64-lock limit)
+    await this.release(p);
+    const av = P.avatars(room);
+    const back = [...av, ...p.homes, P.secret(room)];
+    await until('the Homes, avatars and secret back on Solana', 120_000, async () => {
+      const infos = await this.c.base.getMultipleAccountsInfo(back, 'confirmed');
+      return infos.every((i) => i?.owner.equals(this.c.program.programId));
+    }, 1500);
+    const close = await this.m.closeRoom(new BN(id)).accountsPartial({
+      host: this.host.publicKey, config: P.config, room, secret: P.secret(room),
+      a0: av[0], a1: av[1], a2: av[2], a3: av[3], a4: av[4], a5: av[5], a6: av[6], a7: av[7],
+    }).remainingAccounts(metas(p.botSeats.map((s) => p.homes[s]))).instruction();
+    await this.base([close]);
+    log(`room ${id} settled (${by}) and closed; Homes home, rent back to the host`);
+    return by;
+  }
+
+  /** Rollup: sends the Homes (season points, bank, long-game progress), avatars and secret home, 4 per commit. */
+  async release(p: Prepared) {
+    const { room } = p;
     for (const group of [p.homes.slice(0, 4), p.homes.slice(4)]) {
       const ix = await this.em.releaseHomes().accountsPartial({
         host: this.host.publicKey, config: P.config, room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
@@ -271,17 +341,5 @@ export class Host {
       host: this.host.publicKey, config: P.config, room, secret: P.secret(room), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
     }).instruction();
     await this.er([rs]);
-    const back = [...av, ...p.homes, P.secret(room)];
-    await until('the Homes, avatars and secret back on Solana', 120_000, async () => {
-      const infos = await this.c.base.getMultipleAccountsInfo(back, 'confirmed');
-      return infos.every((i) => i?.owner.equals(this.c.program.programId));
-    }, 1500);
-    const close = await this.m.closeRoom(new BN(id)).accountsPartial({
-      host: this.host.publicKey, config: P.config, room, secret: P.secret(room),
-      a0: av[0], a1: av[1], a2: av[2], a3: av[3], a4: av[4], a5: av[5], a6: av[6], a7: av[7],
-    }).remainingAccounts(metas(p.botSeats.map((s) => p.homes[s]))).instruction();
-    await this.base([close]);
-    log(`room ${id} settled (${by}) and closed; Homes home, rent back to the host`);
-    return by;
   }
 }

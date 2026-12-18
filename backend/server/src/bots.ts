@@ -24,6 +24,8 @@ type Bot = {
   pos: P2;
   level: number;
   busyUntil: number;
+  /** The last action sent and when: the same action isn't re-sent until the chain state has caught up. */
+  last: { key: string; at: number };
   yoinkAt: number;
   respawns: number;
   stats: { steps: number; rejected: number; actions: Record<string, number>; failed: Record<string, number> };
@@ -42,7 +44,7 @@ export class BotSquad {
     seats.forEach((seat, i) => {
       this.bots.push({
         me: { room: key, seat, home: homeKeys[seat] }, persona: PERSONAS[i % PERSONAS.length], name: BOT_NAMES[i % BOT_NAMES.length],
-        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, yoinkAt: 0, respawns: 0,
+        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, last: { key: '', at: 0 }, yoinkAt: 0, respawns: 0,
         stats: { steps: 0, rejected: 0, actions: {}, failed: {} },
       });
     });
@@ -81,7 +83,9 @@ export class BotSquad {
     await this.stop?.();
   }
 
-  private async act(b: Bot, name: string, f: () => Promise<unknown>) {
+  private async act(b: Bot, name: string, f: () => Promise<unknown>, key = name) {
+    if (b.last.key === key && Date.now() - b.last.at < 2_500) return false;
+    b.last = { key, at: Date.now() };
     b.busyUntil = Date.now() + 400;
     try {
       await f();
@@ -200,7 +204,7 @@ export class BotSquad {
       const order = b.persona === 'benny' ? [2, 1, 0, 3] : b.persona === 'larry' ? [0, 1, 2, 3] : b.persona === 'dan' ? [3, 2, 1, 0] : [1, 2, 0, 3];
       for (const kind of order) {
         if (h.upgrades[kind] < rules.upgradeMax[kind] && h.cash >= rules.upgradeCost(kind, h.upgrades[kind]) * 1.5) {
-          return void (await this.act(b, 'upgrade', () => this.c.upgrade(b.me, kind)));
+          return void (await this.act(b, 'upgrade', () => this.c.upgrade(b.me, kind), `upgrade${kind}.${h.upgrades[kind]}`));
         }
       }
       if (b.persona === 'sid') {
@@ -209,7 +213,7 @@ export class BotSquad {
       }
       if (b.persona === 'larry' && now >= h.sendReady && h.pads.every((p) => !p.lev)) {
         const pad = h.pads.findIndex((p) => p.creature && !p.lifted && !p.claim);
-        if (pad >= 0) return void (await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10)));
+        if (pad >= 0) return void (await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10), `sendIt${pad}`));
       }
     }
 
@@ -265,7 +269,7 @@ export class BotSquad {
     const best = this.bestListing(b, r, now);
     if (best !== null) {
       const at = best === MAP.insiderSlot ? [r.insiderX, r.insiderZ] as P2 : rules.socketPos(r.street[best].socket);
-      if (rules.within(b.pos, at, MAP.grabRadius - 6)) return void (await this.act(b, 'grab', () => this.c.grab(b.me, best)));
+      if (rules.within(b.pos, at, MAP.grabRadius - 6)) return void (await this.act(b, 'grab', () => this.c.grab(b.me, best), `grab${best}.${best === MAP.insiderSlot ? r.insider.listedAt : r.street[best].listedAt}`));
       return void (await this.walk(b, at));
     }
     await this.walk(b, home, 0);

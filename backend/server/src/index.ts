@@ -74,6 +74,11 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
     history.unshift(runner.info);
     tickets.forEach((t) => send(t.ws, { type: 'error', message: `Room failed: ${msg.split('\n')[0]}` }));
     if (runner.info.id < 0) starting--;
+    // never strand anyone's Home on the rollup: bring the room home in the background
+    if (runner.prepared) {
+      const id = runner.prepared.id;
+      host.recover(id).then((by) => log(`room ${id} recovered (${by})`)).catch((err) => log(`room ${id} recovery failed: ${(err as Error).message.split('\n')[0]}`));
+    }
   } finally {
     if (runner.info.id >= 0) rooms.delete(runner.info.id);
   }

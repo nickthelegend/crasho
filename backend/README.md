@@ -100,7 +100,10 @@ Missing setup fails loudly with `Setup required: ...`.
 Dev tools in `scripts/dev/`:
 - `market.ts`: every feed's last price and its age on the rollup.
 - `market-crank.ts`: schedules or tops up the market crank.
-- `er-logs.ts`, `feeds.ts`, `peek-rooms.ts`, `slot-rate.ts`.
+- `recover-room.ts <id>`: brings a room abandoned by a crashed server home (the server also runs this itself when a
+  room fails). A room that never started frees its Homes 600 s after it was created.
+- `peek-rooms.ts <from> [to]`: each room's status on Solana and on the rollup.
+- `er-logs.ts`, `feeds.ts`, `slot-rate.ts`.
 
 ## Matchmaking protocol (ws `/mm`)
 ```
