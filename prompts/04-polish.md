@@ -1,4 +1,4 @@
-Play CANDLE CRASH DASH again end to end for 10 minutes of game time in a headless browser, at 1440x900 and at 390x844, and
+Play CRASHO again end to end for 10 minutes of game time in a headless browser, at 1440x900 and at 390x844, and
 review it like a harsh Astra Games judge: is it beautiful, is it funny, is it instantly understandable, is it
 addictive? Save screenshots to qa/round2/.
 

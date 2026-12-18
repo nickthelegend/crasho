@@ -1399,3 +1399,213 @@ drwxr-xr-x@ 12 jaibajrang  staff     384 Dec 18 09:41 ..
 
 hook: PostToolUse
 hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'cat run-rest.sh; git show eb0ab7b:CHARACTERS.md | head -12; git status --short' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+#!/usr/bin/env bash
+# Waits for Astra's design step, then continues the SAME session: rename/steal update -> art -> build -> polish.
+set -u
+cd "$(dirname "$0")"
+while pgrep -f "codex exec -m gpt-6.3-astra" >/dev/null; do sleep 15; done
+SID=$(grep -m1 -oE 'session id: [0-9a-f-]{36}' logs/01-design.log | awk '{print $3}')
+COMMON=(-m gpt-6.3-astra -c model_reasoning_effort=high -c sandbox_mode=workspace-write -c sandbox_workspace_write.network_access=true --skip-git-repo-check)
+for n in 01b-update 02-art 03-build 04-polish; do
+  [ -f "logs/$n.done" ] && continue
+  codex exec resume "${COMMON[@]}" -o "logs/$n.out.md" "$SID" "$(cat prompts/$n.md)" </dev/null > "logs/$n.log" 2>&1
+  rc=$?; echo "$n exit $rc"; [ $rc -eq 0 ] && touch "logs/$n.done" || exit $rc
+done
+# SCAPPA! The cast (original Italian crypto-degen brainrots)
+
+Style for every creature: a surreal, glossy, toy-like 3D creature, half Italian food or object, half crypto joke,
+with big expressive eyes, chunky proportions and a clear silhouette readable at 48 px. Each speaks one catchphrase in
+over-the-top Italian-English (shown as a speech bubble and in the Collezione). All are original: no existing meme
+characters, no real people, no logos.
+
+| # | Name | Coin | Rarity (zone) | Look | Catchphrase | Pump / dump reaction |
+|---|---|---|---|---|---|---|
+| 1 | Pumpino Pomodorino | SOL | Comune (Verde) | A ripe tomato with tiny chrome rocket boots and a leaf quiff | "Solo su! Solo su!" | Boots fire, hovers / boots sputter, sits down |
+| 2 | Bonkarello | BONK | Comune | A grissino (breadstick) club with googly eyes and a tiny chef hat | "BONK la bolla!" | Bonks the air / droops like soft bread |
+| 3 | Cappellone Senzacane | WIF | Comune | A pink knitted beanie walking on two stubby legs, no dog inside | "Dov'è il cane?!" | Spins happily / pulls itself over its eyes |
+ M logs/01-design.log
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "git log -3 --format='%h %s'; git ls-files GAME_DESIGN.md; git status --short; ls -l design/; cat GAME_DESIGN.md | head -10" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+ac38983 Rename to Candle Crash Dash: Grok's chant names, yoink/lock/sell/swap economy, update prompt
+eb0ab7b SCAPPA!: brief, cast and Astra prompt chain
+GAME_DESIGN.md
+ M logs/01-design.log
+total 0
+# SCAPPA!
+
+**Game design and build specification · Solo practice · v1**
+
+[BRIEF.md](BRIEF.md) governs the game and its oracle. [CHARACTERS.md](CHARACTERS.md) governs the cast. Numbers below fill in open decisions. The [asset manifest](design/assets.csv) inventories future work. All examples of play are design calculations. Performance, feel and player timings still need testing in the build.
+
+## 1 · Fantasy and tone
+
+It’s high noon on a sun-baked Italian market street gone gloriously degen. You run a tiny family business with a tomato on your head and a very loose understanding of finance. Every block down the Corso promises a better earner, every awning looks climbable, and the man sprinting past you with three lasagnas is about to make a terrible decision. A spoon taps a balcony rail. Nonna Margin inhales. For five seconds the whole street agrees on one thing. **SCAPPA!** Come home rich or come home steaming in your socks, watch your little idiots dance to real prices and immediately spot the one you should have gone back for. Comedy comes first, especially when you lose.
+
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+The source files changed during my final check. The new revision renames the game *Candle Crash Dash* and adds stealing and base locks. I found a separate follow-up step for that revision, so I’ll finish the requested *SCAPPA!* design against the original source commit and label it clearly.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+import csv,subprocess,math,re
+doc=Path('GAME_DESIGN.md')
+s=doc.read_text().replace('[BRIEF.md](BRIEF.md) governs the game and its oracle. [CHARACTERS.md](CHARACTERS.md) governs the cast.', 'This SCAPPA"'! edition uses `BRIEF.md` and `CHARACTERS.md` at Git revision `eb0ab7b`. The brief governs the game and its oracle. The cast sheet governs the characters.'"').replace('table in [BRIEF.md](BRIEF.md)', 'table in "'`BRIEF.md` at `eb0ab7b`'"').replace('At an announced pump reverses', 'When a watched coin starts pumping, reverses').replace('canonically','canonically')
+s=s.replace('The first valid minute can affect income and the next unfrozen wave.', 'The first valid minute can affect income and the next unfrozen wave.').replace('No stock on plates or stairs.', 'No stock on plates or stairs.').replace('Each lot is 16 m wide', 'Each lot is 16 m wide')
+s=s.replace('Plate / open / close','Plate / open / close').replace('28 m opening at d = 0','28 m opening at d = 0')
+s=s.replace('In each street block add', 'In each of the four open street blocks add')
+s=s.replace('Use the near edge of the ramp as a waypoint, with 0.4 m steering inset for AI.', 'Use the near edge of the ramp as a waypoint, with 0.4 m steering inset for AI. For ledges use centre-point support, permit a grounded approach only at the foot, and allow a drop from above. Do not inflate the ramp footprint by the capsule radius.')
+s=s.replace('Buy one step at a time on your own lot.', 'Buy one step at a time on your own lot.').replace('always targets the full-height deck','always targets the full-height deck')
+s=s.replace('If depleted, try the next nearer allowed block, then home until refresh.', 'If depleted, try the next nearer allowed block, then home until refresh. Personality restrictions override these defaults.')
+s=s.replace('Ties prefer lower pad ID.', 'Ties prefer lower pad ID. If both safety and the desired pickup are out of reach, take the shortest escape route immediately.')
+s=s.replace('Context priority is **Place all → Grab → Banco → ledger post → standings → inspect own pad**.', 'Context priority is **Place all → Grab → Banco → ledger post → standings → inspect own pad**. The ledger post, standings and pad inspection trigger within 1.8 m.')
+s=s.replace('On a deck show **Stay until clear**.', 'On a deck show **Stay until clear**.')
+s=s.replace('Use a single specified numeric implementation', 'Use a single specified numeric implementation')
+s=s.replace('Avoid platform-dependent near-threshold logs by using the same deterministic math implementation across targets.', 'For log ratios reduce the positive ratio by powers of two to [1,2), use z = (ratio − 1)/(ratio + 1), sum 2 × (z + z³/3 + … + z³¹/31) in ascending powers, then restore the exponent times 0.6931471805599453. Use binary64, ordered sums and correctly rounded square root.')
+s=s.replace('On a fresh','On a fresh')
+doc.write_text(s)
+def original(file):return subprocess.check_output(['git','show','eb0ab7b:'+file],text=True)
+cast=original('CHARACTERS.md')
+rows=[]
+def add(i,r,t,d,z,ref): rows.append([i,r,t,d,z,ref,'generate'])
+for line in cast.splitlines():
+    if not re.match(r'"'^'"\\| \\d+ ',line):continue
+    k,n,c,rar,look,phrase,react=[part.strip() for part in line.strip('|').split('|')]
+    assert n in s and phrase.strip('\"') in s and f'{n} · {c}' in s,n
+    add(f'C{int(k):02}',f'{n} · {c} · {rar}','3D toy kit', f'{look}. {react}. Shared pad, carry, book and portrait rig.', '1.20 m nominal · 48 px icon','§8–9')
+    add(f'V{int(k):02}',n,'voice',phrase.strip('\"')+' · original syllable performance or caption and chirp','mono · 48 kHz','§8')
+assert len(rows)==32
+add('H01','Nonna Margin','3D host rig','Black shawl, spoon, balcony inhale, shout and stamp','1.25 m','§8–9')
+add('P00','Player','3D runner rig','Blue neckerchief, shared locomotion, carry, emote and wipe poses','1.65 m','§3, §8–9')
+for i,(n,look) in enumerate([('Zio Leverage','open gold collar'),('Signora Stablecoin','mint visor and purse'),('Il Bagholder','oversized satchel'),('Cugino Copytrader','mirrored shades'),('Dottor Diamante','diamond cufflinks and fork'),('Bella Airdrop','ribbon braids and petals'),('Lo Shortino','red braces')],1):
+    assert n in s and n in cast
+    add(f'B{i:02}',n,'3D runner variant',look+', signature home gesture on shared rig','1.65 m','§6, §9')
+def group(prefix,typ,size,ref,items):
+    for i,line in enumerate(items.splitlines(),1):
+        n,d=line.split('|')
+        add(prefix+str(i).zfill(2),n,typ,d,size,ref)
+group('SET','3D modular set','metres per survey','§2, §9','''Piazza del Margine|64 × 48, stucco facades, compass, bunting and arch
+Zona Verde|28 × 60, leaf inlay, twin fountains and flower roofs
+Zona Gialla|28 × 60, sun inlay, bell stairs and fruit stalls
+Zona Arancione|28 × 60, ovens, tiled pizzeria and tomato carts
+Zona Rossa|28 × 60, icehouse roofs, fish markets and sailcloth
+Il Caveau|28 × 24, keyhole, end wall, Nonna box and opera balconies
+Refuge module|10 × 6, rise 4.6, ramp, safe crest, shield and deck
+Street dressing|20 m facade chunk, awnings, signs, shutters and laundry''')
+for i,n in enumerate(['Sun-bleached stucco','Carrara marble','Terracotta','Neon pizzeria','Gold vault']):
+    add(f'LOT{i:02}',n,'3D base finish','Shared lot, eight sockets, lintel, ledger, awning and surface variant','16 × 10 m','§2, §5, §9')
+group('PROP','3D prop','metres per survey','§2–5, §9','''Street disc|Glowing tier rim, ticket flip, empty socket
+Earning pad|Active pedestal, cover, price and coin emitter
+Il Banco|Striped canopy, brass counter, drawer and receipt press
+Gate|Brass grate, clock and rotating cogs
+Pressure plate|Two-sided reuse with fill ring
+Standings board|Walk-through placard and paper scores
+Credenza|Home cupboard, ledger and ribbon inventory markers
+Regalo|Striped parcel, spring ribbon and bow
+Liquidazione|28 m wide instanced red candlesticks, wicks, skirt, wax tail and foam''')
+group('FX','pooled geometry','240 desktop / 96 phone shared','§8–9','''Footwork|Foot dust and landing puffs
+Stock|Tier stars and punched tickets
+Wax|Flame sparks, wax drops and smoke rings
+Ledger|Coins, receipt slips and stamp ink
+Mood|Personal rain clouds and green pump glints
+Celebrate|Petals, bunting scraps, filings and nut confetti
+Safety|Route ribbon, safe stripe and shield
+Cast|Jets, steam, drips, sprinkles and espresso''')
+group('UI','responsive UI kit','1440 × 900 / 390 × 844','§7–9','''Wordmark|Original SCAPPA"'! lettering and arch sign
+Receipt panels|Paper borders, striped tabs, ledger, recipe stamp and ribbon
+Input glyphs|Keyboard, gamepad, hand, jump, stick and compass
+HUD icons|Wallet, rate, rank, stars, gift, Auto, timers, shield, cargo and depth
+Collezione|16 model-derived portraits, silhouette masks and turntable
+Mercato|Quote rows, grouped faces, freshness and offline strip
+Banco|Tier reels, sockets, receipt and odds
+Wave report|Nonna inset, countdown, direction arrow, outcome marks and lost faces
+How to play|Three staged in-engine poses and glyphs
+Wardrobe|Five live previews and progress stamps
+Menus|Settings, bindings, standings, pause, error and restore views'"''')
+for i,n in enumerate(['Accordion lead and chops','Plucked replies and spoon pickup','808 bass and kick','Snare, swung hats and depth hats'],1):
+    add(f'MUS{i:02}',n,'WebAudio stem','Original Cinque secondi, D minor, 120 BPM','16 bars · 32 s','§8')
+group('SFX','WebAudio cues','48 kHz nominal','§8','''Move|Sandals, cloth, skid, jump whistle and landing
+UI|Tick, refusal, paper and Auto click
+Grab|Suction pop, five tier notes and ride
+Town|Fountain, bells, dough slap, gulls, opera and chatter
+Stock and gate|Roll, ratchet, bolt and clunk
+Wave|Siren, spoon hit and wax roar
+Outcome|Shield pings, breath, splash and trombone
+Home|Pad clack, cupboard, coins and mood reeds
+Trade|Drawer, reels, stamp, ribbon and fanfare
+Progress|Wrench, skin sweep, unlock, rank and rebirth chord
+Oracle and captions|Down and up ticks, caption chirps''')
+for i,line in enumerate(['LIQUIDAZIONE"'!'"','Mangia"'!'"'],1):
+    add(f'VO{i:02}','Nonna Margin','voice',line+' · original close syllable take and caption','mono · 48 kHz','§8')
+with Path('design/assets.csv').open('w',newline='') as f:
+    w=csv.writer(f,lineterminator='\\n')
+    w.writerow(['id','role','type','description','size/ratio','style line ref','source'])
+    w.writerows(rows)
+assert len(set(r[0] for r in rows))==len(rows)
+assert all(len(r)==7 for r in csv.reader(open('design/assets.csv')))
+print(len(rows),'manifest entries, 16 names, lines and coin assignments and 7 rivals verified')
+last=rate=gross=0
+for l in s.split('### Economy check')[1].split('At 520 s')[0].splitlines():
+    if not re.match(r'"'^'"\\| \\d+ ',l):continue
+    t,action,factors,new,total,spent=[p.strip() for p in l.strip('|').split('|')]
+    gross+=(int(t)-last)*rate
+    last=int(t);rate=int(new)
+    assert rate==sum(map(int,factors.split(','))) and gross==int(total.replace(',','')) and gross>=int(spent.replace(',','')),l
+print('Gross',gross,'time',last+(17800-gross)/rate,'escape bound',(math.hypot(10,9)+6)/5.32+.15)
+for table in re.findall(r'(?m)(?:"'^'"\\|.*\\|\\n)+',s):
+    assert len(set(x.count('|') for x in table.strip().splitlines()))==1,table[:90]
+print('All tables have matching column counts')
+PY
+git diff --check -- GAME_DESIGN.md; wc -l GAME_DESIGN.md design/assets.csv; git status --short" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+99 manifest entries, 16 names, lines and coin assignments and 7 rivals verified
+Gross 13910 time 578.0597014925373 escape bound 3.8066962494499452
+All tables have matching column counts
+     409 GAME_DESIGN.md
+     100 design/assets.csv
+     509 total
+ M GAME_DESIGN.md
+ M logs/01-design.log
+?? design/
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+Created [GAME_DESIGN.md](GAME_DESIGN.md) and the [99-entry asset manifest](design/assets.csv).
+
+The design covers all nine requested areas, including exact gameplay rules, progression, bot personalities, desktop and mobile layouts, audio direction, technical architecture and acceptance tests.
+
+The calculated first rebirth is **9 minutes 38 seconds**, pending playtesting.
+
+I preserved the original SCAPPA! brief because the workspace changed to *Candle Crash Dash* during this step, with a separate revision task prepared for that change.
+
+No game code or images were generated.
+hook: Stop
+hook: Stop
+hook: Stop Completed
+hook: Stop Completed
+tokens used
+77,234
+Created [GAME_DESIGN.md](GAME_DESIGN.md) and the [99-entry asset manifest](design/assets.csv).
+
+The design covers all nine requested areas, including exact gameplay rules, progression, bot personalities, desktop and mobile layouts, audio direction, technical architecture and acceptance tests.
+
+The calculated first rebirth is **9 minutes 38 seconds**, pending playtesting.
+
+I preserved the original SCAPPA! brief because the workspace changed to *Candle Crash Dash* during this step, with a separate revision task prepared for that change.
+
+No game code or images were generated.

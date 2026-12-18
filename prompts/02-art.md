@@ -8,13 +8,13 @@ no real people, no existing meme characters.
 
 Make:
 1. key-art.png (1536x1024): the hero shot. A degen runner sprints down Degen Street carrying a creature on their head
-   while a towering wave of molten red candlesticks rolls in behind, Crash Nana yelling from a balcony, the bell
+   while a towering wave of molten red candlesticks rolls in behind, Nana yelling from a balcony, the bell
    tower and market stalls framing it.
 2. corso-day.png (1536x1024): the street layout from a high three-quarter view showing all five zones and high ground.
 3. piazza-bases.png (1536x1024): the piazza with 8 personal bases, creatures on pads printing coins.
 4. One portrait per creature from CHARACTERS.md, 1024x1024, transparent background, full body, centred:
-   creature-01-tom-tom-boom.png ... creature-16-candle-king.png (use the numbers and names from the table).
-5. crash-nana.png (1024x1024, transparent).
+   creature-01-solablast.png ... creature-16-crashking.png (use the numbers and names from the table).
+5. nana.png (1024x1024, transparent).
 6. ui-kit.png (1536x1024): a style sheet of buttons, panels, rarity badges and coin chips (shapes and colours only,
    no letters).
 

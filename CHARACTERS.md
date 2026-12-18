@@ -1,43 +1,43 @@
-# CANDLE CRASH DASH: the cast (v2, names from Grok, Dec 18)
+# CRASHO: the cast (v4, Dec 18: one-word names that fit each coin's vibe; Grok's ideas, curated by Claude)
 
-Style for every creature: a surreal, glossy, toy-like 3D creature, half food or everyday object, half crypto joke,
-with big expressive eyes, chunky proportions and a clear silhouette readable at 48 px. Each yells one chanty
-catchphrase (speech bubble + Collection book). All are original: no existing brainrot meme characters, no real
-people, no logos, no Pepe the Frog, no Pudgy Penguins likeness. Names are NOT Italian.
+The game is **CRASHO** (one word; possible ticker $CRASHO). Every creature has a one-word name that a holder of
+its coin instantly gets. Style for every creature: surreal, glossy, toy-like 3D, half food or object, half crypto joke,
+with big expressive eyes, chunky proportions and a clear silhouette at 48 px. All are original: no existing brainrot
+meme characters, no real people, no logos, no Pepe the Frog, no Pudgy Penguins likeness, and no slurs.
 
-Every creature has a fixed base **income ($/s, in Yap Bucks)** and a **sell price** at the Dump Shack (= 40 x its
-base $/s). Live income = base $/s x mood (its real coin's 60 s move) x rebirth multiplier. Show "$X/s" floating above
-every placed creature and its sell price on hover/tap, like the genre does.
-
-| # | Name | Coin | Rarity (zone) | Base $/s | Look | Catchphrase | Pump / dump reaction |
+| # | Name | Coin | Rarity | Base $/s | Funny look | Catchphrase | Pump / dump |
 |---|---|---|---|---|---|---|---|
-| 1 | Tom Tom Boom | SOL | Common (Green) | 5 | Plump red tomato with chrome rocket boots blasting juice trails | "Boom boom blast!" | Boots fire, hovers / boots sputter, sits |
-| 2 | Bonk Bonk Eyes | BONK | Common | 6 | Long breadstick club with giant googly eyes that spin when it swings | "Bonk bonk yap!" | Bonks the air / droops soft |
-| 3 | Beanie Stomp Stomp | WIF | Common | 7 | Pink knitted beanie marching on stubby legs, empty inside | "Stomp stomp, no dog!" | Spins / pulls itself over its eyes |
-| 4 | Toot Toot Stache | FARTCOIN | Common | 8 | Green whoopee cushion with a big curly moustache | "Pfft pfft moon!" | Inflates proudly / deflates with a squeak |
-| 5 | Scoopenguin | PENGU | Rare (Yellow) | 25 | Waddling penguin of three stacked ice-cream scoops, cone beak | "Waddle waddle melt!" | Sprinkles burst / starts melting |
-| 6 | Cheesepup | DOGE | Rare | 30 | Squishy puppy of stretchy yellow cheese that elongates when it runs | "Stretch stretch moon!" | Stretches tall / flattens to a puddle |
-| 7 | Hop Hop Pepper | PEPE | Rare | 35 | Red bell pepper in tiny sunglasses, bouncing on tiny legs | "Hop hop pump!" | Hops higher, steams / shades slide off |
-| 8 | Holey Spoon | USELESS | Rare | 40 | Smug shiny spoon full of holes | "Hole hole, still the best!" | Bows / soup leaks through its holes |
-| 9 | Noodle Noodle Gas | ETH | Epic (Orange) | 120 | Ghost of glowing noodles rising from a vintage gas can | "Gas gas fees!" | Swirls brighter / tangles itself |
-| 10 | Octo Octo Pour | HYPE | Epic | 140 | Octopus barista pouring eight drinks at once, tiny apron | "Pour pour, fifty x!" | Pours faster / spills everything |
-| 11 | Pastry Planet | JUP | Epic | 160 | Round pastry planet with cream rings and a tiny astronaut | "Planet planet cream!" | Rings spin / rings wobble loose |
-| 12 | Meatball Knight | BTC | Legendary (Red) | 600 | Meatball in faceted diamond armour with a tiny sword | "Knight knight, never sell!" | Armour sparkles / shield up, unmoved |
-| 13 | Lasagna Lasagna Vroom | SOL | Legendary | 700 | Supercar made of lasagna layers, cheese dripping from the wheels | "Vroom vroom layers!" | Revs and drifts / stalls with smoke |
-| 14 | Whale Whale Sip | BTC | Legendary | 800 | Old whale in a pinstripe suit sipping espresso mid-crash | "Sip sip, buy the dip!" | Tips hat / buys the dip with a smirk |
-| 15 | Rug Rug Fly | SOL | Mythic (Rug Vault) | 3000 | Colourful flying rug with a sly winking face kicking up dust | "Fly fly, bye bags!" | Loops in the air / rolls itself up and hides |
-| 16 | Candle King | ETH | Mythic (Rug Vault) | 3500 | Towering king of dripping molten red candlesticks, flame crown | "Bow to the crash!" | Grows taller, drips gold / cools to black wax |
+| 1 | Solablast | SOL | Common | 5 | A tomato in rocket boots blasting juice trails, way too fast | "Outage? Still faster." | Boots blast / freezes mid-air, buffering |
+| 2 | Bonkalot | BONK | Common | 6 | A breadstick club with googly eyes and a tiny knight helmet | "Bonk to everyone." | Bonks the air / bonks itself |
+| 3 | Hatstay | WIF | Common | 7 | A pink knitted beanie walking on two stubby legs, the dog has left | "Hat stays on. Dog left." | Spins / pulls itself over its eyes |
+| 4 | Tootinator | FARTCOIN | Common | 8 | A green whoopee cushion with a curly moustache and tiny sunglasses | "This is the gas." | Toots a victory lap / deflates with a squeak |
+| 5 | Huddlescoop | PENGU | Rare | 25 | A penguin made of three stacked ice-cream scoops, always hugging something | "Huddle for warmth." | Sprinkle burst + group hug / melts a scoop |
+| 6 | Muchwow | DOGE | Rare | 30 | A stretchy cheese puppy that stretches longer the more excited it gets | "Much wow, such moon." | Stretches sky-high / flattens to a puddle |
+| 7 | Pepperfeels | PEPE | Rare | 35 | A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog) | "Feels good, man." | Hops higher, steams / shades slide off |
+| 8 | Spoonothing | USELESS | Rare | 40 | A proud silver spoon full of holes, wearing a monocle | "Most honest coin." | Bows / soup leaks straight through |
+| 9 | Gasnoodle | ETH | Epic | 120 | A ghost of glowing noodles rising from a gas can, holding a tiny invoice | "Ultrasound? Ultrafee." | Swirls brighter / tangles itself |
+| 10 | Octoleverage | HYPE | Epic | 140 | An octopus barista pouring eight drinks at once, yelling orders | "Fifty x or nothing." | Pours faster / spills everything |
+| 11 | Jupright | JUP | Epic | 160 | A pastry planet with cream rings and a tiny astronaut who just aped in | "JUP and to the right." | Rings spin / astronaut falls off |
+| 12 | Meatgold | BTC | Legendary | 600 | A meatball knight in gold-and-diamond armour with a fork lance | "Digital gold, meat edition." | Armour sparkles / shield up, unmoved |
+| 13 | Lambolasagna | SOL | Legendary | 700 | A supercar made of lasagna layers, cheese dripping from the wheels | "Wen lambo? Lasagna." | Revs and drifts / stalls in smoke |
+| 14 | Dipboomer | BTC | Legendary | 800 | An old whale in a pinstripe suit sipping espresso during the crash | "Buying dips since forever." | Tips hat / smirks and buys |
+| 15 | Rugzilla | SOL | Mythic | 3000 | A giant flying rug with a sly grin that tries to fly off with other creatures | "Bye bye, liquidity." | Loops / rolls itself up and hides |
+| 16 | Crashking | ETH | Mythic | 3500 | A king of dripping molten red candlesticks with a flame crown, boss of the street | "Red candles. Bow." | Grows, drips gold / cools to black wax |
 
-Host (not collectible): **Crash Nana**, a tiny furious grandma in a tracksuit on a rooftop with a megaphone, who
-screams "CANDLE CRASH!" before every wave, "YOINKED!" when someone steals, and "REBOOM!" when you rebirth.
+Running gag: Solablast (common tomato) desperately wants to be Lambolasagna (legendary). When both are on your base,
+Solablast stares at it.
 
-Rival bots (one base each): **Leverage Lou** (always one candle from liquidation, yells "full send"), **Stable Sid**
-(hides near home whispering "I'm just watching"), **Bag Benny** (never sells, clutches burning creatures),
-**Copy Cat** (copies whoever is first, "I was doing that"), **Diamond Dan** (never sells, locks his base a lot),
-**Airdrop Andy** (obsessed with the 5 Min Freebie timer), **Short Sally** (roots for the wave, steals during panics).
+Host (not collectible): **Nana**, a tiny furious grandma in a tracksuit on a rooftop with a megaphone. She yells
+"MARGIN CALL!" before every wave, "YOU GOT RUGGED!" when someone steals, and "NEXT CYCLE!" on rebirth.
 
-Glossary: wave = **Candle Crash**; street = **Degen Street**; vault = **Rug Vault**; shop = **Dump Shack**; free gift
-= **5 Min Freebie**; currency = **Yap Bucks**; steal = **Yoink**; robbed alert = **YOINKED!**; base lock = **Locky
-Lock**; rebirth = **Reboom**; trade-up = **Swap Swap**.
+Bots: **Larry100x** (over-leveraged, always one candle from liquidation), **Stablesid** (hides at home, "I'm just
+watching"), **Bagbenny** (never sells, clutches burning creatures), **Copycarl** (copies whoever is first, "I was
+doing that"), **Diamonddan** (locks his base all the time), **Airdropandy** (lives for the free-gift timer),
+**Shortsally** (roots for the wave, steals during panics).
+
+Glossary: wave = **the Crash**; street = **Degen Street**; vault = **the Rug Vault**; currency = **Wen**
+(e.g. "1.2k Wen/s"); steal = **Yoink**; robbed alert = **YOU GOT RUGGED!**; base lock = **Diamond Lock**; rebirth =
+**Next Cycle**; trade-up = **Moonswap**; sell shop = **the Pawn Shop**; free gift every 5 min = **Airdrop**;
+insurance = **Rug Insurance**; steal-proof storage = **Cold Wallet**; leverage = **Send It** (2x / 5x / 10x).
 
 Rarity colours: Common lime, Rare sky blue, Epic violet, Legendary gold, Mythic rainbow-red.
