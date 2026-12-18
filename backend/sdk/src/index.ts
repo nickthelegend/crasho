@@ -394,8 +394,9 @@ export class CrashoClient {
       }, 'processed');
     }
     return async () => {
-      await Promise.all(subs.map((s) => this.er.removeAccountChangeListener(s)));
-      if (logSub !== null) await this.er.removeOnLogsListener(logSub);
+      const pending = subs.map((s) => this.er.removeAccountChangeListener(s));
+      if (logSub !== null) pending.push(this.er.removeOnLogsListener(logSub));
+      await Promise.all(pending);
     };
   }
 
@@ -419,9 +420,15 @@ export class CrashoClient {
    * `session.signer` to play gasless on the rollup.
    */
   static async sponsoredSession(server: string, baseUrl: string, owner: PublicKey, signOwner: (tx: Transaction) => Promise<Transaction>, secs = 3600): Promise<Session> {
+    const submit = await this.prepareSponsoredSession(server, baseUrl, owner, signOwner, secs);
+    return submit();
+  }
+
+  /** Keep the same signed bytes across RPC retries. The sponsor only permits one request per ten minutes. */
+  static async prepareSponsoredSession(server: string, baseUrl: string, owner: PublicKey, signOwner: (tx: Transaction) => Promise<Transaction>, secs = 3600) {
     const signer = Keypair.generate();
     const r = await fetch(`${server.replace(/\/$/, '')}/session`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
+      method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
       body: JSON.stringify({ owner: owner.toBase58(), signer: signer.publicKey.toBase58(), secs }),
     });
     const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
@@ -429,10 +436,19 @@ export class CrashoClient {
     const tx = Transaction.from(Buffer.from(j.tx, 'base64'));
     tx.partialSign(signer);
     const signed = await signOwner(tx);
-    const base = new Connection(baseUrl, 'confirmed');
-    const sig = await base.sendRawTransaction(signed.serialize());
-    await confirm(base, sig, 60_000);
-    return { signer, token: P.sessionToken(signer.publicKey, owner), owner };
+    const base = new Connection(baseUrl, { commitment: 'confirmed', fetch: timedFetch });
+    const raw = signed.serialize();
+    const sig = bs58.encode(signed.signature!);
+    return async (): Promise<Session> => {
+      try {
+        await base.sendRawTransaction(raw);
+      } catch (e) {
+        // A lost response can leave an already-landed signature, even after expiry.
+        if (!/already been processed/i.test(String(e)) && !(await base.getSignatureStatuses([sig])).value[0]) throw e;
+      }
+      await confirm(base, sig, 60_000);
+      return { signer, token: P.sessionToken(signer.publicKey, owner), owner };
+    };
   }
 
   // ------------------------------------------------------------ actions (rollup)

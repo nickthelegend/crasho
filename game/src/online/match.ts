@@ -1,5 +1,4 @@
 import {
-  P,
   MAP,
   WAVE,
   rules,
@@ -37,6 +36,8 @@ import {
 import { face } from '../ui/hud'
 import type { arena } from './arena'
 import { hud, results } from './ui'
+import { snapshot } from './snapshot'
+import { deadline } from './retry'
 
 export class Game {
   key: PublicKey
@@ -78,8 +79,10 @@ export class Game {
     )
   }
   async oracle() {
+    const client = this.access.client
     try {
-      const { rows, sol } = await this.access.client.feeds()
+      const { rows, sol } = await client.feeds()
+      if (this.stopped || client !== this.access.client) return
       for (const [i, row] of rows.entries()) {
         try {
           if (!row) throw Error()
@@ -99,6 +102,7 @@ export class Game {
         }
       }
     } catch {
+      if (this.stopped || client !== this.access.client) return
       this.decimals.clear()
       this.references.clear()
     }
@@ -165,7 +169,7 @@ export class Game {
     return context(this.r, this.av, this.seat, now(), this.homes)
   }
   get stale() {
-    return Date.now() - this.lastUpdate > 4500
+    return this.interrupted || Date.now() - this.lastUpdate > 4500
   }
   get goal(): { at: XY; label: string; id?: number } | null {
     const r = this.r,
@@ -201,48 +205,94 @@ export class Game {
       return { at: [MAP.vaultPlate[0], MAP.vaultPlate[1]], label: 'Open the vault' }
     return target || null
   }
-  async start() {
-    const { client } = this.access
-    if (
-      !this.key.equals(P.room(this.m.roomId)) ||
-      !P.avatar(this.key, this.seat).equals(new PublicKey(this.m.avatar))
-    )
-      throw Error('Matchmaker returned the wrong room or avatar.')
-    const [r, av] = await Promise.all([client.room(this.key), client.avatars(this.key)])
-    if (
-      !r ||
-      !r.players[this.seat].equals(this.access.session.owner) ||
-      !av[this.seat].authority.equals(this.access.session.owner)
-    )
-      throw Error('This room does not contain your seat.')
-    if (
-      !P.home(this.access.session.owner).equals(r.homes[this.seat]) ||
-      String(r.homes[this.seat]) !== this.m.home
-    )
-      throw Error('Home address mismatch.')
-    const homes = await client.homes(r.homes)
-    if (homes.some((h) => !h)) throw Error('Home delegation incomplete. Rejoin this room.')
-    this.homes = homes as HomeState[]
+  private interrupted = false
+  private lastStream = 0
+  private watchGeneration = 0
+  private stopped = false
+  private retryAt = 0
+  private failures = 0
+  private readonly lifecycle = new AbortController()
+  resyncs = 0
+  start(state: Awaited<ReturnType<typeof snapshot>>) {
     localStorage.setItem('crasho.home.' + this.access.session.owner, this.m.home)
-    this.av = av
+    this.homes = state.homes
+    this.av = state.av
     this.reset()
-    this.update(r)
+    this.update(state.r)
     if (this.ended) return
+    this.subscribe()
     void this.oracle()
     this.oracleTimer = window.setInterval(() => void this.oracle(), 7500)
-    this.watch = client.watch(
-      this.key,
-      r.homes,
-      (s) => {
-        if (this.ended) return
-        if (s.home) this.setHome(s.home)
-        if (s.avatar) this.avatar(s.avatar)
-        if (s.room) this.update(s.room)
+    const options = { signal: this.lifecycle.signal }
+    window.addEventListener('offline', () => this.interrupt(), options)
+    window.addEventListener(
+      'online',
+      () => {
+        this.retryAt = 0
+        void this.poll()
       },
-      (name, d) => this.event(name, d),
+      options,
     )
     this.pollId = window.setInterval(() => void this.poll(), 1000)
     this.frame(performance.now())
+  }
+  private interrupt() {
+    if (this.interrupted || this.stopped) return
+    this.interrupted = true
+    this.dirty = true
+    this.keys.clear()
+    this.stick = [0, 0]
+    this.held = this.holdStart = 0
+    this.raid = -1
+    this.pending = []
+    this.watchGeneration++
+    void this.watch?.().catch(() => {})
+    this.watch = undefined
+  }
+  private subscribe() {
+    const generation = ++this.watchGeneration
+    this.lastStream = Date.now()
+    this.watch = this.access.client.watch(
+      this.key,
+      this.r.homes,
+      (s) => {
+        if (this.stopped || generation !== this.watchGeneration) return
+        if (s.home) this.setHome(s.home)
+        if (s.avatar) this.avatar(s.avatar)
+        if (s.room) {
+          this.lastStream = Date.now()
+          this.update(s.room)
+        }
+      },
+      (name, d) => {
+        if (!this.stopped && generation === this.watchGeneration) this.event(name, d)
+      },
+    )
+  }
+  private async reconnect() {
+    const { client, session } = this.access
+    // A new authenticated connection also discards the old socket and cached blockhash.
+    const next = await deadline(client.fork(), 8000, 'Rollup login')
+    const { r, av, homes } = await deadline(snapshot(next, session.owner, this.m), 6500, 'Room sync')
+    if (this.stopped || !navigator.onLine) return
+    if (
+      r.ticks < this.r.ticks ||
+      (r.status === 'live' && r.ticks === this.r.ticks) ||
+      r.status === 'open' ||
+      r.status === 'seeded'
+    )
+      throw Error('Waiting for a newer rollup tick.')
+    this.access.client = next
+    this.av = av
+    this.homes = homes
+    this.reset()
+    this.interrupted = false
+    this.resyncs++
+    this.update(r)
+    if (this.ended) return
+    this.subscribe()
+    void this.oracle()
+    this.toast('Rollup reconnected · Room #' + r.id + ' · Seat ' + this.seat)
   }
   private setHome(h: HomeState) {
     const seat = this.r.homes.findIndex((k) => k.equals(h.key))
@@ -278,32 +328,47 @@ export class Game {
   }
   private polling = false
   async poll() {
-    if (this.polling || this.ended) return
+    if (this.polling || this.stopped || Date.now() < this.retryAt) return
+    if (!navigator.onLine) return this.interrupt()
     this.polling = true
-    void this.receipts()
     try {
-      const before = this.lastUpdate,
-        prior = this.av.slice()
-      const oldHomes = this.homes.slice()
-      void this.access.client
-        .market()
-        .then((m) => (this.market = m))
-        .catch(() => {})
-      const [r, av, homes] = await Promise.all([
-        this.access.client.room(this.key),
-        this.access.client.avatars(this.key).catch(() => null),
-        this.access.client.homes(this.r.homes).catch(() => null),
-      ])
-      if (this.ended) return
-      homes?.forEach((h, i) => {
-        if (h && oldHomes[i] === this.homes[i]) this.setHome(h)
-      })
-      if (av) for (const a of av) if (prior[a.seat] === this.av[a.seat]) this.avatar(a, true)
-      if (r && (!this.live || r.status !== 'live' || before === this.lastUpdate)) this.update(r)
-      if (this.live && now() >= this.r.endsAt) await this.readFinal()
-    } catch {
-      if (this.live && now() >= this.r.endsAt) await this.readFinal()
+      if (this.stale || Date.now() - this.lastStream > 4500) {
+        this.interrupt()
+        await this.reconnect()
+      } else {
+        const generation = this.watchGeneration
+        const { client, session } = this.access
+        const prior = this.av.slice(),
+          oldHomes = this.homes.slice()
+        void this.receipts()
+        void client
+          .market()
+          .then((m) => {
+            if (generation === this.watchGeneration) this.market = m
+          })
+          .catch(() => {})
+        const { r, av, homes } = await deadline(
+          snapshot(client, session.owner, this.m),
+          4000,
+          'Room sync',
+        )
+        if (this.stopped || generation !== this.watchGeneration) return
+        homes.forEach((h, i) => {
+          if (oldHomes[i] === this.homes[i]) this.setHome(h)
+        })
+        for (const a of av) if (prior[a.seat] === this.av[a.seat]) this.avatar(a, true)
+        this.update(r)
+      }
+      this.failures = 0
+    } catch (error) {
+      if (this.stopped) return
+      if (this.stale || Date.now() - this.lastStream > 4500) this.interrupt()
+      if (this.interrupted) {
+        this.retryAt = Date.now() + Math.min(8000, 1000 * 2 ** this.failures++)
+        if (this.failures === 2) this.toast(reason(error), 'deny')
+      }
     } finally {
+      if (!this.stopped && this.live && now() >= this.r.endsAt) await this.readFinal()
       this.polling = false
     }
   }
@@ -318,8 +383,8 @@ export class Game {
       (this.live && ['open', 'seeded'].includes(r.status))
     )
       return
+    if (!this.r || r.status !== this.r.status || r.ticks > this.r.ticks) this.lastUpdate = Date.now()
     this.r = r
-    this.lastUpdate = Date.now()
     if (r.status === 'ended' || r.status === 'settled') {
       this.finish()
       return
@@ -327,8 +392,6 @@ export class Game {
     if (r.status !== 'live') return
     if (!this.live) {
       this.live = true
-      const last = document.querySelector('#candles div:last-child')
-      last?.classList.add('lit')
       this.drawUI = hud(this)
       this.controls()
       this.lastPacket = performance.now()
@@ -413,10 +476,12 @@ export class Game {
     this.sent = dest
     this.level = level
     this.pending.push(dest)
+    const generation = this.watchGeneration
     void this.access.client
       .step(this.actor, dest[0], dest[1], level)
       .then((sig) => this.transaction('Step', sig))
       .catch((e) => {
+        if (generation !== this.watchGeneration) return
         this.reset()
         this.toast(reason(e), 'deny')
       })
@@ -424,7 +489,7 @@ export class Game {
   private lastFrame = 0
   private lastUi = 0
   private frame = (t: number) => {
-    if (this.ended) return
+    if (this.stopped) return
     if (this.live && now() >= this.r.endsAt + 2) {
       this.pendingEnd = true
       this.cleanup()
@@ -597,7 +662,7 @@ export class Game {
     this.dirty = true
   }
   interact() {
-    if (this.held || this.busy || this.panel || this.ended) return
+    if (this.stale || this.held || this.busy || this.panel || this.ended) return
     const c = this.intent
     if (!c.cmd) return
     this.held = performance.now()
@@ -933,6 +998,9 @@ export class Game {
     results(this)
   }
   stop() {
+    this.stopped = true
+    this.lifecycle.abort()
+    this.watchGeneration++
     clearInterval(this.pollId)
     clearInterval(this.oracleTimer)
     this.cleanup()

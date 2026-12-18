@@ -1,3 +1,4 @@
+import { PublicKey } from '@solana/web3.js'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import '../style.css'
@@ -21,8 +22,13 @@ import {
   reason,
   type Mode,
   type Access,
+  type Match,
+  type Identity,
+  read,
 } from './network'
 import { names } from '../game/state'
+import { attempts, delays, deadline, receipt, transient, wait, type RoomRecord } from './retry'
+import { snapshot } from './snapshot'
 
 export function start(mode: Mode) {
   restore()
@@ -31,7 +37,16 @@ export function start(mode: Mode) {
     game: Game | undefined,
     cancelled = false,
     phase = 'wallet',
-    probe = 0
+    probe = 0,
+    attempt = 0,
+    step = '',
+    choice = '',
+    identity: Identity | undefined,
+    access: Access | undefined,
+    stage: ReturnType<typeof arena> | undefined,
+    assigned: Match | undefined,
+    uncertainUntil = 0,
+    launchError: Error | undefined
   const sound = new Sound()
   const modeTitle = mode === 'bots' ? 'Solo vs 7 bots' : 'Play online · PvP'
   const back = () => {
@@ -46,7 +61,7 @@ export function start(mode: Mode) {
     ui.innerHTML =
       '<div class="net-screen lobby"><section class="net-card" id="net-lobby">' +
       ico('cancel', 'Back to title', 'X') +
-      face(hero) +
+      face(navigator.onLine ? hero : 1) +
       '<div class="net-eyebrow">' +
       modeTitle +
       ' · DEVNET</div><h2>' +
@@ -54,6 +69,10 @@ export function start(mode: Mode) {
       '</h2>' +
       content +
       '</section></div>'
+    // The wallet portrait may already be cached. A fully offline client
+    // must still have a usable card when the image itself is unavailable.
+    const portrait = ui.querySelector<HTMLImageElement>('#net-lobby > .face')!
+    portrait.onerror = () => portrait.remove()
   }
   const choose = () => {
     phase = 'wallet'
@@ -77,19 +96,19 @@ export function start(mode: Mode) {
   const error = (e: unknown) => {
     if (cancelled) return
     clearInterval(probe)
-    if (game?.live || game?.ended) {
-      game.offline = true
-      if (game.ended || game.pendingEnd) fill('settlement', escape(reason(e)))
-      else game.toast(reason(e), 'deny')
-      return
-    }
     phase = 'error'
     game?.stop()
     socket?.close()
     screen(
       'Can’t join',
-      '<p class="net-error">' +
-        escape(reason(e)) +
+      '<small>' +
+        escape(step) +
+        ' · Attempt ' +
+        attempt +
+        ' of ' +
+        attempts +
+        '</small><p role="alert" class="net-error">' +
+        (navigator.onLine ? escape(reason(e)) : 'You’re offline. Reconnect, then choose Retry.') +
         '</p>' +
         btn('retry', icon('RotateCw') + 'Retry', 'lime') +
         btn('cancel', 'Back to title'),
@@ -100,7 +119,7 @@ export function start(mode: Mode) {
   ui.onclick = (e) => {
     const a = (e.target as Element).closest('button')?.dataset.go
     if (a === 'cancel') back()
-    if (a === 'retry') location.reload()
+    if (a === 'retry' && phase === 'error') void begin()
     if (a === 'connect') {
       const w = wallets()
       screen(
@@ -115,183 +134,296 @@ export function start(mode: Mode) {
     if (a === 'back') choose()
     if ((a === 'guest' || a?.startsWith('wallet:')) && phase === 'wallet') {
       sound.start()
-      phase = 'auth'
+      choice = a
+      void begin()
+    }
+  }
+
+  function progress(text: string, detail = '') {
+    step = text
+    fill('net-attempt', 'Attempt ' + attempt + ' of ' + attempts)
+    fill('net-status', '<b>' + escape(text) + '</b>' + (detail ? '<br>' + escape(detail) : ''))
+  }
+  function closeTicket() {
+    clearInterval(probe)
+    socket?.close()
+    socket = undefined
+  }
+  async function begin() {
+    phase = 'auth'
+    for (attempt = 1; attempt <= attempts && !cancelled; attempt++) {
       screen(
-        'Starting session',
-        '<p>Waiting for the sponsored signature and Solana confirmation…</p><div class="net-loader"></div>' +
+        'Finding runners',
+        '<small id="net-attempt"></small><p id="net-status" role="status"></p><div class="net-loader"></div><div id="net-seats"></div>' +
           btn('cancel', 'Cancel'),
       )
-      void (async () => {
-        const identity = a === 'guest' ? guest() : await connect(Number(a.split(':')[1]))
-        const access = await authorize(identity)
-        if (a === 'guest') {
+      try {
+        progress('Connecting your wallet')
+        const index = Number(choice.split(':')[1])
+        identity ??= choice === 'guest' ? guest() : await connect(index)
+        if (cancelled) return
+        access ??= await authorize(identity, progress)
+        if (cancelled) return
+        if (choice === 'guest') {
           sessionStorage.removeItem('crasho.owner')
           sessionStorage.removeItem('crasho.wallet')
         } else {
           sessionStorage.setItem('crasho.owner', String(identity.owner))
-          sessionStorage.setItem('crasho.wallet', wallets()[Number(a!.split(':')[1])].name)
+          sessionStorage.setItem('crasho.wallet', wallets()[index].name)
         }
+        launchError = undefined
+        const m = await findRoom(access)
         if (cancelled) return
-        queue(access)
-      })().catch(error)
-    }
-  }
-  function queue(access: Access) {
-    const { session, client } = access
-    phase = 'queue'
-    screen(
-      'Finding runners',
-      '<p id="net-status">Connecting to matchmaking…</p><div id="candles"></div><div id="net-seats"></div>' +
-        btn('cancel', 'Cancel'),
-    )
-    const ws = (socket = new WebSocket(server.replace(/^http/, 'ws') + '/mm'))
-    const stage = arena()
-    stage.catch(error)
-    ws.onopen = () =>
-      ws.send(JSON.stringify({ type: 'queue', mode, wallet: String(session.owner), name: 'Degen' }))
-    ws.onerror = () => error(Error('Game server offline'))
-    ws.onclose = () => {
-      if (!cancelled && phase !== 'error' && !game?.over) error(Error('Game server offline'))
-    }
-    ws.onmessage = async (e) => {
-      try {
-        const msg = JSON.parse(e.data)
-        if (msg.type === 'error') {
-          if (game?.pendingEnd) game.stop()
-          throw Error(msg.message)
-        }
-        const chart = (stage: number) =>
-          fill(
-            'candles',
-            ['Queued', 'Open', 'VRF', 'Rollup', 'Live']
-              .map(
-                (s, i) =>
-                  '<div class="' +
-                  (stage >= i ? 'lit' : '') +
-                  '"><i style="height:' +
-                  (12 + i * 8) +
-                  'px"></i>' +
-                  s +
-                  '</div>',
-              )
-              .join(''),
+        if (m.mode !== mode) throw Error('Matchmaker returned the wrong room mode.')
+        if (
+          m.baseUrl !== access.health.baseUrl ||
+          m.erUrl.split('?')[0] !== access.health.erUrl.split('?')[0]
+        )
+          throw Error('Server changed networks during the match.')
+        assigned = m
+        phase = 'join'
+        progress('Checking seat ' + m.seat + ' in room #' + m.roomId)
+        stage ??= arena().catch((e) => {
+          stage = undefined
+          throw e
+        })
+        const draw = await stage
+        const until = Date.now() + 65000
+        while (!cancelled) {
+          if (launchError) throw launchError
+          const state = await deadline(
+            snapshot(access.client, access.session.owner, m),
+            8500,
+            'Reading delegated accounts',
           )
-        if (msg.type === 'queued') chart(0)
-        if (msg.type === 'queued')
-          fill(
-            'net-status',
-            'Queue position #' +
-              msg.position +
-              ' · ' +
-              (mode === 'pvp' ? 'Looking for humans…' : 'Calling the bots…'),
-          )
-        if (msg.type === 'matched') {
-          phase = 'opening'
-          const steps = [
-            'Opening room on Solana',
-            'Seeding with MagicBlock VRF',
-            'Delegating to the rollup',
-          ]
-          const progress = (n: number) =>
-            fill(
-              'net-status',
-              steps
-                .map(
-                  (s, i) =>
-                    '<span class="' +
-                    (i === n ? 'active' : '') +
-                    '">' +
-                    (i < n ? '✓ ' : i === n ? '● ' : '○ ') +
-                    s +
-                    '</span>',
-                )
-                .join(''),
-            )
-          chart(1)
-          progress(0)
-          fill(
-            'net-seats',
-            '<b>' +
-              msg.players.length +
-              (msg.players.length === 1 ? ' player' : ' players') +
-              ' found · ' +
-              msg.bots +
-              ' bots</b><br>' +
-              msg.players
-                .map((p: string) =>
-                  address(
-                    p,
-                    p === String(session.owner)
-                      ? 'You · ' + p.slice(0, 5) + '…'
-                      : 'Degen · ' + p.slice(0, 5) + '…',
-                  ),
-                )
-                .join(' · ') +
-              '<small>' +
-              names.slice(1, msg.bots + 1).join(' · ') +
-              '</small>',
-          )
-          // The server batches opening/seed/delegation into one message. Observe the
-          // candidate PDA on Solana and only advance if this exact seat list matches.
-          let busy = false,
-            known: number | undefined
-          probe = window.setInterval(async () => {
-            if (busy) return
-            busy = true
-            try {
-              const id = known ?? Number((await client.config()).rooms.toString()) - 1
-              if (id < 0) return
-              const r = await client.room(P.room(id), 'base')
-              if (
-                phase === 'opening' &&
-                r &&
-                r.humans === msg.players.length &&
-                msg.players.every((p: string, i: number) => p === String(r.players[i]))
-              ) {
-                known = id
-                chart(r.status === 'open' ? 2 : 3)
-                progress(r.status === 'open' ? 1 : 2)
+          if (cancelled) return
+          if (launchError) throw launchError
+          if (state.r.status === 'live') {
+            game = new Game(access, m, draw, sound)
+            game.start(state)
+            phase = 'play'
+            const music = setInterval(() => {
+              if (cancelled || game?.ended) return clearInterval(music)
+              if (game?.live && !game.pendingEnd) {
+                sound.schedule()
+                sound.mix()
               }
-            } catch {
-            } finally {
-              busy = false
-            }
-          }, 700)
-        }
-        if (msg.type === 'match') {
-          clearInterval(probe)
-          chart(3)
-          phase = 'join'
-          fill('net-status', 'Delegated · Waiting for the first crank…')
-          if (
-            msg.baseUrl !== access.health.baseUrl ||
-            msg.erUrl.split('?')[0] !== access.health.erUrl.split('?')[0]
-          )
-            throw Error('Server changed networks during the match.')
-          game = new Game(access, msg, await stage, sound)
-          await game.start()
-          if (!game.live && !game.ended)
-            fill('net-status', 'Delegated · Waiting for the rollup to start…')
-          phase = 'play'
-          setInterval(() => {
-            if (game?.live && !game.pendingEnd) {
-              sound.schedule()
-              sound.mix()
-            }
-          }, 40)
-        }
-        if (msg.type === 'over' && game && msg.roomId === game.m.roomId) {
-          if (!game.ended) await game.readFinal()
-          game.finish(msg)
+            }, 40)
+            void follow(game)
+            return
+          }
+          if (state.r.status === 'ended' || state.r.status === 'settled')
+            throw Error('This room has ended.')
+          if (Date.now() > until) throw Error('Rollup start timed out.')
+          progress('Room #' + m.roomId + ' delegated', 'Waiting for the rollup to start')
+          await wait(800)
         }
       } catch (e) {
-        error(e)
+        closeTicket()
+        if (cancelled) return
+        if (!transient(e) || attempt === attempts) return error(e)
+        const delay = delays[attempt - 1]
+        progress(step, reason(e) + ' Retrying in ' + delay / 1000 + 's.')
+        await wait(delay)
       }
     }
+  }
+
+  async function findRoom(access: Access): Promise<Match> {
+    const owner = String(access.session.owner)
+    progress('Checking for your seat')
+    // A ticket can be accepted just before the socket closes. /rooms lists
+    // rooms after delegation, so allow time for the missing assignment to appear.
+    do {
+      const { live, recent }: { live: RoomRecord[]; recent: RoomRecord[] } = await read('/rooms')
+      if (cancelled) throw Error('Cancelled')
+      const existing = live.find(
+        (r) => r.players.includes(owner) && r.mode === mode && ['delegated', 'live'].includes(r.status),
+      )
+      if (existing) {
+        const seat = existing.players.indexOf(owner)
+        uncertainUntil = 0
+        return {
+          roomId: existing.id,
+          room: existing.room,
+          seat,
+          players: existing.players,
+          mode,
+          avatar: String(P.avatar(P.room(existing.id), seat)),
+          home: String(P.home(access.session.owner)),
+          erUrl: access.health.erUrl,
+          baseUrl: access.health.baseUrl,
+        }
+      }
+      if (assigned) {
+        const failed = recent.find((r) => r.id === assigned?.roomId && r.room === assigned.room)
+        if (!failed) return assigned
+        assigned = undefined
+        if (failed.error) throw Error('Room failed: ' + failed.error)
+      }
+      if (Date.now() >= uncertainUntil) break
+      progress('Looking for the room after a lost connection', 'Waiting for delegation')
+      await wait(2000)
+    } while (!cancelled)
+    if (cancelled) throw Error('Cancelled')
+    // Don't open a replacement while the server is recovering a failed room.
+    const releaseUntil = Date.now() + 12000
+    while (!cancelled) {
+      const home = await deadline(
+        access.client.home(P.home(access.session.owner)),
+        8000,
+        'Checking Home',
+      )
+      if (!home || home.inRoom.equals(PublicKey.default)) break
+      if (Date.now() >= releaseUntil) throw Error('Home is already in a room. Waiting for release.')
+      progress('Waiting for the previous room to release your Home')
+      await wait(2000)
+    }
+    if (cancelled) throw Error('Cancelled')
+    phase = 'queue'
+    progress('Connecting to matchmaking')
+    return new Promise<Match>((resolve, reject) => {
+      const ws = (socket = new WebSocket(server.replace(/^http/, 'ws') + '/mm'))
+      let sent = false,
+        matched = false
+      const fail = (e: unknown) => {
+        clearTimeout(timer)
+        if (socket !== ws || cancelled) return
+        clearInterval(probe)
+        if (sent && !matched) uncertainUntil = Date.now() + 22000
+        reject(e)
+      }
+      const timeout = () => fail(Error('Matchmaking timed out.'))
+      let timer = window.setTimeout(timeout, 10000)
+      ws.onopen = () => {
+        if (socket !== ws || cancelled) return
+        ws.send(JSON.stringify({ type: 'queue', mode, wallet: owner, name: 'Degen' }))
+        sent = true
+      }
+      ws.onerror = ws.onclose = () => fail(Error('Matchmaking WebSocket disconnected.'))
+      ws.onmessage = (event) => {
+        if (socket !== ws || cancelled) return
+        try {
+          const msg = JSON.parse(event.data)
+          clearTimeout(timer)
+          if (msg.type === 'error') {
+            sent = false
+            uncertainUntil = 0
+            launchError = Error(msg.message)
+            if (game) {
+              game.offline = true
+              game.toast(reason(launchError), 'deny')
+            } else {
+              assigned = undefined
+              fail(launchError)
+            }
+          } else if (msg.type === 'queued') {
+            timer = window.setTimeout(timeout, 55000)
+            progress(
+              'Queue position #' + msg.position,
+              mode === 'pvp' ? 'Looking for humans' : 'Calling the bots',
+            )
+          } else if (msg.type === 'matched') {
+            matched = true
+            phase = 'opening'
+            uncertainUntil = Date.now() + 95000
+            timer = window.setTimeout(timeout, 115000)
+            progress('Opening room on Solana')
+            fill(
+              'net-seats',
+              '<b>' +
+                msg.players.length +
+                (msg.players.length === 1 ? ' player · ' : ' players · ') +
+                msg.bots +
+                ' bots</b><br>' +
+                msg.players
+                  .map((p: string) => address(p, p === owner ? 'You' : 'Degen ' + p.slice(0, 5)))
+                  .join(' · ') +
+                '<small>' +
+                names.slice(1, msg.bots + 1).join(' · ') +
+                '</small>',
+            )
+            let busy = false,
+              known: number | undefined
+            probe = window.setInterval(async () => {
+              if (busy) return
+              busy = true
+              try {
+                const id = known ?? Number((await access.client.config()).rooms.toString()) - 1
+                if (id < 0) return
+                const r = await access.client.room(P.room(id), 'base')
+                if (
+                  socket === ws &&
+                  phase === 'opening' &&
+                  r &&
+                  (r.status === 'open' || r.status === 'seeded') &&
+                  r.mode === mode &&
+                  r.humans === msg.players.length &&
+                  msg.players.every((p: string, i: number) => p === String(r.players[i]))
+                ) {
+                  known = id
+                  progress(
+                    'Room #' + id + ' on Solana',
+                    r.status === 'open' ? 'Waiting for the VRF seed' : 'Waiting for rollup delegation',
+                  )
+                }
+              } catch {
+                /* Keep the last verified step until the socket reports a result. */
+              } finally {
+                busy = false
+              }
+            }, 1200)
+          } else if (msg.type === 'match') {
+            clearInterval(probe)
+            uncertainUntil = 0
+            sent = false
+            resolve(msg)
+          } else if (msg.type === 'over' && game && msg.roomId === game.m.roomId) {
+            if (!game.ended) void game.readFinal().then(() => game?.finish(msg))
+            else game.finish(msg)
+          } else throw Error('Unexpected matchmaking response.')
+        } catch (e) {
+          fail(e)
+        }
+      }
+    })
+  }
+
+  // /mm has no subscribe-only operation. Requeueing would create a new room.
+  // Follow the same id over HTTP if the ticket socket vanished or missed the bell.
+  async function follow(g: Game) {
+    const stopAt = (g.r.endsAt + 300) * 1000
+    while (!cancelled && !g.over && Date.now() < stopAt) {
+      if (socket?.readyState !== WebSocket.OPEN || g.ended || g.pendingEnd) {
+        try {
+          const { live, recent } = await read('/rooms')
+          if (cancelled || g.over) return
+          const final = receipt(recent, g.m.roomId, g.m.room, g.seat, String(g.access.session.owner))
+          if (final) {
+            if (!g.ended) await g.readFinal()
+            g.finish(final)
+            return
+          }
+          g.offline = !live.some((r: RoomRecord) => r.id === g.m.roomId && r.room === g.m.room)
+          const failed = recent.find(
+            (r: RoomRecord) => r.id === g.m.roomId && r.room === g.m.room && r.error,
+          )
+          if (failed && (g.ended || g.pendingEnd)) {
+            fill('settlement', 'Settlement unconfirmed · ' + escape(reason(failed.error)))
+            return
+          }
+        } catch {
+          g.offline = true
+        }
+      }
+      await wait(g.ended || g.pendingEnd ? 2500 : 5000)
+    }
+    if (!cancelled && !g.over)
+      fill('settlement', 'Settlement unconfirmed. Check the room and profile in Proof.')
   }
   addEventListener('pagehide', () => {
     cancelled = true
     game?.stop()
-    socket?.close()
+    closeTicket()
   })
 }

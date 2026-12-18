@@ -1,0 +1,280 @@
+[
+  {
+    "at": "2026-12-18T19:39:11.861Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Checking the game server\nGame server offline Retrying in 2s."
+  },
+  {
+    "at": "2026-12-18T19:39:13.840Z",
+    "event": "step",
+    "attempt": "Attempt 2 of 4",
+    "status": "Checking the game server\nGame server offline Retrying in 5s."
+  },
+  {
+    "at": "2026-12-18T19:39:18.880Z",
+    "event": "step",
+    "attempt": "Attempt 3 of 4",
+    "status": "Checking the game server\nGame server offline Retrying in 10s."
+  },
+  {
+    "at": "2026-12-18T19:39:29.350Z",
+    "event": "manual retry"
+  },
+  {
+    "at": "2026-12-18T19:39:29.498Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Requesting a sponsored session"
+  },
+  {
+    "at": "2026-12-18T19:39:29.677Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Confirming the session on Solana"
+  },
+  {
+    "at": "2026-12-18T19:39:30.941Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Connecting to the MagicBlock rollup"
+  },
+  {
+    "at": "2026-12-18T19:39:31.661Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Checking for your seat"
+  },
+  {
+    "at": "2026-12-18T19:39:31.678Z",
+    "event": "queued"
+  },
+  {
+    "at": "2026-12-18T19:39:31.839Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Queue position #1\nCalling the bots"
+  },
+  {
+    "at": "2026-12-18T19:39:32.002Z",
+    "event": "matched"
+  },
+  {
+    "at": "2026-12-18T19:39:32.046Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Opening room on Solana"
+  },
+  {
+    "at": "2026-12-18T19:39:37.240Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Room #42 on Solana\nWaiting for the VRF seed"
+  },
+  {
+    "at": "2026-12-18T19:39:38.318Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Room #42 on Solana\nWaiting for rollup delegation"
+  },
+  {
+    "at": "2026-12-18T19:39:44.078Z",
+    "event": "match",
+    "id": 42,
+    "room": "DC92cxkcPicwMs2dRyKA2Z9s991CWoNDyDxwotYHWU9Q",
+    "seat": 0,
+    "owner": "3bSuiwcVyx8Uy3VmzvcV1athxbDLkovj52F6xtFvSG4S",
+    "home": "97YxJR7iSZW9TEoJz1pbjTuCQp7NPv9JVhiG92cVwNGH",
+    "avatar": "ExjUZ2X2sjJdCwFzFQNdimoZv7Hy4YmW9suTdfg3Vgqv"
+  },
+  {
+    "at": "2026-12-18T19:39:44.081Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Checking seat 0 in room #42"
+  },
+  {
+    "at": "2026-12-18T19:39:44.440Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Room #42 delegated\nWaiting for the rollup to start"
+  },
+  {
+    "at": "2026-12-18T19:39:44.811Z",
+    "event": "server error",
+    "message": "Room failed: rollup rejected the transaction: Simulation failed. "
+  },
+  {
+    "at": "2026-12-18T19:39:45.339Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Room #42 delegated\nThe rollup refused to start the room. Your Home may still be returning to Solana. Retrying in 2s."
+  },
+  {
+    "at": "2026-12-18T19:39:47.320Z",
+    "event": "step",
+    "attempt": "Attempt 2 of 4",
+    "status": "Checking for your seat"
+  },
+  {
+    "at": "2026-12-18T19:39:47.501Z",
+    "event": "step",
+    "attempt": "Attempt 2 of 4",
+    "status": "Waiting for the previous room to release your Home"
+  },
+  {
+    "at": "2026-12-18T19:40:00.278Z",
+    "event": "step",
+    "attempt": "Attempt 2 of 4",
+    "status": "Waiting for the previous room to release your Home\nHome is already in a room. Waiting for release. Retrying in 5s."
+  },
+  {
+    "at": "2026-12-18T19:40:05.318Z",
+    "event": "step",
+    "attempt": "Attempt 3 of 4",
+    "status": "Checking for your seat"
+  },
+  {
+    "at": "2026-12-18T19:40:05.499Z",
+    "event": "step",
+    "attempt": "Attempt 3 of 4",
+    "status": "Waiting for the previous room to release your Home"
+  },
+  {
+    "at": "2026-12-18T19:40:18.462Z",
+    "event": "step",
+    "attempt": "Attempt 3 of 4",
+    "status": "Waiting for the previous room to release your Home\nHome is already in a room. Waiting for release. Retrying in 10s."
+  },
+  {
+    "at": "2026-12-18T19:40:28.360Z",
+    "event": "step",
+    "attempt": "Attempt 4 of 4",
+    "status": "Checking for your seat"
+  },
+  {
+    "at": "2026-12-18T19:40:28.501Z",
+    "event": "queued"
+  },
+  {
+    "at": "2026-12-18T19:40:28.540Z",
+    "event": "step",
+    "attempt": "Attempt 4 of 4",
+    "status": "Queue position #1\nCalling the bots"
+  },
+  {
+    "at": "2026-12-18T19:40:28.697Z",
+    "event": "matched"
+  },
+  {
+    "at": "2026-12-18T19:40:28.720Z",
+    "event": "step",
+    "attempt": "Attempt 4 of 4",
+    "status": "Opening room on Solana"
+  },
+  {
+    "at": "2026-12-18T19:40:32.680Z",
+    "event": "step",
+    "attempt": "Attempt 4 of 4",
+    "status": "Room #43 on Solana\nWaiting for rollup delegation"
+  },
+  {
+    "at": "2026-12-18T19:40:40.819Z",
+    "event": "match",
+    "id": 43,
+    "room": "A6PWmK3PYk8dmJH97jGWfHn7LKpD1EQWTgT4bvYp4id8",
+    "seat": 0,
+    "owner": "3bSuiwcVyx8Uy3VmzvcV1athxbDLkovj52F6xtFvSG4S",
+    "home": "97YxJR7iSZW9TEoJz1pbjTuCQp7NPv9JVhiG92cVwNGH",
+    "avatar": "CAYCXv8G4cEoSDzW9amvoCzZj2BYqHH2KkBn7LQ8tKuM"
+  },
+  {
+    "at": "2026-12-18T19:40:40.961Z",
+    "event": "step",
+    "attempt": "Attempt 4 of 4",
+    "status": "Checking seat 0 in room #43"
+  },
+  {
+    "at": "2026-12-18T19:40:41.500Z",
+    "event": "step",
+    "attempt": "Attempt 4 of 4",
+    "status": "Room #43 delegated\nWaiting for the rollup to start"
+  },
+  {
+    "at": "2026-12-18T19:40:47.283Z",
+    "event": "moved",
+    "ticks": 9,
+    "coords": "0,608,1",
+    "resyncs": 0,
+    "alarm": "",
+    "signature": "5B4CK9DW1KqLVaAu8hpd5fXEhTgFjCCc8fM8mNesjXjAgiByYTnG5V6paEBHaUmkP44n2Ggirae5pH4HME8BnmVw",
+    "owner": "3bSuiwcVyx8Uy3VmzvcV1athxbDLkovj52F6xtFvSG4S",
+    "chain": {
+      "room": 43,
+      "seat": 0,
+      "authority": "3bSuiwcVyx8Uy3VmzvcV1athxbDLkovj52F6xtFvSG4S",
+      "steps": 8,
+      "position": [
+        0,
+        608
+      ],
+      "ticks": 9
+    },
+    "subs": 17,
+    "notices": 179,
+    "queues": 2
+  },
+  {
+    "at": "2026-12-18T19:41:01.053Z",
+    "event": "offline",
+    "closed": 2,
+    "ticks": 35,
+    "coords": "0,608,1",
+    "resyncs": 0,
+    "alarm": "Rollup interrupted · Reconnecting…",
+    "signature": "5B4CK9DW1KqLVaAu8hpd5fXEhTgFjCCc8fM8mNesjXjAgiByYTnG5V6paEBHaUmkP44n2Ggirae5pH4HME8BnmVw",
+    "owner": "3bSuiwcVyx8Uy3VmzvcV1athxbDLkovj52F6xtFvSG4S"
+  },
+  {
+    "at": "2026-12-18T19:41:05.662Z",
+    "event": "online",
+    "durationMs": 5010
+  },
+  {
+    "at": "2026-12-18T19:41:09.079Z",
+    "event": "resumed",
+    "ticks": 52,
+    "coords": "26,608,1",
+    "resyncs": 1,
+    "alarm": "",
+    "signature": "5pRJsmPFyddhUzbJJjuBNBsRSBhqSvDDfg64XN1paqSVxxcVSSrB31SQkXDwxpax24ffayoYFgxdEM8hLMz71hkj",
+    "owner": "3bSuiwcVyx8Uy3VmzvcV1athxbDLkovj52F6xtFvSG4S",
+    "chain": {
+      "room": 43,
+      "seat": 0,
+      "authority": "3bSuiwcVyx8Uy3VmzvcV1athxbDLkovj52F6xtFvSG4S",
+      "steps": 15,
+      "position": [
+        26,
+        608
+      ],
+      "ticks": 52
+    },
+    "additionalSubscriptions": 17,
+    "additionalNotifications": 186,
+    "queues": 2
+  },
+  {
+    "at": "2026-12-18T19:45:55.207Z",
+    "event": "settled",
+    "room": 43,
+    "roomKey": "A6PWmK3PYk8dmJH97jGWfHn7LKpD1EQWTgT4bvYp4id8",
+    "started": 1797622843,
+    "ended": 1797623143,
+    "settledBy": "magic action",
+    "profileGames": 1,
+    "queues": 2,
+    "failedRequests": 10,
+    "pageErrors": []
+  }
+]

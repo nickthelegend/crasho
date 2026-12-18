@@ -1,0 +1,25 @@
+[
+  {
+    "at": "2026-12-18T19:46:34.176Z",
+    "event": "step",
+    "attempt": "Attempt 1 of 4",
+    "status": "Checking the game server\nGame server offline Retrying in 2s."
+  },
+  {
+    "at": "2026-12-18T19:46:36.159Z",
+    "event": "step",
+    "attempt": "Attempt 2 of 4",
+    "status": "Checking the game server\nGame server offline Retrying in 5s."
+  },
+  {
+    "at": "2026-12-18T19:46:41.196Z",
+    "event": "step",
+    "attempt": "Attempt 3 of 4",
+    "status": "Checking the game server\nGame server offline Retrying in 10s."
+  },
+  {
+    "at": "2026-12-18T19:46:51.528Z",
+    "event": "final error",
+    "card": "SOLO VS 7 BOTS · DEVNET\nCan’t join\nChecking the game server · Attempt 4 of 4\n\nYou’re offline. Reconnect, then choose Retry.\n\nRetry\nBack to title"
+  }
+]

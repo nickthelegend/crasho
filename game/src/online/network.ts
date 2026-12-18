@@ -4,6 +4,7 @@ import { getWallets } from '@wallet-standard/app'
 import type { StandardConnectFeature } from '@wallet-standard/features'
 import type { SolanaSignTransactionFeature } from '@solana/wallet-standard-features'
 import bs58 from 'bs58'
+import { deadline } from './retry'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 
 export const server = (import.meta.env.VITE_CRASHO_SERVER || 'http://localhost:8787').replace(/\/$/, '')
@@ -51,6 +52,13 @@ export function reason(e: unknown) {
   if (/reject(ed)? by user|user rejected|declin|cancelled/i.test(m)) return 'Wallet signature cancelled.'
   if (/waiting for the room back on Solana/i.test(m))
     return 'Settlement timed out. The room has not returned to Solana.'
+  if (/block\s*hash|block height/i.test(m)) return 'The transaction expired before Solana accepted it.'
+  if (/Room failed:.*(immutable|rollup rejected the transaction: Simulation failed)/i.test(m))
+    return 'The rollup refused to start the room. Your Home may still be returning to Solana.'
+  if (/one sponsored session/i.test(m))
+    return 'This wallet can request one sponsored session every ten minutes. Wait before retrying.'
+  if (/Home is already in a room/i.test(m))
+    return 'Your Home is still in a room. You can join once it returns to Solana.'
   if (/failed to fetch|fetch failed|timeout|timed out/i.test(m))
     return 'Connection interrupted. Check the game server and devnet, then retry.'
   return m
@@ -143,7 +151,13 @@ function validate(tx: Transaction, host: PublicKey, owner: PublicKey) {
   )
     throw Error('Unexpected session instructions. Nothing signed.')
 }
-export async function authorize(user: Identity) {
+// Scoped to this wallet instance and tab. A failed RPC must not request a second signature.
+const pending = new WeakMap<
+  Identity,
+  { submit: () => Promise<Session>; signature: string; expires: number; baseUrl: string }
+>()
+export async function authorize(user: Identity, step: (text: string) => void) {
+  step('Checking the game server')
   const health = await read('/health').catch(() => {
     throw Error('Game server offline')
   })
@@ -160,27 +174,53 @@ export async function authorize(user: Identity) {
     signature = previous.signature
   }
   if (!session) {
-    session = await CrashoClient.sponsoredSession(server, health.baseUrl, owner, async (tx) => {
-      validate(tx, new PublicKey(health.host), owner)
-      const signed = await user.sign(tx)
-      signature = bs58.encode(signed.signature!)
-      return signed
-    })
+    let request = pending.get(user)
+    if (!request || request.expires <= now() + 360 || request.baseUrl !== health.baseUrl) {
+      step('Requesting a sponsored session')
+      const submit = await CrashoClient.prepareSponsoredSession(
+        server,
+        health.baseUrl,
+        owner,
+        async (tx) => {
+          validate(tx, new PublicKey(health.host), owner)
+          step('Waiting for your signature')
+          const signed = await user.sign(tx)
+          signature = bs58.encode(signed.signature!)
+          return signed
+        },
+      )
+      request = { submit, signature, expires: now() + 3500, baseUrl: health.baseUrl }
+      pending.set(user, request)
+    }
+    step('Confirming the session on Solana')
+    signature = request.signature
+    try {
+      session = await request.submit()
+    } catch (e) {
+      if (/block\s*hash|expired|block height/i.test(String(e))) pending.delete(user)
+      throw e
+    }
+    pending.delete(user)
     sessionStorage.setItem(
       cache,
       JSON.stringify({
         key: bs58.encode(session.signer.secretKey),
-        expires: now() + 3500,
+        expires: request.expires,
         server,
         signature,
       }),
     )
   }
-  const client = await CrashoClient.connect({
-    baseUrl: health.baseUrl,
-    erUrl: health.erUrl,
-    wallet: session.signer,
-  })
+  step('Connecting to the MagicBlock rollup')
+  const client = await deadline(
+    CrashoClient.connect({
+      baseUrl: health.baseUrl,
+      erUrl: health.erUrl,
+      wallet: session.signer,
+    }),
+    15000,
+    'Rollup connection',
+  )
   return { client, session, health, signature }
 }
 export type Access = Awaited<ReturnType<typeof authorize>>

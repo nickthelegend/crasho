@@ -58,6 +58,7 @@ function proof(g: Game) {
       'Session ' + address(g.access.session.token),
       'Sponsor tx ' + txLink(g.access.signature),
       'VRF seed <span id="net-seed"></span>',
+      'Seat resyncs <span id="net-syncs"></span>',
       'Reseeds <span id="net-reseed"></span> · Ticks <span id="net-ticks"></span>',
       escape(url),
       '<b>MagicBlock rollup transactions</b>',
@@ -73,6 +74,7 @@ function updateProof(g: Game) {
   fill('net-reseed', String(g.r.reseeds))
   fill('coords', [g.me.x, g.me.z, g.me.level].join(','))
   fill('proof-wave', WAVE.names[g.r.crashKind])
+  fill('net-syncs', String(g.resyncs))
   fill('net-ticks', String(g.r.ticks))
   fill(
     'net-txs',
@@ -420,7 +422,8 @@ function patch(a: Node, b: Node) {
   while (a.childNodes.length > nodes.length) a.lastChild!.remove()
 }
 export function results(g: Game) {
-  const winner = g.over?.winner ?? g.r.winner
+  const authoritative = g.r.status === 'ended' || g.r.status === 'settled'
+  const winner = g.over?.winner ?? (authoritative ? g.r.winner : undefined)
   if (!get('net-results')) {
     get('labels').replaceChildren()
     get('toast').replaceChildren()
@@ -455,11 +458,15 @@ export function results(g: Game) {
       ? provisional
       : winner === g.seat
         ? 'You win!'
-        : g.names[winner]
+        : winner !== undefined && g.names[winner]
           ? g.names[winner] + ' wins!'
-          : 'Waiting for winner',
+          : 'Final ranking unavailable',
   )
-  fill('net-ranks', standings(g))
+  fill(
+    'net-ranks',
+    (!authoritative && g.ended && !g.over?.points ? '<small>Last known scores</small>' : '') +
+      standings(g),
+  )
   fill(
     'settlement',
     g.over?.settledBy === 'magic action'

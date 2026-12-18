@@ -91,16 +91,16 @@
     background-position: 55px 0;
   }
 }
-#net-status span {
-  display: block;
-  color: #795b85;
-  text-align: left;
-  padding: 4px 15px;
+#net-attempt {
+  color: #6924aa;
+  font-weight: 900;
+  font-size: 16px;
 }
-#net-status .active {
-  color: #7721ce;
-  background: #ebd5ff;
-  border-radius: 10px;
+#net-status {
+  overflow-wrap: anywhere;
+}
+#net-status b {
+  font-size: 18px;
 }
 #net-seats:not(:empty) {
   line-height: 1.75;
@@ -773,34 +773,6 @@ body:has(#net-play) #toast {
   -webkit-text-stroke: 4px #211133;
   text-shadow: 0 9px #211133;
   z-index: 55;
-}
-#candles {
-  display: flex;
-  justify-content: space-evenly;
-  align-items: end;
-  margin: 16px 0;
-  font-size: 13px;
-}
-#candles i {
-  margin: auto auto 10px;
-  background: #c7bada;
-  width: 23px;
-  display: block;
-  border-radius: 5px;
-  position: relative;
-}
-#candles i:after {
-  content: '';
-  position: absolute;
-  inset: -6px 10px;
-  background: inherit;
-}
-#candles .lit i {
-  background: #12ce66;
-  box-shadow: inset 0 -4px #06825a;
-}
-#candles .lit {
-  color: #067a48;
 }
 .siren-bear {
   width: 47px;
