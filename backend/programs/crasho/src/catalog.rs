@@ -20,7 +20,7 @@ pub const CREATURES: [(u8, u8, u32); CREATURE_COUNT] = [
     (0, 10, 8), // 12 Ethena Depegasus (ENA)
     (0, 15, 9), // 13 Litecoin Diet Soda (LTC)
     (0, 3, 9), // 14 Apple Polish Pro (AAPL)
-    (1, 0, 25), // 15 Mertpoh (SOL)
+    (1, 0, 25), // 15 Mertpooh (SOL)
     (1, 19, 27), // 16 PENGU Slush Fund (PENGU)
     (1, 9, 29), // 17 Doge Ding-a-Ling (DOGE)
     (1, 2, 30), // 18 ETH Bridge Troll (ETH)

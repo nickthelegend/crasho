@@ -26,7 +26,7 @@ Each entry gives the location, centre `(x, y)` and usable radius `r` as fraction
 | 12 | [Ethena Depegasus](creature-12-ethena-depegasus.png) | ENA | Deep teal on the side of the briefs · (0.5879, 0.5449) · 0.0693 | Yes |
 | 13 | [Litecoin Diet Soda](creature-13-litecoin-diet-soda.png) | LTC | Blue on the silver can · (0.4941, 0.6592) · 0.1172 | Yes |
 | 14 | [Apple Polish Pro](creature-14-apple-polish-pro.png) | AAPL | Red on front face of the price tag · (0.7520, 0.7979) · 0.1113 | Yes |
-| 15 | [Mertpoh](creature-15-mertpoh.png) | SOL | Orange sun on hoodie · (0.4834, 0.5938) · 0.0840 | Yes |
+| 15 | [Mertpooh](creature-15-mertpooh.png) | SOL | Turquoise on red crop tee · (0.4912, 0.4854) · 0.0537 | Yes |
 | 16 | [PENGU Slush Fund](creature-16-pengu-slush-fund.png) | PENGU | Sky blue on white belly · (0.5010, 0.5400) · 0.1113 | Yes |
 | 17 | [Doge Ding-a-Ling](creature-17-doge-ding-a-ling.png) | DOGE | Orange on crown of bell · (0.5088, 0.1992) · 0.0781 | Yes |
 | 18 | [ETH Bridge Troll](creature-18-eth-bridge-troll.png) | ETH | Blue on top keystone of the arch · (0.4961, 0.1523) · 0.0791 | Yes |

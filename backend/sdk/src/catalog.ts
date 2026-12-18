@@ -153,13 +153,13 @@ export const CATALOG = {
   },
   {
    "id": 15,
-   "name": "Mertpoh",
+   "name": "Mertpooh",
    "tier": 1,
    "coin": 0,
    "symbol": "SOL",
    "rate": 25,
-   "look": "Chubby vinyl caricature of Mert from Helius with a thick dark beard, black sun hoodie, six phones (four in hands, two in teeth) and a tiny humming server rack backpack",
-   "line": "Replied to you. And you. And you."
+   "look": "Mert from Helius as the Mertpooh meme: bald shiny head, thick dark beard and a deadpan stare on a chubby yellow honey-bear toy body in a too-small red crop tee, one honey-sticky paw replying on a phone, a pot of glowing SOL honey under the other arm",
+   "line": "Silly old bear market."
   },
   {
    "id": 16,

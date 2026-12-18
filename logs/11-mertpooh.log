@@ -1,0 +1,938 @@
+2026-12-18T17:10:27.756429Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/aiken-smart-contracts/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 11 column 35, while parsing a quoted scalar at line 11 column 32
+2026-12-18T17:10:27.756476Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-doctor/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 13 column 35, while parsing a quoted scalar at line 13 column 32
+2026-12-18T17:10:27.756481Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-plutus-scripts/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 6 column 35, while parsing a quoted scalar at line 6 column 32
+2026-12-18T17:10:27.756484Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-staking/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 6 column 35, while parsing a quoted scalar at line 6 column 32
+2026-12-18T17:10:27.756487Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-transactions/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 8 column 35, while parsing a quoted scalar at line 8 column 32
+2026-12-18T17:10:27.756489Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-cli-wallets/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 6 column 35, while parsing a quoted scalar at line 6 column 32
+2026-12-18T17:10:27.756491Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-devnet-in-a-box/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 3 column 35, while parsing a quoted scalar at line 3 column 32
+2026-12-18T17:10:27.756494Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/cardano-protocol-params/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 8 column 35, while parsing a quoted scalar at line 8 column 32
+2026-12-18T17:10:27.756497Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/hydra-head/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 8 column 35, while parsing a quoted scalar at line 8 column 32
+2026-12-18T17:10:27.756499Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/hydra-head-operator/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 20 column 35, while parsing a quoted scalar at line 20 column 32
+2026-12-18T17:10:27.756501Z ERROR codex_core::session::session: failed to load skill /Users/jaibajrang/.agents/skills/hydra-head-troubleshooter/SKILL.md: invalid YAML: found invalid Unicode character escape code at line 8 column 35, while parsing a quoted scalar at line 8 column 32
+OpenAI Codex v0.172.0
+--------
+workdir: /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, /Volumes/Extreme SSD/Projects/grokbot/projects/scappa/game/node_modules, /Volumes/Extreme SSD/Projects/grokbot/projects/scappa/backend/node_modules] (network access enabled)
+reasoning effort: high
+reasoning summaries: none
+session id: 01a287a2-0d1e-7c22-9d67-5029c65f42cb
+--------
+user
+ROUND 7b (Nick): #15 is the real "Mertpooh" meme, not a phone robot. You are Astra 6.3. PORTRAIT ONLY.
+
+The meme: Mert (Helius CEO) drawn as Winnie-the-Pooh: his own bald head with a thick dark beard and a flat, unimpressed
+heavy-lidded stare, on a chubby yellow bear body (round yellow belly, stubby yellow arms and legs, no bear ears on his
+head) wearing a too-small red crop T-shirt that stops above the belly. That contrast (deadpan bearded man, cuddly honey
+bear body) is the whole joke.
+
+Already done by Claude (don't redo): name is now "Mertpooh", slug `mertpooh`, look + line ("Silly old bear market.")
+updated in ROSTER.md, CHARACTERS.md, catalog.ts, cast.ts, FINAL-ROSTER.md, art/logo/README.md, catalog.rs comment.
+
+Do:
+1. `git mv` art/logo/creature-15-mertpoh.png -> creature-15-mertpooh.png (and the composited + game/public/art webp
+   equivalents), then generate a NEW 1024x1024 transparent portrait with the built-in image tool in exactly the round 6
+   style block from art/logo/prompts.md (glossy designer-vinyl toy, same lighting, EMPTY enamel medallion disc):
+   - bald shiny head, thick dark beard, deadpan heavy-lidded eyes, slight frown; a caricature of Mert, affectionate,
+     never photoreal, never mocking
+   - chubby yellow honey-bear body, round belly, stubby limbs, red crop tee too small for him
+   - one paw honey-sticky, thumbing a reply on a phone; under the other arm a clay honey pot overflowing with glowing
+     purple-to-teal honey (Solana colours), a drip running down
+   - the EMPTY medallion disc sits on the red tee's chest
+   - no text, no Disney styling, no Pooh logo; it reads as "Mert as the Pooh meme" through the body + tee + honey
+   If the tool refuses the likeness, keep the bald head + beard + body + tee and say so.
+2. Replace the `## creature-15-mertpoh.png` section of art/logo/prompts.md with the new prompt (heading renamed).
+3. Measure the disc; update its row in art/logo/README.md and `medal` for Mertpooh in game/src/game/cast.ts.
+4. Run scripts/composite-logos.py for #15 and rebuild game/public/art/creature-15-mertpooh.webp the same way as round 6.
+5. `npm run build` + `npm test` in game/.
+
+Do NOT edit game/src/render/* (Claude is rebuilding the 3D model), nothing under backend/, no deploy, never touch
+.keys, do not commit, stop every process you start.
+Final answer: file paths, the medal numbers, any refusal.
+hook: SessionStart
+hook: SessionStart Completed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Completed
+codex
+I’ll use the imagegen skill for the new portrait, then measure the chest disc, rebuild the SOL composite and WebP, and run the game checks. I’ll leave the 3D model and backend untouched.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "pwd; cat /Users/jaibajrang/.codex/skills/.system/imagegen/SKILL.md; git status --short -- art/logo/creature-15-\\* art/logo-composited/creature-15-\\* game/public/art/creature-15-\\* art/logo/{prompts,README}.md game/src/game/cast.ts; ls art/{logo,logo-composited}/creature-15-* game/public/art/creature-15-*; rg -n 'creature-15-mert|Round 6|Round 7' art/logo/prompts.md; head -16 art/logo/prompts.md; sed -n '/"'^## creature-15-mertpoh.png/,/''^## creature-42/p'"' art/logo/prompts.md | tail -16" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+ M art/logo/README.md
+ M game/src/game/cast.ts
+art/logo-composited/creature-15-mertpoh.png
+art/logo/creature-15-mertpoh.png
+game/public/art/creature-15-mertpoh.webp
+1166:# Round 6 · roster v8
+1686:# Round 7 · Solana family and revised portraits
+1701:## creature-15-mertpoh.png
+# CRASHO portrait prompts
+
+Built-in image generation with transparency enabled. Each heading records the intended output filename. Repeated filenames indicate another attempt.
+
+## xau.png
+
+One shiny yellow gold bullion ingot with two tiny black bead eyes and a tiny simple curved happy smile on its broad front face. Rich honey-gold metallic bevels. Original game currency icon. A single chunky trapezoidal metal bar, seen from slightly above in a three-quarter view, long axis diagonal rising to right, large simple polished rounded bevels. Premium glossy designer toy 3D render, broad softbox reflections, warm upper left key light, narrow bright rim. Square 1:1 transparent PNG icon for 256x256. Centered, fills 86% width, ample empty padding all around, isolated, no shadow outside object, no background, no other objects, no writing, stamping, letters, numbers or marks.
+
+## xag.png
+
+One silver bullion ingot, lustrous neutral silver with cool reflected blues and pearly white highlights. Completely smooth, plain, faceless and unmarked. Original game currency icon. A single chunky trapezoidal metal bar, seen from slightly above in a three-quarter view, long axis diagonal rising to right, large simple polished rounded bevels. Premium glossy designer toy 3D render, broad softbox reflections, warm upper left key light, narrow bright rim. Square 1:1 transparent PNG icon for 256x256. Centered, fills 86% width, ample empty padding all around, isolated, no shadow outside object, no background, no other objects, no writing, stamping, letters, numbers or marks.
+
+## creature-01-bonkcussion.png
+
+A single long toasted sesame breadstick club, bulbous goofy head tapering into a narrow rounded bread handle angled to left. Cute buck teeth, huge uneven spinning googly eyes looking different ways. Tiny polished orange-gold knight helmet with vermilion swept plume. Sunny yellow, hot orange, warm toast, white sesame. No arms or legs or animals.
+
+## creature-15-mertpoh.png
+
+A static collectible caricature portrait of Mert Mumtaz of Helius as a chubby, energetic designer vinyl figure. Rounded friendly face, huge dark eyes, very thick dark beard, dark swept hair. Black hoodie with a vivid orange sun on the chest. A tiny chunky black server rack backpack with glowing lights. An absurd but clear gag: busy replying on SIX smartphones simultaneously. Exactly four arms arranged like two pairs of action figure arms. Each of the four little hands types on ONE upright jewel-coloured smartphone, two stacked on the left and two on the right. His smiling teeth hold TWO smaller cyan and purple phones by their corners, splayed outwards. Exactly six phones total. Each phone has a shiny back with small camera lenses. Mint and orange blank reply bubbles float just over his shoulders. Chunky dark trainers with bright orange soles. Affectionate and stylised, no photorealism.
+
+One conspicuous glossy round medallion in orange at the centre of the sun on his hoodie, with rays only OUTSIDE the rim. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, photographic likeness or existing meme characters.
+
+
+## creature-42-anatoly-toyakovenko.png
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "git mv art/logo/creature-15-mertpoh.png art/logo/creature-15-mertpooh.png && git mv art/logo-composited/creature-15-mertpoh.png art/logo-composited/creature-15-mertpooh.png && git mv game/public/art/creature-15-mertpoh.webp game/public/art/creature-15-mertpooh.webp; sed -n '1166,1179p' art/logo/prompts.md; rg 'Mertpooh' art/logo/README.md game/src/game/cast.ts -A7; cat scripts/composite-logos.py; head -100 game/scripts/pack.mjs" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+fatal: Unable to create '/Volumes/Extreme SSD/Projects/grokbot/projects/scappa/.git/worktrees/scappa-v2/index.lock': Operation not permitted
+# Round 6 · roster v8
+
+These are the 47 replacement prompts. For earlier attempts, headings use the current filename for that slot.
+
+## creature-01-bonkcussion.png
+
+Red-crested black and cream woodpecker with bruised violet eye rings, dizzy golden stars and its beak literally a giant wooden hammer hitting a small vertical log on the right.
+
+One conspicuous glossy round medallion in bright orange on the front of the log. This is an EMPTYsmooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+game/src/game/cast.ts:    name: 'Mertpooh',
+game/src/game/cast.ts-    coin: 'SOL',
+game/src/game/cast.ts-    tier: 1,
+game/src/game/cast.ts-    base: 25,
+game/src/game/cast.ts:    look: 'Mert from Helius as the Mertpooh meme: bald shiny head, thick dark beard and a deadpan stare on a chubby yellow honey-bear toy body in a too-small red crop tee, one honey-sticky paw replying on a phone, a pot of glowing SOL honey under the other arm',
+game/src/game/cast.ts-    line: 'Silly old bear market.',
+game/src/game/cast.ts-    art: 'mertpooh',
+game/src/game/cast.ts-    medal: [0.4834, 0.5938, 0.084],
+game/src/game/cast.ts-    mark: 0,
+game/src/game/cast.ts-  },
+game/src/game/cast.ts-  {
+game/src/game/cast.ts-    name: 'PENGU Slush Fund',
+--
+art/logo/README.md:| 15 | [Mertpooh](creature-15-mertpooh.png) | SOL | Orange sun on hoodie · (0.4834, 0.5938) · 0.0840 | Yes |
+art/logo/README.md-| 16 | [PENGU Slush Fund](creature-16-pengu-slush-fund.png) | PENGU | Sky blue on white belly · (0.5010, 0.5400) · 0.1113 | Yes |
+art/logo/README.md-| 17 | [Doge Ding-a-Ling](creature-17-doge-ding-a-ling.png) | DOGE | Orange on crown of bell · (0.5088, 0.1992) · 0.0781 | Yes |
+art/logo/README.md-| 18 | [ETH Bridge Troll](creature-18-eth-bridge-troll.png) | ETH | Blue on top keystone of the arch · (0.4961, 0.1523) · 0.0791 | Yes |
+art/logo/README.md-| 19 | [AVAX Bunalanche](creature-19-avax-bunalanche.png) | AVAX | Scarlet on side of large bunny's scarf · (0.4395, 0.6260) · 0.0654 | Yes |
+art/logo/README.md-| 20 | [SUI Tusk Fund](creature-20-sui-tusk-fund.png) | SUI | Sky blue on front of sack · (0.4688, 0.6309) · 0.1025 | Yes |
+art/logo/README.md-| 21 | [LINK Choo Choo](creature-21-link-choo-choo.png) | LINK | Royal blue on the front bumper below the mouth · (0.2891, 0.7373) · 0.0898 | Yes |
+art/logo/README.md-| 22 | [Aave Loan Shark](creature-22-aave-loan-shark.png) | AAVE | Lilac on lower right of glass door · (0.7441, 0.7686) · 0.0781 | Yes |
+"""Paste each coin's real logo onto its brainrot's blank medallion (placements from art/logo/README.md),
+write art/logo-composited/, and rebuild the QA contact sheets qa/logo-sheet-1..4.jpg."""
+import os, re, sys
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+rows = []
+for line in open(os.path.join(ROOT, 'art/logo/README.md')):
+    m = re.match(r'\|\s*(\d+)\s*\|\s*\[([^\]]+)\]\(([^)]+)\)\s*\|\s*([A-Z0-9]+)\s*\|.*\(([\d.]+),\s*([\d.]+)\)\s*·\s*([\d.]+)', line)
+    if m:
+        rows.append(dict(n=int(m[1]), name=m[2], file=m[3], coin=m[4], x=float(m[5]), y=float(m[6]), r=float(m[7])))
+assert len(rows) == 64, f'expected 64 placements, found {len(rows)}'
+out = os.path.join(ROOT, 'art/logo-composited')
+os.makedirs(out, exist_ok=True)
+keep = set()
+for r in rows:
+    src = os.path.join(ROOT, 'art/logo', r['file'])
+    logo_path = os.path.join(ROOT, 'assets/logos', r['coin'].lower() + '.png')
+    if not os.path.exists(src): sys.exit(f'missing portrait {src}')
+    if not os.path.exists(logo_path): sys.exit(f'missing logo {logo_path}')
+    im = Image.open(src).convert('RGBA')
+    S = im.size[0]
+    d = max(4, round(2 * r['r'] * S))
+    logo = Image.open(logo_path).convert('RGBA')
+    # square-crop to the logo's centre, then fit the disc
+    w, h = logo.size; s = min(w, h)
+    logo = logo.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)).resize((d, d), Image.LANCZOS)
+    mask = Image.new('L', (d * 4, d * 4), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, d * 4 - 1, d * 4 - 1], fill=255)
+    mask = mask.resize((d, d), Image.LANCZOS)
+    alpha = Image.composite(logo.getchannel('A'), Image.new('L', (d, d), 0), mask)
+    # The transparent glyphs need the same contrast backing as the playfield atlas.
+    # In particular a yellow ZEC glyph disappears on yellow enamel.
+    if r['coin'] in ('ZEC', 'SUI', 'UNI', 'ONDO', 'LTC', 'XAG'):
+        face = Image.new('RGBA', (d, d), (29, 26, 50, 255) if r['coin'] in ('ZEC', 'LTC', 'XAG') else (255, 255, 255, 255))
+        face.alpha_composite(logo)
+        logo, alpha = face, mask
+    logo.putalpha(alpha)
+    im.alpha_composite(logo, (round(r['x'] * S - d / 2), round(r['y'] * S - d / 2)))
+    im.save(os.path.join(out, r['file']))
+    keep.add(r['file'])
+for f in os.listdir(out):
+    if f.endswith('.png') and f not in keep:
+        os.remove(os.path.join(out, f))
+# contact sheets, 16 per sheet (4x4), name + coin under each
+os.makedirs(os.path.join(ROOT, 'qa'), exist_ok=True)
+T = 300
+try:
+    font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf', 15)
+except OSError:
+    font = ImageFont.load_default()
+for k in range(4):
+    sheet = Image.new('RGB', (T * 4, (T + 44) * 4), (22, 20, 30))
+    dr = ImageDraw.Draw(sheet)
+    for j, r in enumerate(rows[k * 16:(k + 1) * 16]):
+        im = Image.open(os.path.join(out, r['file'])).convert('RGBA').resize((T, T), Image.LANCZOS)
+        x, y = (j % 4) * T, (j // 4) * (T + 44)
+        sheet.paste(im, (x, y), im)
+        dr.text((x + 8, y + T + 4), f"{r['n']:02d} {r['name']}", fill=(240, 236, 255), font=font)
+        dr.text((x + 8, y + T + 23), r['coin'], fill=(255, 200, 80), font=font)
+    sheet.save(os.path.join(ROOT, f'qa/logo-sheet-{k + 1}.jpg'), quality=86)
+print('composited', len(rows), 'portraits; sheets qa/logo-sheet-1..4.jpg')
+import sharp from 'sharp'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const read = (f) =>
+  readFileSync('../' + f + '.md', 'utf8')
+    .split('\n')
+    .filter((l) => l.startsWith('| '))
+    .map((l) =>
+      l
+        .split('|')
+        .slice(1, -1)
+        .map((v) => v.trim()),
+    )
+const roster = read('ROSTER').filter((r) => +r[0])
+const placements = read('art/logo/README').filter((r) => +r[0])
+const feeds = read('FEEDS').filter((r) => ['Crypto', 'Metal', 'Equity'].includes(r[1]))
+const addr = Object.fromEntries(feeds.map(([coin, , addr]) => [coin, addr]))
+assert.equal(feeds.length, 33)
+assert.equal(roster.length, 64)
+writeFileSync(
+  'src/market/accounts.ts',
+  `// Generated by scripts/pack.mjs from FEEDS.md
+export const addresses = ${JSON.stringify(addr)} as const
+export const coins = Object.keys(addresses) as (keyof typeof addresses)[]
+export const traditional = new Set<string>(${JSON.stringify(feeds.filter((r) => r[1] !== 'Crypto').map((r) => r[0]))})
+`,
+)
+const cast = [
+  { name: '', coin: '', tier: 0, base: 0, look: '', line: '', art: '', medal: [0, 0, 0], mark: 0 },
+]
+const rates = [
+  [5, 6, 7, 8, 9, 5, 6, 7, 8, 9, 6, 8, 7, 9],
+  [25, 28, 30, 32, 34, 36, 38, 40, 41, 42, 44, 45],
+  [120, 130, 140, 145, 150, 160, 170, 175, 180, 190, 200],
+  [600, 700, 800, 625, 675, 725, 775, 850, 900],
+  [3000, 3500, 3250, 3750, 4000, 4250, 4500],
+  [15000, 16250, 17500, 18750, 20000],
+  [60000, 65000, 75000, 80000],
+  [250000, 300000],
+]
+const labels = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Whale', 'Insider', 'Genesis']
+const dir = 'public/art/'
+mkdirSync(dir + 'logos', { recursive: true })
+const stamps = {},
+  atlas = []
+for (const [i, [coin]] of feeds.entries()) {
+  const mask = Buffer.from(
+    '<svg width="128" height="128"><circle cx="64" cy="64" r="64" fill="white"/></svg>',
+  )
+  const png = await sharp('../assets/logos/' + coin.toLowerCase() + '.png')
+    .resize(128, 128, { fit: 'cover' })
+    .ensureAlpha()
+    .composite([{ input: mask, blend: 'dest-in' }])
+    .png()
+    .toBuffer()
+  stamps[coin] = png
+  writeFileSync(dir + 'logos/' + coin + '.png', png)
+  const token = await sharp(png)
+    .flatten({ background: ['ZEC', 'LTC', 'XAG'].includes(coin) ? '#1d1a32' : '#ffffff' })
+    .png()
+    .toBuffer()
+  atlas.push({ input: token, left: (i % 8) * 128, top: Math.floor(i / 8) * 128 })
+}
+await sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#fff' } })
+  .composite(atlas)
+  .png()
+  .toFile(dir + 'medals.png')
+for (const [idx, label, name, coin, look, phrase] of roster) {
+  const [id, link, symbol, coords] = placements[+idx - 1]
+  assert.equal(+id, +idx)
+  assert.equal(coin, symbol)
+  assert(link.startsWith('[' + name + ']('), 'Check portrait name ' + idx)
+  assert(stamps[coin])
+  const file = link.match(/\((.*)\)/)[1]
+  const medal = coords.match(/0\.\d+/g).map(Number)
+  assert.equal(medal.length, 3)
+  const art = file.slice(12, -4),
+    tier = labels.indexOf(label),
+    base = rates[tier].shift()
+  assert(base)
+  cast.push({
+    name,
+    coin,
+    tier,
+    base,
+    look,
+    line: phrase.slice(1, -1),
+    art,
+    medal,
+    mark: feeds.findIndex((v) => v[0] === coin),
+  })
+  await sharp('../art/logo-composited/' + file)
+    .resize(384)
+    .webp({ quality: 90 })
+    .toFile(dir + file.replace('.png', '.webp'))
+}
+assert.equal(new Set(cast.slice(1).map((v) => v.coin)).size, 33)
+writeFileSync(
+  'src/game/cast.ts',
+  '// Generated from ROSTER.md and the portrait placement table by scripts/pack.mjs.\nexport const cast = ' +
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'set -e
+for f in art/logo/creature-15-mertpoh.png art/logo-composited/creature-15-mertpoh.png game/public/art/creature-15-mertpoh.webp; do target=${f/mertpoh/mertpooh}; test ! -e "$target"; mv "$f" "$target"; done
+ls -l art/{logo,logo-composited}/creature-15-* game/public/art/creature-15-*' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+-rw-r--r--@ 1 jaibajrang  staff  1273703 Dec 18 19:47 art/logo-composited/creature-15-mertpooh.png
+-rw-r--r--@ 1 jaibajrang  staff  1757612 Dec 18 19:47 art/logo/creature-15-mertpooh.png
+-rw-r--r--@ 1 jaibajrang  staff    57756 Dec 18 19:47 game/public/art/creature-15-mertpooh.webp
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+Git couldn’t lock the worktree index, so I renamed all three files directly. The new paths are in place, and the renames are unstaged.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "sed -n '1176,1178p' art/logo/prompts.md" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game && node --input-type=module <<'JS'
+import sharp from \"sharp\"
+for(const file of ['/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-2f613536-c78e-45e8-b091-ff384b4a577c.png', '../art/logo/creature-15-mertpooh.png','../art/logo/creature-13-litecoin-diet-soda.png']){
+const {width,height,hasAlpha}=await sharp(file).metadata();console.log(file,width,height,hasAlpha)
+}
+JS
+head -11 ../art/logo/README.md" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 9ms:
+/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-2f613536-c78e-45e8-b091-ff384b4a577c.png 1254 1254 true
+../art/logo/creature-15-mertpooh.png 1024 1024 true
+../art/logo/creature-13-litecoin-diet-soda.png 1024 1024 true
+# CRASHO · Logo portraits
+
+V8 contact sheets · [01–16](sheet-1.jpg) · [17–32](sheet-2.jpg) · [33–48](sheet-3.jpg) · [49–64](sheet-4.jpg) · [Generation prompts](prompts.md)
+
+All 64 portraits follow [the roster](../../ROSTER.md) and use a 1024 × 1024 transparent canvas. Each has a blank enamel disc for the game to fill. The logo files live in [assets/logos](../../assets/logos/) under the lowercase coin ticker, including the new [gold](../../assets/logos/xau.png) and [silver](../../assets/logos/xag.png) ingots.
+
+## Placing a logo
+
+Each entry gives the location, centre `(x, y)` and usable radius `r` as fractions of the full square image. Measure from the top left, with x increasing right and y increasing down. For an image drawn at size `S`, centre the logo at `(x × S, y × S)` and draw it at diameter `2 × r × S`. Clip square backgrounds to the circle. The radius leaves the raised rim visible. Apply these coordinates before trimming transparent margins or packing a sprite atlas.
+
+“Regenerated” indicates a new image generation after review, including Round 6 and Round 7 replacements. Resizing and centring alone do not count.
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cd game && node --input-type=module <<'JS'
+import sharp from 'sharp'
+import fs from 'node:fs'
+await sharp('/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-2f613536-c78e-45e8-b091-ff384b4a577c.png').resize(1024,1024).png().toFile('../art/logo/creature-15-mertpooh.png')
+const path='../art/logo/prompts.md', s=fs.readFileSync(path,'utf8'), start=s.indexOf('## creature-15-mertpoh.png'),end=s.indexOf('## creature-42-',start)
+if(start<0||end<start)throw Error('unexpected headings')
+fs.writeFileSync(path,s.slice(0,start)+'## creature-15-mertpooh.png\\n\\n'+\"Mertpooh. A single static, affectionate collectible caricature of Mert Mumtaz, CEO of Helius. His oversized unmistakably human adult head is perfectly bald with a shiny dome, warm olive skin, thick dark eyebrows, a thick sculpted dark brown full beard and moustache. Flat, completely unimpressed heavy-lidded stare directly at the viewer, slight frown. No bear ears on his head, no bear snout, no hair on the crown, no hat. The joke is the contrast between his deadpan bearded human face and his cuddly honey-yellow bear body. A tiny, taut, bright candy-red short-sleeved crop T-shirt ends WAY above his enormous smooth round yellow belly. Two stubby yellow legs with rounded yellow bear feet, two short yellow bear arms. On the viewer’s left he thumbs a reply on one small glossy dark smartphone, golden honey sticking to his yellow thumb and paw. On the viewer’s right his other paw hugs a clearly visible little terracotta clay honey pot under that arm. Glossy luminous honey overflows the rim in a vivid violet-to-turquoise gradient with one thick teal drip curling down the front of the clay pot. Both props kept to the sides so the red shirt and huge golden belly are visible. No other props, no text or logos on the pot or phone. Original designer toy sculpt, no Disney styling or branded character features, never photoreal or mocking. The sole exception to the shared subject restrictions below is this requested stylized portrait of Mert in the honey-bear meme outfit.\\n\\nOne conspicuous glossy round medallion in bright turquoise on the centre of the red tee's chest, below the beard and above the shirt hem. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.\\n\\nSquare 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.\\n\\nSurreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.\"+'\\n\\n\\n'+s.slice(end))
+JS
+cd .. && python3 - <<'PY'
+from PIL import Image
+import numpy as np
+im=Image.open('art/logo/creature-15-mertpooh.png')
+a=np.asarray(im).astype(float)
+print(im.mode,im.size,im.getbbox())
+for y in (480,495,500,501,505,520):
+ xs=np.where((a[y,:,1]-a[y,:,0]>65)&(a[y,:,2]-a[y,:,0]>60)&(np.arange(1024)<630))[0];print(y,min(xs),max(xs),(min(xs)+max(xs))/2)
+for x in (485,500,503,510,520):
+ ys=np.where((a[:,x,1]-a[:,x,0]>65)&(a[:,x,2]-a[:,x,0]>60))[0];print(x,min(ys),max(ys),(min(ys)+max(ys))/2)
+for i in range(50,70):
+ print(i,*(a[501+dy,503+dx,:3].astype(int).tolist() for dx,dy in [(i,0),(-i,0),(0,i),(0,-i)]))
+PY" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 118ms:
+RGBA (1024, 1024) (0, 0, 1000, 1024)
+480 441 565 503.0
+495 436 569 502.5
+500 436 569 502.5
+501 436 569 502.5
+505 437 569 503.0
+520 441 566 503.5
+485 440 556 498.0
+500 438 559 498.5
+503 438 559 498.5
+510 439 558 498.5
+520 441 557 499.0
+50 [0, 223, 214] [0, 212, 206] [0, 221, 210] [2, 224, 213]
+51 [0, 224, 214] [0, 212, 206] [11, 213, 204] [1, 225, 214]
+52 [0, 224, 215] [0, 212, 204] [166, 246, 239] [0, 224, 213]
+53 [0, 225, 214] [0, 213, 205] [121, 228, 221] [0, 223, 212]
+54 [0, 225, 214] [0, 212, 205] [0, 192, 180] [0, 219, 205]
+55 [0, 226, 214] [1, 212, 205] [7, 182, 168] [5, 216, 202]
+56 [0, 225, 215] [0, 208, 201] [5, 163, 149] [5, 204, 192]
+57 [0, 225, 217] [28, 214, 209] [2, 141, 120] [3, 183, 170]
+58 [6, 212, 199] [47, 217, 214] [16, 112, 85] [0, 176, 168]
+59 [8, 195, 172] [7, 209, 200] [46, 93, 59] [73, 214, 211]
+60 [13, 216, 204] [1, 223, 213] [59, 92, 58] [163, 239, 231]
+61 [1, 219, 206] [5, 225, 216] [59, 91, 55] [32, 192, 179]
+62 [36, 232, 223] [3, 223, 213] [63, 96, 62] [0, 213, 206]
+63 [32, 230, 216] [2, 221, 207] [52, 63, 38] [12, 138, 122]
+64 [11, 226, 210] [3, 213, 193] [70, 7, 2] [24, 7, 2]
+65 [1, 224, 208] [13, 204, 179] [126, 2, 1] [16, 3, 2]
+66 [10, 196, 183] [16, 188, 157] [174, 5, 10] [5, 5, 3]
+67 [147, 71, 81] [50, 190, 155] [206, 15, 22] [12, 7, 3]
+68 [225, 8, 32] [96, 109, 85] [226, 35, 40] [21, 12, 7]
+69 [217, 23, 42] [118, 8, 4] [226, 31, 41] [20, 11, 5]
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+from PIL import Image
+im=Image.open('art/logo/creature-15-mertpooh.png').getchannel('A')
+for t in [1,5,10,20,65,128,220]:
+ print(t,im.point(lambda v:255 if v>=t else 0).getbbox())
+print('corners', [im.getpixel(x) for x in ((0,0),(0,1023),(1023,0),(1023,1023))])
+centre=(503,497,55)
+x,y,r=(f'{i/1024:.4f}' for i in centre)
+print(x,y,r)
+for name,old,new in [('art/logo/README.md','Orange sun on hoodie · (0.4834, 0.5938) · 0.0840',f'Turquoise on red crop tee · ({x}, {y}) · {r}'),('game/src/game/cast.ts',\"art: 'mertpooh',\\n    medal: [0.4834, 0.5938, 0.084]\",f\"art: 'mertpooh',\\n    medal: [{x}, {y}, {r}]\")]:
+ p=Path(name);s=p.read_text();assert s.count(old)==1;p.write_text(s.replace(old,new))
+# Run only the script's compositing pass and only for slot 15. Do not run
+# the unfiltered output-directory sweep or the QA sheet generator.
+p=Path('scripts/composite-logos.py').resolve()
+src=p.read_text().split('for f in os.listdir(out):')[0]
+src=src.replace('for r in rows:',\"for r in rows:\\n    if r['n'] "'!= 15: continue")
+env={'"'__file__':str(p)}
+exec(compile(src,str(p),'exec'),env)
+print(env['keep'])
+PY
+cd game && node --input-type=module <<'JS'
+import sharp from 'sharp'
+console.log(await sharp('../art/logo-composited/creature-15-mertpooh.png').resize(384).webp({quality:90}).toFile('public/art/creature-15-mertpooh.webp'))
+JS
+npm run build && npm test" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 3944ms:
+1 (0, 0, 1000, 1024)
+5 (97, 9, 930, 1011)
+10 (98, 11, 929, 1011)
+20 (98, 11, 929, 1010)
+65 (99, 11, 928, 1010)
+128 (99, 11, 928, 1010)
+220 (100, 12, 928, 1009)
+corners [0, 0, 0, 0]
+0.4912 0.4854 0.0537
+{'creature-15-mertpooh.png'}
+{
+  format: 'webp',
+  width: 384,
+  height: 384,
+  channels: 4,
+  premultiplied: true,
+  hasAlpha: true,
+  size: 29524
+}
+
+> build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1808 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/liveStrip.worker-BkLBehF7.js                    0.46 kB
+dist/index.html                                             3.12 kB │ gzip:   1.28 kB
+dist/assets/lilita-one-latin-400-normal-87r-Z-Re.woff2     10.67 kB
+dist/assets/lilita-one-latin-400-normal-DXkechA3.woff      13.52 kB
+dist/assets/nunito-latin-900-normal-BVB1fGs6.woff2         16.68 kB
+dist/assets/nunito-latin-900-normal-CVn49sIn.woff          20.47 kB
+dist/assets/opening-BLNfft0a.css                            7.68 kB │ gzip:   2.69 kB
+dist/assets/home-BpPJA_c-.css                              11.47 kB │ gzip:   3.54 kB
+dist/assets/toys-BJ8cfUGH.css                              31.68 kB │ gzip:   9.36 kB
+dist/assets/auth-BH5Cf4IE.js                                1.89 kB │ gzip:   1.01 kB
+dist/assets/opening-BZnLezTV.js                            10.71 kB │ gzip:   5.33 kB
+dist/assets/home-THknUgaF.js                               15.05 kB │ gzip:   6.81 kB
+dist/assets/index-CbOLfFrA.js                              30.60 kB │ gzip:   9.80 kB
+dist/assets/nacl-fast-BvMjBCZH.js                          33.34 kB │ gzip:  11.15 kB
+dist/assets/online-COCSkKWr.js                             47.41 kB │ gzip:  19.78 kB
+dist/assets/main-CSsLkqsp.js                               63.54 kB │ gzip:  27.69 kB
+dist/assets/lod-DmFB5Yx_.js                                81.23 kB │ gzip:  27.53 kB
+dist/assets/toys-B_VDw2jZ.js                            1,223.23 kB │ gzip: 353.12 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.56s
+
+> test
+> tsx --test tests/*.test.ts
+
+✔ MagicBlock devnet slot 1081755042 · real SOL and BONK accounts (2.068875ms)
+✔ real live account sequence crosses fixed 10x liquidation line, never during outage (6.534292ms)
+✔ 2,000 normal draws keep special rules and all tier quotas when eligible (2.231584ms)
+✔ precise fee, upgrade, insurance, cold storage, sale and cycle reset (0.394041ms)
+✔ hold, lock beats lift, 90 ticks, tag, auto lock, bounty and insurance (5.263875ms)
+✔ timed vault opening and first wave shelter (38.332875ms)
+✔ 600-second shield, deterministic ten-minute sim, unique custody (382.592084ms)
+✔ exact ±20 bp boundaries and incomplete histories (0.138875ms)
+✔ only a real-window crossing qualifies, Mega doubles height and has one bonus (1.007583ms)
+✔ rain has exactly 20 bursts, one per block, and freezes on outage (0.423833ms)
+✔ gate activation, cooldown and owner cannot enter before expiry (48.225625ms)
+✔ ordinary Crash destroys riders and preserves pads and balances (15.114541ms)
+✔ robbed gate, insurance, bounty and revenge settle once, only on delivery (0.188459ms)
+✔ all ten cards, including duplicate requirements, retain score, history and exact fractional production (0.591916ms)
+✔ scheduled unique editions retire, acquired editions stay with player (0.296541ms)
+✔ all portraits, tiers, visible marks and 33 accounts are represented (2.902625ms)
+✔ ownership counts active pads, survives a tag and prevents stealing even during a hold (0.4765ms)
+✔ season resets on UTC fortnight, bounty is net worth and not production (0.216542ms)
+✔ traditional markets preserve stale verified prints and rebuild neutral history on reopen (2.093ms)
+✔ only Mega Crash or three Mythics unlock Whale, Genesis honors UTC SOL move or Dev hour (0.44725ms)
+✔ every level buys four spots and the complete stair bays fit inside a base (11.857791ms)
+✔ stairs require an approach at the correct landing, and work in both directions (0.137167ms)
+✔ floor 1 requires 90 uninterrupted Practice ticks (3.2415ms)
+✔ floor 2 requires 135 uninterrupted Practice ticks (1.553125ms)
+✔ floor 3 requires 180 uninterrupted Practice ticks (1.860084ms)
+✔ oracle display is fixed above one dollar and four significant digits below (0.213208ms)
+✔ Practice siren, surge, hold and clearance stay in phase with the SDK (33.934791ms)
+✔ the 64 online IDs use the same portraits, names and coin symbols as Practice (0.405625ms)
+✔ predicted steps respect speed, loot slowdown, stalls and arena bounds (0.872ms)
+✔ Send It uses integer oracle units and rounds down to the liquidatable price (0.356125ms)
+✔ the moving bear band leaves each point dry after its 2.5 second tail (0.176375ms)
+✔ a full bank of stride is bounded, and loot slows credit accrual (0.10625ms)
+✔ Send It requires a complete 13-bucket window in addition to a live price (0.104208ms)
+✔ the bell uses points, then deliveries, then seat order (0.065833ms)
+✔ liquidated copies only become loose after crossing the street mouth (0.091209ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 964.022792
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc pwd in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "git diff --check -- art/logo/prompts.md art/logo/README.md game/src/game/cast.ts; git status --short -- 'art/*/creature-15-*' 'game/public/art/creature-15-*' art/logo/prompts.md art/logo/README.md game/src/game/cast.ts; rg 'mertpooh.png|"'^'"\\| 15 \\|' art/logo/{prompts,README}.md" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2
+ succeeded in 0ms:
+ D art/logo-composited/creature-15-mertpoh.png
+ M art/logo/README.md
+ D art/logo/creature-15-mertpoh.png
+ M art/logo/prompts.md
+ D game/public/art/creature-15-mertpoh.webp
+ M game/src/game/cast.ts
+?? art/logo-composited/creature-15-mertpooh.png
+?? art/logo/creature-15-mertpooh.png
+?? game/public/art/creature-15-mertpooh.webp
+art/logo/README.md:| 15 | [Mertpooh](creature-15-mertpooh.png) | SOL | Turquoise on red crop tee · (0.4912, 0.4854) · 0.0537 | Yes |
+art/logo/prompts.md:## creature-15-mertpooh.png
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+**Mertpooh portrait complete.** The image tool accepted the caricature without refusal.
+
+- [Original transparent PNG](art/logo/creature-15-mertpooh.png) — 1024×1024
+- [SOL-composited PNG](art/logo-composited/creature-15-mertpooh.png)
+- [Game WebP](game/public/art/creature-15-mertpooh.webp)
+- [Updated prompt](art/logo/prompts.md)
+
+**Medal** `[0.4912, 0.4854, 0.0537]` — centre (503, 497), radius 55 px.
+
+Build passed, all 35 tests passed. No renderer or backend edits.
+
+The three files were renamed directly because Git couldn't lock the worktree index. Changes remain unstaged and uncommitted.
+hook: Stop
+hook: Stop
+hook: Stop Completed
+hook: Stop Completed
+tokens used
+2,762,743
+**Mertpooh portrait complete.** The image tool accepted the caricature without refusal.
+
+- [Original transparent PNG](art/logo/creature-15-mertpooh.png) — 1024×1024
+- [SOL-composited PNG](art/logo-composited/creature-15-mertpooh.png)
+- [Game WebP](game/public/art/creature-15-mertpooh.webp)
+- [Updated prompt](art/logo/prompts.md)
+
+**Medal** `[0.4912, 0.4854, 0.0537]` — centre (503, 497), radius 55 px.
+
+Build passed, all 35 tests passed. No renderer or backend edits.
+
+The three files were renamed directly because Git couldn't lock the worktree index. Changes remain unstaged and uncommitted.

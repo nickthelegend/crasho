@@ -35,7 +35,7 @@ Every brainrot shows "$X/s" above its head and its price tag in the Pawn Shop (4
 | 12 | Common | Ethena Depegasus | ENA | Winged green dollar-sign pony dangling over a cliff edge by its underpants from a single wooden clothespin | "The peg's holding. The pants aren't." |
 | 13 | Common | Litecoin Diet Soda | LTC | A huge sad silver soda can fizzes in front while a tiny gold can flexes far behind it, half out of frame | "Zero calories. Zero hype." |
 | 14 | Common | Apple Polish Pro | AAPL | Smug red apple in a white bathrobe buffing its own shine with a tiny cloth on a giant $19 price tag | "It's a cloth. It's $19. You'll buy two." |
-| 15 | Rare | Mertpoh | SOL | Chubby vinyl caricature of Mert from Helius with a thick dark beard, black sun hoodie, six phones (four in hands, two in teeth) and a tiny humming server rack backpack | "Replied to you. And you. And you." |
+| 15 | Rare | Mertpooh | SOL | Mert from Helius as the Mertpooh meme: bald shiny head, thick dark beard and a deadpan stare on a chubby yellow honey-bear toy body in a too-small red crop tee, one honey-sticky paw replying on a phone, a pot of glowing SOL honey under the other arm | "Silly old bear market." |
 | 16 | Rare | PENGU Slush Fund | PENGU | Horrified penguin-shaped ice popsicle on a stick, sitting in a spreading puddle of its own melted bottom | "My assets were frozen this morning." |
 | 17 | Rare | Doge Ding-a-Ling | DOGE | Drooling golden puppy whose whole head is a giant brass notification bell, vibrating out of its sneakers | "Someone posted a comma. BUY." |
 | 18 | Rare | ETH Bridge Troll | ETH | Squat glossy troll under a toy bridge between two tiny islands, holding a sign with a 7-day clock, palm out for a toll | "Seven days, friend. Rules are rules." |

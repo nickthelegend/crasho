@@ -535,82 +535,69 @@ function sculpt(kit: Parts, id: number, close: boolean) {
     // Rare
     // Mertpoh · a six-channel reply bot
     case 15: {
-      const shell = 0x1c2035,
-        screen = 0x090f21,
-        sun = 0xff6811
-      p(shell, 0.161, 0.581, -0.205, 0.422, 0.465, 0.237)
-      for (let i = 0; i < 4; i++) {
-        const y = 0.46 + i * 0.09
-        p(steel, 0.309, y, -0.093, 0.189, 0.071, 0.08, 0.012)
-        act(Q.Flash, 0, 0, 0, () => b(i % 2 ? lime : orange, 0.369, y, -0.041, 0.036, 0.032, 0.023))
-      }
-      b(black, 0, 0.438, 0, 0.589, 0.523, 0.489)
-      o(ink, 0, 0.638, 0, 0.274, 0.046).rotation.x = half
+      // Mertpooh: Mert's bald, bearded, deadpan head on a chubby honey-bear body in a too-small red crop tee.
+      const fur = 0xf5b53c,
+        skin = 0xe9ad86,
+        beard = 0x2a1c16,
+        clay = 0xc4733a,
+        lip = 0x8a4a3a
       for (const j of sides) {
-        b(shell, 0.135 * j, 0.214, 0, 0.238, 0.21, 0.228)
-        p(sun, 0.15 * j, 0.076, 0.055, 0.24, 0.083, 0.288)
-        b(ink, 0.15 * j, 0.122, 0.059, 0.237, 0.145, 0.296)
-        for (const y of [0.116, 0.15]) p(sun, 0.15 * j, y, 0.192, 0.101, 0.016, 0.025, 0)
+        b(fur, 0.125 * j, 0.15, 0.01, 0.2, 0.28, 0.22)
+        b(fur, 0.135 * j, 0.045, 0.06, 0.22, 0.1, 0.29)
       }
-      // Toy-caricature head of Mert: dark curly hair, thick beard, two phones clamped in his teeth.
-      const skin = 0xe2a27c,
-        hair = 0x2b1b15
-      b(skin, 0, 0.86, 0.02, 0.56, 0.5, 0.46)
-      b(hair, 0, 1.03, -0.03, 0.6, 0.27, 0.48)
-      for (let i = -2; i <= 2; i++) b(hair, i * 0.115, 1.1 + 0.025 * Math.cos(i), 0.03, 0.16)
-      b(hair, 0, 0.71, 0.1, 0.56, 0.36, 0.38)
-      face(0, 0.925, 0.225, 0.72, 'eyes')
+      b(fur, 0, 0.42, 0.01, 0.62, 0.52, 0.5)
+      b(fur, 0, 0.39, 0.1, 0.48, 0.38, 0.38)
+      b(0xffcf6a, -0.06, 0.45, 0.24, 0.12, 0.08, 0.05)
+      p(red, 0, 0.625, 0, 0.6, 0.21, 0.48, 0.1)
+      p(0xb51d2a, 0, 0.525, 0.005, 0.6, 0.035, 0.48, 0.017)
+      for (const j of sides) b(red, 0.29 * j, 0.645, 0, 0.18, 0.16, 0.18)
+      // Bald shiny head, ears, thick beard.
+      b(skin, 0, 0.925, 0.02, 0.5, 0.52, 0.46)
+      b(0xfff0dc, -0.08, 1.1, 0.13, 0.12, 0.06, 0.06)
+      b(beard, 0, 0.745, 0.06, 0.5, 0.29, 0.41)
+      b(beard, 0, 0.67, 0.12, 0.3, 0.17, 0.26)
+      b(0xd9956c, 0, 0.88, 0.25, 0.09, 0.08, 0.07)
+      face(0, 0.95, 0.215, 0.6, 'eyes')
       for (const j of sides) {
-        b(skin, j * 0.28, 0.86, 0.013, 0.09, 0.15, 0.1)
-        p(hair, j * 0.105, 1.005, 0.235, 0.125, 0.035, 0.03).rotation.z = -0.18 * j
-        p(cream, 0.045 * j, 0.743, 0.257, 0.093, 0.059, 0.041, 0.012)
-        act(Q.Flutter, 0.004 * j, 0.006, 0.051 * j, () =>
-          kit.phone(0.113 * j, 0.694, 0.303, j > 0 ? violet : cyan, 0.674, j * 0.869),
+        b(skin, 0.25 * j, 0.91, 0.01, 0.08, 0.13, 0.08)
+        // Heavy lids + flat brows = the deadpan stare.
+        p(skin, 0.08 * j, 0.977, 0.25, 0.17, 0.062, 0.06, 0.02)
+        p(ink, 0.08 * j, 0.947, 0.275, 0.165, 0.014, 0.02, 0.006)
+        p(beard, 0.085 * j, 1.03, 0.24, 0.13, 0.032, 0.03, 0.01).rotation.z = 0.12 * j
+        p(beard, 0.06 * j, 0.835, 0.255, 0.13, 0.045, 0.04, 0.02).rotation.z = -0.2 * j
+      }
+      p(lip, 0, 0.8, 0.27, 0.085, 0.02, 0.02, 0.008)
+      // Phone paw (viewer left, as in the portrait): honey-sticky, thumbing a reply.
+      pipe(fur, 0.062, [-0.28, 0.63, 0], [-0.34, 0.5, 0.1], [-0.21, 0.53, 0.25])
+      b(fur, -0.19, 0.54, 0.27, 0.11)
+      act(Q.Type, 0.01, 0.012, 0.08, () => kit.phone(-0.12, 0.6, 0.31, cyan, 0.78, 0.3))
+      act(Q.Spill, 0, -0.06, 0.05, () => b(violet, -0.205, 0.49, 0.3, 0.04, 0.08, 0.04))
+      // Other arm hugs a clay pot of glowing SOL honey.
+      pipe(fur, 0.062, [0.28, 0.63, 0], [0.4, 0.5, 0.04], [0.33, 0.38, 0.17])
+      b(clay, 0.39, 0.33, 0.06, 0.27, 0.25, 0.27)
+      o(0xa85f2a, 0.39, 0.45, 0.06, 0.095, 0.026).rotation.x = half
+      b(violet, 0.39, 0.46, 0.06, 0.18, 0.06, 0.18)
+      act(Q.Flash, 0, 0, 0, () => b(mint, 0.34, 0.49, 0.1, 0.08, 0.05, 0.08))
+      act(Q.Spill, 0, -0.1, 0.05, () => b(mint, 0.3, 0.38, 0.17, 0.045, 0.13, 0.045))
+      b(fur, 0.32, 0.37, 0.18, 0.11)
+      act(Q.Reply, -0.018, 0.088, -0.071, () => {
+        b(orange, -0.36, 0.98, 0.06, 0.2, 0.125, 0.075)
+        slab(
+          orange,
+          -0.36,
+          0.935,
+          0.07,
+          [
+            [0, 0],
+            [0.05, -0.045],
+            [0.04, 0.01],
+          ],
+          0.014,
+          0,
         )
-        for (let i = 0; i < 2; i++) {
-          const x = j * (0.419 - 0.027 * i),
-            y = 0.427 + 0.236 * i,
-            phoneColor = (j < 0 ? [leaf, red] : [gold, blue])[i]
-          pipe(
-            shell,
-            0.062,
-            [j * 0.187, 0.412 + i * 0.108, 0],
-            [j * 0.319, y - 0.068, 0.067],
-            [x, y - 0.047, 0.132],
-          )
-          b(orange, x, y - 0.026, 0.117, 0.156, 0.161, 0.138)
-          act(Q.Type, j * 0.009, 0.014, 0.085 * (i ? 1 : -1) * j, () =>
-            kit.phone(x, y, 0.193, phoneColor, 0.962, -j * 0.209),
-          )
-          act(Q.Type, j * 0.023, -0.013, -0.08 * j, () =>
-            b(orange, x - j * 0.061, y - 0.011, 0.231, 0.071, 0.066, 0.058),
-          )
-        }
-        act(Q.Reply, j * 0.018, 0.088, j * 0.071, () => {
-          const x = 0.388 * j
-          b(j < 0 ? mint : orange, x, 0.899, 0.062, 0.222, 0.135, 0.078)
-          slab(
-            j < 0 ? mint : orange,
-            x,
-            0.854,
-            0.072,
-            [
-              [0, 0],
-              [-0.054 * j, -0.048],
-              [-0.042 * j, 0.01],
-            ],
-            0.014,
-            0,
-          )
-          for (let i = -1; i <= 1; i++) b(white, x + 0.043 * i, 0.904, 0.103, 0.023)
-        })
-      }
-      around(
-        12,
-        (u, v, i, a) =>
-          (d(sun, u * 0.139, 0.416 + v * 0.139, 0.251, 0.002, 0.06, 0.025, 5).rotation.z = a - half),
-      )
-      badge(0, 0.416, 0.276, 0.102, orange)
+        for (let i = -1; i <= 1; i++) b(white, -0.36 + 0.04 * i, 0.985, 0.1, 0.022)
+      })
+      badge(0, 0.625, 0.25, 0.085, orange)
       break
     }
     // PENGU Slush Fund
