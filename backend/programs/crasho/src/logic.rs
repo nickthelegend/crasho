@@ -454,10 +454,17 @@ pub const LOCK_COST: u64 = 500;
 pub const PLAYER_SHIELD_MS: u32 = 600_000;
 /// A Home stuck in a room that never finished can be sent home this long after the room's bell.
 pub const RECOVER_AFTER: i64 = 600;
-/// Diamond Lock: 60 s (+15 s per Lock Time level), then a 120 s cooldown.
+/// Diamond Lock: 60 s, +30 s for each floor built onto the base, +15 s per Lock Time level (3 floors and Lock Time 4
+/// = 180 s), then a 120 s cooldown.
 pub const LOCK_SECS: i64 = 60;
+pub const LOCK_PER_FLOOR: i64 = 30;
 pub const LOCK_PER_LVL: i64 = 15;
 pub const LOCK_COOLDOWN: i64 = 120;
+
+/// How long a Diamond Lock holds: grows with the base's level (floors built, `floors_lvl` 0-2) and Lock Time.
+pub fn lock_secs(floors_lvl: u8, lock_lvl: u8) -> i64 {
+    LOCK_SECS + LOCK_PER_FLOOR * floors_lvl as i64 + LOCK_PER_LVL * lock_lvl as i64
+}
 
 // ---------------------------------------------------------------- spawns
 
@@ -515,6 +522,23 @@ mod stride_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_lock_grows_with_the_base() {
+        assert_eq!(lock_secs(0, 0), 60, "a one-floor base");
+        assert_eq!(lock_secs(1, 0), 90, "second floor built");
+        assert_eq!(lock_secs(2, 0), 120, "all three floors");
+        assert_eq!(lock_secs(2, 4), 180, "three floors and Lock Time maxed");
+        assert!((0..=2).all(|f| lock_secs(f + 1, 0) > lock_secs(f, 0)));
+    }
+
+    #[test]
+    fn carrying_loot_slows_you() {
+        for lvl in 0..=6 {
+            assert_eq!(run_speed(lvl, true), run_speed(lvl, false) * 75 / 100);
+            assert!(max_step(500, lvl, true) < max_step(500, lvl, false));
+        }
+    }
 
     #[test]
     fn catalog_is_whole() {

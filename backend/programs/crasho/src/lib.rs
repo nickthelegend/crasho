@@ -1026,7 +1026,7 @@ pub mod crasho {
         require!(now >= h.lock_ready, CrashoError::LockCooldown);
         require!(h.cash >= LOCK_COST, CrashoError::Broke);
         h.cash -= LOCK_COST;
-        h.lock_until = now + LOCK_SECS + LOCK_PER_LVL * h.upgrades[3] as i64;
+        h.lock_until = now + lock_secs(h.upgrades[2], h.upgrades[3]);
         h.lock_ready = h.lock_until + LOCK_COOLDOWN;
         r.gate_until[seat] = game::gate_until(&h);
         game::award(&mut r, seat, game::LOCK_PTS);

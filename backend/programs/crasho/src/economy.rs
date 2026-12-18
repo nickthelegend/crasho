@@ -391,7 +391,7 @@ mod tests {
             .flat_map(|&z| [0u16, 5_000, 10_000].map(|v| format!("[{z},{v},{}]", arrival_ms(z, v).unwrap())))
             .collect();
         let json = format!(
-            "{{\"sockets\":[{}],\"refuges\":[{}],\"costs\":[{}],\"arrivals\":[{}],\"vault_plate\":{:?},\"grab\":{},\"tag\":{},\"premium15\":{},\"fee_123\":{}}}",
+            "{{\"sockets\":[{}],\"refuges\":[{}],\"costs\":[{}],\"arrivals\":[{}],\"vault_plate\":{:?},\"grab\":{},\"tag\":{},\"premium15\":{},\"fee_123\":{},\"lock\":{:?},\"speed\":{:?}}}",
             sockets.join(",").replace('(', "[").replace(')', "]"),
             refuges.join(",").replace('(', "[").replace(')', "]"),
             costs.join(","),
@@ -407,6 +407,8 @@ mod tests {
                 }
                 moonswap_quote(&h, [0, 1, 2], 0).unwrap().1
             },
+            (0..=2u8).flat_map(|f| (0..=4u8).map(move |l| lock_secs(f, l))).collect::<Vec<_>>(),
+            (0..=6u8).flat_map(|l| [run_speed(l, false), run_speed(l, true)]).collect::<Vec<_>>(),
         );
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target");
         std::fs::create_dir_all(&dir).unwrap();

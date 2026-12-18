@@ -41,4 +41,6 @@ test('radii, the vault plate, insurance and the Moonswap fee match', () => {
   assert.equal(MAP.tagRadius, fx.tag);
   assert.equal(rules.premium(15), fx.premium15);
   assert.equal(rules.moonswapFee([1, 2, 3]), fx.fee_123);
+  assert.deepEqual([0, 1, 2].flatMap((f) => [0, 1, 2, 3, 4].map((l) => rules.lockSecs(f, l))), fx.lock);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].flatMap((l) => [rules.runSpeed(l, false), rules.runSpeed(l, true)]), fx.speed);
 });

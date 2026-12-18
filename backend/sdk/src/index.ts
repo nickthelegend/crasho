@@ -231,6 +231,13 @@ export const rules = {
   stored: (raw: number) => ({ id: raw & ~OWNED_BIT, owned: (raw & OWNED_BIT) !== 0 }),
   moonswapFee: (ids: number[]) => Math.ceil((10 * ids.reduce((s, id) => s + rules.rate(id), 0)) / 3),
   premium: (id: number) => 8 * rules.rate(id),
+  /** Diamond Lock length in seconds: 60, +30 per floor built (floors level 0-2), +15 per Lock Time level. */
+  lockSecs: (floorsLvl: number, lockLvl: number) => 60 + 30 * floorsLvl + 15 * lockLvl,
+  /** Run speed in dm/s; carrying a yoinked brainrot slows you to 75%. */
+  runSpeed: (speedLvl: number, carryingLoot: boolean) => {
+    const s = Math.trunc((80 * (100 + 12 * speedLvl)) / 100);
+    return carryingLoot ? Math.trunc((s * 75) / 100) : s;
+  },
   airdropDue: (h: HomeState) => h.activeS >= h.airdropNext,
   /** Next Cycle cards (banked Wen, required roster ids). */
   cards: [
