@@ -27,7 +27,16 @@ import {
   read,
 } from './network'
 import { names } from '../game/state'
-import { attempts, delays, deadline, receipt, transient, wait, type RoomRecord } from './retry'
+import {
+  attempts,
+  delays,
+  deadline,
+  receipt,
+  failedOpening,
+  transient,
+  wait,
+  type RoomRecord,
+} from './retry'
 import { snapshot } from './snapshot'
 
 export function start(mode: Mode) {
@@ -234,11 +243,17 @@ export function start(mode: Mode) {
     progress('Checking for your seat')
     // A ticket can be accepted just before the socket closes. /rooms lists
     // rooms after delegation, so allow time for the missing assignment to appear.
+    let history: RoomRecord[]
     do {
       const { live, recent }: { live: RoomRecord[]; recent: RoomRecord[] } = await read('/rooms')
       if (cancelled) throw Error('Cancelled')
+      history = recent
       const existing = live.find(
-        (r) => r.players.includes(owner) && r.mode === mode && ['delegated', 'live'].includes(r.status),
+        (r) =>
+          !r.error &&
+          r.players.includes(owner) &&
+          r.mode === mode &&
+          ['delegated', 'live'].includes(r.status),
       )
       if (existing) {
         const seat = existing.players.indexOf(owner)
@@ -267,16 +282,41 @@ export function start(mode: Mode) {
     } while (!cancelled)
     if (cancelled) throw Error('Cancelled')
     // Don't open a replacement while the server is recovering a failed room.
-    const releaseUntil = Date.now() + 12000
+    // A failed delegation leaves the Home bound until the host aborts and
+    // releases it. Waiting is not a queue attempt. Keep the same session and
+    // never interpret a missing read of a previously bound Home as release.
+    const startedWaiting = Date.now()
+    let bound = false
     while (!cancelled) {
       const home = await deadline(
         access.client.home(P.home(access.session.owner)),
         8000,
         'Checking Home',
       )
-      if (!home || home.inRoom.equals(PublicKey.default)) break
-      if (Date.now() >= releaseUntil) throw Error('Home is already in a room. Waiting for release.')
-      progress('Waiting for the previous room to release your Home')
+      if (!home) {
+        if (bound) throw Error('Home read not ready. Checking again.')
+        break
+      }
+      if (!home.owner.equals(access.session.owner)) throw Error('Home owner mismatch.')
+      if (home.inRoom.equals(PublicKey.default)) break
+      bound = true
+      const failed = failedOpening(history, String(home.inRoom), owner)
+      const elapsed = Math.floor((Date.now() - startedWaiting) / 1000)
+      if (failed) {
+        if (elapsed >= 90)
+          throw Error(
+            'Room #' +
+              failed.id +
+              ' never started. The host must release your Home. Report this room number and retry after recovery.',
+          )
+        progress(
+          'Room #' + failed.id + ' failed to open',
+          'Waiting for the host to release your Home · ' + elapsed + 's',
+        )
+      } else {
+        if (elapsed >= 12) throw Error('Home is already in a room. Waiting for release.')
+        progress('Waiting for the previous room to release your Home')
+      }
       await wait(2000)
     }
     if (cancelled) throw Error('Cancelled')

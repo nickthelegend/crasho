@@ -51,3 +51,11 @@ export function receipt(rows: RoomRecord[], id: number, room: string, seat: numb
     return
   return { roomId: id, winner: row.winner, points: row.points, settledBy: row.settledBy }
 }
+
+// The failed room can still be labelled "delegated" in the host history.
+// Only a failed opening matching the Home's actual binding warrants waiting.
+export function failedOpening(history: RoomRecord[], binding: string, owner: string) {
+  return history.find(
+    (r) => r.room === binding && r.players.includes(owner) && r.status === 'delegated' && !!r.error,
+  )
+}

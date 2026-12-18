@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { attempts, delays, transient, deadline, receipt, type RoomRecord } from '../src/online/retry'
+import {
+  attempts,
+  delays,
+  transient,
+  deadline,
+  receipt,
+  failedOpening,
+  type RoomRecord,
+} from '../src/online/retry'
 
 test('matchmaking retries transient failures with a finite, increasing delay', () => {
   assert.equal(attempts, 4)
@@ -58,4 +66,24 @@ test('a missed settlement requires the same closed room, seat, owner and an expl
     assert.equal(check(changes), undefined)
   assert.equal(check({})?.settledBy, 'magic action')
   assert.equal(check({ settledBy: 'by hand' })?.settledBy, 'by hand')
+})
+
+// The host history for the failed launch in qa/round10/room45.json.
+test('a failed opening is only attributed to the bound Home and its player', () => {
+  const row: RoomRecord = {
+    id: 45,
+    room: '8imiQ1eMrfrwwBSJHJF1uddLbU6P9XxJdMjFgFYyQ9gq',
+    mode: 'pvp',
+    players: [
+      'cVRGJEqQXcTqgq6QDt3xzU5XTK7zJqL7DRnq4wHKzqQ',
+      'EDshByMQXpoLdbvhTbPXnvkNZ6bB2kWpjTsCwD9LVi68',
+    ],
+    status: 'delegated',
+    error: 'rollup rejected the transaction: Simulation failed.',
+  }
+  for (const owner of row.players) assert.equal(failedOpening([row], row.room, owner)?.id, 45)
+  assert.equal(failedOpening([row], row.room, 'other'), undefined)
+  assert.equal(failedOpening([row], 'other', row.players[0]), undefined)
+  assert.equal(failedOpening([{ ...row, error: undefined }], row.room, row.players[0]), undefined)
+  assert.equal(failedOpening([{ ...row, status: 'closed' }], row.room, row.players[0]), undefined)
 })
