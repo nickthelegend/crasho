@@ -2,7 +2,7 @@
 
 This table is the source of truth for names, tiers, coins and $/s. Where CHARACTERS.md disagrees on tier or $/s,
 this file wins. Same art style for all: glossy toy-like 3D, food or everyday object + animal + a joke that only that
-coin's holders get. No real people, no logos, no existing meme characters.
+coin's holders get. Source portraits use blank discs. Round 7 makes two exceptions for static founder caricatures. Their playable counterparts are original robots.
 
 ## Tier ladder
 | Tier | Count | Base $/s | Where it spawns | Spawn share | Colour |
@@ -33,9 +33,9 @@ Every brainrot shows "$X/s" above its head and its price tag in the Pawn Shop (4
 | 10 | Common | Shiba Burn Toast | SHIB | A slice of toast that keeps setting a tiny corner of itself on fire and cheering | "Burned one crumb. Moon soon." |
 | 11 | Common | Transparent Zcash Panda | ZEC | A see-through glass panda, blushing, trying to hide behind a tiny privacy shield that doesn't cover anything | "Privacy coin. Public wallet." |
 | 12 | Common | Ethena Depegasus | ENA | Winged green dollar-sign pony dangling over a cliff edge by its underpants from a single wooden clothespin | "The peg's holding. The pants aren't." |
-| 13 | Common | Litecoin Diet Soda | LTC | The sad little silver soda can is the hero, big in front with a tiny sad face and fizz; a huge muscular gold can flexes far behind it, half out of frame | "Zero calories. Zero hype." |
+| 13 | Common | Litecoin Diet Soda | LTC | A huge sad silver soda can fizzes in front while a tiny gold can flexes far behind it, half out of frame | "Zero calories. Zero hype." |
 | 14 | Common | Apple Polish Pro | AAPL | Smug red apple in a white bathrobe buffing its own shine with a tiny cloth on a giant $19 price tag | "It's a cloth. It's $19. You'll buy two." |
-| 15 | Rare | SOL Tippo Hippo | SOL | Purple hippo jammed headfirst into a tiny glass tip jar, stubby legs kicking, coins spilling | "My tip went through. I didn't." |
+| 15 | Rare | Mertpoh | SOL | Chubby vinyl caricature of Mert from Helius with a thick dark beard, black sun hoodie, six phones (four in hands, two in teeth) and a tiny humming server rack backpack | "Replied to you. And you. And you." |
 | 16 | Rare | PENGU Slush Fund | PENGU | Horrified penguin-shaped ice popsicle on a stick, sitting in a spreading puddle of its own melted bottom | "My assets were frozen this morning." |
 | 17 | Rare | Doge Ding-a-Ling | DOGE | Drooling golden puppy whose whole head is a giant brass notification bell, vibrating out of its sneakers | "Someone posted a comma. BUY." |
 | 18 | Rare | ETH Bridge Troll | ETH | Squat glossy troll under a toy bridge between two tiny islands, holding a sign with a 7-day clock, palm out for a toll | "Seven days, friend. Rules are rules." |
@@ -62,7 +62,7 @@ Every brainrot shows "$X/s" above its head and its price tag in the Pawn Shop (4
 | 39 | Legendary | Solana Lasagna Lambo | SOL | Supercar of lasagna layers, cheese dripping from the wheels | "Wen lambo? Lasagna." |
 | 40 | Legendary | BTC Still Early Whale | BTC | Enormous ancient orange whale with a floor-length white beard, wearing a baby bonnet and bib, sucking a pacifier | "I'm only four halvings old." |
 | 41 | Legendary | Silver Squeeze Tube | XAG | Dizzy silver toothpaste tube squeezed flat, its paste shot up in a spiral to a $100 flag and splatted back on the floor | "Squeezed to a hundred. Splat." |
-| 42 | Legendary | SOL Flash Fry Chicken | SOL | Shocked chicken rocketing out of a deep fryer, already a golden crispy drumstick from the neck down | "I was raw one slot ago." |
+| 42 | Legendary | Anatoly Toyakovenko | SOL | Shaved head and beard, Solana-gradient tracksuit, sprinting on a glowing fibre-optic cable in light-trailing shoes with a 400 ms stopwatch | "Increase bandwidth. Reduce latency." |
 | 43 | Legendary | Hyperliquidation Llama | HYPE | Big sweaty llama balancing on two absurdly tall leverage stilts that bend and wobble, eyes huge with panic; the llama fills the frame | "Long llama. Short life." |
 | 44 | Legendary | TAO Ouroburrito | TAO | Glossy burrito serpent eagerly swallowing its own foil-wrapped tail in a perfect circle, tiny glowing brain inside | "Source? Me." |
 | 45 | Legendary | Nvidia Chipmunk | NVDA | Chipmunk with cheeks stuffed so full of graphics cards their fans stick out, SOLD OUT tag round its neck | "Shortage? Mmph-mmph." |
@@ -77,14 +77,14 @@ Every brainrot shows "$X/s" above its head and its price tag in the Pawn Shop (4
 | 54 | Whale | Gold Goose Reserve | XAU | Fat glossy goose in a bank-guard cap laying a gold bar with a mighty honk | "Central banks bought again. Honk." |
 | 55 | Whale | BTC Halving Hamburger | BTC | Giant burger that slices itself in half every few minutes and gets shinier | "Half the patty. Double the price." |
 | 56 | Whale | ETH Ultrasound Baby | ETH | Giant glowing sonogram monitor showing a chubby diamond-shaped baby sucking a pacifier, a nervous parent goat beside it | "It's a… slightly inflationary." |
-| 57 | Whale | Solana Sunburn Sundae | SOL | Ice-cream sundae in sunglasses on a beach towel, bright red and melting but grinning, an SPF 100x bottle tipped over | "Should've used SPF 100x." |
+| 57 | Whale | MagicBlock Poof Cube | SOL | Glossy black-and-violet cube wizard in a tiny pointed hat with a star wand. Translucent copies pop out, orbit, then poof back in with a sparkle | "Now you see it. Now it's committed." |
 | 58 | Whale | Ondo Bull In A Hoodie | ONDO | Bronze stock-market bull in an oversized hoodie and backwards cap, hunched over a phone, scrolling | "Boomer money. Degen drip." |
 | 59 | Insider | Useless Dev Cooking | USELESS | Hooded hamster typing furiously on a toaster laptop | "Trust me bro. Big things." |
 | 60 | Insider | BNB Wallet Weasel | BNB | Weasel in a trench coat stuffed with coins, crouched in the starting blocks of a race already wearing the gold medal | "Bought before the listing." |
 | 61 | Insider | SHIB Bagel Holder | SHIB | Sesame bagel puppy buckling under a mountain of other people's shopping bags, tail still wagging | "You guys coming back?" |
 | 62 | Insider | AVAX Slope Goat | AVAX | Terrified mountain goat on skis hurtling down a nearly vertical red candlestick | "They said it was a green run." |
 | 63 | Genesis | Two BTC Pizzas | BTC | Two glowing golden pizzas with tiny crowns, orbiting each other | "Ten thousand coins. Worth it." |
-| 64 | Genesis | SOL Number Go Up God | SOL | Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating hamster frantically works a bicycle pump into its base | "Up only. Don't look down." |
+| 64 | Genesis | SOL Number Go Up God | SOL | Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating bull calf frantically works a bicycle pump into its base | "Up only. Don't look down." |
 
 Feed coverage: all 33 feeds in FEEDS.md have at least one brainrot. Stocks and metals keep their last price when
 their market is closed (show "market closed", no mood swing).

@@ -262,9 +262,158 @@ export function parts(root: T.Group, id: number, close = false) {
       b(eye, 0, -0.061, 0.398, 0.118, 0.076, 0.069)
     })
   }
+  // Corrugated rectangular pasta sheet. The bevel curls over a continuous
+  // strip around the four sides. Cap it with a shallow, inset centre.
+  function ribbon(
+    c: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    l: number,
+    h: number,
+    phase: number,
+  ) {
+    const steps = close ? 32 : 12
+    const verts: number[] = [],
+      idx: number[] = []
+    const corners = [
+      [-1, 1],
+      [1, 1],
+      [1, -1],
+      [-1, -1],
+      [-1, 1],
+    ]
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < steps; i++) {
+        const f = i / steps,
+          a = corners[j],
+          b = corners[j + 1]
+        const u = a[0] + (b[0] - a[0]) * f,
+          v = a[1] + (b[1] - a[1]) * f
+        const wave = 0.018 * Math.sin(phase + tau * f * 4)
+        const radius = 0.99 - 0.055 * Math.pow(Math.abs(u * v), 8)
+        for (const k of [-1, 1])
+          verts.push(x + u * w * 0.5 * radius, y + wave + k * h * 0.5, z + v * l * 0.5 * radius)
+      }
+    const count = verts.length / 3
+    for (let i = 0; i < count; i += 2) {
+      const j = (i + 2) % count
+      idx.push(i, j, j + 1, i, j + 1, i + 1, i + 1, j + 1, count, i, count + 1, j)
+    }
+    verts.push(x, y + h * 0.5, z, x, y - h * 0.5, z)
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
+    geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array((verts.length / 3) * 2), 2))
+    geo.setIndex(idx)
+    geo.computeVertexNormals()
+    shape(g, geo, c)
+  }
+  function translucent(alpha: number, draw: () => void) {
+    sub(0, 0, 0, 1, () => {
+      draw()
+      g.traverse((m) => {
+        if (m instanceof T.Mesh) {
+          m.name = 'glass'
+          m.userData.glass = alpha
+        }
+      })
+    })
+  }
+  // Eight shallow facets per lens. Keep them in the reduction budget even
+  // when a visor would otherwise become an empty, featureless black box.
+  function lens(c: number, x: number, y: number, z: number, w: number, h: number) {
+    act(Q.Lens, 0, 0, 0, () => {
+      const m = shape(g, new T.ConeGeometry(1, 0.018, 8, 1, true), c, x, y, z)
+      m.scale.set(w / 2, 1, h / 2)
+      m.rotation.x = half
+    })
+  }
+  function phone(x: number, y: number, z: number, color: number, scale: number, angle: number) {
+    sub(
+      x,
+      y,
+      z,
+      scale,
+      () => {
+        p(ink, 0, 0, -0.011, 0.133, 0.217, 0.035, 0.017)
+        p(color, 0, 0, 0.007, 0.134, 0.219, 0.028, 0.014)
+        p(ink, -0.027, 0.062, 0.023, 0.052, 0.059, 0.014, 0.006)
+        for (const j of sides) b(silver, -0.028, 0.062 + 0.014 * j, 0.031, 0.017, 0.018, 0.01)
+        b(white, 0, -0.019, 0.022, 0.031, 0.035, 0.011)
+      },
+      angle,
+    )
+  }
+  // The curled lip, tooth band and tongue follow the same shallow arc.
+  function grin(x: number, y: number, z: number, scale: number) {
+    sub(x, y, z, scale, () => {
+      const arc = (lift: number, depth: number, width: number, n: number) =>
+        Array.from({ length: n + 1 }, (_, i) => {
+          const t = (2 * i) / n - 1
+          return [width * t, lift + depth * t * t]
+        })
+      slab(
+        0x391025,
+        0,
+        0,
+        0,
+        [...arc(0.012, 0.039, 0.173, 12), ...arc(-0.115, 0.166, 0.173, 12).reverse()],
+        0.022,
+        0.008,
+      )
+      slab(
+        cream,
+        0,
+        0,
+        0.026,
+        [...arc(0.009, 0.032, 0.151, 12), ...arc(-0.039, 0.08, 0.151, 12).reverse()],
+        0.009,
+        0.003,
+      )
+      b(pink, 0, -0.088, 0.029, 0.144, 0.047, 0.022)
+    })
+  }
+  function readout(x: number, y: number, z: number) {
+    // A 5-column m makes the tiny watch legible without a second atlas.
+    const glyphs = [
+      '101101111001001',
+      '111101101101111',
+      '111101101101111',
+      '0000000000111111010110101',
+      '011100010001110',
+    ]
+    if (!close) {
+      p(ink, x - 0.024, y + 0.013, z, 0.056, 0.01, 0.01, 0).rotation.z = 0.41
+      return
+    }
+    let left = -0.081
+    for (const glyph of glyphs) {
+      const w = glyph.length / 5
+      for (let i = 0; i < glyph.length; i++)
+        if (glyph[i] === '1')
+          p(
+            ink,
+            x + left + (i % w) * 0.008,
+            y + 0.02 - 0.01 * Math.floor(i / w),
+            z,
+            0.0082,
+            0.0102,
+            0.004,
+            0,
+          )
+      left += 0.008 * (w + 1)
+    }
+  }
   const custom = (c: number, geo: T.BufferGeometry) => shape(g, geo, c)
   return {
     custom,
+    ribbon,
+    phone,
+    lens,
+    readout,
+    grin,
+    translucent,
     sub,
     b,
     p,

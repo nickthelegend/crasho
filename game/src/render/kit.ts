@@ -209,7 +209,7 @@ export const vinyl = new T.MeshStandardMaterial({
 export const solid = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
 export function bake(p: T.Object3D, material: T.Material = vinyl, puppet = false) {
   p.updateMatrixWorld(true)
-  // Only the translucent panda and glass jar need a fourth colour component.
+  // Only sculpts with glass or ghost parts need a fourth colour component.
   const alpha = puppet && !!p.getObjectByProperty('name', 'glass')
   const stride = alpha ? 4 : 3
   const items: T.BufferGeometry[] = [],

@@ -332,7 +332,7 @@ export function createView() {
       const tilt = mod * (k === 2 ? 0.147 : k === 7 ? 0.111 : 0.051) * Math.sin(phase * 0.72)
       const h = w * (1 + mod * 0.029 * Math.sin(phase) - (dump ? 0.12 : 0))
       if (body === undefined) shadow.add(x, y + 0.013, -d, 0, w * 1.34, 1.12 * w, 1, -PI / 2)
-      const pose = (k === 39 ? -0.27 : 0) + (pump && [2, 47].includes(k) ? t * 3 * mod : 0)
+      const pose = pump && [2, 47].includes(k) ? t * 3 * mod : 0
       const range = Math.hypot(x - centre.x, d - centre.d)
       const model = a.edition
         ? special[a.k - 16]
@@ -341,7 +341,7 @@ export function createView() {
           : range > (opt.low ? 7 : 12)
             ? lod[a.k - 1][0]
             : toys[a.k - 1]
-      const squash = dump && [5, 16, 41, 55, 57, 61].includes(k) ? 0.71 : 1
+      const squash = dump && [5, 16, 41, 55, 61].includes(k) ? 0.71 : 1
       const length = k === 47 ? 1 + 0.12 * Math.sin(phase) * mod : 1
       const angle = k === 39 && pump ? 0.09 * Math.sin(phase) * mod : 0
       const lift = k === 34 ? 0.1 * Math.abs(Math.sin(phase)) * mod : 0
@@ -515,7 +515,6 @@ export function createView() {
       if (own && dist(p, h) > 2) label(h, 0.93, short(amt(b.pile)) + ' Wen', 'cash', 'collect', 85)
       for (let j = 0; j < Math.min(14, Math.floor(amt(b.pile) / 50)); j++)
         coin.add(h.x, 0.094 + 0.063 * j, -h.d, 0, 1.6, 1, 1.6)
-      const car = b.items.find((a) => a.k === 39 && a.slot >= 0)
       for (let j = 0; j < rules.padCap(Math.min(cut, b.up[2])); j++) {
         const pt = pad(i, j)
         halo.add(
@@ -534,17 +533,9 @@ export function createView() {
       for (const a of b.items) {
         if (a.slot < 0 || rules.floorOf(a.slot) > cut) continue
         const q = pad(i, a.slot),
-          lift = houses[i].height(rules.floorOf(a.slot)),
-          look = a.k === 15 && car ? pad(i, car.slot) : null
+          lift = houses[i].height(rules.floorOf(a.slot))
         if (dist(q, centre) > range || !inside(q.x, lift + 0.8, -q.d)) continue
-        toyAt(
-          a,
-          q.x,
-          0.5 + lift,
-          q.d,
-          look ? Math.atan2(look.x - q.x, q.d - look.d) : (-side(i) * PI) / 2,
-          1,
-        )
+        toyAt(a, q.x, 0.5 + lift, q.d, (-side(i) * PI) / 2, 1)
         if (dist(p, q) < 13)
           label(
             q,

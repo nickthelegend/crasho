@@ -130,7 +130,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
-## creature-13-litecoin-diet-soda.png
+## Slot 13 · retired prompt
 
 A tiny shiny pewter silver spoon child with a wide thrilled face in its bowl, anxiously following an even smaller plain reflective gold spoon just ahead. Main silver handle leans right with a crosswise sash and curves into a long horizontal foot like a bent silver hockey stick. Mirrored silver, pearl grey and white with tiny gold companion. Both spoons intact, no arms.
 
@@ -150,7 +150,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
-## creature-15-sol-tippo-hippo.png
+## Slot 15 · retired prompt
 
 A ridiculously overconfident plump tomato zooming forward. Deep purple lobed tomato with a sculpted bright mint leafy star quiff, two excited eyes and big cocky open smile. Exactly two short legs in oversized shiny chrome retro rocket boots built from three bold stacked slanted slabs each, violet at bottom through cyan to neon mint on top, spraying two SHORT curved purple tomato juice trails with a few beads. One boot strides forward. No arms.
 
@@ -420,7 +420,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
-## creature-42-sol-flash-fry-chicken.png
+## Slot 42 · retired prompt
 
 An airborne bowl of ramen as a blazing rocket. Grinning face on a black ceramic bowl with three big slanted parallel stripes fading from purple through cyan to mint green. Noodle curls, one egg and tiny scallions, two rising curls of steam, pairs of chopsticks spread out like wings on the sides. Two chrome rocket engines underneath with short translucent jets, rising diagonally. No limbs. Vivid violet, teal and neon mint.
 
@@ -570,7 +570,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
-## creature-57-solana-sunburn-sundae.png
+## Slot 57 · retired prompt
 
 One round pizza sun in cheeky black sunglasses with eyes peeking over them, joyous toothy grin. Huge ring of triangular pizza slice rays with melting cheese, vivid purple crust and mint basil. Three broad stacked slanted stripes of sauce across the pizza fade from violet through turquoise to neon green. Violet olive slices, green pepper rounds, tiny golden cheese drips. No arms or legs. Vivid solar mint, teal and purple.
 
@@ -640,7 +640,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
-## creature-64-sol-number-go-up-god.png
+## Slot 64 · retired prompt
 
 A colossal beaming neon-green financial candlestick deity with a slim wick and a floating luminous golden halo. Exactly EIGHT chunky upward arrow arms, four symmetrically fanning to the left and four to the right, all eight arrowheads pointing vertically up. No hands or legs. Three bold slanted parallel armour plates around the lower candle fade from violet through electric teal to mint on black. Joyful open smile, glossy luminous jade wax, bright purple, turquoise and mint, gold rim light.
 
@@ -833,7 +833,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
-## creature-13-litecoin-diet-soda.png
+## Slot 13 · retired prompt
 
 An absurd size comparison. A tiny dejected silver aluminium soda can slumps in the foreground on the left, shoulders drooping, quivering pout and watery eyes looking way up at a monstrously large buff gleaming yellow gold soda can flexing next to it on the right. The silver can is the star, half as tall with a huge sad face, open pull tab spurting a feeble little fountain of fizzy white bubbles. Both cans are completely unlabelled with silver pull tabs. Cool blue-silver versus rich gold.
 
@@ -853,7 +853,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
-## creature-15-sol-tippo-hippo.png
+## Slot 15 · retired prompt
 
 A round glossy deep purple plum with a green leaf, a devious wink and a huge grin is already stepping OVER a plush violet velvet queue rope with gold stanchions, waving a clear tip jar spilling gold coins at a deadpan muscular black-suited eggplant bouncer in black shades who lifts the rope. Two tiny disgruntled plums wait behind the rope. Hero plum large in front wearing mint sneakers, tip jar held high and prominent. Electric teal, mint, violet and black.
 
@@ -1093,7 +1093,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
-## creature-42-sol-flash-fry-chicken.png
+## Slot 42 · retired prompt
 
 A cocky steaming instant ramen cup blasting off like a rocket. Two tall chopsticks attached as rocket boosters with purple and mint jets out the bottom, foil lid peeled back, squiggly golden noodles flying. An oversized silver stopwatch with a prominent push button and plain white dial, a single red needle and tick marks only, sits on top of the noodles like a hat. Face on the black cup with a lightning-fast grin, checkmark pictogram and bold mint-to-violet speed bands. Black, violet, electric turquoise.
 
@@ -1233,7 +1233,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
 
-## creature-13-litecoin-diet-soda.png
+## Slot 13 · retired prompt
 
 Unhappy tiny squat silver soda can with navy accents and fizz bubbles is the LARGE foreground hero on left, big sad eyes. Behind RIGHT a muscular golden soda can flexing two enormous biceps looks very pleased. Both complete and fully in frame. Blank aluminium.
 
@@ -1255,7 +1255,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
 
-## creature-15-sol-tippo-hippo.png
+## Slot 15 · retired prompt
 
 Purple hippo upside down, stuffed HEADFIRST into a comically too-small transparent round glass tipping jar. Show huge squished eyes and snout through glass below rim, a huge purple butt and four stumpy kicking legs high above rim, gold coins spilling out.
 
@@ -1486,7 +1486,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
 
-## creature-42-sol-flash-fry-chicken.png
+## Slot 42 · retired prompt
 
 A shocked white chicken with red comb and huge bug eyes rocketing straight out of an open silver deep fryer basket, already a crispy golden fried drumstick from the neck down, bone and oil drops underneath.
 
@@ -1618,7 +1618,7 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
 
-## creature-57-solana-sunburn-sundae.png
+## Slot 57 · retired prompt
 
 Bright sunburnt red ice cream sundae in shades grinning, melting down its glass onto a tiny striped beach towel. A yellow sunscreen squeeze bottle tipped over beside it spills lotion. No text or numerals.
 
@@ -1673,11 +1673,69 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
 
-## creature-64-sol-number-go-up-god.png
+## Slot 64 · retired prompt
 
 Giant smiling luminous green candlestick deity with gold halo and white robes, eight gold up-arrow arms like a sunburst fan around it. Very important gag: under its lifted robe a smaller but clearly visible sweating brown hamster furiously works a bright yellow bicycle pump with hose plugged into its base.
 
 One conspicuous glossy round medallion in teal on front of robe at waist. This is an EMPTYsmooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+# Round 7 · Solana family and revised portraits
+
+The five prompts below supersede earlier attempts for these IDs. Slots 13 and 64 used the prior artwork as an edit reference.
+
+## creature-13-litecoin-diet-soda.png
+
+Edit the supplied portrait of two soda-can toys, preserving their character design and materials but dramatically reversing the size relationship. Litecoin Diet Soda: the sad shiny silver can is the only hero. Bring the complete adorable silver can right up to the camera, centre foreground, huge, filling 88% of the frame height, its sad eyes looking wistfully up, drooping navy gloves, navy sneakers, pull tab, little bubbles of fizz on top and condensation. Far behind, in the top right corner, is a TINY distant gold can flexing both biceps, only one quarter the silver one's height. Intentionally crop the right half of the tiny distant gold character at the right edge. This secondary gold can is the only exception to full-body framing. No floor or shadow.
+
+One conspicuous glossy round medallion in sky blue on the lower front of the silver can. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY for the silver hero only, clean transparent alpha all around, small margin around the silver hero only, intentionally clip the tiny background gold can at right. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+
+## creature-15-mertpoh.png
+
+A static collectible caricature portrait of Mert Mumtaz of Helius as a chubby, energetic designer vinyl figure. Rounded friendly face, huge dark eyes, very thick dark beard, dark swept hair. Black hoodie with a vivid orange sun on the chest. A tiny chunky black server rack backpack with glowing lights. An absurd but clear gag: busy replying on SIX smartphones simultaneously. Exactly four arms arranged like two pairs of action figure arms. Each of the four little hands types on ONE upright jewel-coloured smartphone, two stacked on the left and two on the right. His smiling teeth hold TWO smaller cyan and purple phones by their corners, splayed outwards. Exactly six phones total. Each phone has a shiny back with small camera lenses. Mint and orange blank reply bubbles float just over his shoulders. Chunky dark trainers with bright orange soles. Affectionate and stylised, no photorealism.
+
+One conspicuous glossy round medallion in orange at the centre of the sun on his hoodie, with rays only OUTSIDE the rim. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, photographic likeness or existing meme characters.
+
+
+## creature-42-anatoly-toyakovenko.png
+
+A static affectionate full-body collectible vinyl action figure portrait of Anatoly Yakovenko of Solana. Oversized smooth shaved bald head, friendly short neat brown beard, big bright eyes, determined joyous grin. In a dynamic mid-sprint toy pose, leaning toward viewer's right. Gorgeous glossy tracksuit in the Solana gradient from rich violet through electric blue to luminous mint green, chunky mint running shoes. He's sprinting on a glowing curved fibre-optic cable with three distinct teal and violet light trails curling behind his back shoe to the left. Right up front in his raised hand, a small orange-rimmed purple stopwatch with a mint analog dial and a bold single needle, no typography on the dial. The dial is separate from the medallion. Big head, tiny energetic body. No photorealism.
+
+One conspicuous glossy round medallion in turquoise on the front of the tracksuit at the waist. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, photographic likeness or existing meme characters.
+
+
+## creature-57-magicblock-poof-cube.png
+
+MagicBlock Poof Cube. A mischievous magic BLACK CUBE with big chunky rounded violet bevelled edges, a huge grinning happy face and a tiny crooked pointed violet wizard hat with a gold band and a gold star at the tip. A chubby little floating wizard with tiny purple shoes and gloved hands. Holds a tilted black magic wand tipped with a glowing golden five-pointed star. Two much smaller ghostly translucent lavender copies of the same happy cube with miniature hats pop out to the left and right in a curling orbit of luminous purple puffs and sparkles. Main black cube dominates. Main cube alone wears the disc, copies wear no discs. Iconic simple silhouette. No typography, no brand marks.
+
+One conspicuous glossy round medallion in bright mint on the lower front of the black cube, below its smile. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+
+## creature-64-sol-number-go-up-god.png
+
+Edit this exact supplied green candle deity toy portrait. Preserve the camera, lighting, expression, glowing bright green candle, halo, golden arrows, billowing ivory and gold robe, emerald medallion, the small bicycle pump and its black hose. Change ONLY the worker under the robe. Remove the hamster completely. Replace with a tiny energetic sweating BULL CALF working the same pump with both front hooves. Make the calf visually unmistakable, black and white cow patches, big pink bovine muzzle with two dark nostrils, two clearly visible ivory horns pointing upward, wide sideways cow ears, little hooves, shiny blue sweat beads. The distinct horns and muzzle are essential. Keep the calf big enough to read in the arch below the robe. No other animals. Leave clear alpha around all outer edges.
+
+One conspicuous glossy round medallion in teal at the original waist position. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
 
 Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
 

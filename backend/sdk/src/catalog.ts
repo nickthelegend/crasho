@@ -138,7 +138,7 @@ export const CATALOG = {
    "coin": 15,
    "symbol": "LTC",
    "rate": 9,
-   "look": "The sad little silver soda can is the hero, big in front with a tiny sad face and fizz; a huge muscular gold can flexes far behind it, half out of frame",
+   "look": "A huge sad silver soda can fizzes in front while a tiny gold can flexes far behind it, half out of frame",
    "line": "Zero calories. Zero hype."
   },
   {
@@ -153,13 +153,13 @@ export const CATALOG = {
   },
   {
    "id": 15,
-   "name": "SOL Tippo Hippo",
+   "name": "Mertpoh",
    "tier": 1,
    "coin": 0,
    "symbol": "SOL",
    "rate": 25,
-   "look": "Purple hippo jammed headfirst into a tiny glass tip jar, stubby legs kicking, coins spilling",
-   "line": "My tip went through. I didn't."
+   "look": "Chubby vinyl caricature of Mert from Helius with a thick dark beard, black sun hoodie, six phones (four in hands, two in teeth) and a tiny humming server rack backpack",
+   "line": "Replied to you. And you. And you."
   },
   {
    "id": 16,
@@ -423,13 +423,13 @@ export const CATALOG = {
   },
   {
    "id": 42,
-   "name": "SOL Flash Fry Chicken",
+   "name": "Anatoly Toyakovenko",
    "tier": 3,
    "coin": 0,
    "symbol": "SOL",
    "rate": 750,
-   "look": "Shocked chicken rocketing out of a deep fryer, already a golden crispy drumstick from the neck down",
-   "line": "I was raw one slot ago."
+   "look": "Shaved head and beard, Solana-gradient tracksuit, sprinting on a glowing fibre-optic cable in light-trailing shoes with a 400 ms stopwatch",
+   "line": "Increase bandwidth. Reduce latency."
   },
   {
    "id": 43,
@@ -573,13 +573,13 @@ export const CATALOG = {
   },
   {
    "id": 57,
-   "name": "Solana Sunburn Sundae",
+   "name": "MagicBlock Poof Cube",
    "tier": 5,
    "coin": 0,
    "symbol": "SOL",
    "rate": 18750,
-   "look": "Ice-cream sundae in sunglasses on a beach towel, bright red and melting but grinning, an SPF 100x bottle tipped over",
-   "line": "Should've used SPF 100x."
+   "look": "Glossy black-and-violet cube wizard in a tiny pointed hat with a star wand. Translucent copies pop out, orbit, then poof back in with a sparkle",
+   "line": "Now you see it. Now it's committed."
   },
   {
    "id": 58,
@@ -648,7 +648,7 @@ export const CATALOG = {
    "coin": 0,
    "symbol": "SOL",
    "rate": 300000,
-   "look": "Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating hamster frantically works a bicycle pump into its base",
+   "look": "Haloed giant green candle god with eight up-arrow arms; under its robe a tiny sweating bull calf frantically works a bicycle pump into its base",
    "line": "Up only. Don't look down."
   }
  ],

@@ -146,6 +146,8 @@ try {
         const el = document.getElementById('turntable')
         if (+el.dataset.id !== k) throw Error('Wrong Collection slot ' + k)
         let now = 2 * Math.PI * 920 * (k + 200) + 186
+        // Catch the two ephemeral copies at the widest point of their orbit.
+        if (k === 57) now += ((0.5 - (((now / 1000 + 0.82) * 0.48) % 1)) * 1000) / 0.48
         // Capture between blinks, on the turntable's front pass.
         if ((now / 1000 + 0.82) % 3.72 < 0.14) now += 160
         window.lab.renderBook(now, false)

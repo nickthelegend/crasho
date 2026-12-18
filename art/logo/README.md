@@ -8,7 +8,7 @@ All 64 portraits follow [the roster](../../ROSTER.md) and use a 1024 × 1024 tra
 
 Each entry gives the location, centre `(x, y)` and usable radius `r` as fractions of the full square image. Measure from the top left, with x increasing right and y increasing down. For an image drawn at size `S`, centre the logo at `(x × S, y × S)` and draw it at diameter `2 × r × S`. Clip square backgrounds to the circle. The radius leaves the raised rim visible. Apply these coordinates before trimming transparent margins or packing a sprite atlas.
 
-“Regenerated” indicates a new image generation after review, including Round 6 replacements. Resizing and centring alone do not count.
+“Regenerated” indicates a new image generation after review, including Round 6 and Round 7 replacements. Resizing and centring alone do not count.
 
 | # | Name | Coin | Medallion placement · centre (x, y) · radius | Regenerated? |
 |---:|---|---|---|:---:|
@@ -24,9 +24,9 @@ Each entry gives the location, centre `(x, y)` and usable radius `r` as fraction
 | 10 | [Shiba Burn Toast](creature-10-shiba-burn-toast.png) | SHIB | Toast below the grin · (0.5059, 0.6094) · 0.0820 | Yes |
 | 11 | [Transparent Zcash Panda](creature-11-transparent-zcash-panda.png) | ZEC | Gold shield · (0.5088, 0.7148) · 0.0703 | Yes |
 | 12 | [Ethena Depegasus](creature-12-ethena-depegasus.png) | ENA | Deep teal on the side of the briefs · (0.5879, 0.5449) · 0.0693 | Yes |
-| 13 | [Litecoin Diet Soda](creature-13-litecoin-diet-soda.png) | LTC | Sky blue on lower front of the silver can · (0.2764, 0.7295) · 0.0908 | Yes |
+| 13 | [Litecoin Diet Soda](creature-13-litecoin-diet-soda.png) | LTC | Blue on the silver can · (0.4941, 0.6592) · 0.1172 | Yes |
 | 14 | [Apple Polish Pro](creature-14-apple-polish-pro.png) | AAPL | Red on front face of the price tag · (0.7520, 0.7979) · 0.1113 | Yes |
-| 15 | [SOL Tippo Hippo](creature-15-sol-tippo-hippo.png) | SOL | Turquoise on front of the glass jar near its bottom · (0.4707, 0.8389) · 0.0996 | Yes |
+| 15 | [Mertpoh](creature-15-mertpoh.png) | SOL | Orange sun on hoodie · (0.4834, 0.5938) · 0.0840 | Yes |
 | 16 | [PENGU Slush Fund](creature-16-pengu-slush-fund.png) | PENGU | Sky blue on white belly · (0.5010, 0.5400) · 0.1113 | Yes |
 | 17 | [Doge Ding-a-Ling](creature-17-doge-ding-a-ling.png) | DOGE | Orange on crown of bell · (0.5088, 0.1992) · 0.0781 | Yes |
 | 18 | [ETH Bridge Troll](creature-18-eth-bridge-troll.png) | ETH | Blue on top keystone of the arch · (0.4961, 0.1523) · 0.0791 | Yes |
@@ -53,7 +53,7 @@ Each entry gives the location, centre `(x, y)` and usable radius `r` as fraction
 | 39 | [Solana Lasagna Lambo](creature-39-solana-lasagna-lambo.png) | SOL | Front bumper, viewer’s right · (0.8350, 0.6572) · 0.0645 | Yes |
 | 40 | [BTC Still Early Whale](creature-40-btc-still-early-whale.png) | BTC | Orange centered on bib · (0.4062, 0.6816) · 0.0938 | Yes |
 | 41 | [Silver Squeeze Tube](creature-41-silver-squeeze-tube.png) | XAG | Cool grey on tube belly · (0.3652, 0.7607) · 0.0820 | Yes |
-| 42 | [SOL Flash Fry Chicken](creature-42-sol-flash-fry-chicken.png) | SOL | Violet on fryer front · (0.4785, 0.8154) · 0.0967 | Yes |
+| 42 | [Anatoly Toyakovenko](creature-42-anatoly-toyakovenko.png) | SOL | Mint belt buckle · (0.5195, 0.5645) · 0.0742 | Yes |
 | 43 | [Hyperliquidation Llama](creature-43-hyperliquidation-llama.png) | HYPE | Teal on llama chest harness · (0.5605, 0.4541) · 0.0547 | Yes |
 | 44 | [TAO Ouroburrito](creature-44-tao-ouroburrito.png) | TAO | Black on bottom tortilla curve · (0.4941, 0.8389) · 0.0996 | Yes |
 | 45 | [Nvidia Chipmunk](creature-45-nvidia-chipmunk.png) | NVDA | Lime on the hanging tag · (0.5166, 0.7920) · 0.0928 | Yes |
@@ -68,11 +68,11 @@ Each entry gives the location, centre `(x, y)` and usable radius `r` as fraction
 | 54 | [Gold Goose Reserve](creature-54-gold-goose-reserve.png) | XAU | Gold on front of peaked cap · (0.2480, 0.1025) · 0.0693 | Yes |
 | 55 | [BTC Halving Hamburger](creature-55-btc-halving-hamburger.png) | BTC | Gold bun half, viewer’s right · (0.7822, 0.3359) · 0.0957 | No |
 | 56 | [ETH Ultrasound Baby](creature-56-eth-ultrasound-baby.png) | ETH | Lavender on lower bezel · (0.6338, 0.7354) · 0.0996 | Yes |
-| 57 | [Solana Sunburn Sundae](creature-57-solana-sunburn-sundae.png) | SOL | Teal on front of sundae glass · (0.4854, 0.6387) · 0.0889 | Yes |
+| 57 | [MagicBlock Poof Cube](creature-57-magicblock-poof-cube.png) | SOL | Mint disc under wizard grin · (0.4863, 0.6855) · 0.0771 | Yes |
 | 58 | [Ondo Bull In A Hoodie](creature-58-ondo-bull-in-a-hoodie.png) | ONDO | Navy on hoodie pocket · (0.5107, 0.7471) · 0.0771 | Yes |
 | 59 | [Useless Dev Cooking](creature-59-useless-dev-cooking.png) | USELESS | Toaster front · (0.5059, 0.7578) · 0.0850 | No |
 | 60 | [BNB Wallet Weasel](creature-60-bnb-wallet-weasel.png) | BNB | Gold hanging on chest from red ribbon, this is the winner's medal · (0.6016, 0.6670) · 0.0869 | Yes |
 | 61 | [SHIB Bagel Holder](creature-61-shib-bagel-holder.png) | SHIB | Scarlet on front shopping bag · (0.4902, 0.2520) · 0.0957 | Yes |
 | 62 | [AVAX Slope Goat](creature-62-avax-slope-goat.png) | AVAX | Red on front of candle · (0.5254, 0.7471) · 0.0918 | Yes |
 | 63 | [Two BTC Pizzas](creature-63-two-btc-pizzas.png) | BTC | Larger pizza, front crust · (0.4365, 0.8047) · 0.0889 | Yes |
-| 64 | [SOL Number Go Up God](creature-64-sol-number-go-up-god.png) | SOL | Teal on front of robe at waist · (0.5029, 0.4775) · 0.0791 | Yes |
+| 64 | [SOL Number Go Up God](creature-64-sol-number-go-up-god.png) | SOL | Teal sash at waist · (0.5020, 0.4775) · 0.0781 | Yes |

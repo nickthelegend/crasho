@@ -1,3 +1,4 @@
+import { Cue } from './acting'
 import * as T from 'three'
 import { MeshoptSimplifier } from 'meshoptimizer'
 export const prepareLOD = MeshoptSimplifier.ready
@@ -17,11 +18,11 @@ function reduce(src: T.BufferGeometry) {
     unique = new Map<string, number>(),
     original: number[] = [],
     coords: number[] = [],
-    decal: number[] = []
+    protectedIndices: number[] = []
   for (let i = 0; i < pos.count; i++) {
-    if (uv.getY(i) > 0.36) {
+    if (uv.getY(i) > 0.36 || pivot.getW(i) === Cue.Lens) {
       near[i] = i
-      decal.push(i)
+      protectedIndices.push(i)
       continue
     }
     const x = pos.getX(i),
@@ -50,11 +51,11 @@ function reduce(src: T.BufferGeometry) {
   const map = new Uint32Array(indices),
     xyz = new Float32Array(coords)
   return (budget: number) => {
-    const target = Math.min(map.length, budget * 3 - decal.length)
+    const target = Math.min(map.length, budget * 3 - protectedIndices.length)
     const [out] = MeshoptSimplifier.simplify(map, xyz, 3, target, 0.55)
-    const index = new Uint32Array(out.length + decal.length)
+    const index = new Uint32Array(out.length + protectedIndices.length)
     for (let i = 0; i < out.length; i++) index[i] = original[out[i]]
-    index.set(decal, out.length)
+    index.set(protectedIndices, out.length)
     return new T.BufferAttribute(index, 1)
   }
 }
