@@ -10,7 +10,10 @@ pub const ROOM_SEED: &[u8] = b"room";
 pub const AVATAR_SEED: &[u8] = b"avatar";
 
 pub const SEATS: usize = 8;
-pub const MAX_PADS: usize = 8;
+/// A home has up to 3 floors of 4 spots: the ground floor is free, floors 2 and 3 are bought with Wen.
+pub const PADS_PER_FLOOR: usize = 4;
+pub const MAX_FLOORS: usize = 3;
+pub const MAX_PADS: usize = PADS_PER_FLOOR * MAX_FLOORS;
 pub const MAX_CARRY: usize = 3;
 
 pub mod room_status {

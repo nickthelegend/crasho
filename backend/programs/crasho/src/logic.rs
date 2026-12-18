@@ -2,6 +2,7 @@
 //! Distances are decimetres, times are unix seconds unless named `_ms`, money is Wen.
 
 use crate::catalog::{CREATURES, CREATURE_COUNT};
+use crate::state::{MAX_FLOORS, PADS_PER_FLOOR};
 
 // ---------------------------------------------------------------- map (decimetres; +z is uphill, toward the plaza)
 
@@ -219,8 +220,9 @@ pub fn pad_income(id: u8, dt: i64, mood: u64, lev: u8, lev_live: bool) -> u64 {
 }
 
 /// Upgrade price for the next level: base x 1.6^level. Kinds: 0 Run Speed, 1 Carry, 2 Base Pads, 3 Lock Time.
-pub const UPGRADE_BASE: [u64; 4] = [200, 1_500, 600, 400];
-pub const UPGRADE_MAX: [u8; 4] = [5, 2, 4, 4];
+/// Upgrade kinds: 0 speed, 1 carry, 2 next floor of the home (4 more spots, max 3 floors), 3 Diamond Lock time.
+pub const UPGRADE_BASE: [u64; 4] = [200, 1_500, 800, 400];
+pub const UPGRADE_MAX: [u8; 4] = [5, 2, (MAX_FLOORS - 1) as u8, 4];
 
 pub fn upgrade_cost(kind: usize, level: u8) -> u64 {
     let mut c = UPGRADE_BASE[kind] as u128;
@@ -234,8 +236,19 @@ pub fn carry_cap(carry_lvl: u8) -> usize {
     1 + carry_lvl.min(2) as usize
 }
 
-pub fn pad_cap(pads_lvl: u8) -> usize {
-    4 + pads_lvl.min(4) as usize
+/// Spots a home has with `floors_lvl` floors built above the ground floor.
+pub fn pad_cap(floors_lvl: u8) -> usize {
+    PADS_PER_FLOOR * (1 + floors_lvl.min((MAX_FLOORS - 1) as u8) as usize)
+}
+
+/// Which floor a spot is on (0 = ground).
+pub fn floor_of(pad: usize) -> usize {
+    pad / PADS_PER_FLOOR
+}
+
+/// Holding to yoink takes 1.5 s on the ground floor and 0.75 s longer per floor up: the top floor is the safest.
+pub fn yoink_hold_ms(pad: usize) -> i64 {
+    YOINK_HOLD_MS + 750 * floor_of(pad) as i64
 }
 
 // ---------------------------------------------------------------- the Crash
@@ -415,7 +428,10 @@ mod tests {
         assert_eq!(upgrade_cost(0, 1), 320);
         assert_eq!(upgrade_cost(0, 2), 512);
         assert_eq!(carry_cap(9), 3);
-        assert_eq!(pad_cap(9), 8);
+        assert_eq!(pad_cap(0), 4);
+        assert_eq!(pad_cap(1), 8);
+        assert_eq!(pad_cap(9), 12);
+        assert_eq!(yoink_hold_ms(11), 3_000);
     }
 
     #[test]

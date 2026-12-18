@@ -152,8 +152,16 @@ export const rules = {
   atBase: (p: readonly [number, number], seat: number) => rules.within(p, MAP.bases[seat], MAP.baseRadius),
   onHighGround: (p: readonly [number, number]) => MAP.highGround.some(([x, z, r]) => rules.within(p, [x, z], r)),
   carryCap: (lvl: number) => 1 + Math.min(lvl, 2),
-  padCap: (lvl: number) => 4 + Math.min(lvl, 4),
-  upgradeCost: (kind: number, level: number) => { let c = [200, 1500, 600, 400][kind]; for (let i = 0; i < level; i++) c = Math.floor((c * 16) / 10); return c; },
+  /** Homes have up to 3 floors of 4 spots; upgrade kind 2 builds the next floor. */
+  padsPerFloor: 4,
+  maxFloors: 3,
+  padCap: (floorsLvl: number) => 4 * (1 + Math.min(floorsLvl, 2)),
+  floorOf: (pad: number) => Math.floor(pad / 4),
+  /** Yoink hold in ms: 1.5 s on the ground floor, +0.75 s per floor up. */
+  yoinkHoldMs: (pad: number) => 1500 + 750 * Math.floor(pad / 4),
+  /** Upgrade kinds: 0 speed, 1 carry, 2 next floor, 3 Diamond Lock time. */
+  upgradeMax: [5, 2, 2, 4] as const,
+  upgradeCost: (kind: number, level: number) => { let c = [200, 1500, 800, 400][kind]; for (let i = 0; i < level; i++) c = Math.floor((c * 16) / 10); return c; },
   maxStep: (dtMs: number, speedLvl: number, loot: boolean) => {
     const dt = Math.min(Math.max(dtMs, 100), 2000);
     let speed = Math.floor((MAP.runSpeed * (100 + 12 * speedLvl)) / 100);
@@ -318,7 +326,8 @@ export class CrashoClient {
   }
 
   grab(room: PublicKey, seat: number, slot: number, s?: Session) { return this.run(this.act('grab', room, seat, [slot], s), s); }
-  place(room: PublicKey, seat: number, s?: Session) { return this.run(this.act('place', room, seat, [], s), s); }
+  /** Place what you carry on `spot` (0-3 ground floor, 4-7 floor 2, 8-11 top floor), or the first free spot (255). */
+  place(room: PublicKey, seat: number, s?: Session, spot = 255) { return this.run(this.act('place', room, seat, [spot], s), s); }
   yoinkStart(room: PublicKey, seat: number, victim: number, pad: number, s?: Session) { return this.run(this.act('yoinkStart', room, seat, [victim, pad], s), s); }
   yoinkFinish(room: PublicKey, seat: number, s?: Session) { return this.run(this.act('yoinkFinish', room, seat, [], s), s); }
   lock(room: PublicKey, seat: number, s?: Session) { return this.run(this.act('lock', room, seat, [], s), s); }

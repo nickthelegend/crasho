@@ -131,7 +131,7 @@ export class BotSquad {
 
     // 2. a yoink in progress: hold, then lift
     if (me.yoinkSeat) {
-      if (Date.now() - b.yoinkAt >= 1_700) await this.act(b, 'yoinkFinish', () => this.c.yoinkFinish(this.key, b.seat));
+      if (Date.now() - b.yoinkAt >= rules.yoinkHoldMs(me.yoinkPad) + 200) await this.act(b, 'yoinkFinish', () => this.c.yoinkFinish(this.key, b.seat));
       return;
     }
 
@@ -158,7 +158,7 @@ export class BotSquad {
     if (rules.atBase(b.pos, b.seat)) {
       if ((b.persona === 'dan' || b.persona === 'sid') && now >= base.lockReady) return void (await this.act(b, 'lock', () => this.c.lock(this.key, b.seat)));
       const kind = b.persona === 'larry' ? 0 : b.persona === 'benny' ? 2 : b.persona === 'andy' ? 1 : 0;
-      if (base.upgrades[kind] < [5, 2, 4, 4][kind] && base.cash >= BigInt(rules.upgradeCost(kind, base.upgrades[kind])) * 2n) {
+      if (base.upgrades[kind] < rules.upgradeMax[kind] && base.cash >= BigInt(rules.upgradeCost(kind, base.upgrades[kind])) * 2n) {
         return void (await this.act(b, 'upgrade', () => this.c.upgrade(this.key, b.seat, kind)));
       }
       if (b.persona === 'larry') {
@@ -223,7 +223,8 @@ export class BotSquad {
       base.pads.forEach((p, pad) => {
         if (!p.creature || now < p.placedAt + 30) return;
         const human = !this.bots.some((x) => x.seat === victim);
-        options.push({ victim, pad, v: rules.sellValue(p.creature) * (human ? 2 : 1) });
+        // upstairs spots take longer to rob, so they are worth less to a thief in a hurry
+        options.push({ victim, pad, v: (rules.sellValue(p.creature) * (human ? 2 : 1)) / (1 + 0.5 * rules.floorOf(pad)) });
       });
     });
     options.sort((a, c) => c.v - a.v);

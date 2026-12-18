@@ -1322,7 +1322,12 @@
           "optional": true
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "spot",
+          "type": "u8"
+        }
+      ]
     },
     {
       "name": "process_undelegation",
@@ -2430,7 +2435,7 @@
     {
       "name": "yoink_finish",
       "docs": [
-        "Finish the yoink: still there after holding 1.5 s, the brainrot is on your head. Their base locks itself 20 s."
+        "Finish the yoink: still there after holding 1.5 s (+0.75 s per floor up), the brainrot is on your head. Their base locks itself 20 s."
       ],
       "discriminator": [
         93,
@@ -3151,7 +3156,7 @@
                     "name": "Pad"
                   }
                 },
-                8
+                12
               ]
             }
           },

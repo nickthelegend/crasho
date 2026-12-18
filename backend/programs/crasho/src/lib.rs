@@ -548,7 +548,7 @@ pub mod crasho {
     }
 
     /// At your base: put the last brainrot you carry on a free pad. A yoinked one is now yours (YOU GOT RUGGED!).
-    pub fn place(ctx: Context<ActMut>) -> Result<()> {
+    pub fn place(ctx: Context<ActMut>, spot: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
@@ -559,7 +559,15 @@ pub mod crasho {
         require!(a.carrying > 0, CrashoError::NothingCarried);
         require!(at_base((a.x, a.z), seat), CrashoError::TooFar);
         let cap = pad_cap(r.bases[seat].upgrades[2]);
-        let pad = r.bases[seat].pads[..cap].iter().position(|p| p.creature == 0).ok_or(CrashoError::BaseFull)?;
+        // `spot` picks the spot (spots 0-3 ground floor, 4-7 floor 2, 8-11 the top floor); 255 = the first free one
+        let pad = if spot == u8::MAX {
+            r.bases[seat].pads[..cap].iter().position(|p| p.creature == 0).ok_or(CrashoError::BaseFull)?
+        } else {
+            let p = spot as usize;
+            require!(p < cap, CrashoError::Maxed);
+            require!(r.bases[seat].pads[p].creature == 0, CrashoError::BaseFull);
+            p
+        };
         let k = a.carrying as usize - 1;
         let (id, from) = (a.carry[k], a.carry_from[k]);
         a.carry[k] = 0;
@@ -604,7 +612,7 @@ pub mod crasho {
         Ok(())
     }
 
-    /// Finish the yoink: still there after holding 1.5 s, the brainrot is on your head. Their base locks itself 20 s.
+    /// Finish the yoink: still there after holding 1.5 s (+0.75 s per floor up), the brainrot is on your head. Their base locks itself 20 s.
     pub fn yoink_finish(ctx: Context<ActMut>) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let now = Clock::get()?.unix_timestamp;
@@ -616,7 +624,7 @@ pub mod crasho {
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
         require!(a.yoink_seat != 0, CrashoError::NoYoink);
         let (victim, pad) = (a.yoink_seat as usize - 1, a.yoink_pad as usize);
-        require!((slot.saturating_sub(a.yoink_slot) as i64) * slot_ms >= YOINK_HOLD_MS, CrashoError::HoldLonger);
+        require!((slot.saturating_sub(a.yoink_slot) as i64) * slot_ms >= yoink_hold_ms(pad), CrashoError::HoldLonger);
         check_yoinkable(&r, a, victim, pad, now)?;
         let id = r.bases[victim].pads[pad].creature;
         r.bases[victim].pads[pad] = Pad::default();
