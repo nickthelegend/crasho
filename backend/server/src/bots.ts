@@ -24,6 +24,8 @@ type Bot = {
   pos: P2;
   level: number;
   busyUntil: number;
+  /** When the last step was sent: once moves have settled, the chain's position is the truth. */
+  stepAt: number;
   /** The last action sent and when: the same action isn't re-sent until the chain state has caught up. */
   last: { key: string; at: number };
   yoinkAt: number;
@@ -44,7 +46,7 @@ export class BotSquad {
     seats.forEach((seat, i) => {
       this.bots.push({
         me: { room: key, seat, home: homeKeys[seat] }, persona: PERSONAS[i % PERSONAS.length], name: BOT_NAMES[i % BOT_NAMES.length],
-        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, last: { key: '', at: 0 }, yoinkAt: 0, respawns: 0,
+        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, stepAt: 0, last: { key: '', at: 0 }, yoinkAt: 0, respawns: 0,
         stats: { steps: 0, rejected: 0, actions: {}, failed: {} },
       });
     });
@@ -84,7 +86,10 @@ export class BotSquad {
   }
 
   private async act(b: Bot, name: string, f: () => Promise<unknown>, key = name) {
-    if (b.last.key === key && Date.now() - b.last.at < 2_500) return false;
+    if (b.last.key === key && Date.now() - b.last.at < 4_000) return false;
+    // reach is checked on chain: act only once the chain agrees where we stand (Airdrops and Send It need no spot)
+    const me = this.avatars[b.me.seat];
+    if (name !== 'claimAirdrop' && name !== 'sendIt' && me && (Math.hypot(me.x - b.pos[0], me.z - b.pos[1]) > 8 || me.level !== b.level)) return false;
     b.last = { key, at: Date.now() };
     b.busyUntil = Date.now() + 400;
     try {
@@ -124,6 +129,7 @@ export class BotSquad {
     b.pos = next;
     b.level = lvl;
     b.stats.steps++;
+    b.stepAt = Date.now();
     await this.c.step(b.me, next[0], next[1], lvl).catch(async () => {
       // refused (too fast, a shut gate, the vault wall): take the chain's position as the truth
       b.stats.rejected++;
@@ -139,7 +145,10 @@ export class BotSquad {
     const h = this.homes[b.me.seat];
     if (!r || !me || !h || r.status !== 'live' || Date.now() < b.busyUntil) return;
     const now = Math.floor(Date.now() / 1000);
-    if (me.respawns !== b.respawns || Math.hypot(me.x - b.pos[0], me.z - b.pos[1]) > 80) {
+    // steps are fire-and-forget, so a refused one only shows as drift: resync once moves have settled
+    const drift = Math.hypot(me.x - b.pos[0], me.z - b.pos[1]);
+    const settled = Date.now() - b.stepAt > 1_500;
+    if (me.respawns !== b.respawns || drift > 80 || (settled && (drift > 8 || me.level !== b.level))) {
       b.respawns = me.respawns;
       b.pos = [me.x, me.z];
       b.level = me.level;
@@ -213,7 +222,7 @@ export class BotSquad {
       }
       if (b.persona === 'larry' && now >= h.sendReady && h.pads.every((p) => !p.lev)) {
         const pad = h.pads.findIndex((p) => p.creature && !p.lifted && !p.claim);
-        if (pad >= 0) return void (await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10), `sendIt${pad}`));
+        if (pad >= 0) return void (await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10), `sendIt.${h.sendReady}`));
       }
     }
 

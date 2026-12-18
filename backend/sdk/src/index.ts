@@ -273,8 +273,8 @@ export class CrashoClient {
   }
 
   static async connect(o: ClientOpts) {
-    const base = new Connection(o.baseUrl, o.commitment ?? 'confirmed');
-    const er = new Connection(await rollupUrl(o.erUrl, o.wallet), { commitment: 'confirmed', wsEndpoint: undefined });
+    const base = new Connection(o.baseUrl, { commitment: o.commitment ?? 'confirmed', fetch: timedFetch });
+    const er = new Connection(await rollupUrl(o.erUrl, o.wallet), { commitment: 'confirmed', wsEndpoint: undefined, fetch: timedFetch });
     return new CrashoClient(base, er, o.wallet);
   }
 
@@ -536,6 +536,11 @@ export class CrashoClient {
 }
 
 /** Polls a signature until confirmed; throws with its logs if it failed. */
+/** Every RPC request gets a deadline: a stuck HTTP request must fail (and be retried or reported), never hang a room. */
+const RPC_TIMEOUT_MS = 20_000;
+const timedFetch = ((input: any, init?: any) =>
+  fetch(input, { ...init, signal: AbortSignal.timeout(RPC_TIMEOUT_MS) })) as unknown as typeof fetch;
+
 export async function confirm(conn: Connection, sig: string, timeoutMs = 30_000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeoutMs) {

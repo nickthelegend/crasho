@@ -16,6 +16,7 @@ import {
 } from '../../sdk/src/index.ts';
 
 export const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 23), ...a);
+const dbg = (...a: unknown[]) => process.env.CRASHO_DEBUG && log(...a);
 
 export async function until<T>(what: string, ms: number, f: () => Promise<T | null | undefined | false>, every = 400): Promise<T> {
   const t0 = Date.now();
@@ -213,6 +214,7 @@ export class Host {
     const seal = await this.em.sealSecret().accountsPartial({
       host: this.host.publicKey, config: P.config, room, secret, permission: P.permission(secret),
     }).instruction();
+    dbg(`room ${p.id}: sealing the RoomSecret`);
     await this.er([seal]);
     const sealedInfo = await this.c.er.getAccountInfo(secret, 'confirmed').catch(() => null);
     log(`room ${p.id}: RoomSecret sealed (rollup RPC read: ${sealedInfo ? 'VISIBLE' : 'refused'})`);
@@ -223,6 +225,7 @@ export class Host {
       return r && r.vrfPending === 0 && r.reseeds > before;
     }, 500);
     log(`room ${p.id}: secret seeded by the rollup VRF`);
+    dbg(`room ${p.id}: start_room`);
     const cfg = await this.c.config();
     const ix = await this.em.startRoom().accountsPartial({
       host: this.host.publicKey, config: P.config, room, market: P.market, secret, keeper: P.keeper,
