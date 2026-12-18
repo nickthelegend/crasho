@@ -1,0 +1,54 @@
+
+> test
+> tsx --test tests/*.test.ts
+
+✔ MagicBlock devnet slot 1081755042 · real SOL and BONK accounts (2.101792ms)
+✔ real live account sequence crosses fixed 10x liquidation line, never during outage (6.354583ms)
+✔ 2,000 normal draws keep special rules and all tier quotas when eligible (2.435583ms)
+✔ precise fee, upgrade, insurance, cold storage, sale and cycle reset (0.398125ms)
+✔ hold, lock beats lift, 90 ticks, tag, auto lock, bounty and insurance (5.894584ms)
+✔ timed vault opening and first wave shelter (52.261833ms)
+✔ 600-second shield, deterministic ten-minute sim, unique custody (520.246375ms)
+✔ exact ±20 bp boundaries and incomplete histories (0.172208ms)
+✔ only a real-window crossing qualifies, Mega doubles height and has one bonus (1.017166ms)
+✔ rain has exactly 20 bursts, one per block, and freezes on outage (0.44625ms)
+✔ gate activation, cooldown and owner cannot enter before expiry (87.674459ms)
+✔ ordinary Crash destroys riders and preserves pads and balances (19.873542ms)
+✔ robbed gate, insurance, bounty and revenge settle once, only on delivery (0.242667ms)
+✔ all ten cards, including duplicate requirements, retain score, history and exact fractional production (0.616792ms)
+✔ scheduled unique editions retire, acquired editions stay with player (0.3185ms)
+✔ all portraits, tiers, visible marks and 33 accounts are represented (2.943459ms)
+✔ ownership counts active pads, survives a tag and prevents stealing even during a hold (0.379375ms)
+✔ season resets on UTC fortnight, bounty is net worth and not production (0.160708ms)
+✔ traditional markets preserve stale verified prints and rebuild neutral history on reopen (1.217833ms)
+✔ only Mega Crash or three Mythics unlock Whale, Genesis honors UTC SOL move or Dev hour (0.371292ms)
+✔ every level buys four spots and the complete stair bays fit inside a base (16.875458ms)
+✔ stairs require an approach at the correct landing, and work in both directions (0.147625ms)
+✔ floor 1 requires 90 uninterrupted Practice ticks (3.209625ms)
+✔ floor 2 requires 135 uninterrupted Practice ticks (1.76675ms)
+✔ floor 3 requires 180 uninterrupted Practice ticks (1.887541ms)
+✔ oracle display is fixed above one dollar and four significant digits below (0.204708ms)
+✔ Practice siren, surge, hold and clearance stay in phase with the SDK (54.404208ms)
+✔ the 64 online IDs use the same portraits, names and coin symbols as Practice (0.455333ms)
+✔ predicted steps respect speed, loot slowdown, stalls and arena bounds (2.126042ms)
+✔ Send It uses integer oracle units and rounds down to the liquidatable price (0.365125ms)
+✔ the moving bear band leaves each point dry after its 2.5 second tail (0.174916ms)
+✔ a full bank of stride is bounded, and loot slows credit accrual (0.112625ms)
+✔ Send It requires a complete 13-bucket window in addition to a live price (0.135542ms)
+✔ the bell uses points, then deliveries, then seat order (0.07225ms)
+✔ liquidated copies only become loose after crossing the street mouth (0.093292ms)
+✔ catch and sweep guards account for a rollup second crossing in flight (0.110167ms)
+✔ matchmaking retries transient failures with a finite, increasing delay (0.890958ms)
+✔ a stalled operation has a deadline and a completed operation retains its value (12.422209ms)
+✔ a missed settlement requires the same closed room, seat, owner and an explicit receipt (0.22275ms)
+✔ a failed opening is only attributed to the bound Home and its player (0.083542ms)
+✔ street batches retain whole indexed pieces as the camera moves through the fog (8.94525ms)
+✔ street instances restore hidden poses and avoid unchanged buffer uploads (0.822334ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1090.872875

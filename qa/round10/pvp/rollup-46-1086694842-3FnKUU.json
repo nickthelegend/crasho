@@ -1,0 +1,27 @@
+{
+  "room": 46,
+  "roomKey": "7RsKyzFfYaPmaDo7DsN33RETepUYPnEBVkF3fwix3Umb",
+  "signature": "3FnKUUmReDB2cjtTn8oEFotU5ZK7aAQwWtxK73bYWSpJRi81xkCHancgDyd7iDaUZFt4e8JoDy1PSwkbpdD3Sch9",
+  "slot": 1086694842,
+  "err": {
+    "InstructionError": [
+      1,
+      "ComputationalBudgetExceeded"
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797625013,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf invoke [1]",
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf consumed 477 of 400000 compute units",
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf success",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: Tick",
+    "Program data: 862Iw33xDGNfhPdaGkzfXi1ZqIo/RQ464ThmUHvoPOUBZjnp33Ngxg4DCQ0MBwIECgsOCAUBBgMOAQwGBAoPERYaEhoQGRMYFRQhJRsgJwAEARMNBgALFgoSDA4CCRcDBRUIEBEHISMbKywoLx4YGiolOD4xQ1UAAQA=",
+    "Program data: ehwU0Xumb0BfhPdaGkzfXi1ZqIo/RQ464ThmUHvoPOUBZjnp33NgxgKFAgAATAIAAH8LAACoBAAAogUAAA0LAABAAwAAQgYAAEnpAAAAAAAAGLMAAAAAAAAH2gAAAAAAAAo4AAAAAAAAucsAAAAAAADYZQAAAAAAAPo/AAAAAAAAV48AAAAAAAA=",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 399523 of 399523 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN failed: Computational budget exceeded"
+  ]
+}

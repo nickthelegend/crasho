@@ -1,0 +1,102 @@
+
+> server
+> tsx server/src/index.ts
+
+(node:89099) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+20:02:51.172 market crank { fresh: true, solAge: 1 }
+20:02:52.043 CRASHO server on :8787 · host 4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg · rollup https://devnet-tee.magicblock.app
+20:05:15.721 room 44 opened on Solana, VRF requested
+20:05:16.430 room 44 seeded by MagicBlock VRF in 1937 ms
+20:05:20.261 room 44: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:05:23.723 room 44 delegated to the rollup (9230 ms since open)
+20:05:24.645 room 44: RoomSecret sealed (rollup RPC read: refused)
+20:05:25.075 room 44: secret seeded by the rollup VRF
+20:05:25.450 room 44 started on the rollup; crank scheduled
+20:10:31.714 room 44 settled (magic action) and closed; Homes home, rent back to the host
+20:10:53.187 room 45 opened on Solana, VRF requested
+20:10:54.425 room 45 seeded by MagicBlock VRF in 2449 ms
+20:10:58.271 room 45: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:11:01.404 room 45 delegated to the rollup (9428 ms since open)
+20:11:02.078 room 45: RoomSecret sealed (rollup RPC read: refused)
+20:11:02.285 room failed: rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+20:11:02.598 room 45 recovery failed: rollup rejected the transaction: Simulation failed. 
+20:11:44.016 room 46 opened on Solana, VRF requested
+20:11:44.701 room 46 seeded by MagicBlock VRF in 1885 ms
+20:11:48.451 room 46: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:11:51.840 room 46 delegated to the rollup (9024 ms since open)
+20:11:52.732 room 46: RoomSecret sealed (rollup RPC read: refused)
+20:11:53.143 room 46: secret seeded by the rollup VRF
+20:11:53.509 room 46 started on the rollup; crank scheduled
+20:17:14.987 room 46: the crank missed the bell, ending by host
+20:17:21.440 room 46 settled (magic action) and closed; Homes home, rent back to the host
+20:17:35.137 room 47 opened on Solana, VRF requested
+20:17:35.836 room 47 seeded by MagicBlock VRF in 1873 ms
+20:17:39.543 room 47: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:17:42.654 room 47 delegated to the rollup (8691 ms since open)
+20:17:43.313 room 47: RoomSecret sealed (rollup RPC read: refused)
+20:17:43.517 room failed: rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+20:17:43.915 room 47 never started: aborted on the rollup
+20:17:49.064 room 47 recovered (never started)
+20:17:56.318 room 48 opened on Solana, VRF requested
+20:17:57.548 room 48 seeded by MagicBlock VRF in 2420 ms
+20:18:01.316 room 48: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:18:04.052 room 48 delegated to the rollup (8924 ms since open)
+20:18:04.731 room 48: RoomSecret sealed (rollup RPC read: refused)
+20:18:04.934 room failed: rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+20:18:05.234 room 48 recovery failed: rollup rejected the transaction: Simulation failed. 
+20:18:38.396 room 49 opened on Solana, VRF requested
+20:18:39.621 room 49 seeded by MagicBlock VRF in 2409 ms
+20:18:43.732 room 49: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:18:47.101 room 49 delegated to the rollup (9889 ms since open)
+20:18:47.989 room 49: RoomSecret sealed (rollup RPC read: refused)
+20:18:48.401 room 49: secret seeded by the rollup VRF
+20:18:48.762 room 49 started on the rollup; crank scheduled
+20:23:54.776 room 49 settled (magic action) and closed; Homes home, rent back to the host
+20:24:08.450 room 50 opened on Solana, VRF requested
+20:24:09.135 room 50 seeded by MagicBlock VRF in 1937 ms
+20:24:15.850 room 50: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:24:18.559 room 50 delegated to the rollup (11361 ms since open)
+20:24:19.373 room 50: RoomSecret sealed (rollup RPC read: refused)
+20:24:19.802 room 50: secret seeded by the rollup VRF
+20:24:20.347 room 50 started on the rollup; crank scheduled
+20:29:26.405 room 50 settled (magic action) and closed; Homes home, rent back to the host
+20:29:41.479 room 51 opened on Solana, VRF requested
+20:29:42.194 room 51 seeded by MagicBlock VRF in 1900 ms
+20:29:46.561 room 51: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:29:52.589 room 51 delegated to the rollup (12295 ms since open)
+20:29:53.263 room 51: RoomSecret sealed (rollup RPC read: refused)
+20:29:53.672 room 51: secret seeded by the rollup VRF
+20:29:54.032 room 51 started on the rollup; crank scheduled
+20:34:59.665 room 51 settled (magic action) and closed; Homes home, rent back to the host
+20:35:13.632 room 52 opened on Solana, VRF requested
+20:35:14.314 room 52 seeded by MagicBlock VRF in 1863 ms
+20:35:18.061 room 52: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:35:20.827 room 52 delegated to the rollup (8376 ms since open)
+20:35:21.498 room 52: RoomSecret sealed (rollup RPC read: refused)
+20:35:21.699 room failed: rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+20:35:22.011 room 52 recovery failed: rollup rejected the transaction: Simulation failed. 
+20:35:47.766 room 53 opened on Solana, VRF requested
+20:35:48.455 room 53 seeded by MagicBlock VRF in 1864 ms
+20:35:52.652 room 53: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:35:58.360 room 53 delegated to the rollup (11769 ms since open)
+20:35:59.046 room 53: RoomSecret sealed (rollup RPC read: refused)
+20:35:59.462 room 53: secret seeded by the rollup VRF
+20:35:59.824 room 53 started on the rollup; crank scheduled
+20:41:06.606 room 53 settled (magic action) and closed; Homes home, rent back to the host

@@ -1,0 +1,4 @@
+(node:94620) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+20:11:30.367 room 45 never started: aborted on the rollup
+settled never started

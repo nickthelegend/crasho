@@ -1,0 +1,36 @@
+{
+  "room": 49,
+  "signature": "zwzLaU98YLpc61482EqZHKkJHfxcqegs2qF4Gg5QMDfTYbWjWXn5krzD6YjXXHHbzuZxSrg6HRr2JYTJZJJZnit",
+  "slot": 1086716596,
+  "err": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 6006
+      }
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797625231,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: GrabRunaway",
+    "Program log: AnchorError thrown in programs/crasho/src/lib.rs:1363. Error Code: TooFar. Error Number: 6006. Error Message: You are too far away.",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 25285 of 200000 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN failed: custom program error: 0x1776"
+  ],
+  "accountKeys": [
+    "AdoV62pPSeRdFXBJJiMQrsjK3TnaWEKc1HDQMqGrb33r",
+    "6nGfb2Z2hiJatfiCqdN6kujRCWRDPRsSNM4DE7GVkP8e",
+    "9Bz9CiMbSiiAfZSNQm8XU5sZi98c8HqgqnSDYL4rzPUF",
+    "9W5hsJxnHYxe2s1pmDBLqUmy693bPvykm5MSLYhYVDgb",
+    "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+    "CDx1oJd4EMSJSfjSYXyNe16QZt6Kc4wVTU6gLg54xwW9",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+  ],
+  "avatarSeats": [
+    0
+  ]
+}

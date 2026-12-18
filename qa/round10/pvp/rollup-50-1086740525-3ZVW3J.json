@@ -1,0 +1,37 @@
+{
+  "room": 50,
+  "roomKey": "CEvcKgKzbA71xwbQfS3tFHh5BbATyctoTRu5vPHrEm3u",
+  "signature": "3ZVW3JghwA1YLhMGKV5DDadF311P7mhmEyX5Tb9ED5eYw6wRQ4Ao552io9TazpRDkJMJAo9QP9v8Z3McftwAvcHb",
+  "slot": 1086740525,
+  "err": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 6022
+      }
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797625470,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: SendIt",
+    "Program log: AnchorError thrown in programs/crasho/src/lib.rs:1320. Error Code: NoPrice. Error Number: 6022. Error Message: No fresh live price for that coin (market closed?).",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 14948 of 200000 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN failed: custom program error: 0x1786"
+  ],
+  "accountKeys": [
+    "HgExGZuuMKtLuMUEMYbaMq6y1xd9roPZHGDWvk3Q8tBh",
+    "8MmBh2kZqu9euxT49UmGTMs4WJvWGpPPEM5meDsvBLZj",
+    "4u3H1oNG5AxGZWMjrK4T5qmNLr7Smr5sVTkuZLxLT7bm",
+    "BXsUzTV68ZFNdZSj3j2rgrjtix6w9tHreUJcHT92vdr1",
+    "CEvcKgKzbA71xwbQfS3tFHh5BbATyctoTRu5vPHrEm3u",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "CoRJwJxhPa4cjh7EZ5sd7kAMhdsk9qhfrn6TqoW1WQfR"
+  ],
+  "avatarSeats": [
+    0
+  ]
+}

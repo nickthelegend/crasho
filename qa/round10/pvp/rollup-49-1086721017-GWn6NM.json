@@ -1,0 +1,33 @@
+{
+  "room": 49,
+  "roomKey": "6nGfb2Z2hiJatfiCqdN6kujRCWRDPRsSNM4DE7GVkP8e",
+  "signature": "GWn6NMBPDjRQkERu8nMAuepZc9DXVb5u1g9GZNR1MwU4XZUp6heykyetRWLuUHtTGNaJc4JTa2nDpc2asUnJQx1",
+  "slot": 1086721017,
+  "err": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 6023
+      }
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797625275,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: Liquidate",
+    "Program log: AnchorError thrown in programs/crasho/src/lib.rs:1340. Error Code: NotLiquidated. Error Number: 6023. Error Message: Not liquidated.",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 8088 of 200000 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN failed: custom program error: 0x1787"
+  ],
+  "accountKeys": [
+    "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+    "6nGfb2Z2hiJatfiCqdN6kujRCWRDPRsSNM4DE7GVkP8e",
+    "8MmBh2kZqu9euxT49UmGTMs4WJvWGpPPEM5meDsvBLZj",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "CoRJwJxhPa4cjh7EZ5sd7kAMhdsk9qhfrn6TqoW1WQfR"
+  ],
+  "avatarSeats": []
+}

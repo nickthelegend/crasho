@@ -1,0 +1,36 @@
+{
+  "room": 49,
+  "signature": "4i5WpYgnvvnQnJFfzFNTfSUcyKLKjzCprWpt9H4fW3QvSzxENd6MbRe3ivujJg3rCxAh6XmT7gaKmNaPze2tL78J",
+  "slot": 1086721518,
+  "err": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 6032
+      }
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797625280,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: Tag",
+    "Program log: AnchorError occurred. Error Code: NothingToTag. Error Number: 6032. Error Message: That player doesn't carry anything of yours.",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 11095 of 200000 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN failed: custom program error: 0x1790"
+  ],
+  "accountKeys": [
+    "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+    "3oyfbMxppHmwZSyCrkDbvuqtoyxgzjSKnuFgYDkkv1ne",
+    "6nGfb2Z2hiJatfiCqdN6kujRCWRDPRsSNM4DE7GVkP8e",
+    "GX9hMZfztC7y3XfQ1ZYN8FQuxrzQFShnUr6ZwCv8KkJZ",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "GV3NR1gjcmsXXikLDAZ1TxwgdavCgiKKyQuLYEQwRR9r"
+  ],
+  "avatarSeats": [
+    2,
+    5
+  ]
+}

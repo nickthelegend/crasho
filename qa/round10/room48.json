@@ -1,0 +1,114 @@
+{
+  "at": "2026-12-18T20:18:19.485Z",
+  "room": "6PXLWMv7CWvZMoSUWUstPamptMk5Z96cgbsPabYtmLff",
+  "id": 48,
+  "status": "seeded",
+  "started": 0,
+  "ticks": 0,
+  "reseeds": 0,
+  "homes": [
+    [
+      "cVRGJEqQXcTqgq6QDt3xzU5XTK7zJqL7DRnq4wHKzqQ",
+      "6PXLWMv7CWvZMoSUWUstPamptMk5Z96cgbsPabYtmLff"
+    ],
+    [
+      "EDshByMQXpoLdbvhTbPXnvkNZ6bB2kWpjTsCwD9LVi68",
+      "6PXLWMv7CWvZMoSUWUstPamptMk5Z96cgbsPabYtmLff"
+    ]
+  ],
+  "host": {
+    "live": [],
+    "recent": [
+      {
+        "id": 48,
+        "room": "6PXLWMv7CWvZMoSUWUstPamptMk5Z96cgbsPabYtmLff",
+        "mode": "pvp",
+        "players": [
+          "cVRGJEqQXcTqgq6QDt3xzU5XTK7zJqL7DRnq4wHKzqQ",
+          "EDshByMQXpoLdbvhTbPXnvkNZ6bB2kWpjTsCwD9LVi68"
+        ],
+        "status": "delegated",
+        "startedAt": 0,
+        "endsAt": 0,
+        "vrf": {
+          "seedMs": 9875,
+          "reseeds": 0,
+          "reseedErrors": []
+        },
+        "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+      },
+      {
+        "id": 47,
+        "room": "6XZN4NHY5Xq4QKzgwJrqbaGis1sFL3gMruJYzbRWcLMo",
+        "mode": "pvp",
+        "players": [
+          "cVRGJEqQXcTqgq6QDt3xzU5XTK7zJqL7DRnq4wHKzqQ",
+          "EDshByMQXpoLdbvhTbPXnvkNZ6bB2kWpjTsCwD9LVi68"
+        ],
+        "status": "delegated",
+        "startedAt": 0,
+        "endsAt": 0,
+        "vrf": {
+          "seedMs": 9544,
+          "reseeds": 0,
+          "reseedErrors": []
+        },
+        "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+      },
+      {
+        "id": 46,
+        "room": "7RsKyzFfYaPmaDo7DsN33RETepUYPnEBVkF3fwix3Umb",
+        "mode": "pvp",
+        "players": [
+          "cVRGJEqQXcTqgq6QDt3xzU5XTK7zJqL7DRnq4wHKzqQ",
+          "EDshByMQXpoLdbvhTbPXnvkNZ6bB2kWpjTsCwD9LVi68"
+        ],
+        "status": "closed",
+        "startedAt": 1797624713,
+        "endsAt": 1797625013,
+        "vrf": {
+          "seedMs": 9956,
+          "reseeds": 0,
+          "reseedErrors": []
+        },
+        "settledBy": "magic action"
+      },
+      {
+        "id": 45,
+        "room": "8imiQ1eMrfrwwBSJHJF1uddLbU6P9XxJdMjFgFYyQ9gq",
+        "mode": "pvp",
+        "players": [
+          "cVRGJEqQXcTqgq6QDt3xzU5XTK7zJqL7DRnq4wHKzqQ",
+          "EDshByMQXpoLdbvhTbPXnvkNZ6bB2kWpjTsCwD9LVi68"
+        ],
+        "status": "delegated",
+        "startedAt": 0,
+        "endsAt": 0,
+        "vrf": {
+          "seedMs": 12708,
+          "reseeds": 0,
+          "reseedErrors": []
+        },
+        "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+      },
+      {
+        "id": 44,
+        "room": "HvxaCPC1S5GNW1c65wuCMVDRfqLRx366i7FY9GSCwNUm",
+        "mode": "pvp",
+        "players": [
+          "EYnFYNWCroxch5CxTnEe3tMzMkrwChRVWiKbNdEDRAQX",
+          "cVRGJEqQXcTqgq6QDt3xzU5XTK7zJqL7DRnq4wHKzqQ"
+        ],
+        "status": "closed",
+        "startedAt": 1797624325,
+        "endsAt": 1797624625,
+        "vrf": {
+          "seedMs": 12687,
+          "reseeds": 0,
+          "reseedErrors": []
+        },
+        "settledBy": "magic action"
+      }
+    ]
+  }
+}

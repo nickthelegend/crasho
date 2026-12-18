@@ -1,0 +1,75 @@
+{
+  "room": 49,
+  "roomKey": "6nGfb2Z2hiJatfiCqdN6kujRCWRDPRsSNM4DE7GVkP8e",
+  "signature": "5nqHi7cv8s7KhcEjuTjacrF7HeUwXVcHg4r2ZG1ZVk3gF2K87G2JR2ywfyKJG7A22oZxx8MGfrfYaNA2idfwZUGt",
+  "slot": 1086721016,
+  "err": null,
+  "memo": null,
+  "blockTime": 1797625275,
+  "confirmationStatus": "finalized",
+  "events": [
+    {
+      "name": "liquidated",
+      "data": {
+        "room": "6nGfb2Z2hiJatfiCqdN6kujRCWRDPRsSNM4DE7GVkP8e",
+        "seat": 1,
+        "creature": 30,
+        "lev": 10,
+        "entry": "195c1d8f",
+        "price": "19531fbc",
+        "runaway": 2
+      }
+    }
+  ],
+  "logs": [
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf invoke [1]",
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf consumed 477 of 400000 compute units",
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf success",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: Tick",
+    "Program data: 5zk3SwCq9kRV40ipi5Cn7R+MCCDc1QNs513d+KE4aPxvLgg3aIypqwEeCo8dXBkAAAAAvB9TGQAAAAACAAAA",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 194284 of 399523 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+  ],
+  "accountKeys": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+    "MagicContext1111111111111111111111111111111",
+    "2RnXr8fQ2FWcr8Q9SNufPummZDoZfcTr1jcaAwgUFdCL",
+    "3VA35WqKM5cWYovKiseVa8yA99Dg2KJMtXMo4z8iUptU",
+    "3oyfbMxppHmwZSyCrkDbvuqtoyxgzjSKnuFgYDkkv1ne",
+    "41bhAv2sSPfSmNMNnJMyjZ65W1HqsgtRX5M1zAEudNMV",
+    "59S4vDwsB8ZBPEPoQHUbG7juzWcyKA6qk5AP2eBqPJ89",
+    "59ZpnWUKEhxSGnYbQGkFL4ywZADEqvJYABpJqKyvGrYy",
+    "5Kzzsaky3rnbgkdPocugcVLSwcHfzkZn4FJWmHeLcmMw",
+    "5vn7UDijzmuzb6rexqNEnGEGtAXBkdry57M39krYfXME",
+    "6nGfb2Z2hiJatfiCqdN6kujRCWRDPRsSNM4DE7GVkP8e",
+    "7BMFUcefgcq1FcAsiVXTKKsCbuBYQWZy7i7Yd21jyWa1",
+    "8MmBh2kZqu9euxT49UmGTMs4WJvWGpPPEM5meDsvBLZj",
+    "9Bz9CiMbSiiAfZSNQm8XU5sZi98c8HqgqnSDYL4rzPUF",
+    "9W5hsJxnHYxe2s1pmDBLqUmy693bPvykm5MSLYhYVDgb",
+    "AaVggNXhYu53aiNUxYEKJHzmH9EmTtGenfDXio2aMVc8",
+    "EPTcnKzcv82sgUk6Az1NQFhraeWMx7GBAS9SyUEsfDUi",
+    "EUJssY6kG5fb35s9Lc6jyh6joRPo2e2MhJqoKCqcTt5b",
+    "FCDoDdA43U2h7h6PAeaHdSpfnh2WBnrGyeKSSfVrFufH",
+    "GV3NR1gjcmsXXikLDAZ1TxwgdavCgiKKyQuLYEQwRR9r",
+    "GX9hMZfztC7y3XfQ1ZYN8FQuxrzQFShnUr6ZwCv8KkJZ",
+    "GXyaagX3CNKm8Q2VVfQZdZnFTSnTcRnJUX6VWpPq48TH",
+    "Hv541uSiKC2zFZBZr12Xxz4DsH5QPr3Ct2H8A1nRAnDL",
+    "Magic11111111111111111111111111111111111111",
+    "Sysvar1nstructions1111111111111111111111111",
+    "eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf",
+    "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "CoRJwJxhPa4cjh7EZ5sd7kAMhdsk9qhfrn6TqoW1WQfR"
+  ],
+  "avatarSeats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
+}

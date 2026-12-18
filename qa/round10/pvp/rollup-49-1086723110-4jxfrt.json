@@ -1,0 +1,35 @@
+{
+  "room": 49,
+  "signature": "4jxfrtbQGuG9dMAc7aq8NQX9MVVRvXhNcRu5WHEEPTMXeBWQTu6u12jb4unAHe5wbeyrKo4m9iVb2a1LwdHfMrxi",
+  "slot": 1086723110,
+  "err": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 6012
+      }
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797625296,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: Step",
+    "Program log: AnchorError thrown in programs/crasho/src/lib.rs:861. Error Code: Locked. Error Number: 6012. Error Message: That base is locked.",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 11631 of 200000 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN failed: custom program error: 0x177c"
+  ],
+  "accountKeys": [
+    "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+    "AaVggNXhYu53aiNUxYEKJHzmH9EmTtGenfDXio2aMVc8",
+    "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+    "3VA35WqKM5cWYovKiseVa8yA99Dg2KJMtXMo4z8iUptU",
+    "6nGfb2Z2hiJatfiCqdN6kujRCWRDPRsSNM4DE7GVkP8e",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+  ],
+  "avatarSeats": [
+    3
+  ]
+}
