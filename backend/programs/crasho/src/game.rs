@@ -10,10 +10,11 @@ use anchor_lang::prelude::*;
 use crate::catalog::COIN_COUNT;
 use crate::error::CrashoError;
 use crate::logic::*;
+use crate::economy;
 use crate::market;
 use crate::state::*;
 use crate::{
-    BloodInTheStreets, CrashClear, CrashSiren, GameOver, GreenCandleRain, InsiderFound, Listed, Liquidated, RainCoin,
+    BloodInTheStreets, CrashClear, CrashSiren, GameOver, GreenCandleRain, InsiderFound, Listed, Liquidated, Owned, RainCoin,
     SendItDone, Swept, Tagged, VaultOpened, VaultRevealed, YoinkBroken,
 };
 
@@ -141,7 +142,12 @@ pub fn pick_spot(h: &Home, level: u8, spot: u8) -> Result<usize> {
     if spot == u8::MAX {
         let lo = floor * PADS_PER_FLOOR;
         require!(lo < cap, CrashoError::NotBuilt);
-        return (lo..(lo + PADS_PER_FLOOR).min(cap)).find(|&p| h.pads[p].creature == 0).ok_or(error!(CrashoError::BaseFull));
+        if let Some(p) = (lo..(lo + PADS_PER_FLOOR).min(cap)).find(|&p| h.pads[p].creature == 0) {
+            return Ok(p);
+        }
+        // GD: a full base overflows to the Bench
+        require!((0..cap).all(|p| h.pads[p].creature != 0), CrashoError::BaseFull);
+        return h.bench.iter().position(|&b| b == 0).map(|b| MAX_PADS + b).ok_or(error!(CrashoError::BaseFull));
     }
     let p = spot as usize;
     require!(p < cap, CrashoError::NotBuilt);
@@ -151,13 +157,14 @@ pub fn pick_spot(h: &Home, level: u8, spot: u8) -> Result<usize> {
 }
 
 /// Puts a brainrot on your pad `p` (a new tenure: fresh protection, hold-to-own starts now) and logs the discovery.
-pub fn set_pad(h: &mut Home, p: usize, id: u8, now: i64) -> bool {
-    h.pads[p] = Pad { creature: id, placed_at: now, held_since: now, ..Default::default() };
-    if (1..=64).contains(&id) && h.discovered & (1u64 << (id - 1)) == 0 {
-        h.discovered |= 1u64 << (id - 1);
-        return true;
+/// `p` >= MAX_PADS puts it on the Bench (slot p - MAX_PADS) instead. Returns the Collection score it earned.
+pub fn set_pad(h: &mut Home, p: usize, id: u8, now: i64) -> u32 {
+    if p >= MAX_PADS {
+        h.bench[p - MAX_PADS] = id;
+    } else {
+        h.pads[p] = Pad { creature: id, placed_at: now, held_since: now, ..Default::default() };
     }
-    false
+    economy::discover(h, id)
 }
 
 /// Confirmed loss: a yoinked brainrot is placed at the thief's Home. The victim's pad is cleared, its gate auto-locks
@@ -181,6 +188,10 @@ pub fn deliver(
         // completed theft ends the contract (it never passes to the thief)
         victim.send_ready = now + SEND_IT_COOLDOWN;
     }
+    // Rug Insurance: a completed theft before expiry pays the former owner 40 x base rate, once
+    if vp.insured_until > now {
+        victim.cash += sell_value(id);
+    }
     victim.pads[from_pad as usize] = Pad::default();
     victim.robbed_at = now;
     victim.robbed_by = thief_seat as u8 + 1;
@@ -189,10 +200,7 @@ pub fn deliver(
         victim.times_yoinked[slot] = victim.times_yoinked[slot].saturating_add(1);
     }
     r.gate_until[victim_seat] = gate_until(victim);
-    let mut pts = tier_pts(&YOINK_PTS, id);
-    if set_pad(thief, spot, id, now) {
-        pts += DISCOVERY_PTS;
-    }
+    let mut pts = tier_pts(&YOINK_PTS, id) + set_pad(thief, spot, id, now);
     let mut bonus = 0;
     if thief.robbed_by == victim_seat as u8 + 1 && now - thief.robbed_at <= REVENGE_WINDOW {
         bonus += sell_value(id) * 2;
@@ -251,7 +259,6 @@ pub fn drop_all(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], now: i64,
 pub const YOINK_PTS: [u32; 5] = [50, 90, 150, 250, 450];
 pub const STREET_PTS: [u32; 5] = [20, 45, 95, 190, 400];
 pub const PICKUP_PTS: u32 = 5;
-pub const DISCOVERY_PTS: u32 = 100;
 pub const TAG_PTS: u32 = 80;
 pub const LOCK_PTS: u32 = 20;
 pub const SALE_PTS: u32 = 10;
@@ -264,7 +271,6 @@ pub const VAULT_PTS: u32 = 20;
 pub const SURVIVE_PTS: u32 = 35;
 pub const RIDER_PTS: u32 = 15;
 pub const MEGA_SURVIVE_PTS: u32 = 50;
-pub const UPGRADE_PTS: [u32; 4] = [30, 75, 50, 40];
 pub const WEN_PER_COLLECT_PT: u64 = 5_000;
 /// After any Send It ends, its owner waits this long before the next one.
 pub const SEND_IT_COOLDOWN: i64 = 120;
@@ -533,15 +539,35 @@ pub fn run_tick(
                 }
                 let c = (coin(p.creature) as usize).min(COIN_COUNT - 1);
                 let boost = p.lev != 0 && now < p.lev_until && market::live(m, c, now).is_some();
-                add += pad_income(p.creature, dt, market::mood(m, c, now), p.lev, boost);
+                let w = economy::apply_cycle(pad_income(p.creature, dt, market::mood(m, c, now), p.lev, boost), h.cycle);
+                r.coin_wen[c] += w;
+                add += w;
+            }
+            // Cold Wallet copies earn half rate, can't be raided or Sent
+            for &raw in h.cold.iter() {
+                let id = raw & !economy::OWNED_BIT;
+                if id == 0 {
+                    continue;
+                }
+                let c = (coin(id) as usize).min(COIN_COUNT - 1);
+                let w = economy::apply_cycle(pad_income(id, dt, market::mood(m, c, now), 0, false) / 2, h.cycle);
+                r.coin_wen[c] += w;
+                add += w;
             }
             h.pile += add;
             h.earned += add;
             r.score[i] += add;
-            // the new-player shield runs down only while its owner is in a live match
+            // the new-player shield runs down and the Airdrop clock runs only while its owner is in a live match
             h.shield_ms = h.shield_ms.saturating_sub((dt * 1000).min(u32::MAX as i64) as u32);
+            h.active_s = h.active_s.saturating_add(dt.min(u32::MAX as i64) as u32);
         }
         r.last_income = now;
+    }
+    // hold to own: unbroken tenure long enough makes a copy Owned (steal-proof)
+    for (i, h) in homes.iter_mut().enumerate() {
+        for id in economy::mature(h, now) {
+            emit!(Owned { room, seat: i as u8, creature: id });
+        }
     }
 
     // Send It: every contract is checked against its fixed entry each tick
@@ -792,6 +818,9 @@ pub fn spawn_rand(r: &mut Room, slot: usize) -> [u8; 32] {
 pub fn finish(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], homes: &mut [&mut Home], now: i64) {
     for a in avatars.iter_mut() {
         drop_all(r, a, homes, now, false);
+    }
+    for (i, h) in homes.iter_mut().enumerate() {
+        h.season_points += r.points[i] as u64;
     }
     let (pts, del) = (r.points, r.deliveries);
     r.winner = (0..SEATS).max_by_key(|&i| (pts[i], del[i], core::cmp::Reverse(i))).unwrap_or(0) as u8;
@@ -1262,7 +1291,7 @@ mod tests {
         let (a, b) = hs.split_at_mut(1);
         let bonus = deliver(&mut r, &mut a[0], 0, &mut b[0], 1, pad, id, flags, 0, 2_030).unwrap();
         assert_eq!(bonus, sell_value(id) * 2 + sell_value(id) / 4, "revenge + bounty");
-        assert_eq!(r.points[0], tier_pts(&YOINK_PTS, id) + DISCOVERY_PTS + REVENGE_PTS + BOUNTY_PTS);
+        assert_eq!(r.points[0], tier_pts(&YOINK_PTS, id) + 100 + REVENGE_PTS + BOUNTY_PTS);
         assert_eq!(hs[0].robbed_by, 0, "the revenge ticket is used up");
     }
 
@@ -1381,5 +1410,64 @@ mod tests {
         let (mut r3, mut s3) = (room(), sec());
         refresh_listings(&mut r3, &mut s3, Pubkey::default(), 1_000, false);
         assert_eq!(r1.street.map(|l| (l.creature, l.socket)), r3.street.map(|l| (l.creature, l.socket)));
+    }
+
+    #[test]
+    fn the_long_game_runs_in_the_tick() {
+        let mut r = room();
+        r.crash_at = 99_000;
+        let mut hs = eight();
+        set_pad(&mut hs[0], 0, 1, 0);
+        hs[0].cycle = 1;
+        hs[0].cold[0] = 1 | economy::OWNED_BIT;
+        set_pad(&mut hs[1], 0, 15, 0);
+        let mut av = crowd();
+        r.last_income = 1_000;
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 1_010, false);
+        // pad x1.5 (R1) + Cold Wallet half rate x1.5
+        assert_eq!(hs[0].pile, rate(1) * 10 * 3 / 2 + rate(1) * 10 / 2 * 3 / 2);
+        assert_eq!(r.coin_wen[coin(1) as usize], hs[0].pile, "Coin Wars counts both");
+        assert_eq!(hs[0].active_s, 10, "the Airdrop clock runs in a live match");
+        // hold to own: a Common after an unbroken hour
+        assert_eq!(hs[0].pads[0].owned, 0);
+        r.last_income = 3_600;
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 3_600, false);
+        assert_eq!(hs[0].pads[0].owned, 1);
+        assert_eq!(hs[1].pads[0].owned, 0, "a Rare needs 3 h");
+        // the bell adds session points to each Home's season
+        r.points[1] = 77;
+        r.ends_at = 3_601;
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 3_601, false);
+        assert_eq!(hs[1].season_points, 77);
+    }
+
+    #[test]
+    fn insurance_pays_on_a_completed_theft() {
+        let mut r = room();
+        let mut hs = eight();
+        set_pad(&mut hs[1], 0, 15, 0);
+        hs[1].pads[0].insured_until = 2_100;
+        let mut thief = avatar(0, BASES[1], 1);
+        r.prod[1] = 10;
+        start_hold(&r, &mut thief, 0, 1, &mut hs[1], 0, 2_000, 1).unwrap();
+        lift(&mut thief, 0, &mut hs[1], 2_002).unwrap();
+        let (id, _, pad, flags) = take_carry(&mut thief, 0);
+        let (a, b) = hs.split_at_mut(1);
+        deliver(&mut r, &mut a[0], 0, &mut b[0], 1, pad, id, flags, 0, 2_030).unwrap();
+        assert_eq!(hs[1].cash, sell_value(15), "40 x base to the former owner");
+        assert_eq!(hs[0].pads[0].insured_until, 0, "the policy never passes to the thief");
+    }
+
+    #[test]
+    fn a_full_base_overflows_to_the_bench() {
+        let mut h = home(0);
+        for p in 0..4 {
+            set_pad(&mut h, p, 1, 0);
+        }
+        assert_eq!(pick_spot(&h, 1, u8::MAX).unwrap(), MAX_PADS, "Bench slot 0");
+        assert_eq!(set_pad(&mut h, MAX_PADS, 2, 0), 100, "a Bench delivery still reveals the face");
+        assert_eq!(h.bench[0], 2);
+        h.upgrades[2] = 1;
+        assert!(pick_spot(&h, 1, u8::MAX).is_err(), "floor 2 has room: go there");
     }
 }

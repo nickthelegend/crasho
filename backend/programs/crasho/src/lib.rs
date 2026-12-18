@@ -28,6 +28,7 @@ pub mod catalog;
 pub mod error;
 pub mod game;
 pub mod logic;
+pub mod economy;
 pub mod market;
 pub mod price;
 pub mod state;
@@ -75,6 +76,20 @@ pub struct Listed {
 pub struct VaultRevealed { pub room: Pubkey, pub creature: u8, pub slot: u8 }
 #[event]
 pub struct InsiderFound { pub room: Pubkey, pub seat: u8, pub creature: u8, pub x: i32, pub z: i32 }
+#[event]
+pub struct Owned { pub room: Pubkey, pub seat: u8, pub creature: u8 }
+#[event]
+pub struct MoonswapPaid { pub room: Pubkey, pub seat: u8, pub inputs: [u8; 3], pub fee: u64, pub out_tier: u8 }
+#[event]
+pub struct MoonswapLanded { pub room: Pubkey, pub seat: u8, pub creature: u8, pub to: u8 }
+#[event]
+pub struct AirdropLanded { pub room: Pubkey, pub seat: u8, pub creature: u8, pub to: u8, pub n: u16 }
+#[event]
+pub struct NextCycle { pub room: Pubkey, pub seat: u8, pub r: u16 }
+#[event]
+pub struct Insured { pub room: Pubkey, pub seat: u8, pub pad: u8, pub premium: u64, pub until: i64 }
+#[event]
+pub struct Stored { pub room: Pubkey, pub seat: u8, pub from: u8, pub to: u8 }
 #[event]
 pub struct SecretSealed { pub room: Pubkey, pub permission: Pubkey }
 #[event]
@@ -885,10 +900,7 @@ pub mod crasho {
         let last = a.carrying as usize - 1;
         let (id, from, from_pad, flags) = game::take_carry(a, last);
         if from == 0 {
-            let mut pts = game::tier_pts(&game::STREET_PTS, id);
-            if game::set_pad(&mut h, pad, id, now) {
-                pts += game::DISCOVERY_PTS;
-            }
+            let pts = game::tier_pts(&game::STREET_PTS, id) + game::set_pad(&mut h, pad, id, now);
             game::award(&mut r, seat, pts);
             r.deliveries[seat] += 1;
         } else {
@@ -1021,24 +1033,248 @@ pub mod crasho {
 
     /// Pawn Shop: sell a brainrot off your Home for 40x its base Wen/s, straight to the bank. Not while it is being
     /// held, carried away or sent.
-    pub fn sell(ctx: Context<ActMut>, pad: u8) -> Result<()> {
+    /// At the Pawn Shop: sell one settled copy from a pad or the Bench (`src`: pad 0..12, Bench 12..20) for 40 x its
+    /// base rate, straight to the bank.
+    pub fn sell(ctx: Context<ActMut>, src: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
-        let seat = ctx.accounts.avatar.seat as usize;
+        let a = &ctx.accounts.avatar;
+        let seat = a.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
+        require!(a.level == 0 && within((a.x, a.z), PAWN_SHOP, SHOP_RADIUS), CrashoError::NotAtShop);
         let mut h = ctx.accounts.home.load_mut()?;
-        let p = h.pads.get(pad as usize).copied().ok_or(CrashoError::Empty)?;
-        require!(p.creature != 0 && p.lifted == 0, CrashoError::Empty);
-        require!(p.claim == 0, CrashoError::Claimed);
-        game::award(&mut r, seat, game::SALE_PTS);
-        require!(now >= p.lev_until, CrashoError::AlreadySent);
-        let value = sell_value(p.creature);
-        h.pads[pad as usize] = Pad::default();
+        let i = src as usize;
+        require!(i < economy::SRC_COLD, CrashoError::Empty);
+        let (id, _) = economy::settled(&h, i, now).ok_or(CrashoError::Empty)?;
+        let value = sell_value(id);
+        economy::take(&mut h, i);
         h.cash += value;
-        emit!(Sold { room: room_key, seat: seat as u8, creature: p.creature, value });
+        game::award(&mut r, seat, game::SALE_PTS);
+        emit!(Sold { room: room_key, seat: seat as u8, creature: id, value });
+        Ok(())
+    }
+
+    /// At the Pawn Shop: three distinct settled copies of one tier (pads or Bench) and 10 x their mean base rate go in;
+    /// one copy of the next tier comes out, rolled by MagicBlock's rollup VRF (moonswap_callback places it).
+    pub fn moonswap(ctx: Context<Roll>, srcs: [u8; 3], caller_seed: [u8; 32]) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        require_keys_eq!(ctx.accounts.oracle_queue.key(), ctx.accounts.config.er_vrf_queue, CrashoError::InvalidQueue);
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let home_key = ctx.accounts.home.key();
+        let seat = ctx.accounts.avatar.seat as usize;
+        {
+            let mut r = ctx.accounts.room.load_mut()?;
+            require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+            check_home(&r, seat, &home_key)?;
+            let a = &ctx.accounts.avatar;
+            require!(a.level == 0 && within((a.x, a.z), PAWN_SHOP, SHOP_RADIUS), CrashoError::NotAtShop);
+            let mut h = ctx.accounts.home.load_mut()?;
+            require!(h.vrf_kind == 0, CrashoError::VrfInflight);
+            require!(srcs.iter().all(|&x| (x as usize) < economy::SRC_COLD), CrashoError::BadSwap);
+            let (out_tier, fee) = economy::moonswap_quote(&h, srcs, now).ok_or(CrashoError::BadSwap)?;
+            require!(h.cash >= fee, CrashoError::Broke);
+            let inputs = srcs.map(|x| economy::settled(&h, x as usize, now).map(|c| c.0).unwrap_or(0));
+            for x in srcs {
+                economy::take(&mut h, x as usize);
+            }
+            h.cash -= fee;
+            h.vrf_kind = 1;
+            h.swap_tier = out_tier;
+            game::award(&mut r, seat, economy::MOONSWAP_PTS);
+            emit!(MoonswapPaid { room: room_key, seat: seat as u8, inputs, fee, out_tier });
+        }
+        let ix = vrf_request(
+            ctx.accounts.signer.key(),
+            ctx.accounts.oracle_queue.key(),
+            instruction::MoonswapCallback::DISCRIMINATOR.to_vec(),
+            hashv(&[&caller_seed, home_key.as_ref(), &Clock::get()?.slot.to_le_bytes()]).to_bytes(),
+            room_key,
+            Some(home_key),
+        );
+        ctx.accounts.invoke_signed_vrf(&ctx.accounts.signer.to_account_info(), &ix)?;
+        Ok(())
+    }
+
+    pub fn moonswap_callback(ctx: Context<HomeCallback>, randomness: [u8; 32]) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let mut h = ctx.accounts.home.load_mut()?;
+        require!(h.vrf_kind == 1, CrashoError::WrongStatus);
+        h.vrf_kind = 0;
+        let id = species_of(h.swap_tier, u64::from_le_bytes(randomness[..8].try_into().unwrap()));
+        let to = land(&mut h, id, now);
+        let pts = economy::discover(&mut h, id);
+        let seat = h.seat;
+        drop(h);
+        award_if_live(&ctx.accounts.room, seat, pts)?;
+        emit!(MoonswapLanded { room: room_key, seat, creature: id, to });
+        Ok(())
+    }
+
+    /// Claims a due Airdrop (first join, then every 300 active seconds): a VRF-rolled copy (GD odds: first 80/20,
+    /// later 52/28/15/5) lands on the lowest free pad or the Bench. Bots' host claims theirs on the same schedule.
+    pub fn claim_airdrop(ctx: Context<Roll>, caller_seed: [u8; 32]) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        require_keys_eq!(ctx.accounts.oracle_queue.key(), ctx.accounts.config.er_vrf_queue, CrashoError::InvalidQueue);
+        let room_key = ctx.accounts.room.key();
+        let home_key = ctx.accounts.home.key();
+        {
+            let r = ctx.accounts.room.load()?;
+            require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+            check_home(&r, ctx.accounts.avatar.seat as usize, &home_key)?;
+            let mut h = ctx.accounts.home.load_mut()?;
+            require!(h.vrf_kind == 0, CrashoError::VrfInflight);
+            require!(economy::airdrop_due(&h), CrashoError::NotDue);
+            h.vrf_kind = 2;
+            h.airdrop_next = (h.active_s as i64 / economy::AIRDROP_EVERY + 1) * economy::AIRDROP_EVERY;
+        }
+        let ix = vrf_request(
+            ctx.accounts.signer.key(),
+            ctx.accounts.oracle_queue.key(),
+            instruction::AirdropCallback::DISCRIMINATOR.to_vec(),
+            hashv(&[&caller_seed, home_key.as_ref(), &Clock::get()?.slot.to_le_bytes()]).to_bytes(),
+            room_key,
+            Some(home_key),
+        );
+        ctx.accounts.invoke_signed_vrf(&ctx.accounts.signer.to_account_info(), &ix)?;
+        Ok(())
+    }
+
+    pub fn airdrop_callback(ctx: Context<HomeCallback>, randomness: [u8; 32]) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let mut h = ctx.accounts.home.load_mut()?;
+        require!(h.vrf_kind == 2, CrashoError::WrongStatus);
+        h.vrf_kind = 0;
+        let t = economy::airdrop_tier(h.airdrops == 0, u64::from_le_bytes(randomness[..8].try_into().unwrap()));
+        let id = species_of(t, u64::from_le_bytes(randomness[8..16].try_into().unwrap()));
+        let to = land(&mut h, id, now);
+        h.airdrops += 1;
+        let pts = economy::AIRDROP_PTS + economy::discover(&mut h, id);
+        let (seat, n) = (h.seat, h.airdrops);
+        drop(h);
+        award_if_live(&ctx.accounts.room, seat, pts)?;
+        emit!(AirdropLanded { room: room_key, seat, creature: id, to, n });
+        Ok(())
+    }
+
+    /// At home: Rug Insurance on one of your settled pads for 8 x its base rate, 300 s; a completed theft before it
+    /// runs out pays you 40 x its base rate.
+    pub fn insure(ctx: Context<ActMut>, pad: u8) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let mut r = ctx.accounts.room.load_mut()?;
+        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        let a = &ctx.accounts.avatar;
+        let seat = a.seat as usize;
+        check_home(&r, seat, &ctx.accounts.home.key())?;
+        require!(at_base((a.x, a.z), seat), CrashoError::NotAtHome);
+        let mut h = ctx.accounts.home.load_mut()?;
+        let i = pad as usize;
+        require!(i < MAX_PADS, CrashoError::Empty);
+        let (id, owned) = economy::settled(&h, i, now).ok_or(CrashoError::Empty)?;
+        require!(!owned, CrashoError::OwnedForGood);
+        require!(h.pads[i].insured_until <= now, CrashoError::AlreadyInsured);
+        let premium = economy::premium(id);
+        require!(h.cash >= premium, CrashoError::Broke);
+        h.cash -= premium;
+        h.pads[i].insured_until = now + economy::INSURE_SECS;
+        if h.insured_scored == 0 {
+            h.insured_scored = 1;
+            game::award(&mut r, seat, economy::FIRST_INSURE_PTS);
+        }
+        emit!(Insured { room: room_key, seat: seat as u8, pad, premium, until: now + economy::INSURE_SECS });
+        Ok(())
+    }
+
+    /// At home: park a settled pad copy in a free Cold Wallet bay (half-rate income, can't be raided or Sent).
+    pub fn to_cold(ctx: Context<ActMut>, pad: u8) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let mut r = ctx.accounts.room.load_mut()?;
+        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        let a = &ctx.accounts.avatar;
+        let seat = a.seat as usize;
+        check_home(&r, seat, &ctx.accounts.home.key())?;
+        require!(at_base((a.x, a.z), seat), CrashoError::NotAtHome);
+        let mut h = ctx.accounts.home.load_mut()?;
+        let i = pad as usize;
+        require!(i < MAX_PADS, CrashoError::Empty);
+        let (id, owned) = economy::settled(&h, i, now).ok_or(CrashoError::Empty)?;
+        let bay = h.cold.iter().position(|&c| c == 0).ok_or(CrashoError::BaseFull)?;
+        h.cold[bay] = id | if owned { economy::OWNED_BIT } else { 0 };
+        h.pads[i] = Pad::default();
+        if h.cold_scored == 0 {
+            h.cold_scored = 1;
+            game::award(&mut r, seat, economy::FIRST_COLD_PTS);
+        }
+        emit!(Stored { room: room_key, seat: seat as u8, from: pad, to: (economy::SRC_COLD + bay) as u8 });
+        Ok(())
+    }
+
+    /// At home: bring a copy from the Bench (`src` 12..20) or the Cold Wallet (20..22) onto built pad `pad`; if that
+    /// pad holds a settled copy they swap places.
+    pub fn unstore(ctx: Context<ActMut>, src: u8, pad: u8) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let r = ctx.accounts.room.load()?;
+        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        let a = &ctx.accounts.avatar;
+        let seat = a.seat as usize;
+        check_home(&r, seat, &ctx.accounts.home.key())?;
+        require!(at_base((a.x, a.z), seat), CrashoError::NotAtHome);
+        let mut h = ctx.accounts.home.load_mut()?;
+        let (s, p) = (src as usize, pad as usize);
+        require!((economy::SRC_BENCH..economy::SRC_END).contains(&s), CrashoError::Empty);
+        require!(p < pad_cap(h.upgrades[2]), CrashoError::NotBuilt);
+        let (id, owned) = economy::settled(&h, s, now).ok_or(CrashoError::Empty)?;
+        let back = if h.pads[p].creature != 0 {
+            let (bid, bowned) = economy::settled(&h, p, now).ok_or(CrashoError::Claimed)?;
+            bid | if bowned { economy::OWNED_BIT } else { 0 }
+        } else {
+            0
+        };
+        economy::take(&mut h, s);
+        // a voluntary move never grants fresh protection; Owned stays Owned
+        h.pads[p] = Pad { creature: id, placed_at: now - FRESH_SAFE, held_since: now, owned: owned as u8, ..Default::default() };
+        if back != 0 {
+            if s < economy::SRC_COLD {
+                h.bench[s - economy::SRC_BENCH] = back;
+            } else {
+                h.cold[s - economy::SRC_COLD] = back;
+            }
+        }
+        emit!(Stored { room: room_key, seat: seat as u8, from: src, to: pad });
+        Ok(())
+    }
+
+    /// At home, empty-handed, with no raid on your pads: meet the next card (GD §5) and reset for x1.5 income.
+    pub fn next_cycle(ctx: Context<ActMut>) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let mut r = ctx.accounts.room.load_mut()?;
+        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        let a = &ctx.accounts.avatar;
+        let seat = a.seat as usize;
+        check_home(&r, seat, &ctx.accounts.home.key())?;
+        require!(at_base((a.x, a.z), seat), CrashoError::NotAtHome);
+        require!(a.carrying == 0 && a.yoink_seat == 0, CrashoError::HandsFull);
+        let mut h = ctx.accounts.home.load_mut()?;
+        require!(h.pads.iter().all(|p| p.lifted == 0 && p.claim == 0) && h.vrf_kind == 0, CrashoError::Claimed);
+        require!(economy::card_ready(&h, now), CrashoError::CardNotMet);
+        economy::next_cycle(&mut h);
+        let rr = h.cycle;
+        r.gate_until[seat] = game::gate_until(&h);
+        game::award(&mut r, seat, economy::CYCLE_PTS * rr as u32);
+        emit!(NextCycle { room: room_key, seat: seat as u8, r: rr });
         Ok(())
     }
 
@@ -1130,12 +1366,12 @@ pub mod crasho {
         check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
         require!(at_base((a.x, a.z), a.seat as usize), CrashoError::NotAtHome);
         let mut h = ctx.accounts.home.load_mut()?;
-        require!(h.upgrades[k] < UPGRADE_MAX[k], CrashoError::Maxed);
-        let cost = upgrade_cost(k, h.upgrades[k]);
+        require!(h.upgrades[k] < economy::UPGRADE_MAX[k], CrashoError::Maxed);
+        let cost = economy::upgrade_cost(k, h.upgrades[k]);
         require!(h.cash >= cost, CrashoError::Broke);
         h.cash -= cost;
         h.upgrades[k] += 1;
-        game::award(&mut r, a.seat as usize, game::UPGRADE_PTS[k]);
+        game::award(&mut r, a.seat as usize, economy::UPGRADE_PTS[k]);
         Ok(())
     }
 
@@ -1146,8 +1382,26 @@ pub mod crasho {
     pub fn settle_room<'info>(ctx: Context<'_, '_, 'info, 'info, SettleRoom<'info>>) -> Result<()> {
         let mut r = ctx.accounts.room.load_mut()?;
         require!(r.status == room_status::ENDED, CrashoError::WrongStatus);
-        require!(ctx.remaining_accounts.len() == r.humans as usize, CrashoError::WrongProfile);
-        for (i, info) in ctx.remaining_accounts.iter().enumerate() {
+        let humans = r.humans as usize;
+        let rem = ctx.remaining_accounts;
+        require!(rem.len() == humans || rem.len() == humans + 1, CrashoError::WrongProfile);
+        // the week's season table, if it was opened: session points per human and Coin Wars totals
+        if let Some(info) = rem.get(humans) {
+            let n = week_of(r.ends_at);
+            let (expected, _) = Pubkey::find_program_address(&[WEEK_SEED, &n.to_le_bytes()], &crate::ID);
+            if info.key() == expected && *info.owner == crate::ID {
+                let wl = AccountLoader::<Week>::try_from(info)?;
+                let mut w = wl.load_mut()?;
+                for c in 0..r.coin_wen.len() {
+                    w.coin_wen[c] = w.coin_wen[c].saturating_add(r.coin_wen[c]);
+                }
+                for i in 0..humans {
+                    week_add(&mut w, r.players[i], r.points[i] as u64);
+                }
+                w.rooms += 1;
+            }
+        }
+        for (i, info) in rem[..humans].iter().enumerate() {
             let mut p: Account<Profile> = Account::try_from(info)?;
             let expected = Pubkey::create_program_address(&[PROFILE_SEED, r.players[i].as_ref(), &[p.bump]], &crate::ID)
                 .map_err(|_| error!(CrashoError::WrongProfile))?;
@@ -1165,6 +1419,28 @@ pub mod crasho {
             p.exit(&crate::ID)?;
         }
         r.status = room_status::SETTLED;
+        Ok(())
+    }
+
+    /// Solana, anyone: a Home at rest keeps its hold-to-own clocks; this marks every copy whose tenure is long enough
+    /// as Owned (in a match the crank does it every tick).
+    pub fn mature_home(ctx: Context<MatureHome>) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let mut h = ctx.accounts.home.load_mut()?;
+        require!(h.in_room == Pubkey::default(), CrashoError::HomeBusy);
+        for id in economy::mature(&mut h, now) {
+            emit!(Owned { room: Pubkey::default(), seat: h.seat, creature: id });
+        }
+        Ok(())
+    }
+
+    /// Solana, anyone (the host sponsors it): opens week `n`'s season table (the current or next week only).
+    pub fn open_week(ctx: Context<OpenWeek>, n: u64) -> Result<()> {
+        let now_week = week_of(Clock::get()?.unix_timestamp);
+        require!(n == now_week || n == now_week + 1, CrashoError::WrongStatus);
+        let mut w = ctx.accounts.week.load_init()?;
+        w.n = n;
+        w.bump = ctx.bumps.week;
         Ok(())
     }
 
@@ -1348,6 +1624,9 @@ fn settle_action<'info>(r: &Room, room: Pubkey, escrow_auth: AccountInfo<'info>)
     for i in 0..r.humans as usize {
         accounts.push(short(Pubkey::find_program_address(&[PROFILE_SEED, r.players[i].as_ref()], &crate::ID).0, true));
     }
+    // the week's season table (skipped by settle_room if nobody opened it)
+    let week = Pubkey::find_program_address(&[WEEK_SEED, &week_of(r.ends_at).to_le_bytes()], &crate::ID).0;
+    accounts.push(short(week, true));
     CallHandler {
         destination_program: crate::ID,
         accounts,
@@ -1359,6 +1638,43 @@ fn settle_action<'info>(r: &Room, room: Pubkey, escrow_auth: AccountInfo<'info>)
 
 fn task_id(room: &Pubkey) -> i64 {
     i64::from_le_bytes(room.to_bytes()[..8].try_into().unwrap()) & i64::MAX
+}
+
+/// A new copy (Moonswap, Airdrop) goes to the lowest free pad, then the Bench; with nowhere left it is sold on the
+/// spot (never lost). Returns where: pad index, MAX_PADS + Bench slot, or 255 if sold.
+fn land(h: &mut Home, id: u8, now: i64) -> u8 {
+    match economy::place_new(h, id, now) {
+        economy::Placed::Pad(p) => p as u8,
+        economy::Placed::Bench(b) => (MAX_PADS + b) as u8,
+        economy::Placed::Nowhere => {
+            h.cash += sell_value(id);
+            u8::MAX
+        }
+    }
+}
+
+/// Session points from a VRF callback count only while the room is still live.
+fn award_if_live(room: &AccountLoader<Room>, seat: u8, pts: u32) -> Result<()> {
+    let mut r = room.load_mut()?;
+    if r.status == room_status::LIVE {
+        game::award(&mut r, seat as usize, pts);
+    }
+    Ok(())
+}
+
+/// Adds `pts` to `owner`'s weekly total, keeping the top WEEK_TOP.
+fn week_add(w: &mut Week, owner: Pubkey, pts: u64) {
+    if pts == 0 {
+        return;
+    }
+    if let Some(e) = w.top.iter_mut().find(|e| e.owner == owner) {
+        e.points += pts;
+        return;
+    }
+    let low = (0..WEEK_TOP).min_by_key(|&i| w.top[i].points).unwrap_or(0);
+    if w.top[low].owner == Pubkey::default() || w.top[low].points < pts {
+        w.top[low] = WeekEntry { owner, points: pts };
+    }
 }
 
 fn permission_of(account: &Pubkey) -> Pubkey {
@@ -1630,6 +1946,38 @@ pub struct SecretCallback<'info> {
     pub room: AccountLoader<'info, Room>,
     #[account(mut, seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
     pub secret: AccountLoader<'info, RoomSecret>,
+}
+
+/// A player action that asks MagicBlock's rollup VRF for a roll (Moonswap, Airdrop).
+#[vrf]
+#[derive(Accounts)]
+pub struct Roll<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(seeds = [AVATAR_SEED, room.key().as_ref(), &[avatar.seat]], bump = avatar.bump)]
+    pub avatar: Box<Account<'info, Avatar>>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
+    pub session_token: Option<Account<'info, SessionTokenV2>>,
+    /// CHECK: the rollup VRF queue, checked in the handler.
+    #[account(mut)]
+    pub oracle_queue: UncheckedAccount<'info>,
+}
+
+#[vrf_callback]
+#[derive(Accounts)]
+pub struct HomeCallback<'info> {
+    /// MagicBlock VRF's scoped identity for this program: only the VRF program can sign as it.
+    #[account(address = VRF_IDENTITY)]
+    pub vrf_program_identity: Signer<'info>,
+    #[account(mut)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
 }
 
 #[derive(Accounts)]
@@ -1963,6 +2311,22 @@ pub struct Liquidate<'info> {
     pub home: AccountLoader<'info, Home>,
     #[account(seeds = [MARKET_SEED], bump = market.load()?.bump)]
     pub market: AccountLoader<'info, Market>,
+}
+
+#[derive(Accounts)]
+pub struct MatureHome<'info> {
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
+}
+
+#[derive(Accounts)]
+#[instruction(n: u64)]
+pub struct OpenWeek<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(init, payer = payer, space = WEEK_SPACE, seeds = [WEEK_SEED, &n.to_le_bytes()], bump)]
+    pub week: AccountLoader<'info, Week>,
+    pub system_program: Program<'info, System>,
 }
 
 #[derive(Accounts)]

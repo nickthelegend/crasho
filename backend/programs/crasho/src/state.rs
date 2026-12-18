@@ -8,8 +8,10 @@ pub const KEEPER_SEED: &[u8] = b"keeper";
 pub const PROFILE_SEED: &[u8] = b"profile";
 pub const ROOM_SEED: &[u8] = b"room";
 pub const AVATAR_SEED: &[u8] = b"avatar";
-pub const HOME_SEED: &[u8] = b"home";
-pub const BOT_HOME_SEED: &[u8] = b"bothome";
+/// v2 seeds: v1 floor-program Homes on devnet have a different layout and stay untouched.
+pub const HOME_SEED: &[u8] = b"home2";
+pub const BOT_HOME_SEED: &[u8] = b"bothome2";
+pub const WEEK_SEED: &[u8] = b"week";
 
 pub const SEATS: usize = 8;
 /// A home has up to 3 floors of 4 spots: the ground floor is free, floors 2 and 3 are bought with Wen.
@@ -18,7 +20,8 @@ pub const MAX_FLOORS: usize = 3;
 pub const MAX_PADS: usize = PADS_PER_FLOOR * MAX_FLOORS;
 pub const MAX_CARRY: usize = 3;
 pub const BENCH: usize = 8;
-pub const COLD_WALLET: usize = 4;
+/// GD: two permanent Cold Wallet bays per base.
+pub const COLD_WALLET: usize = 2;
 /// Avatar heights: 0 street, 1-3 a home floor, 4 on top of a green candle (high ground).
 pub const LEVEL_CANDLE: u8 = 4;
 
@@ -105,6 +108,8 @@ pub struct Pad {
     /// Hold-to-own finished: steal-proof (practice ownership, no minting, no money).
     pub owned: u8,
     pub _pad: [u8; 3],
+    /// Rug Insurance on this copy runs until then (0 = none).
+    pub insured_until: i64,
 }
 
 #[zero_copy]
@@ -140,15 +145,21 @@ pub struct Home {
     pub lock_ready: i64,
     pub robbed_at: i64,
     pub last_settled: i64,
+    /// The active second (see active_s) at which the next Airdrop is due.
     pub airdrop_next: i64,
     pub send_ready: i64,
     pub pads: [Pad; MAX_PADS],
     pub times_yoinked: [u16; 64],
     /// New-player shield, in active milliseconds left (600 s for a new human, 0 for bots).
     pub shield_ms: u32,
+    /// Seconds this Home has spent in live matches (drives the Airdrop schedule).
+    pub active_s: u32,
+    /// Completed Next Cycles (R): income x 1.5^R.
     pub cycle: u16,
+    pub airdrops: u16,
     /// Run Speed, Carry, Floors, Lock Time.
     pub upgrades: [u8; 4],
+    /// Non-earning overflow and Cold Wallet bays: creature ids, bit 7 = Owned.
     pub bench: [u8; BENCH],
     pub cold: [u8; COLD_WALLET],
     /// Who robbed this base last (seat + 1 in the current room), for the revenge bonus.
@@ -157,7 +168,14 @@ pub struct Home {
     pub seat: u8,
     pub bot: u8,
     pub bump: u8,
-    pub _pad: [u8; 6],
+    /// A VRF roll in flight (1 Moonswap, 2 Airdrop) and the Moonswap's output tier.
+    pub vrf_kind: u8,
+    pub swap_tier: u8,
+    /// Once-per-Cycle score flags (first Cold Wallet deposit, first insurance) and the complete-Collection award.
+    pub cold_scored: u8,
+    pub insured_scored: u8,
+    pub collection_done: u8,
+    pub _pad: [u8; 5],
 }
 
 pub const HOME_SPACE: usize = 8 + core::mem::size_of::<Home>();
@@ -229,6 +247,8 @@ pub struct Room {
     pub score: [u64; 8],
     /// Each seat's production (base Wen/s of its pads), refreshed every tick: the Bounty targets the top one.
     pub prod: [u64; 8],
+    /// Coin Wars: Wen produced this match per coin, across all seats (before collection).
+    pub coin_wen: [u64; crate::catalog::COIN_COUNT],
     /// When each seat's gate opens again (Diamond Lock or the robbed auto-lock, whichever ends later).
     pub gate_until: [i64; 8],
     pub runaways: [Runaway; 8],
@@ -369,4 +389,31 @@ pub struct Avatar {
     pub bump: u8,
     /// Banked running credit in decimetres (see logic::spend_stride).
     pub stride: i32,
+}
+
+/// A week's season table (Monday 00:00 UTC to the next Monday): the top 20 players by session points summed over their
+/// matches, and Coin Wars totals. Written once per room by settle_room (the bell's Magic Action).
+pub const WEEK_TOP: usize = 20;
+
+#[zero_copy]
+#[derive(Default)]
+pub struct WeekEntry {
+    pub owner: Pubkey,
+    pub points: u64,
+}
+
+#[account(zero_copy)]
+pub struct Week {
+    pub n: u64,
+    pub coin_wen: [u64; crate::catalog::COIN_COUNT],
+    pub top: [WeekEntry; WEEK_TOP],
+    pub rooms: u32,
+    pub bump: u8,
+    pub _pad: [u8; 3],
+}
+pub const WEEK_SPACE: usize = 8 + core::mem::size_of::<Week>();
+
+/// Week number of a unix time (weeks start Monday 00:00 UTC; 1970-01-05 was a Monday).
+pub fn week_of(ts: i64) -> u64 {
+    (ts - 4 * 86_400).div_euclid(604_800).max(0) as u64
 }

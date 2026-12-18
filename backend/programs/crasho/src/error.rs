@@ -94,4 +94,14 @@ pub enum CrashoError {
     SendItCooldown,
     #[msg("The room's private secret isn't sealed and VRF-seeded yet")]
     SecretNotReady,
+    #[msg("Stand at the Pawn Shop counter")]
+    NotAtShop,
+    #[msg("Moonswap takes three distinct settled copies of one tier, Common to Epic")]
+    BadSwap,
+    #[msg("No Airdrop due yet")]
+    NotDue,
+    #[msg("That copy is already insured")]
+    AlreadyInsured,
+    #[msg("The next Cycle card isn't met: banked Wen and every listed copy, settled")]
+    CardNotMet,
 }

@@ -13,6 +13,9 @@ pub const MAP_MAX_Z: i32 = 1250;
 
 /// The plaza's centre; the 8 bases sit on a ring around it.
 pub const PLAZA: (i32, i32) = (0, 900);
+/// The Pawn Shop counter at the plaza's centre: sell and Moonswap within 4 m of its centre (GD: 2.2 m from the counter).
+pub const PAWN_SHOP: (i32, i32) = PLAZA;
+pub const SHOP_RADIUS: i32 = 40;
 pub const BASE_RING: i32 = 260;
 /// Inside this radius of a base's centre you are "at" that base (to place, yoink, sell).
 pub const BASE_RADIUS: i32 = 80;
@@ -362,19 +365,6 @@ pub fn pad_income(id: u8, dt: i64, mood: u64, lev: u8, lev_live: bool) -> u64 {
     rate(id) * dt as u64 * mood * mult / 10_000
 }
 
-/// Upgrade price for the next level: base x 1.6^level. Kinds: 0 Run Speed, 1 Carry, 2 Base Pads, 3 Lock Time.
-/// Upgrade kinds: 0 speed, 1 carry, 2 next floor of the home (4 more spots, max 3 floors), 3 Diamond Lock time.
-pub const UPGRADE_BASE: [u64; 4] = [200, 1_500, 800, 400];
-pub const UPGRADE_MAX: [u8; 4] = [5, 2, (MAX_FLOORS - 1) as u8, 4];
-
-pub fn upgrade_cost(kind: usize, level: u8) -> u64 {
-    let mut c = UPGRADE_BASE[kind] as u128;
-    for _ in 0..level {
-        c = c * 16 / 10;
-    }
-    c as u64
-}
-
 pub fn carry_cap(carry_lvl: u8) -> usize {
     1 + carry_lvl.min(2) as usize
 }
@@ -576,9 +566,6 @@ mod tests {
 
     #[test]
     fn upgrades_compound() {
-        assert_eq!(upgrade_cost(0, 0), 200);
-        assert_eq!(upgrade_cost(0, 1), 320);
-        assert_eq!(upgrade_cost(0, 2), 512);
         assert_eq!(carry_cap(9), 3);
         assert_eq!(pad_cap(0), 4);
         assert_eq!(pad_cap(1), 8);
