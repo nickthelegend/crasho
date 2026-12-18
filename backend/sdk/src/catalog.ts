@@ -423,13 +423,13 @@ export const CATALOG = {
   },
   {
    "id": 42,
-   "name": "Anatoly Toyakovenko",
+   "name": "Toly Bot",
    "tier": 3,
    "coin": 0,
    "symbol": "SOL",
    "rate": 750,
-   "look": "Shaved head and beard, Solana-gradient tracksuit, sprinting on a glowing fibre-optic cable in light-trailing shoes with a 400 ms stopwatch",
-   "line": "Increase bandwidth. Reduce latency."
+   "look": "Anatoly as the Toly Bot meme: bald head, salt-and-pepper beard and a tired stare on a retro tin robot body with a red antenna bulb, ribbed arms, claw hands and a chest screen counting 400 ms, power-walking down a glowing fibre-optic cable",
+   "line": "Sleep mode not found."
   },
   {
    "id": 43,
@@ -578,7 +578,7 @@ export const CATALOG = {
    "coin": 0,
    "symbol": "SOL",
    "rate": 18750,
-   "look": "Glossy black-and-violet cube wizard in a tiny pointed hat with a star wand. Translucent copies pop out, orbit, then poof back in with a sparkle",
+   "look": "MagicBlock's own mascot as a toy: a soft white block in a wide-brim white wizard hat with a black sparkle band and two black pill eyes. Translucent copies pop out, orbit, then poof back in with a sparkle",
    "line": "Now you see it. Now it's committed."
   },
   {

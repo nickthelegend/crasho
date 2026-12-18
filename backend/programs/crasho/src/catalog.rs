@@ -47,7 +47,7 @@ pub const CREATURES: [(u8, u8, u32); CREATURE_COUNT] = [
     (3, 0, 638), // 39 Solana Lasagna Lambo (SOL)
     (3, 1, 675), // 40 BTC Still Early Whale (BTC)
     (3, 29, 712), // 41 Silver Squeeze Tube (XAG)
-    (3, 0, 750), // 42 Anatoly Toyakovenko (SOL)
+    (3, 0, 750), // 42 Toly Bot (SOL)
     (3, 12, 788), // 43 Hyperliquidation Llama (HYPE)
     (3, 24, 825), // 44 TAO Ouroburrito (TAO)
     (3, 17, 862), // 45 Nvidia Chipmunk (NVDA)

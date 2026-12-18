@@ -53,7 +53,7 @@ Each entry gives the location, centre `(x, y)` and usable radius `r` as fraction
 | 39 | [Solana Lasagna Lambo](creature-39-solana-lasagna-lambo.png) | SOL | Front bumper, viewer’s right · (0.8350, 0.6572) · 0.0645 | Yes |
 | 40 | [BTC Still Early Whale](creature-40-btc-still-early-whale.png) | BTC | Orange centered on bib · (0.4062, 0.6816) · 0.0938 | Yes |
 | 41 | [Silver Squeeze Tube](creature-41-silver-squeeze-tube.png) | XAG | Cool grey on tube belly · (0.3652, 0.7607) · 0.0820 | Yes |
-| 42 | [Anatoly Toyakovenko](creature-42-anatoly-toyakovenko.png) | SOL | Mint belt buckle · (0.5195, 0.5645) · 0.0742 | Yes |
+| 42 | [Toly Bot](creature-42-toly-bot.png) | SOL | Red torso button below green display · (0.5117, 0.6084) · 0.0664 | Yes |
 | 43 | [Hyperliquidation Llama](creature-43-hyperliquidation-llama.png) | HYPE | Teal on llama chest harness · (0.5605, 0.4541) · 0.0547 | Yes |
 | 44 | [TAO Ouroburrito](creature-44-tao-ouroburrito.png) | TAO | Black on bottom tortilla curve · (0.4941, 0.8389) · 0.0996 | Yes |
 | 45 | [Nvidia Chipmunk](creature-45-nvidia-chipmunk.png) | NVDA | Lime on the hanging tag · (0.5166, 0.7920) · 0.0928 | Yes |

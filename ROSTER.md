@@ -62,7 +62,7 @@ Every brainrot shows "$X/s" above its head and its price tag in the Pawn Shop (4
 | 39 | Legendary | Solana Lasagna Lambo | SOL | Supercar of lasagna layers, cheese dripping from the wheels | "Wen lambo? Lasagna." |
 | 40 | Legendary | BTC Still Early Whale | BTC | Enormous ancient orange whale with a floor-length white beard, wearing a baby bonnet and bib, sucking a pacifier | "I'm only four halvings old." |
 | 41 | Legendary | Silver Squeeze Tube | XAG | Dizzy silver toothpaste tube squeezed flat, its paste shot up in a spiral to a $100 flag and splatted back on the floor | "Squeezed to a hundred. Splat." |
-| 42 | Legendary | Anatoly Toyakovenko | SOL | Shaved head and beard, Solana-gradient tracksuit, sprinting on a glowing fibre-optic cable in light-trailing shoes with a 400 ms stopwatch | "Increase bandwidth. Reduce latency." |
+| 42 | Legendary | Toly Bot | SOL | Anatoly as the Toly Bot meme: bald head, salt-and-pepper beard and a tired stare on a retro tin robot body with a red antenna bulb, ribbed arms, claw hands and a chest screen counting 400 ms, power-walking down a glowing fibre-optic cable | "Sleep mode not found." |
 | 43 | Legendary | Hyperliquidation Llama | HYPE | Big sweaty llama balancing on two absurdly tall leverage stilts that bend and wobble, eyes huge with panic; the llama fills the frame | "Long llama. Short life." |
 | 44 | Legendary | TAO Ouroburrito | TAO | Glossy burrito serpent eagerly swallowing its own foil-wrapped tail in a perfect circle, tiny glowing brain inside | "Source? Me." |
 | 45 | Legendary | Nvidia Chipmunk | NVDA | Chipmunk with cheeks stuffed so full of graphics cards their fans stick out, SOLD OUT tag round its neck | "Shortage? Mmph-mmph." |
@@ -77,7 +77,7 @@ Every brainrot shows "$X/s" above its head and its price tag in the Pawn Shop (4
 | 54 | Whale | Gold Goose Reserve | XAU | Fat glossy goose in a bank-guard cap laying a gold bar with a mighty honk | "Central banks bought again. Honk." |
 | 55 | Whale | BTC Halving Hamburger | BTC | Giant burger that slices itself in half every few minutes and gets shinier | "Half the patty. Double the price." |
 | 56 | Whale | ETH Ultrasound Baby | ETH | Giant glowing sonogram monitor showing a chubby diamond-shaped baby sucking a pacifier, a nervous parent goat beside it | "It's a… slightly inflationary." |
-| 57 | Whale | MagicBlock Poof Cube | SOL | Glossy black-and-violet cube wizard in a tiny pointed hat with a star wand. Translucent copies pop out, orbit, then poof back in with a sparkle | "Now you see it. Now it's committed." |
+| 57 | Whale | MagicBlock Poof Cube | SOL | MagicBlock's own mascot as a toy: a soft white block in a wide-brim white wizard hat with a black sparkle band and two black pill eyes. Translucent copies pop out, orbit, then poof back in with a sparkle | "Now you see it. Now it's committed." |
 | 58 | Whale | Ondo Bull In A Hoodie | ONDO | Bronze stock-market bull in an oversized hoodie and backwards cap, hunched over a phone, scrolling | "Boomer money. Degen drip." |
 | 59 | Insider | Useless Dev Cooking | USELESS | Hooded hamster typing furiously on a toaster laptop | "Trust me bro. Big things." |
 | 60 | Insider | BNB Wallet Weasel | BNB | Weasel in a trench coat stuffed with coins, crouched in the starting blocks of a race already wearing the gold medal | "Bought before the listing." |

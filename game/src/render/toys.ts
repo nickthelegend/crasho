@@ -1595,10 +1595,11 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       break
     // Anatoly Toyakovenko · fibre-optic relay bot
     case 42: {
-      const grape = 0x7633e0,
-        aqua = 0x11edc6,
-        azure = 0x008ae7,
-        visor = 0x161437
+      // Toly Bot: Anatoly's bald, bearded, tired head on a retro tin robot, power-walking the fibre.
+      const aqua = 0x11edc6,
+        tin = 0xc9d1dc,
+        bolt = 0x8d97a8,
+        glass = 0x0c2a24
       // Cable curves in depth and finishes in a cluster of illuminated fibres.
       const arc = [
         [-0.23, 0.435, -0.218],
@@ -1631,8 +1632,9 @@ function sculpt(kit: Parts, id: number, close: boolean) {
             [-0.501, 0.219 + i * 0.052, 0.02],
           )
         })
+      // Stiff tin legs and boots, still on the Run cue.
       for (const j of sides) {
-        const xc = 0.166 * j
+        const xc = 0.14 * j
         act(
           Q.Run,
           -0.317 * j,
@@ -1640,86 +1642,98 @@ function sculpt(kit: Parts, id: number, close: boolean) {
           0,
           () => {
             pipe(
-              j < 0 ? grape : azure,
-              0.078,
-              [0, 0.49, 0],
-              [j * 0.072, 0.363, j * 0.102],
-              [xc, 0.303 - j * 0.053, j * 0.151],
+              tin,
+              0.06,
+              [0.07 * j, 0.45, 0],
+              [j * 0.1, 0.37, j * 0.08],
+              [xc, 0.31 - j * 0.05, j * 0.14],
             )
-            pipe(
-              cream,
-              0.012,
-              [j * 0.082, 0.44, 0.079],
-              [j * 0.131, 0.351, 0.101 + j * 0.091],
-              [xc, 0.313 - j * 0.053, 0.056 + j * 0.151],
-            )
-            sub(
-              xc,
-              0.289 - j * 0.062,
-              0.146 * j,
-              1,
-              () => {
-                b(aqua, 0, 0, 0, 0.236, 0.155, 0.19)
-                p(0x9dffcf, 0.029, -0.047, 0.044, 0.238, 0.072, 0.177, 0.031)
-                if (close)
-                  for (let i = 0; i < 3; i++)
-                    p(white, -0.031 + 0.031 * i, 0.039, 0.08, 0.016, 0.055, 0.018, 0)
-              },
-              j * 0.661,
-            )
+            o(bolt, j * 0.09, 0.39, j * 0.06, 0.065, 0.016).rotation.x = half
+            p(bolt, xc, 0.275 - j * 0.06, 0.146 * j + 0.03, 0.17, 0.08, 0.22, 0.03).rotation.x = j * 0.3
           },
           0.054 * j,
           [0, 0.474, 0],
         )
       }
-      b(grape, 0, 0.565, 0, 0.438, 0.312, 0.303)
-      b(azure, 0.064, 0.569, 0.053, 0.339, 0.272, 0.234)
-      b(aqua, 0.142, 0.578, 0.068, 0.185, 0.261, 0.195)
+      // Riveted box torso, wind-up key, chest screen.
+      p(tin, 0, 0.575, 0, 0.46, 0.36, 0.32, 0.06)
+      p(bolt, 0, 0.41, 0, 0.34, 0.06, 0.26, 0.02)
+      o(bolt, 0.04, 0.745, 0, 0.16, 0.03).rotation.x = half
+      if (close)
+        for (const j of sides)
+          for (const y of [0.45, 0.7]) b(bolt, 0.2 * j, y, 0.162, 0.022, 0.022, 0.012)
+      act(
+        Q.Spin,
+        0,
+        0,
+        1,
+        () => {
+          d(gold, 0, 0.6, -0.2, 0.022, 0.1).rotation.x = half
+          p(gold, 0, 0.6, -0.26, 0.18, 0.09, 0.03, 0.04)
+        },
+        0,
+        [0, 0.6, -0.2],
+      )
+      p(glass, 0, 0.69, 0.16, 0.17, 0.08, 0.02, 0.012)
+      for (let i = 0; i < 4; i++)
+        act(Q.Pulse, 0, 0.004 * i, 0, () =>
+          p(lime, -0.056 + i * 0.037, 0.68 + 0.006 * i, 0.172, 0.022, 0.02 + 0.012 * i, 0.01, 0),
+        )
+      // Swinging accordion arm with a claw hand.
       act(
         Q.Run,
         -0.056,
         0.058,
         -0.23,
         () => {
-          pipe(grape, 0.066, [-0.106, 0.648, 0], [-0.274, 0.684, 0.018], [-0.343, 0.537, 0.068])
-          pipe(white, 0.011, [-0.119, 0.668, 0.066], [-0.259, 0.704, 0.061], [-0.343, 0.599, 0.12])
-          b(silver, -0.341, 0.519, 0.068, 0.129)
+          pipe(tin, 0.045, [-0.22, 0.66, 0], [-0.3, 0.62, 0.02], [-0.34, 0.5, 0.07])
+          for (const [x, y, z] of [
+            [-0.27, 0.645, 0.01],
+            [-0.315, 0.59, 0.035],
+            [-0.335, 0.54, 0.055],
+          ])
+            o(bolt, x, y, z, 0.05, 0.013).rotation.x = half
+          o(tin, -0.345, 0.45, 0.075, 0.05, 0.02)
         },
         0,
-        [-0.097, 0.647, 0],
+        [-0.22, 0.66, 0],
       )
-      pipe(aqua, 0.066, [0.136, 0.622, 0], [0.265, 0.641, 0.083], [0.346, 0.728, 0.183])
-      // Toy-caricature head of Anatoly: shaved shiny dome, short dark beard, big grin.
-      const skin = 0xeeb48e,
-        beard = 0x3a2a22
-      b(skin, 0.041, 0.886, 0, 0.5, 0.5, 0.45)
-      b(0xffe2c8, -0.02, 1.04, 0.12, 0.13, 0.06, 0.06)
-      for (const j of sides) {
-        b(skin, 0.041 + j * 0.25, 0.87, -0.01, 0.09, 0.14, 0.08)
-        p(beard, 0.05 + j * 0.105, 0.985, 0.215, 0.12, 0.03, 0.03).rotation.z = 0.15 * j
-      }
-      b(beard, 0.045, 0.745, 0.07, 0.44, 0.25, 0.34)
-      face(0.05, 0.9, 0.205, 0.72, 'eyes')
-      b(ink, 0.05, 0.772, 0.235, 0.22, 0.085, 0.04)
-      b(white, 0.05, 0.78, 0.25, 0.19, 0.05, 0.03)
-      badge(0.021, 0.511, 0.193, 0.089, mint)
-      sub(0.391, 0.795, 0.207, 1.075, () => {
-        d(orange, 0, 0, 0, 0.144, 0.061).rotation.x = half
-        p(orange, 0, 0.153, 0, 0.073, 0.044, 0.04)
-        d(visor, 0, 0, 0.036, 0.123, 0.023).rotation.x = half
-        d(aqua, 0, 0, 0.052, 0.107, 0.017).rotation.x = half
-        act(
-          Q.Spin,
-          0,
-          0,
-          -1,
-          () => p(plum, 0, 0.056, 0.068, 0.009, 0.066, 0.013, 0),
-          0,
-          [0, 0.025, 0.067],
+      // Other claw holds a steaming coffee: Toly does not sleep.
+      pipe(tin, 0.045, [0.22, 0.66, 0], [0.3, 0.62, 0.08], [0.33, 0.66, 0.2])
+      for (const [x, y, z] of [
+        [0.26, 0.645, 0.03],
+        [0.3, 0.625, 0.1],
+      ])
+        o(bolt, x, y, z, 0.05, 0.013).rotation.y = half
+      o(tin, 0.33, 0.68, 0.22, 0.05, 0.02).rotation.y = half
+      d(white, 0.33, 0.75, 0.23, 0.05, 0.09)
+      o(white, 0.385, 0.75, 0.23, 0.026, 0.011)
+      d(cocoa, 0.33, 0.796, 0.23, 0.043, 0.006)
+      for (let i = 0; i < 2; i++)
+        act(Q.Steam, 0.01, 0.06, 0, () =>
+          b(0xf1f1f6, 0.32 + 0.025 * i, 0.84 + 0.04 * i, 0.23, 0.035 - 0.008 * i),
         )
-        if (close) around(12, (x, y) => b(visor, x * 0.098, y * 0.098, 0.065, 0.009))
-        kit.readout(0, -0.022, 0.081)
-      })
+      // Anatoly's head: shaved shiny dome, salt-and-pepper beard, tired lids, red antenna bulb.
+      const skin = 0xeeb48e,
+        beard = 0x6f6a66,
+        grey = 0xb9b4ae
+      b(skin, 0.041, 0.906, 0, 0.5, 0.5, 0.45)
+      b(0xffe2c8, -0.02, 1.06, 0.12, 0.13, 0.06, 0.06)
+      b(beard, 0.045, 0.765, 0.07, 0.44, 0.24, 0.34)
+      b(grey, 0.045, 0.7, 0.15, 0.2, 0.11, 0.16)
+      b(0xd9956c, 0.045, 0.88, 0.235, 0.085, 0.075, 0.065)
+      face(0.045, 0.94, 0.205, 0.6, 'eyes')
+      for (const j of sides) {
+        b(skin, 0.041 + j * 0.25, 0.89, -0.01, 0.09, 0.14, 0.08)
+        p(skin, 0.045 + 0.08 * j, 0.967, 0.24, 0.17, 0.062, 0.06, 0.02)
+        p(ink, 0.045 + 0.08 * j, 0.937, 0.265, 0.165, 0.014, 0.02, 0.006)
+        p(grey, 0.05 + j * 0.09, 1.02, 0.225, 0.12, 0.03, 0.03, 0.01).rotation.z = -0.1 * j
+        p(beard, 0.045 + 0.06 * j, 0.835, 0.25, 0.12, 0.04, 0.04, 0.02).rotation.z = -0.2 * j
+      }
+      p(0x8a4a3a, 0.045, 0.8, 0.262, 0.08, 0.02, 0.02, 0.008)
+      d(bolt, 0.041, 1.2, 0, 0.012, 0.12)
+      act(Q.Flash, 0, 0, 0, () => b(red, 0.041, 1.28, 0, 0.065))
+      badge(0, 0.555, 0.166, 0.085, mint)
       break
     }
     // Hyperliquidation Llama
@@ -2194,45 +2208,24 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       break
     // MagicBlock Poof Cube
     case 57: {
-      const amethyst = 0x8b29eb,
-        shade = 0x391062,
-        grape = 0x561595
-      function cap(c: number, trim: number) {
-        b(c, 0, 0.84, 0, 0.426, 0.079, 0.365)
-        d(c, 0, 0.918, 0, 0.083, 0.167, 0.154)
-        d(trim, 0, 0.888, 0, 0.141, 0.035, 0.151)
-        d(c, 0.033, 1.042, 0, 0.043, 0.147, 0.098).rotation.z = -0.49
-        d(c, 0.124, 1.089, 0, 0.012, 0.142, 0.055).rotation.z = -1.912
-        star(trim, 0.189, 1.053, 0.012, 0.047)
+      // MagicBlock's own mascot as a toy: a soft white block in a wide-brim wizard hat, two pill eyes.
+      // Ghost copies (the ephemeral rollups) orbit out and poof back in.
+      const snow = 0xf6f4fc,
+        band = 0x17141f
+      function block(c: number, eyes: boolean) {
+        p(c, 0, 0.47, 0, 0.62, 0.6, 0.56, 0.11)
+        d(c, -0.02, 0.8, 0, 0.42, 0.035, 0.42, 20).rotation.z = 0.12
+        d(band, -0.03, 0.85, 0, 0.165, 0.06, 0.17)
+        sub(-0.04, 0.88, 0, 1, () => d(c, 0, 0.17, 0, 0.004, 0.34, 0.16), 0.32)
+        star(c, 0.13, 0.85, 0.15, 0.05)
+        if (eyes)
+          act(Q.Blink, 0, 0, 0, () => {
+            for (const j of sides) b(band, 0.075 * j, 0.57, 0.28, 0.075, 0.17, 0.05)
+          })
       }
-      p(amethyst, 0, 0.512, 0, 0.629, 0.607, 0.477, 0.082)
-      p(0x190f26, 0, 0.517, 0.176, 0.549, 0.553, 0.157, 0.058)
-      sub(0.065, 0.008, 0, 1, () => cap(grape, gold), -0.095)
-      face(0, 0.647, 0.261, 0.794, 'eyes')
+      block(snow, true)
       for (const j of sides) {
-        pipe(
-          grape,
-          0.018,
-          [j * 0.037, 0.742, 0.345],
-          [j * 0.129, 0.797, 0.336],
-          [j * 0.207, 0.782, 0.318],
-        )
-      }
-      kit.grin(0, 0.543, 0.337, 1.063)
-      for (const j of sides) {
-        pipe(shade, 0.047, [j * 0.116, 0.232, 0], [j * 0.157, 0.158, 0.017], [j * 0.174, 0.085, 0.055])
-        b(grape, j * 0.196, 0.072, 0.065, 0.184, 0.132, 0.163).rotation.z = j * 0.565
-        b(amethyst, j * 0.264, 0.102, 0.073, 0.088, 0.095, 0.132)
-        d(gold, j * 0.168, 0.132, 0.041, 0.066, 0.039).rotation.z = 0.343 * j
-        const x = 0.431 * j,
-          y = j < 0 ? 0.642 : 0.482
-        pipe(grape, 0.041, [j * 0.278, 0.49, 0.071], [j * 0.379, 0.504, 0.101], [x, y, 0.168])
-        b(lilac, x, y, 0.171, 0.139, 0.143, 0.145)
-        for (let k = -1; k <= 1; k++)
-          b(lilac, x + j * 0.059, y + 0.05 * k, 0.212, 0.103, 0.053, 0.069).rotation.z = j * k * 0.46
-        // One orbit shared by all parts of each miniature. The copies
-        // collapse into the main block and leave a burst of stars.
-        const dx = j * 0.49,
+        const dx = j * 0.52,
           dy = j * 0.214
         act(
           Q.Ghost,
@@ -2245,21 +2238,8 @@ function sculpt(kit: Parts, id: number, close: boolean) {
                 dx,
                 0.542 + dy,
                 0,
-                0.342,
-                () => {
-                  sub(0, -0.512, 0, 1, () => {
-                    p(lilac, 0, 0.512, 0, 0.629, 0.607, 0.477, 0.082)
-                    p(grape, 0, 0.512, 0.214, 0.523, 0.513, 0.09)
-                    cap(amethyst, cream)
-                    for (const k of sides) {
-                      b(white, 0.123 * k, 0.587, 0.268, 0.135, 0.179, 0.055)
-                      b(shade, 0.12 * k, 0.603, 0.296, 0.064, 0.102, 0.027)
-                      b(lilac, 0.353 * k, 0.438, 0.038, 0.154)
-                    }
-                    b(shade, 0, 0.394, 0.269, 0.229, 0.153, 0.045)
-                    b(white, 0, 0.443, 0.299, 0.185, 0.035, 0.017)
-                  })
-                },
+                0.36,
+                () => sub(0, -0.512, 0, 1, () => block(lilac, true)),
                 -0.28 * j,
               )
             }),
@@ -2268,23 +2248,10 @@ function sculpt(kit: Parts, id: number, close: boolean) {
         )
         for (let i = 0; i < 3; i++)
           act(Q.Poof, j * (0.129 + i * 0.034), 0.132 * (i - 1), 0.6 * j, () =>
-            star(i === 1 ? gold : lilac, j * 0.323, 0.536 + (i - 1) * 0.105, 0.199, 0.036),
+            star(i === 1 ? gold : lilac, j * 0.36, 0.5 + (i - 1) * 0.105, 0.2, 0.036),
           )
       }
-      act(
-        Q.Swing,
-        0,
-        0,
-        0.138,
-        () => {
-          pipe(black, 0.021, [-0.411, 0.548, 0.198], [-0.462, 0.83, 0.195], [-0.484, 0.93, 0.195])
-          star(gold, -0.483, 0.923, 0.193, 0.114)
-          star(yellow, -0.483, 0.923, 0.219, 0.073)
-        },
-        0,
-        [-0.431, 0.642, 0.171],
-      )
-      badge(0, 0.309, 0.28, 0.102, mint)
+      badge(0, 0.33, 0.28, 0.095, mint)
       break
     }
     // Ondo Bull In A Hoodie
