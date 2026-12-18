@@ -379,4 +379,37 @@ mod tests {
         assert_eq!(total, core * 100 + COLLECTION_PTS);
         assert_eq!(discover(&mut h, 1), 0);
     }
+
+    /// Writes the program's numbers for the SDK's rule mirrors (tests/rules.test.ts compares them).
+    #[test]
+    fn rules_fixture_for_the_sdk() {
+        let sockets: Vec<String> = (0..SOCKETS).map(|s| format!("{:?}", socket_pos(s))).collect();
+        let refuges: Vec<String> = (0..13).map(|i| format!("{:?}", refuge_point(i, 1))).collect();
+        let costs: Vec<String> = (0..4).map(|k| format!("{:?}", (0..UPGRADE_MAX[k]).map(|l| upgrade_cost(k, l)).collect::<Vec<_>>())).collect();
+        let arrivals: Vec<String> = [540, 300, 0, -500, -1000]
+            .iter()
+            .flat_map(|&z| [0u16, 5_000, 10_000].map(|v| format!("[{z},{v},{}]", arrival_ms(z, v).unwrap())))
+            .collect();
+        let json = format!(
+            "{{\"sockets\":[{}],\"refuges\":[{}],\"costs\":[{}],\"arrivals\":[{}],\"vault_plate\":{:?},\"grab\":{},\"tag\":{},\"premium15\":{},\"fee_123\":{}}}",
+            sockets.join(",").replace('(', "[").replace(')', "]"),
+            refuges.join(",").replace('(', "[").replace(')', "]"),
+            costs.join(","),
+            arrivals.join(","),
+            [VAULT_PLATE.0, VAULT_PLATE.1, VAULT_PLATE.2],
+            GRAB_RADIUS,
+            TAG_RADIUS,
+            premium(15),
+            {
+                let mut h = home();
+                for (i, id) in [1u8, 2, 3].iter().enumerate() {
+                    h.pads[i] = Pad { creature: *id, ..Default::default() };
+                }
+                moonswap_quote(&h, [0, 1, 2], 0).unwrap().1
+            },
+        );
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("rules-fixture.json"), json).unwrap();
+    }
 }

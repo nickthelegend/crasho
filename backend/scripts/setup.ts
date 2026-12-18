@@ -2,6 +2,7 @@
  * One-time CRASHO setup on a cluster (idempotent):
  *   initialize config (host, rollup validator, VRF queues, match length, rollup slot time)
  *   create the crank keeper, fund it, delegate it to the rollup so it can schedule and pay for ticks
+ *   create the Market (oracle history every room reads) and delegate it to the rollup (the server schedules its crank)
  *
  *   CRASHO_HOST_KEY=.keys/devnet-host.json npx tsx scripts/setup.ts
  */
@@ -43,6 +44,16 @@ if (k2 && k2.owner.equals(c.program.programId)) {
   const ix = await m.delegateKeeper().accountsPartial({ admin: host.publicKey, config: P.config, keeper: P.keeper }).instruction();
   console.log('delegate_keeper', await c.sendBase(new Transaction().add(ix), [host]));
 }
+const market = await c.base.getAccountInfo(P.market);
+if (!market) {
+  const ix = await m.initMarket().accountsPartial({ admin: host.publicKey, config: P.config, market: P.market }).instruction();
+  console.log('init_market', await c.sendBase(new Transaction().add(ix), [host]));
+}
+const m2 = await c.base.getAccountInfo(P.market);
+if (m2 && m2.owner.equals(c.program.programId)) {
+  const ix = await m.delegateMarket().accountsPartial({ admin: host.publicKey, config: P.config, market: P.market }).instruction();
+  console.log('delegate_market', await c.sendBase(new Transaction().add(ix), [host]));
+}
 const t0 = Date.now();
 while (Date.now() - t0 < 30_000) {
   const onEr = await c.er.getAccountInfo(P.keeper);
@@ -55,5 +66,6 @@ while (Date.now() - t0 < 30_000) {
 const conf = await c.config();
 console.log({
   program: c.program.programId.toBase58(), config: P.config.toBase58(), host: conf.host.toBase58(),
-  erValidator: conf.erValidator.toBase58(), matchSecs: conf.matchSecs, slotMs: conf.slotMs, solFeed: conf.solFeed.toBase58(),
+  erValidator: conf.erValidator.toBase58(), matchSecs: conf.matchSecs, slotMs: conf.slotMs, market: P.market.toBase58(),
+  marketOnRollup: !!(await c.er.getAccountInfo(P.market))?.owner.equals(c.program.programId),
 });

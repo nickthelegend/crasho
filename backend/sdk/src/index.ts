@@ -3,9 +3,10 @@
  *
  *   const c = await CrashoClient.connect({ baseUrl, erUrl, wallet })   // erUrl: the rollup (devnet TEE needs a token)
  *   const s = await c.createSession(owner, sponsor)                    // one wallet signature, then gasless moves
- *   c.watch(room, (state) => render(state))                            // live room + 8 avatars from the rollup
- *   c.step(room, seat, x, z, high, s)                                  // fire-and-forget movement
- *   await c.grab(room, seat, slot, s)                                  // confirmed actions
+ *   c.watch(room, room.homes, (state) => render(state))                // live room, avatars and Homes from the rollup
+ *   const me = { room, seat, home: room.homes[seat], session: s }
+ *   c.step(me, x, z, level)                                            // fire-and-forget movement
+ *   await c.grab(me, slot)                                             // confirmed actions
  */
 import * as anchor from '@coral-xyz/anchor';
 import { BN, Program } from '@coral-xyz/anchor';
@@ -31,26 +32,48 @@ export const MAGIC_CONTEXT = new PublicKey('MagicContext111111111111111111111111
 /** MagicBlock VRF queues: Solana (room seeds) and the rollup (reseeds at every Crash). */
 export const VRF_QUEUE = new PublicKey('Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh');
 export const ER_VRF_QUEUE = new PublicKey('5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc');
-export const SOL_FEED = new PublicKey(CATALOG.coins[0].feed);
 export const SEATS = 8;
+
+export const PERMISSION_PROGRAM = new PublicKey('ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1');
+export const FEEDS = CATALOG.coins.map((c) => new PublicKey(c.feed));
+
+/** GD §2 Degen Street in chain decimetres: d metres from the plaza mouth (z 540) to the end wall (z -1000). */
+const dToZ = (dDm: number) => 540 - Math.trunc((dDm * 1540) / 2640);
+const mToDm = (mDm: number) => Math.trunc((mDm * 1540) / 2640);
+const DISC_X = mToDm(25);
+const BLOCK_START = [0, 24, 48, 72, 92, 94];
+const REFUGE_D = [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230, 252];
 
 /** Map constants, mirrored from programs/crasho/src/logic.rs (decimetres; +z is uphill toward the plaza). */
 export const MAP = {
   plaza: [0, 900] as const,
+  pawnShop: [0, 900] as const,
+  shopRadius: 40,
   baseRadius: 80,
   bases: [[0, 640], [184, 716], [260, 900], [184, 1084], [0, 1160], [-184, 1084], [-260, 900], [-184, 716]] as const,
-  slots: [[-120, 500], [0, 470], [120, 500], [-120, 380], [0, 350], [120, 380], [-120, 220], [120, 220], [-60, 120], [60, 120],
-    [-120, -60], [120, -60], [0, -140], [-100, -340], [100, -340], [0, -800]] as const,
-  slotTier: [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4] as const,
-  vaultSlot: 15,
-  vaultPlate: [0, -680, 30] as const,
-  highGround: [[-210, 430, 45], [210, 300, 45], [-210, 150, 45], [210, 0, 45], [0, 40, 35],
-    [-200, -200, 50], [200, -250, 45], [-150, -500, 45], [150, -560, 50], [0, -420, 35]] as const,
-  grabRadius: 45,
-  tagRadius: 35,
+  streetTop: 540,
+  streetEnd: -1000,
+  /** 40 listings a minute on 94 sockets; slot 40 is the hidden Insider. */
+  streetSlots: 40,
+  insiderSlot: 40,
+  sockets: 94,
+  vaultBlock: 4,
+  vaultPlate: [0, dToZ(2340), mToDm(16) + 1] as const,
+  vaultPlateIn: [0, dToZ(2460), mToDm(16) + 1] as const,
+  vaultWallZ: dToZ(2400),
+  refugeX: [mToDm(70), mToDm(140)] as const,
+  refugeHalf: mToDm(30),
+  refugeZ: REFUGE_D.map((d) => dToZ(d * 10)),
+  grabRadius: mToDm(18) + 1,
+  tagRadius: mToDm(35) + 1,
+  rainRadius: mToDm(14) + 1,
+  insiderReveal: mToDm(60),
   runSpeed: 80,
+  levelCandle: 4,
   bounds: { minX: -600, maxX: 600, minZ: -1000, maxZ: 1250 },
-  crash: { first: 45, every: 60, warn: 5, rise: 4, hold: 4, floor: -1000 },
+  crash: { first: 45, every: 48, warn: 5, tailMs: 2500, streetMm: 264_000 },
+  dToZ,
+  mToDm,
 };
 
 export const ROOM_STATUS = ['open', 'seeded', 'live', 'ended', 'settled'] as const;
@@ -60,17 +83,35 @@ const pda = (...seeds: (Buffer | Uint8Array)[]) => PublicKey.findProgramAddressS
 export const P = {
   config: pda(Buffer.from('config')),
   keeper: pda(Buffer.from('keeper')),
+  market: pda(Buffer.from('market')),
+  week: (n: number | bigint) => pda(Buffer.from('week'), le64(n)),
   room: (id: number | bigint) => pda(Buffer.from('room'), le64(id)),
+  secret: (room: PublicKey) => pda(Buffer.from('secret'), room.toBuffer()),
   avatar: (room: PublicKey, seat: number) => pda(Buffer.from('avatar'), room.toBuffer(), Buffer.from([seat])),
   avatars: (room: PublicKey) => Array.from({ length: SEATS }, (_, i) => P.avatar(room, i)),
+  home: (owner: PublicKey) => pda(Buffer.from('home2'), owner.toBuffer()),
+  botHome: (room: PublicKey, seat: number) => pda(Buffer.from('bothome2'), room.toBuffer(), Buffer.from([seat])),
   profile: (owner: PublicKey) => pda(Buffer.from('profile'), owner.toBuffer()),
+  /** MagicBlock access-control permission PDA of a private account. */
+  permission: (account: PublicKey) =>
+    PublicKey.findProgramAddressSync([Buffer.from('permission:'), account.toBuffer()], PERMISSION_PROGRAM)[0],
   feeVault: (validator: PublicKey) =>
     PublicKey.findProgramAddressSync([Buffer.from('magic-fee-vault'), validator.toBuffer()], DELEGATION_PROGRAM)[0],
   sessionToken: (signer: PublicKey, owner: PublicKey) =>
     PublicKey.findProgramAddressSync([Buffer.from('session_token_v2'), PROGRAM_ID.toBuffer(), signer.toBuffer(), owner.toBuffer()], SESSION_PROGRAM)[0],
 };
 
+/** The season week of a unix time (weeks start Monday 00:00 UTC), as the program computes it. */
+export const weekOf = (ts: number) => Math.floor((ts - 4 * 86400) / 604800);
+
 export type Session = { signer: Keypair; token: PublicKey; owner: PublicKey };
+/** Who acts: a seat in a room, that seat's Home (room.homes[seat]) and, for a human, their session key. */
+export type Seat = { room: PublicKey; seat: number; home: PublicKey; session?: Session };
+const randomSeed = () => {
+  const b = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(b);
+  return b;
+};
 export type Wallet = { publicKey: PublicKey; signTransaction<T extends Transaction>(tx: T): Promise<T>; signAllTransactions<T extends Transaction>(txs: T[]): Promise<T[]> };
 export const keypairWallet = (kp: Keypair): Wallet => ({
   publicKey: kp.publicKey,
@@ -87,105 +128,131 @@ export async function rollupUrl(url: string, kp: Keypair): Promise<string> {
   return `${url}${url.includes('?') ? '&' : '?'}token=${token}`;
 }
 
-export type Pad = { creature: number; placedAt: number; lev: number; levUntil: number; levEntry: bigint };
-export type Base = {
-  cash: bigint; earned: bigint; pads: Pad[]; lockUntil: number; lockReady: number; robbedBy: number; robbedAt: number;
-  upgrades: number[]; yoinks: number; rugged: number; liquidated: number; swept: number;
+/** Anchor-decoded account -> plain JS: integers become numbers (every game value fits in 2^53), keys stay PublicKeys. */
+function plain(v: any): any {
+  if (BN.isBN(v)) return Number(v.toString());
+  if (v instanceof PublicKey || v instanceof Uint8Array) return v;
+  if (Array.isArray(v)) return v.map(plain);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]));
+  return v;
+}
+
+export type Pad = {
+  placedAt: number; heldSince: number; levUntil: number; levEntry: number; creature: number; lev: number; lifted: number;
+  claim: number; owned: number; insuredUntil: number;
 };
+export type HomeState = {
+  key: PublicKey; owner: PublicKey; inRoom: PublicKey; cash: number; pile: number; earned: number; seasonPoints: number;
+  collectRem: number; discovered: number; lockUntil: number; lockReady: number; robbedAt: number; lastSettled: number;
+  airdropNext: number; sendReady: number; pads: Pad[]; timesYoinked: number[]; shieldMs: number; activeS: number;
+  cycle: number; airdrops: number; upgrades: number[]; bench: number[]; cold: number[]; robbedBy: number; seat: number;
+  bot: number; vrfKind: number; swapTier: number; collectionDone: number;
+};
+export type Listing = { listedAt: number; creature: number; socket: number };
 export type RoomState = {
-  key: PublicKey; id: bigint; status: (typeof ROOM_STATUS)[number]; mode: 'pvp' | 'bots'; humans: number;
-  players: PublicKey[]; bots: number; started: number; endsAt: number; seed: Uint8Array; reseeds: number;
-  bases: Base[]; street: { creature: number; listedAt: number }[]; nextListing: number; vaultOpenUntil: number;
-  crashAt: number; crashTop: number; mega: boolean; crashes: number; rainUntil: number;
-  sol: { price: bigint; ts: number }; sol1m: { price: bigint; ts: number }; sol5m: { price: bigint; ts: number };
-  coinPrice: bigint[]; coinTs: number[]; coinRef: bigint[]; ticks: number; winner: number;
+  key: PublicKey; id: number; status: (typeof ROOM_STATUS)[number]; mode: 'pvp' | 'bots'; humans: number; bots: number;
+  created: number; started: number; endsAt: number; nextListing: number; lastIncome: number; crashAt: number; crashEnd: number;
+  rainStart: number; vaultOpenUntil: number; sol: { price: number; ts: number }; homes: PublicKey[]; score: number[];
+  prod: number[]; coinWen: number[]; gateUntil: number[]; runaways: { start: number; x: number; z: number; id: number; creature: number; from: number }[];
+  street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
+  points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
+  deliveries: number[]; reseeds: number; crashes: number; crashV: number; vrfPending: number; crashMega: number;
+  winner: number; vaultStocked: number; devHour: number; rainTaken: number[];
 };
 export type AvatarState = {
-  key: PublicKey; room: PublicKey; seat: number; authority: PublicKey; bot: boolean; x: number; z: number; high: boolean;
-  respawns: number; carry: number[]; carryFrom: number[]; carrying: number; yoinkSeat: number; yoinkPad: number; steps: number;
+  key: PublicKey; room: PublicKey; seat: number; authority: PublicKey; bot: boolean; x: number; z: number; level: number;
+  respawns: number; carry: number[]; carryFrom: number[]; carryPad: number[]; carryFlags: number[]; carrying: number;
+  yoinkSeat: number; yoinkPad: number; crashState: number; steps: number;
 };
-
-const num = (v: unknown) => (BN.isBN(v) ? Number((v as BN).toString()) : Number(v));
-const big = (v: unknown) => BigInt((v as BN).toString());
+export type WeekState = { key: PublicKey; n: number; coinWen: number[]; top: { owner: PublicKey; points: number }[]; rooms: number };
 
 export function decodeRoom(program: Program, key: PublicKey, data: Buffer): RoomState {
-  const r = program.coder.accounts.decode('room', data);
-  const pair = (p: { price: BN; ts: BN }) => ({ price: big(p.price), ts: num(p.ts) });
-  return {
-    key, id: big(r.id), status: ROOM_STATUS[r.status], mode: r.mode === 1 ? 'bots' : 'pvp', humans: r.humans,
-    players: r.players, bots: r.bots, started: num(r.started), endsAt: num(r.endsAt), seed: Uint8Array.from(r.seed),
-    reseeds: r.reseeds,
-    bases: r.bases.map((b: any) => ({
-      cash: big(b.cash), earned: big(b.earned),
-      pads: b.pads.map((p: any) => ({ creature: p.creature, placedAt: num(p.placedAt), lev: p.lev, levUntil: num(p.levUntil), levEntry: big(p.levEntry) })),
-      lockUntil: num(b.lockUntil), lockReady: num(b.lockReady), robbedBy: b.robbedBy, robbedAt: num(b.robbedAt),
-      upgrades: b.upgrades, yoinks: b.yoinks, rugged: b.rugged, liquidated: b.liquidated, swept: b.swept,
-    })),
-    street: r.street.map((l: any) => ({ creature: l.creature, listedAt: num(l.listedAt) })),
-    nextListing: num(r.nextListing), vaultOpenUntil: num(r.vaultOpenUntil), crashAt: num(r.crashAt), crashTop: r.crashTop,
-    mega: r.mega !== 0, crashes: r.crashes, rainUntil: num(r.rainUntil),
-    sol: pair(r.sol), sol1m: pair(r.sol1M), sol5m: pair(r.sol5M),
-    coinPrice: r.coinPrice.map(big), coinTs: r.coinTs.map(num), coinRef: r.coinRef.map(big), ticks: r.ticks, winner: r.winner,
-  };
+  const r = plain(program.coder.accounts.decode('room', data));
+  return { ...r, key, status: ROOM_STATUS[r.status], mode: r.mode === 1 ? 'bots' : 'pvp', crashV: r.crashV, sol: r.sol };
 }
-
-// Pre-stride devnet avatars end at bump (115 bytes). The only addition was
-// a trailing i32, private to the program and unused by AvatarState. Allow
-// these accounts in both subscriptions and reads during a rolling upgrade.
-function avatarBytes(data: Buffer): Buffer {
-  return data.length === 115 ? Buffer.concat([data, Buffer.alloc(4)]) : data;
+export function decodeHome(program: Program, key: PublicKey, data: Buffer): HomeState {
+  return { ...plain(program.coder.accounts.decode('home', data)), key };
 }
-
 export function decodeAvatar(program: Program, key: PublicKey, data: Buffer): AvatarState {
-  const a = program.coder.accounts.decode('avatar', avatarBytes(data));
-  return {
-    key, room: a.room, seat: a.seat, authority: a.authority, bot: a.bot, x: a.x, z: a.z, high: a.high, respawns: a.respawns,
-    carry: a.carry, carryFrom: a.carryFrom, carrying: a.carrying, yoinkSeat: a.yoinkSeat, yoinkPad: a.yoinkPad, steps: a.steps,
-  };
+  return { ...plain(program.coder.accounts.decode('avatar', data)), key };
+}
+export function decodeWeek(program: Program, key: PublicKey, data: Buffer): WeekState {
+  const w = plain(program.coder.accounts.decode('week', data));
+  return { key, n: w.n, coinWen: w.coinWen, top: w.top.filter((e: any) => e.points > 0), rooms: w.rooms };
 }
 
+const OWNED_BIT = 0x80;
 /** Pure helpers mirroring the program's rules, so clients predict what the chain will accept. */
 export const rules = {
   creature: (id: number) => CATALOG.creatures[id - 1],
+  tier: (id: number) => CATALOG.creatures[id - 1].tier,
+  rate: (id: number) => (id ? CATALOG.creatures[id - 1].rate : 0),
   sellValue: (id: number) => (id ? CATALOG.creatures[id - 1].rate * 40 : 0),
   within: (a: readonly [number, number], b: readonly [number, number], r: number) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 <= r * r,
   atBase: (p: readonly [number, number], seat: number) => rules.within(p, MAP.bases[seat], MAP.baseRadius),
-  onHighGround: (p: readonly [number, number]) => MAP.highGround.some(([x, z, r]) => rules.within(p, [x, z], r)),
+  atShop: (p: readonly [number, number]) => rules.within(p, MAP.pawnShop, MAP.shopRadius),
+  onHighGround: (p: readonly [number, number]) => {
+    const ax = Math.abs(p[0]);
+    return ax >= MAP.refugeX[0] && ax <= MAP.refugeX[1] && MAP.refugeZ.some((z) => Math.abs(p[1] - z) <= MAP.refugeHalf);
+  },
+  /** A point on refuge deck `i` (side -1 west, +1 east): a green candle to climb. */
+  refugePoint: (i: number, side: -1 | 1): [number, number] => [side * Math.trunc((MAP.refugeX[0] + MAP.refugeX[1]) / 2), MAP.refugeZ[i % 13]],
+  /** Street position of socket `s` (listings carry their socket). */
+  socketPos: (s: number): [number, number] => {
+    const b = BLOCK_START.findIndex((start, i) => i < 5 && s < BLOCK_START[i + 1]);
+    const i = s - BLOCK_START[b];
+    const x = i % 2 === 0 ? -DISC_X : DISC_X;
+    if (b === 4) return [x, dToZ(2580)];
+    return [x, dToZ(600 * b + 25 + 50 * Math.trunc(i / 2))];
+  },
   carryCap: (lvl: number) => 1 + Math.min(lvl, 2),
-  /** Homes have up to 3 floors of 4 spots; upgrade kind 2 builds the next floor. */
   padsPerFloor: 4,
-  maxFloors: 3,
+  maxPads: 12,
+  bench: 8,
+  coldWallet: 2,
   padCap: (floorsLvl: number) => 4 * (1 + Math.min(floorsLvl, 2)),
   floorOf: (pad: number) => Math.floor(pad / 4),
-  /** Yoink hold in ms: 1.5 s on the ground floor, +0.75 s per floor up. */
   yoinkHoldMs: (pad: number) => 1500 + 750 * Math.floor(pad / 4),
-  /** Upgrade kinds: 0 speed, 1 carry, 2 next floor, 3 Diamond Lock time. */
-  upgradeMax: [5, 2, 2, 4] as const,
-  upgradeCost: (kind: number, level: number) => { let c = [200, 1500, 800, 400][kind]; for (let i = 0; i < level; i++) c = Math.floor((c * 16) / 10); return c; },
+  /** Upgrade kinds: 0 Run Speed (6), 1 Carry (2), 2 next floor (2), 3 Diamond Lock time (4). GD curves. */
+  upgradeMax: [6, 2, 2, 4] as const,
+  upgradeCost: (kind: number, level: number) => {
+    if (kind === 2) return [46_280, 303_301][Math.min(level, 1)];
+    const first = [400, 8_000, 0, 3_000][kind];
+    // round-half-up(first x 1.6^level), exactly as the program (integers)
+    const num = BigInt(first) * 16n ** BigInt(level);
+    const den = 10n ** BigInt(level);
+    return Number((2n * num + den) / (2n * den));
+  },
+  /** Income multiplier after R Next Cycles: 1.5^R. */
+  cycleMult: (r: number) => 1.5 ** r,
+  ownAfter: (tier: number) => [3600, 10800, 21600, 43200][tier] ?? 86400,
+  /** Source index for sell / Moonswap / unstore: pads 0-11, Bench 12-19, Cold Wallet 20-21. */
+  src: { bench: 12, cold: 20, end: 22 },
+  stored: (raw: number) => ({ id: raw & ~OWNED_BIT, owned: (raw & OWNED_BIT) !== 0 }),
+  moonswapFee: (ids: number[]) => Math.ceil((10 * ids.reduce((s, id) => s + rules.rate(id), 0)) / 3),
+  premium: (id: number) => 8 * rules.rate(id),
+  airdropDue: (h: HomeState) => h.activeS >= h.airdropNext,
+  /** Next Cycle cards (banked Wen, required roster ids). */
+  cards: [
+    [550_000, [17, 27]], [3_000_000, [15, 4, 28, 38]], [6_000_000, [1, 16, 29, 39]], [10_000_000, [2, 3, 5, 40]],
+    [16_000_000, [27, 28, 38, 47]], [27_000_000, [16, 16, 39, 40, 48]], [44_000_000, [27, 27, 28, 28, 47, 48]],
+    [72_000_000, [38, 38, 39, 39, 40, 47]], [115_000_000, [29, 29, 40, 40, 47, 48, 48]], [185_000_000, [38, 39, 40, 47, 47, 48, 48]],
+  ] as [number, number[]][],
   maxStep: (dtMs: number, speedLvl: number, loot: boolean) => {
     const dt = Math.min(Math.max(dtMs, 100), 2000);
     let speed = Math.floor((MAP.runSpeed * (100 + 12 * speedLvl)) / 100);
     if (loot) speed = Math.floor((speed * 75) / 100);
     return Math.floor((speed * dt) / 1000) + 25;
   },
-  /**
-   * Mirror of the program's running credit: refills at run speed, banks at most 1.5 s of running (+25 dm), each step
-   * spends its length. Returns the credit left after stepping `len` dm `dtMs` after the last step, or null if refused.
-   */
-  spendStride: (credit: number, len: number, dtMs: number, speedLvl: number, loot: boolean) => {
-    let speed = Math.floor((MAP.runSpeed * (100 + 12 * speedLvl)) / 100);
-    if (loot) speed = Math.floor((speed * 75) / 100);
-    const cap = Math.floor((speed * 1500) / 1000) + 25;
-    const available = Math.min(Math.max(credit, 0) + Math.floor((speed * Math.min(Math.max(dtMs, 0), 10_000)) / 1000), cap);
-    return len > available ? null : available - len;
+  /** Wave speed in GD mm/s for v (basis points of the 0.6% volatility cap). */
+  waveSpeed: (vBp: number) => Math.trunc((14_000 * (20_000 + vBp)) / 20_000),
+  /** ms after launch the wave front reaches street z (null above the street: homes and the plaza are dry). */
+  arrivalMs: (z: number, vBp: number) => {
+    if (z > MAP.streetTop) return null;
+    const gdMm = Math.trunc(((Math.max(z, MAP.streetEnd) - MAP.streetEnd) * MAP.crash.streetMm) / (MAP.streetTop - MAP.streetEnd));
+    return Math.trunc((gdMm * 1000) / rules.waveSpeed(vBp));
   },
-  /** Wave front at `now` for a Crash whose siren started at `crashAt` (null when no water is on the street). */
-  waveFront: (crashAt: number, crashTop: number, now: number) => {
-    const t = now - crashAt - MAP.crash.warn;
-    if (!crashTop || t < 0 || t > MAP.crash.rise + MAP.crash.hold) return null;
-    return MAP.crash.floor + Math.floor(((crashTop - MAP.crash.floor) * Math.min(t, MAP.crash.rise)) / MAP.crash.rise);
-  },
-  netWorth: (b: Base) => b.cash + b.pads.reduce((s, p) => s + BigInt(rules.sellValue(p.creature)), 0n),
+  netWorth: (h: HomeState) => h.cash + h.pile + h.pads.reduce((s, p) => s + rules.sellValue(p.creature), 0),
 };
 
 export type ClientOpts = { baseUrl: string; erUrl: string; wallet: Keypair; commitment?: anchor.web3.Commitment };
@@ -238,19 +305,44 @@ export class CrashoClient {
     return decodeAvatar(this.program, key, info.data);
   }
 
+  /** A Home by key (a wallet's: P.home(owner); a bot seat's: P.botHome(room, seat)). */
+  async home(key: PublicKey, on: 'er' | 'base' = 'base'): Promise<HomeState | null> {
+    const info = await (on === 'er' ? this.er : this.base).getAccountInfo(key, 'confirmed');
+    return info ? decodeHome(this.program, key, info.data) : null;
+  }
+
+  async homes(keys: PublicKey[], on: 'er' | 'base' = 'er'): Promise<(HomeState | null)[]> {
+    const infos = await (on === 'er' ? this.er : this.base).getMultipleAccountsInfo(keys, 'confirmed');
+    return infos.map((info, i) => (info ? decodeHome(this.program, keys[i], info.data) : null));
+  }
+
+  async week(n: number): Promise<WeekState | null> {
+    const key = P.week(n);
+    const info = await this.base.getAccountInfo(key, 'confirmed');
+    return info ? decodeWeek(this.program, key, info.data) : null;
+  }
+
   async profile(owner: PublicKey) {
     return (this.program.account as any).profile.fetchNullable(P.profile(owner));
   }
 
   /**
-   * Live state from the rollup: the room and its 8 avatars (account subscriptions, ~50 ms blocks), plus program events
-   * (YOU GOT RUGGED!, Crash sirens, liquidations...). Returns an unsubscribe function.
+   * Live state from the rollup: the room, its 8 avatars and 8 Homes (account subscriptions, ~50 ms blocks), plus
+   * program events (YOU GOT RUGGED!, Crash sirens, Airdrops...). Returns an unsubscribe function.
    */
-  watch(room: PublicKey, onState: (s: { room?: RoomState; avatar?: AvatarState }) => void, onEvent?: (name: string, data: any) => void) {
+  watch(
+    room: PublicKey,
+    homes: PublicKey[],
+    onState: (s: { room?: RoomState; avatar?: AvatarState; home?: HomeState }) => void,
+    onEvent?: (name: string, data: any) => void,
+  ) {
     const subs: number[] = [];
     subs.push(this.er.onAccountChange(room, (info) => onState({ room: decodeRoom(this.program, room, info.data) }), { commitment: 'processed' }));
     for (const key of P.avatars(room)) {
       subs.push(this.er.onAccountChange(key, (info) => onState({ avatar: decodeAvatar(this.program, key, info.data) }), { commitment: 'processed' }));
+    }
+    for (const key of homes) {
+      subs.push(this.er.onAccountChange(key, (info) => onState({ home: decodeHome(this.program, key, info.data) }), { commitment: 'processed' }));
     }
     let logSub: number | null = null;
     if (onEvent) {
@@ -307,65 +399,92 @@ export class CrashoClient {
 
   // ------------------------------------------------------------ actions (rollup)
 
-  private act(name: string, room: PublicKey, seat: number, args: unknown[], s?: Session, extra: Record<string, PublicKey> = {}) {
-    const signer = s?.signer.publicKey ?? this.wallet.publicKey;
+  /** A seat in a live room: the room, the seat, that seat's Home (room.homes[seat]) and, for humans, the session key. */
+  private act(name: string, me: Seat, args: unknown[], extra: Record<string, PublicKey | null> = {}) {
+    const signer = me.session?.signer.publicKey ?? this.wallet.publicKey;
     return (this.erProgram.methods as any)[name](...args).accountsPartial({
       signer,
       config: P.config,
-      room,
-      avatar: P.avatar(room, seat),
-      sessionToken: s?.token ?? null,
+      room: me.room,
+      avatar: P.avatar(me.room, me.seat),
+      home: me.home,
+      sessionToken: me.session?.token ?? null,
       ...extra,
     });
   }
 
-  /** Movement: fire-and-forget at ~10 Hz (the chain refuses anything faster than you can run). */
-  async step(room: PublicKey, seat: number, x: number, z: number, high: boolean, s?: Session) {
-    const ix: TransactionInstruction = await this.act('step', room, seat, [Math.round(x), Math.round(z), high], s).instruction();
-    return this.sendEr(new Transaction().add(ix), s ? [s.signer] : [this.wallet], { confirm: false });
+  /** Movement: fire-and-forget at ~10 Hz (the chain refuses anything faster than you can run). `level`: 0 street, 1-3
+   * your home's floors, 4 on a green candle. */
+  async step(me: Seat, x: number, z: number, level = 0) {
+    const ix: TransactionInstruction = await this.act('step', me, [Math.round(x), Math.round(z), level]).instruction();
+    return this.sendEr(new Transaction().add(ix), this.signers(me), { confirm: false });
   }
 
-  grab(room: PublicKey, seat: number, slot: number, s?: Session) { return this.run(this.act('grab', room, seat, [slot], s), s); }
-  /** Place what you carry on `spot` (0-3 ground floor, 4-7 floor 2, 8-11 top floor), or the first free spot (255). */
-  place(room: PublicKey, seat: number, s?: Session, spot = 255) { return this.run(this.act('place', room, seat, [spot], s), s); }
-  yoinkStart(room: PublicKey, seat: number, victim: number, pad: number, s?: Session) { return this.run(this.act('yoinkStart', room, seat, [victim, pad], s), s); }
-  yoinkFinish(room: PublicKey, seat: number, s?: Session) { return this.run(this.act('yoinkFinish', room, seat, [], s), s); }
-  lock(room: PublicKey, seat: number, s?: Session) { return this.run(this.act('lock', room, seat, [], s), s); }
-  sell(room: PublicKey, seat: number, pad: number, s?: Session) { return this.run(this.act('sell', room, seat, [pad], s), s); }
-  upgrade(room: PublicKey, seat: number, kind: number, s?: Session) { return this.run(this.act('upgrade', room, seat, [kind], s), s); }
+  /** Grab a street listing (`slot` 0-39; 40 = the Insider once revealed). */
+  grab(me: Seat, slot: number) { return this.run(this.act('grab', me, [slot]), me); }
+  grabRunaway(me: Seat, index: number) { return this.run(this.act('grabRunaway', me, [index]), me); }
+  /** Place the last brainrot you carry on `spot` (255 = first free on your floor; overflow goes to the Bench). A yoinked
+   * one needs the victim's Home. */
+  place(me: Seat, spot = 255, victimHome: PublicKey | null = null) { return this.run(this.act('place', me, [spot], { victimHome }), me); }
+  yoinkStart(me: Seat, victim: number, pad: number, victimHome: PublicKey) { return this.run(this.act('yoinkStart', me, [victim, pad], { victimHome }), me); }
+  yoinkFinish(me: Seat, victimHome: PublicKey) { return this.run(this.act('yoinkFinish', me, [], { victimHome }), me); }
+  yoinkCancel(me: Seat, victimHome: PublicKey) { return this.run(this.act('yoinkCancel', me, [], { victimHome }), me); }
+  lock(me: Seat) { return this.run(this.act('lock', me, []), me); }
+  /** Bank your base's pile (at home). */
+  collect(me: Seat) { return this.run(this.act('collect', me, []), me); }
+  /** At the Pawn Shop: sell a settled copy (`src`: pad 0-11 or Bench 12-19). */
+  sell(me: Seat, src: number) { return this.run(this.act('sell', me, [src]), me); }
+  upgrade(me: Seat, kind: number) { return this.run(this.act('upgrade', me, [kind]), me); }
+  insure(me: Seat, pad: number) { return this.run(this.act('insure', me, [pad]), me); }
+  toCold(me: Seat, pad: number) { return this.run(this.act('toCold', me, [pad]), me); }
+  unstore(me: Seat, src: number, pad: number) { return this.run(this.act('unstore', me, [src, pad]), me); }
+  nextCycle(me: Seat) { return this.run(this.act('nextCycle', me, []), me); }
 
-  tag(room: PublicKey, seat: number, thief: number, s?: Session) {
-    const signer = s?.signer.publicKey ?? this.wallet.publicKey;
+  /** At the Pawn Shop: three settled copies of one tier in, a VRF-rolled copy of the next tier out (callback). */
+  moonswap(me: Seat, srcs: [number, number, number]) {
+    return this.run(this.act('moonswap', me, [srcs, [...randomSeed()]], { oracleQueue: ER_VRF_QUEUE }), me);
+  }
+  /** Claims a due Airdrop (first join, then every 300 active seconds); the rollup VRF callback places it. */
+  claimAirdrop(me: Seat) {
+    return this.run(this.act('claimAirdrop', me, [[...randomSeed()]], { oracleQueue: ER_VRF_QUEUE }), me);
+  }
+
+  tag(me: Seat, thief: number) {
+    const signer = me.session?.signer.publicKey ?? this.wallet.publicKey;
     const b = (this.erProgram.methods as any).tag(thief).accountsPartial({
-      signer, room, avatar: P.avatar(room, seat), thief: P.avatar(room, thief), sessionToken: s?.token ?? null,
+      signer, room: me.room, avatar: P.avatar(me.room, me.seat), thief: P.avatar(me.room, thief), home: me.home,
+      sessionToken: me.session?.token ?? null,
     });
-    return this.run(b, s);
+    return this.run(b, me);
   }
 
-  sendIt(room: PublicKey, seat: number, pad: number, lev: 2 | 5 | 10, creature: number, s?: Session) {
-    const signer = s?.signer.publicKey ?? this.wallet.publicKey;
-    const feed = new PublicKey(CATALOG.coins[rules.creature(creature).coin].feed);
+  /** Send It 2x / 5x / 10x on a settled pad: needs its coin's live window in the market history. */
+  sendIt(me: Seat, pad: number, lev: 2 | 5 | 10) {
+    const signer = me.session?.signer.publicKey ?? this.wallet.publicKey;
     const b = (this.erProgram.methods as any).sendIt(pad, lev).accountsPartial({
-      signer, room, avatar: P.avatar(room, seat), feed, sessionToken: s?.token ?? null,
+      signer, room: me.room, avatar: P.avatar(me.room, me.seat), home: me.home, market: P.market, sessionToken: me.session?.token ?? null,
     });
-    return this.run(b, s);
+    return this.run(b, me);
   }
 
   /** Anyone: liquidates a sent brainrot whose real coin fell past its line. */
-  liquidate(room: PublicKey, seat: number, pad: number, creature: number) {
-    const feed = new PublicKey(CATALOG.coins[rules.creature(creature).coin].feed);
-    return this.run((this.erProgram.methods as any).liquidate(seat, pad).accountsPartial({ room, feed }));
+  liquidate(room: PublicKey, seat: number, home: PublicKey, pad: number) {
+    return this.run((this.erProgram.methods as any).liquidate(seat, pad).accountsPartial({ room, home, market: P.market }));
   }
 
-  /** Anyone: copies live oracle prices for `coins` into the room (mood). */
-  refreshPrices(room: PublicKey, coins: number[]) {
-    const feeds = coins.map((c) => ({ pubkey: new PublicKey(CATALOG.coins[c].feed), isSigner: false, isWritable: false }));
-    return this.run((this.erProgram.methods as any).refreshPrices().accountsPartial({ room }).remainingAccounts(feeds));
+  /** Solana, anyone: marks a resting Home's long-held copies Owned. */
+  async matureHome(home: PublicKey) {
+    const ix = await (this.program.methods as any).matureHome().accountsPartial({ home }).instruction();
+    return this.sendBase(new Transaction().add(ix), [this.wallet]);
   }
 
-  private async run(builder: any, s?: Session) {
+  private signers(me?: Seat) {
+    return me?.session ? [me.session.signer] : [this.wallet];
+  }
+
+  private async run(builder: any, me?: Seat) {
     const ix: TransactionInstruction = await builder.instruction();
-    return this.sendEr(new Transaction().add(ix), s ? [s.signer] : [this.wallet]);
+    return this.sendEr(new Transaction().add(ix), this.signers(me));
   }
 
   // ------------------------------------------------------------ sending

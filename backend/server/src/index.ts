@@ -3,19 +3,20 @@
  *
  *   ws  /mm        {type:'queue', mode:'pvp'|'bots', wallet, name?}  ->  queued ... match {room, seat, erUrl, baseUrl}
  *   POST /session {owner, signer, secs?} -> {tx}: a create-session transaction the host already paid for; the wallet signs
- *   GET /health    /rooms    /rooms/:id    /profile/:wallet    /leaderboard
+ *   GET /health    /rooms    /rooms/:id    /profile/:wallet    /home/:wallet    /week[/:n]    /leaderboard
  *
  * PvP: the queue waits up to CRASHO_PVP_WAIT_MS for more humans once two are in (up to 8), and a lone player gets bots
  * after CRASHO_LONE_WAIT_MS. Solo: one human and seven bots, at once. Every room runs on MagicBlock: VRF seed on
- * Solana, the match on an Ephemeral Rollup ticked by a MagicBlock crank, prices from MagicBlock's oracle, settlement by
- * a Magic Action.
+ * Solana, the hidden street seeded by the rollup VRF in a private TEE account, the match on an Ephemeral Rollup ticked
+ * by a MagicBlock crank, prices recorded by a second crank from MagicBlock's oracle, settlement (profiles + the season
+ * Week) by a Magic Action.
  */
 import { Keypair, PublicKey } from '@solana/web3.js';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Transaction } from '@solana/web3.js';
-import { CrashoClient, P, createSessionIx } from '../../sdk/src/index.ts';
+import { CrashoClient, P, createSessionIx, weekOf } from '../../sdk/src/index.ts';
 import { Host, log } from './host.ts';
 import { RoomRunner, type RoomInfo } from './rooms.ts';
 
@@ -38,6 +39,11 @@ const cfg = await c.config().catch(() => null);
 if (!cfg) throw new Error(`Setup required: CRASHO is not initialised on ${BASE_URL} (run scripts/setup.ts)`);
 if (!cfg.host.equals(hostKp.publicKey)) throw new Error(`Setup required: ${HOST_KEY} is not the configured host ${cfg.host.toBase58()}`);
 const host = new Host(c, hostKp);
+await host.ensureWeeks();
+log('market crank', await host.ensureMarketCrank());
+// the market crank is scheduled for 24 h at a time: top it up when SOL goes stale
+setInterval(() => host.ensureMarketCrank().catch((e) => log(`market crank: ${(e as Error).message.split('\n')[0]}`)), 60_000);
+setInterval(() => host.ensureWeeks().catch((e) => log(`weeks: ${(e as Error).message.split('\n')[0]}`)), 3_600_000);
 
 type Ticket = { ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
 const queue: Ticket[] = [];
@@ -55,10 +61,10 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
   try {
     const { id, room } = await runner.prepare();
     rooms.set(id, runner);
-    tickets.forEach((t, seat) => send(t.ws, { type: 'match', roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58() }));
+    tickets.forEach((t, seat) => send(t.ws, { type: 'match', roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58(), home: P.home(t.wallet).toBase58() }));
     starting--;
     const info = await runner.play();
-    tickets.forEach((t) => send(t.ws, { type: 'over', roomId: id, winner: info.winner, settledBy: info.settledBy }));
+    tickets.forEach((t) => send(t.ws, { type: 'over', roomId: id, winner: info.winner, points: info.points, settledBy: info.settledBy }));
     history.unshift(info);
     history.splice(50);
   } catch (e) {
@@ -132,12 +138,23 @@ const server = createServer(async (req, res) => {
     if (m) {
       const r = rooms.get(Number(m[1]));
       if (!r) return json(res, 404, { error: 'no such live room' });
-      return json(res, 200, { info: r.info, room: r.room, avatars: r.squad?.avatars, bots: r.squad?.summary(), events: r.events.slice(-50) });
+      return json(res, 200, { info: r.info, room: r.room, avatars: r.squad?.avatars, homes: r.homes, bots: r.squad?.summary(), events: r.events.slice(-50) });
     }
     const pm = url.pathname.match(/^\/profile\/(\w{32,44})$/);
     if (pm) {
       const p = await c.profile(new PublicKey(pm[1]));
       return p ? json(res, 200, p) : json(res, 404, { error: 'no profile yet' });
+    }
+    const hm = url.pathname.match(/^\/home\/(\w{32,44})$/);
+    if (hm) {
+      const h = await c.home(P.home(new PublicKey(hm[1])));
+      return h ? json(res, 200, h) : json(res, 404, { error: 'no Home yet: it is created on first play' });
+    }
+    const wm = url.pathname.match(/^\/week(?:\/(\d+))?$/);
+    if (wm) {
+      const n = wm[1] ? Number(wm[1]) : weekOf(Math.floor(Date.now() / 1000));
+      const w = await c.week(n);
+      return w ? json(res, 200, w) : json(res, 404, { error: `week ${n} not opened` });
     }
     if (url.pathname === '/leaderboard') {
       const all = await (c.program.account as any).profile.all();

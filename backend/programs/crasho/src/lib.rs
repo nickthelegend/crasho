@@ -1031,8 +1031,6 @@ pub mod crasho {
         Ok(())
     }
 
-    /// Pawn Shop: sell a brainrot off your Home for 40x its base Wen/s, straight to the bank. Not while it is being
-    /// held, carried away or sent.
     /// At the Pawn Shop: sell one settled copy from a pad or the Bench (`src`: pad 0..12, Bench 12..20) for 40 x its
     /// base rate, straight to the bank.
     pub fn sell(ctx: Context<ActMut>, src: u8) -> Result<()> {

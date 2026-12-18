@@ -2,9 +2,11 @@
  * End-to-end on MagicBlock devnet, no mocks: starts the real game server, then headless players queue over the
  * matchmaking WebSocket exactly like the game client will.
  *   - PvP room: 2 humans (+6 bots fill)       - Solo room: 1 human vs 7 bots
- * Each human signs one session-key transaction on Solana, then plays gasless on the rollup with the session key: runs
- * to a street pad, grabs, runs home, places, repeat (the program checks every step's speed). After the bell it checks
- * on Solana: room settled (by the Magic Action or the host), each player's Profile updated, rent reclaimed.
+ * Each human signs one session-key transaction on Solana, then plays gasless on the rollup with the session key:
+ * claims the first-join Airdrop (rollup VRF), runs to a street socket, grabs, runs home, climbs to the ground floor,
+ * places, banks the pile, repeat (the program checks every step's speed and height). After the bell it checks on
+ * Solana: room settled (by the Magic Action or the host), each player's Profile and persistent Home updated (season
+ * points, Airdrop, out of the room), the season Week holds their points, rent reclaimed.
  *
  *   npx tsx scripts/e2e-devnet.ts            (writes evidence/e2e-devnet-<time>.json)
  */
@@ -12,7 +14,7 @@ import { Keypair, PublicKey } from '@solana/web3.js';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import WebSocket from 'ws';
-import { CrashoClient, MAP, P, rules, type AvatarState, type RoomState, type Session } from '../sdk/src/index.ts';
+import { CrashoClient, MAP, P, rules, weekOf, type AvatarState, type RoomState, type Seat, type Session } from '../sdk/src/index.ts';
 
 const BASE_URL = process.env.CRASHO_BASE_URL ?? 'https://rpc.magicblock.app/devnet';
 const ER_URL = process.env.CRASHO_ER_URL ?? 'https://devnet-tee.magicblock.app';
@@ -23,13 +25,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Result = {
   name: string; wallet: string; mode: string; roomId?: number; room?: string; seat?: number; matchedInMs?: number;
-  sessionSig?: string; steps: number; rejectedSteps: number; resyncs: number; grabs: number; places: number; errors: string[];
-  over?: unknown; profile?: unknown;
+  sessionSig?: string; steps: number; rejectedSteps: number; resyncs: number; grabs: number; places: number; airdrops: number;
+  collects: number; errors: string[]; over?: unknown; profile?: unknown; home?: unknown; weekPoints?: number;
 };
 
 async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
   const kp = Keypair.generate();
-  const res: Result = { name, wallet: kp.publicKey.toBase58(), mode, steps: 0, rejectedSteps: 0, resyncs: 0, grabs: 0, places: 0, errors: [] };
+  const res: Result = { name, wallet: kp.publicKey.toBase58(), mode, steps: 0, rejectedSteps: 0, resyncs: 0, grabs: 0, places: 0, airdrops: 0, collects: 0, errors: [] };
   const ws = new WebSocket(`ws://127.0.0.1:${PORT}/mm`);
   await new Promise((r, j) => { ws.once('open', r); ws.once('error', j); });
   const t0 = Date.now();
@@ -54,58 +56,71 @@ async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
   res.sessionSig = 'created';
   const room = new PublicKey(match.room);
   const seat: number = match.seat;
+  const homeKey = new PublicKey(match.home);
+  const me: Seat = { room, seat, home: homeKey, session: s };
   let r: RoomState | null = await c.room(room);
   const avatars: (AvatarState | null)[] = Array(8).fill(null);
   (await c.avatars(room)).forEach((a) => (avatars[a.seat] = a));
-  const stop = c.watch(room, (u) => { if (u.room) r = u.room; if (u.avatar) avatars[u.avatar.seat] = u.avatar; });
+  const stop = c.watch(room, [homeKey], (u) => { if (u.room) r = u.room; if (u.avatar) avatars[u.avatar.seat] = u.avatar; });
   // also poll once a second: the chain is the truth (sweeps teleport us home; a refused step leaves us behind)
   const poll = setInterval(async () => {
     const [nr, me] = await Promise.all([c.room(room).catch(() => null), c.avatar(room, seat).catch(() => null)]);
     if (nr) r = nr;
     if (me) {
       avatars[seat] = me;
-      if (me.respawns !== respawns || Math.hypot(me.x - pos[0], me.z - pos[1]) > 80) { respawns = me.respawns; pos = [me.x, me.z]; res.resyncs++; }
+      if (me.respawns !== respawns || Math.hypot(me.x - pos[0], me.z - pos[1]) > 80) { respawns = me.respawns; pos = [me.x, me.z]; level = me.level; res.resyncs++; }
     }
   }, 1000);
   let pos: [number, number] = [...MAP.bases[seat]] as [number, number];
   let respawns = avatars[seat]!.respawns;
+  let level = avatars[seat]!.level;
 
   // wait for the host to start the match
   while (r?.status !== 'live') { await sleep(300); r = await c.room(room); }
   log(`[${name}] live in room ${match.roomId} seat ${seat}`);
-  const walk = async (to: readonly [number, number]) => {
-    const me = avatars[seat]!;
-    if (me.respawns !== respawns) { respawns = me.respawns; pos = [me.x, me.z]; }
-    const max = Math.floor((rules.maxStep(250, r!.bases[seat].upgrades[0], false) - 25) * 0.8);
+  // first join: an Airdrop is due (MagicBlock rollup VRF rolls it, the callback places it)
+  await c.claimAirdrop(me).then(() => res.airdrops++).catch((e) => res.errors.push(`airdrop: ${(e as Error).message.split('\n')[0]}`));
+  /** One step toward `to` at height `want` (0 street, 1 = the ground floor inside the base). */
+  const walk = async (to: readonly [number, number], want = 0) => {
+    const a = avatars[seat]!;
+    if (a.respawns !== respawns) { respawns = a.respawns; pos = [a.x, a.z]; level = a.level; }
+    const change = want !== level;
+    const max = Math.floor((rules.maxStep(250, 0, false) - 25) * 0.8) - (change ? 22 : 0);
     const d = Math.hypot(to[0] - pos[0], to[1] - pos[1]);
-    if (d < 6) return true;
-    const k = Math.min(1, max / d);
+    if (d < 6 && !change) return true;
+    const k = d < 1 ? 1 : Math.min(1, Math.max(max, 0) / d);
     pos = [Math.round(pos[0] + (to[0] - pos[0]) * k), Math.round(pos[1] + (to[1] - pos[1]) * k)];
+    if (change) level = want >= 1 && !rules.atBase(pos, seat) ? 0 : level + Math.sign(want - level);
     res.steps++;
-    await c.step(room, seat, pos[0], pos[1], false, s).catch(async (e) => {
+    await c.step(me, pos[0], pos[1], level).catch(async (e) => {
       res.rejectedSteps++;
       if (res.errors.length < 8) res.errors.push(`step: ${(e as Error).message.split('\n')[0]}`);
       const a = await c.avatar(room, seat).catch(() => null);
-      if (a) { avatars[seat] = a; pos = [a.x, a.z]; respawns = a.respawns; }
+      if (a) { avatars[seat] = a; pos = [a.x, a.z]; respawns = a.respawns; level = a.level; }
     });
-    return k >= 1;
+    return k >= 1 && level === want;
   };
   while (r && r.status === 'live') {
     const t = Date.now();
     try {
-      const me = avatars[seat]!;
-      if (me.carrying > 0) {
-        if (rules.atBase(pos, seat) && (await walk(MAP.bases[seat]))) {
-          await c.place(room, seat, s); res.places++;
-        } else await walk(MAP.bases[seat]);
+      const a = avatars[seat]!;
+      const now = Math.floor(Date.now() / 1000);
+      const crashNear = now >= r.crashAt - 4 && now <= r.crashAt + 30;
+      if (a.carrying > 0 || crashNear) {
+        // home (the plaza ring is above the wave), up to the ground floor, place what we carry
+        if (rules.atBase(pos, seat) && (await walk(MAP.bases[seat], a.carrying > 0 ? 1 : 0)) && a.carrying > 0) {
+          await c.place(me, 255); res.places++;
+          if (res.places % 2 === 0) { await c.collect(me); res.collects++; }
+        } else await walk(MAP.bases[seat], rules.atBase(pos, seat) && a.carrying > 0 ? 1 : 0);
+      } else if (level !== 0) {
+        await walk(pos, 0);
       } else {
-        // nearest listed brainrot on the upper street (skip the Rug Vault)
-        const slots = r.street.map((l, i) => ({ i, l })).filter(({ i, l }) => l.creature && i !== MAP.vaultSlot);
-        const best = slots.sort((a, b) => Math.hypot(MAP.slots[a.i][0] - pos[0], MAP.slots[a.i][1] - pos[1]) - Math.hypot(MAP.slots[b.i][0] - pos[0], MAP.slots[b.i][1] - pos[1]))[0];
+        // nearest listing in the first two blocks (skip the Rug Vault behind its door)
+        const listed = r.street.map((l, i) => ({ i, at: rules.socketPos(l.socket), l })).filter(({ l }) => l.creature && l.socket < 48);
+        const best = listed.sort((x, y) => Math.hypot(x.at[0] - pos[0], x.at[1] - pos[1]) - Math.hypot(y.at[0] - pos[0], y.at[1] - pos[1]))[0];
         if (best) {
-          const at = MAP.slots[best.i];
-          if (rules.within(pos, at, MAP.grabRadius - 10)) { await c.grab(room, seat, best.i, s); res.grabs++; }
-          else await walk(at);
+          if (rules.within(pos, best.at, MAP.grabRadius - 6)) { await c.grab(me, best.i); res.grabs++; }
+          else await walk(best.at);
         } else await walk(MAP.bases[seat]);
       }
     } catch (e) {
@@ -120,6 +135,11 @@ async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
   ws.close();
   const prof = await c.profile(kp.publicKey);
   res.profile = prof && { games: prof.games, wins: prof.wins, bestWorth: prof.bestWorth.toString(), totalWorth: prof.totalWorth.toString(), yoinks: prof.yoinks };
+  const h = await c.home(homeKey);
+  res.home = h && { inRoom: h.inRoom.toBase58(), cash: h.cash, seasonPoints: h.seasonPoints, airdrops: h.airdrops, discovered: h.discovered.toString(2).split('1').length - 1, pads: h.pads.filter((p) => p.creature).length, bench: h.bench.filter((x) => x).length };
+  const endsAt = (r as RoomState | null)?.endsAt ?? Math.floor(Date.now() / 1000);
+  const w = await c.week(weekOf(endsAt));
+  res.weekPoints = w?.top.find((e) => e.owner.equals(kp.publicKey))?.points ?? 0;
   return res;
 }
 
@@ -146,7 +166,10 @@ try {
   const file = `evidence/e2e-devnet-${Date.now()}.json`;
   writeFileSync(file, JSON.stringify(evidence, (_, v) => (typeof v === 'bigint' ? v.toString() : v), 2));
   log('evidence written to', file);
-  const ok = results.every((r) => (r.profile as any)?.games === 1 && r.places > 0);
+  const ok = results.every((r) => {
+    const h = r.home as any;
+    return (r.profile as any)?.games === 1 && r.places > 0 && h && h.inRoom === PublicKey.default.toBase58() && h.seasonPoints > 0 && h.airdrops >= 1 && (r.weekPoints ?? 0) > 0;
+  });
   log(ok ? 'E2E PASS' : 'E2E FAIL');
   kill();
   process.exit(ok ? 0 : 1);
