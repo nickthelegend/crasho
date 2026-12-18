@@ -177,7 +177,7 @@ test('timed vault opening and first wave shelter', () => {
   assert(!gateOpen(s))
   Object.assign(p, point(-11, 10))
   p.y = groundedHeight(s, p)
-  run(s, 3500)
+  run(s, 4050)
   assert.equal(p.result, 'safe')
   assert.equal(p.y, 4.6)
 })
@@ -270,7 +270,7 @@ test('ordinary Crash destroys riders and preserves pads and balances', () => {
   p.d = 53
   p.x = 0
   p.bag.push(make(s, 7))
-  run(s, 3650)
+  run(s, 4700)
   assert.equal(p.result, 'washed')
   assert.equal(p.bag.length, 0)
   assert.equal(p.items.length, 1)

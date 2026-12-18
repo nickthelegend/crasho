@@ -30,15 +30,9 @@ export const groundedHeight = (s: State, p: Point) =>
     : 0
 export const loaded = (p: Player) => p.bag.some((a) => a.from >= 0)
 export const speed = (p: Player) => (7 + p.up[0] * 0.7) * (loaded(p) ? 0.75 : 1 - 0.08 * p.bag.length)
-// The Practice street is longer. Shift the SDK origin so its drain maps to d=264 m.
-export const clearIn = (s: State) => (s.wave.launch - s.t) / 60 + MAP.crash.rise + MAP.crash.hold
-export function front(s: State) {
-  const w = s.wave
-  if (s.t < w.launch) return 264 + ((w.launch - s.t) * w.speed) / 60
-  const top = MAP.crash.floor + Math.round(10 * MAP.crash.rise * w.speed)
-  const z = rules.waveFront(w.launch / 60 - MAP.crash.warn, top, s.t / 60)
-  return z === null ? 264 : 264 - (z - MAP.crash.floor) / 10
-}
+export const clearIn = (s: State) =>
+  (s.wave.launch - s.t) / 60 + 264 / s.wave.speed + MAP.crash.tailMs / 1000
+export const front = (s: State) => 264 + ((s.wave.launch - s.t) * s.wave.speed) / 60
 export const eta = (s: State, p: Point) => (front(s) - Math.max(p.d, 0)) / s.wave.speed
 export const safe = (s: State, p: Player) => p.d < 0 || p.y >= s.wave.h
 export const gateOpen = (s: State) => s.gate > s.t && s.t >= s.gate - 480

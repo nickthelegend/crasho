@@ -1,11 +1,6 @@
 import { rules } from '@crasho/sdk'
 import { buildText } from '../game/home'
-export function picker(
-  level: number,
-  occupied: (j: number) => boolean,
-  best: number | undefined,
-  previous = false,
-) {
+export function picker(level: number, occupied: (j: number) => boolean, best: number | undefined) {
   let rows = ''
   for (let f = level; f >= 0; f--) {
     rows += '<div><b>F' + (f + 1) + '</b>'
@@ -24,13 +19,7 @@ export function picker(
     }
     rows += '</div>'
   }
-  return (
-    '<strong>Tap to place</strong>' +
-    rows +
-    '<small>' +
-    (previous ? 'Earlier room · First free only' : 'Top floor = 3.0 s to steal') +
-    '</small>'
-  )
+  return '<strong>Tap to place</strong>' + rows + '<small>' + 'Top floor = 3.0 s to steal' + '</small>'
 }
 export const floorTitle = (n: number) => (n < rules.upgradeMax[2] ? buildText(n) : 'Three floors built')
 export function crashChart() {

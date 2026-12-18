@@ -472,7 +472,7 @@ export function panels(
                     (7 + n * 0.7).toFixed(1) + ' m/s',
                     1 + n + ' riders',
                     rules.padCap(n) + ' spots',
-                    60 + n * 15 + 's',
+                    rules.lockSecs(p.up[2], n) + 's',
                     radius[n] + ' m',
                   ][j]
               return row(

@@ -1,3 +1,4 @@
+import { WAVE, rules } from '@crasho/sdk'
 import { picker, crashChart } from './floors'
 import { reserved, preferred } from '../game/state'
 import { holdTicks } from '../game/home'
@@ -74,7 +75,7 @@ export function focusGoal(s: State): [Point, string, number] {
     h = home(0)
   if (b) return [b, 'Tag ' + names[b.i], b.bag.find((a) => !a.from)?.k || 0]
   if (p.bag.length > p.up[1] || loaded(p))
-    return [h, loaded(p) ? 'Get home · −25% speed' : 'Bring it home', p.bag[0].k]
+    return [h, loaded(p) ? 'Carrying loot: -25% speed' : 'Bring it home', p.bag[0].k]
   if (nav.pawn) return [shop, 'Pawn Shop', 0]
   if (nav.base >= 0) return [home(nav.base), nav.base ? names[nav.base] : 'Your base', 0]
   const loose = s.loose.find((o) => !o.owner)
@@ -196,8 +197,8 @@ export function updateHud(s: State, yaw: number, overview = false) {
         : p.ready > t
           ? 'Cool ' + time(p.ready - t)
           : mobile
-            ? 'Lock · 500'
-            : 'Diamond Lock · 500'),
+            ? 'Lock ' + rules.lockSecs(p.up[2], p.up[3]) + 's'
+            : 'Lock ' + rules.lockSecs(p.up[2], p.up[3]) + 's · 500'),
   )
   fill('auto', s.auto ? 'Auto on' : 'Auto')
   $('auto').parentElement!.classList.toggle('on', s.auto)
@@ -230,9 +231,9 @@ export function updateHud(s: State, yaw: number, overview = false) {
     )
   if (s.rainActive) alerts += btn('market', 'Green Candle Rain · ' + s.rain + 's', 'lime')
   if (s.wave.active && (warn || p.d >= 0)) {
-    const protectedNow = safe(s, p) || p.d < 264 - s.wave.speed * 4
+    const protectedNow = safe(s, p) || p.d < 0
     const msg = protectedNow
-      ? p.d < 264 - s.wave.speed * 4
+      ? p.d < 0
         ? 'Above the lava'
         : 'Safe · Stay here'
       : warn
@@ -243,14 +244,15 @@ export function updateHud(s: State, yaw: number, overview = false) {
       '<div class="danger ' +
       (protectedNow ? 'dry' : '') +
       '">' +
-      face(0) +
-      '<div>' +
+      '<img class="face" src="./brand/favicon-64.png" alt="Nana Margin Call" style="border-radius:50%"><div>' +
       (s.wave.mega ? 'MEGA CRASH · ' : '') +
+      WAVE.names[s.wave.kind].toUpperCase() +
+      ' BEAR WAVE · ' +
       msg +
       '<small>' +
       s.wave.h.toFixed(2) +
       ' m wave · ' +
-      (near > 0 && p.d >= 264 - s.wave.speed * 4
+      (near > 0 && p.d >= 0
         ? 'Arrives in ' + near.toFixed(1) + 's'
         : 'Clear in ' + Math.max(0, clearIn(s)).toFixed(1) + 's') +
       '</small></div>' +

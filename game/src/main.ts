@@ -109,7 +109,16 @@ function play() {
   paused = false
   s.started = true
   reset()
-  sound.start()
+  if (navigator.userActivation?.hasBeenActive) sound.start()
+  else {
+    const activate = () => {
+      window.removeEventListener('pointerdown', activate)
+      window.removeEventListener('keydown', activate)
+      if (running && !paused) sound.start()
+    }
+    window.addEventListener('pointerdown', activate)
+    window.addEventListener('keydown', activate)
+  }
   last = performance.now()
   elapsed = 0
   if (!debug && !stop) stop = subscribe((f) => (feed = f))
@@ -138,6 +147,7 @@ function leave() {
   disconnect(s)
   feed = undefined
   endSession(s)
+  if (!debug) location.replace(location.pathname)
   titleAt = performance.now()
   layout()
 }
@@ -611,11 +621,13 @@ async function boot() {
     draw(performance.now())
   } catch (e) {
     if (import.meta.env.DEV) console.warn(e)
+    document.querySelector('#loading')?.remove()
     ui.open('restore')
     return
   }
   requestAnimationFrame(loop)
-  if (waiting) play()
+  document.querySelector('#loading')?.remove()
+  if (waiting || location.search.includes('practice')) play()
   if (debug) {
     Object.assign(window, {
       lab: {

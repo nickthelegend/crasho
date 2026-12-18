@@ -1,13 +1,14 @@
+import { dashboard, season } from './home'
 import { formatPrice } from '../market/oracle'
 import { picker, crashChart, floorTitle } from '../ui/floors'
-import { rules, P, PROGRAM_ID, CATALOG, MAP, type Pad } from '@crasho/sdk'
+import { rules, WAVE, P, PROGRAM_ID, CATALOG, MAP } from '@crasho/sdk'
 import { icon, btn, ico } from '../ui/icons'
 import { face } from '../ui/hud'
 import { logo, short as amount } from '../ui/format'
 import { store } from '../save'
 import type { Game } from './match'
 import { address, short, now, escape, read } from './network'
-import { fresh, levels, income, length, line, xy, mood } from './rules'
+import { ranks, loot, band, fresh, homeRate, length, xy, mood } from './rules'
 
 export const ui = document.getElementById('ui')!
 const get = (id: string) => document.getElementById(id)!
@@ -19,11 +20,13 @@ export function fill(id: string, html: string) {
   }
 }
 const time = (n: number) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
-const money = (v: bigint) => Number(v).toLocaleString('en-US')
+const money = (v: bigint | number) => Number(v).toLocaleString('en-US')
 const win = (g: Game) =>
-  g.r.bases
-    .map((b, i) => ({ i, worth: rules.netWorth(b) }))
-    .sort((a, b) => Number(b.worth - a.worth) || a.i - b.i)
+  ranks({ ...g.r, points: g.over?.points ?? g.r.points }).map(({ i, points }) => ({
+    i,
+    points,
+    worth: rules.netWorth(g.homes[i]),
+  }))
 const txLink = (sig: string, rollup?: string) =>
   '<a href="https://explorer.solana.com/tx/' +
   encodeURIComponent(sig) +
@@ -47,6 +50,9 @@ function proof(g: Game) {
     [
       'Program ' + address(PROGRAM_ID),
       'Room #' + r.id + ' ' + address(g.key),
+      'Home ' + address(g.base.key),
+      'Position <span id="coords"></span>',
+      'Wave <span id="proof-wave"></span>',
       'Avatar ' + address(g.me.key),
       'Owner ' + address(g.me.authority),
       'Session ' + address(g.access.session.token),
@@ -65,6 +71,8 @@ function proof(g: Game) {
 function updateProof(g: Game) {
   fill('net-seed', Buffer.from(g.r.seed).toString('hex').slice(0, 8))
   fill('net-reseed', String(g.r.reseeds))
+  fill('coords', [g.me.x, g.me.z, g.me.level].join(','))
+  fill('proof-wave', WAVE.names[g.r.crashKind])
   fill('net-ticks', String(g.r.ticks))
   fill(
     'net-txs',
@@ -72,14 +80,14 @@ function updateProof(g: Game) {
       'No moves yet',
   )
 }
-function price(g: Game, c: number, v = g.r.coinPrice[c]) {
+function price(g: Game, c: number, v = g.market.px[c]) {
   const exp = g.decimals.get(c)
   if (!v || exp == null || !g.validPrice(c)) return '—'
   return '$' + formatPrice(Number(v) / 10 ** exp)
 }
 function quote(g: Game, c: number) {
   const { symbol } = CATALOG.coins[c],
-    r = g.r,
+    r = g.market,
     t = now(),
     m = mood(r, c, t)
   if (!g.validPrice(c)) return logo(symbol) + symbol + ' · Market closed'
@@ -95,55 +103,13 @@ function quote(g: Game, c: number) {
         : m === 7000
           ? '↓ 0.7×'
           : '1×'
-      : r.coinPrice[c]
-        ? 'Market closed'
+      : r.px[c]
+        ? 'Building 60s window'
         : 'Waiting') +
     '</em>'
   )
 }
-function pad(g: Game, p: Pad, j: number) {
-  if (!p.creature) return ''
-  const k = p.creature,
-    c = rules.creature(k),
-    t = now(),
-    sent = p.levUntil > t
-  return (
-    '<div class="net-pad"><div>' +
-    face(k) +
-    '<strong>' +
-    c.name +
-    '<small>' +
-    quote(g, c.coin) +
-    ' · ' +
-    income(g.r, p, t) +
-    ' Wen/s</small></strong>' +
-    btn('sell:' + j + ':' + k, 'Sell +' + rules.sellValue(k), 'yellow', g.busy || g.stale) +
-    '</div>' +
-    (sent
-      ? '<b>Sent ' +
-        p.lev +
-        '× · Entry ' +
-        price(g, c.coin, p.levEntry) +
-        ' · LIQUIDATED at ' +
-        price(g, c.coin, line(p.levEntry, p.lev)) +
-        '</b>'
-      : '<div class="net-lev">Send It ' +
-        [2, 5, 10]
-          .map((n) =>
-            btn(
-              'send:' + j + ':' + n + ':' + k,
-              n + '× <small>↓ ' + price(g, c.coin, line(g.r.coinPrice[c.coin], n)) + '</small>',
-              'lime',
-              g.busy || g.stale || !g.validPrice(c.coin) || !fresh(g.r, c.coin, t),
-            ),
-          )
-          .join('') +
-        '</div>') +
-    '</div>'
-  )
-}
 function standings(g: Game) {
-  const crown = g.r.bases.reduce((a, b, i, arr) => (b.cash >= arr[a].cash ? i : a), 0)
   return win(g)
     .map(
       ({ i, worth }, j) =>
@@ -153,8 +119,12 @@ function standings(g: Game) {
         (j === 0 ? icon('Trophy', 18) : '#' + (j + 1)) +
         ' ' +
         (i < g.r.humans ? address(g.r.players[i], g.names[i]) : address(g.av[i].key, g.names[i])) +
-        (i === crown && !g.ended && !g.pendingEnd ? ' · Bounty' : '') +
+        (g.r.prod[i] > 0 && g.r.prod[i] === Math.max(...g.r.prod) && !g.ended && !g.pendingEnd
+          ? ' · Bounty'
+          : '') +
         '</span><b>' +
+        (g.over?.points?.[i] ?? g.r.points[i]) +
+        ' pts · ' +
         money(worth) +
         ' Wen</b></div>',
     )
@@ -167,39 +137,7 @@ function panel(g: Game) {
     body = ''
   if (g.panel === 'base') {
     title = 'Your base'
-    body =
-      '<div class="net-row">Earned ' +
-      money(b.earned) +
-      ' Wen <b>Cash ' +
-      money(b.cash) +
-      ' Wen</b></div><div class="net-up">' +
-      ['Run speed', 'Carry', 'Base pads', 'Lock time']
-        .map((a, i) => {
-          const l = b.upgrades[i],
-            cost = rules.upgradeCost(i, l),
-            max = l >= levels[i]
-          return btn(
-            'upgrade:' + i,
-            i === 2
-              ? floorTitle(l)
-              : a + ' · ' + l + '<small>' + (max ? 'Max' : '+1 · ' + cost + ' Wen') + '</small>',
-            'blue',
-            g.busy || g.stale || (i === 2 && g.previousLayout) || max || b.cash < BigInt(cost),
-          )
-        })
-        .join('') +
-      '</div><small>' +
-      (g.previousLayout
-        ? 'Earlier devnet room · First free spot only. New floors require the updated program.'
-        : '4 spots per floor · Top floor = 3.0 s to steal') +
-      '</small><h3>Pawn Shop · ' +
-      b.pads.filter((p) => p.creature).length +
-      '/' +
-      rules.padCap(b.upgrades[2]) +
-      ' pads</h3>' +
-      (b.pads.map((p, j) => pad(g, p, j)).join('') ||
-        '<p>Grab a brainrot on the street, then place it inside your coloured circle.</p>') +
-      '<small>Send It multiplies income. The number below each multiplier is the estimated liquidation line. A fresh oracle price is required.</small>'
+    body = dashboard(b, g)
   } else if (g.panel === 'market') {
     title = 'Live market'
     body =
@@ -211,9 +149,9 @@ function panel(g: Game) {
         )
         .join('')
   } else if (g.panel === 'scores') {
-    title = 'Net worth'
+    title = 'Match points'
     body =
-      '<p>Cash + sale value of every placed brainrot. Yoink the richest cash balance for a 25% bonus.</p>' +
+      '<p>Most points wins. Deliveries break ties. Wen includes bank, pile and pads. Bounties follow production.</p>' +
       standings(g)
   } else {
     title = 'Match in progress'
@@ -234,7 +172,7 @@ function panel(g: Game) {
 }
 export function hud(g: Game) {
   ui.innerHTML =
-    '<main id="net-play"><div id="net-bank" class="net-glass"></div><div id="net-clock" class="net-glass"></div>' +
+    '<main id="net-play"><button data-go="collect" id="net-bank" class="net-glass"></button><div id="net-clock" class="net-glass"></div>' +
     proof(g) +
     '<div id="net-place" class="spot-picker"></div><div id="net-house"></div>' +
     crashChart() +
@@ -249,6 +187,23 @@ export function hud(g: Game) {
     btn('scores', icon('Trophy', 19) + '<span>Rank</span>') +
     ico('exit', 'Options', 'Menu') +
     '</div><button id="net-ticker" data-go="market" class="net-glass"></button><div class="net-help">WASD · Run　 Space · Jump　 Drag · Look　 Q · Centre</div><div id="net-overlay"></div></main>'
+  const heist = document.createElement('div')
+  heist.className = 'heist'
+  ui.append(heist)
+  ;['3', '2', '1', 'HEIST!', ''].forEach((w, i) =>
+    window.setTimeout(() => {
+      heist.textContent = w
+      if (!w) heist.remove()
+      else if (!store.prefs.reduce)
+        heist.animate(
+          [
+            { scale: 1.45, opacity: 0.15 },
+            { scale: 1, opacity: 1 },
+          ],
+          { duration: 220 },
+        )
+    }, i * 760),
+  )
   const hand = get('net-action') as HTMLButtonElement,
     lock = get('net-lock') as HTMLButtonElement
   let lastPanel = ''
@@ -266,7 +221,10 @@ export function hud(g: Game) {
     else if (['scores', 'base', 'market', 'exit'].includes(k)) g.changePanel(k)
     else if (k === 'send' && g.base.pads[+j]?.creature !== +id)
       g.toast('Pad changed. Review the new price.', 'deny')
-    else if (['upgrade', 'send', 'sell', 'lock'].includes(k)) void g.act(k, +j, +v)
+    else if (k === 'pick') {
+      g.swap = g.swap.includes(+j) ? g.swap.filter((x) => x !== +j) : [...g.swap, +j]
+      g.dirty = true
+    } else void g.act(k, Number(j || 0), Number(v || 0))
   }
   return () => {
     const t = now(),
@@ -281,36 +239,33 @@ export function hud(g: Game) {
     fill(
       'net-place',
       c.cmd === 'place'
-        ? picker(
-            level,
-            (j) => !!b.pads[j].creature || (g.previousLayout && j !== g.preferred),
-            g.preferred,
-            g.previousLayout,
-          )
+        ? picker(level, (j) => !!b.pads[j].creature || rules.floorOf(j) !== a.level - 1, g.preferred)
         : '',
     )
     fill(
       'net-house',
-      !r.crashTop && (home || g.overview)
+      !r.crashEnd && (home || g.overview)
         ? btn('view', icon('House', 16) + (g.overview ? 'Back to runner' : 'View home')) +
             (level < 2 ? btn('base', floorTitle(level), 'yellow') : '')
         : '',
     )
-    const alarm = !!r.crashTop && t < r.crashAt + MAP.crash.warn + MAP.crash.rise + MAP.crash.hold
+    const alarm = !!r.crashEnd && t < r.crashEnd
     get('net-play').classList.toggle('surge', alarm)
     get('net-play').classList.toggle('wave-moving', alarm && t >= r.crashAt + MAP.crash.warn)
-    const rate = b.pads.reduce((sum, p) => sum + income(r, p, t), 0)
+    const rate = homeRate(g.market, b, t)
     fill(
       'net-bank',
       logo('XAU') +
         amount(Number(b.cash)) +
-        ' Wen <small>+' +
+        ' Wen · Collect ' +
+        amount(b.pile) +
+        '<small>+' +
         amount(rate) +
         '/s · #' +
         (win(g).findIndex((x) => x.i === g.seat) + 1) +
         '/8</small>',
     )
-    const wave = rules.waveFront(r.crashAt, r.crashTop, t)
+    const wave = band(r, t)
     fill(
       'net-clock',
       '<b>' +
@@ -322,7 +277,8 @@ export function hud(g: Game) {
             (r.crashAt > t && r.crashAt < r.endsAt ? Math.max(0, r.crashAt - t) + 's' : 'clear')) +
         '</small>',
     )
-    const shield = r.started + 30 - t
+    const shield = Math.ceil(b.shieldMs / 1000)
+    get('net-alarm').classList.toggle('mega', alarm && !!r.crashMega)
     fill(
       'net-alarm',
       g.stale
@@ -332,26 +288,19 @@ export function hud(g: Game) {
           : !sec
             ? 'Waiting for the final crank…'
             : alarm
-              ? icon('Waves') +
+              ? '<img class="siren-nana" src="./brand/favicon-64.png" alt="Nana Margin Call"><span>' +
                 ' ' +
-                (r.mega ? 'MEGA CRASH' : 'CRASH') +
-                ' · ' +
-                'Lava reaches ' +
-                (r.crashTop >= 280
-                  ? 'Green'
-                  : r.crashTop >= 30
-                    ? 'the Food Trucks'
-                    : r.crashTop >= -240
-                      ? 'Orange'
-                      : 'Red') +
-                '!<br>' +
-                (a.high
+                (r.crashMega ? 'MEGA CRASH · ' : '') +
+                WAVE.names[r.crashKind].toUpperCase() +
+                ' BEAR WAVE<br>' +
+                (a.level === 4
                   ? 'Green candle · Safe'
-                  : a.z >= r.crashTop
-                    ? 'You’re above the lava'
-                    : 'Climb a green candle!')
-              : r.rainUntil > t
-                ? 'Green Candle Rain · 2× Wen'
+                  : a.z > MAP.streetTop
+                    ? 'Plaza · Safe'
+                    : 'Climb a green candle!') +
+                '</span>'
+              : r.rainStart + 20 > t
+                ? 'Green Candle Rain · Catch the coins!'
                 : '',
     )
     let tip = ''
@@ -364,11 +313,13 @@ export function hud(g: Game) {
         (c.cmd === 'place'
           ? 'Place at your base'
           : c.cmd === 'grab'
-            ? rules.creature(r.street[c.id!].creature).name
+            ? rules.creature((c.id === MAP.insiderSlot ? r.insider : r.street[c.id!]).creature).name
             : goal.label) +
         '<small>' +
         (a.carrying
-          ? a.carrying + '/' + rules.carryCap(b.upgrades[1]) + ' carried'
+          ? loot(a)
+            ? 'Carrying loot: -25% speed'
+            : a.carrying + '/' + rules.carryCap(b.upgrades[1]) + ' carried'
           : shield > 0
             ? 'Shield ' + shield + 's'
             : 'Shields down') +
@@ -392,7 +343,7 @@ export function hud(g: Game) {
       'net-ticker',
       quote(g, tickers[Math.floor(t / 3) % tickers.length]) + icon('ChartNoAxesCombined', 17),
     )
-    lock.disabled = b.lockReady > t || g.busy || g.stale
+    lock.disabled = b.cash < 500 || b.lockReady > t || g.busy || g.stale
     fill(
       'net-lock',
       icon('LockKeyhole', 18) +
@@ -400,7 +351,7 @@ export function hud(g: Game) {
           ? 'Locked ' + (b.lockUntil - t) + 's'
           : b.lockReady > t
             ? 'Cool ' + (b.lockReady - t) + 's'
-            : 'Lock'),
+            : 'Lock ' + rules.lockSecs(b.upgrades[2], b.upgrades[3]) + 's · 500'),
     )
     hand.disabled = !g.held && (!c.cmd || g.busy || g.stale)
     hand.style.setProperty(
@@ -416,7 +367,9 @@ export function hud(g: Game) {
           : g.busy
             ? 'Signing…'
             : c.cmd === 'place'
-              ? 'Place ' + ((g.preferred ?? 0) + 1)
+              ? g.preferred === 255
+                ? 'Bench'
+                : 'Place ' + (g.preferred + 1)
               : c.label),
     )
     updateProof(g)
@@ -431,7 +384,7 @@ export function hud(g: Game) {
         overlay.querySelector('header')?.textContent !==
           (
             {
-              scores: 'Net worth',
+              scores: 'Match points',
               base: 'Your base',
               exit: 'Match in progress',
               market: 'Live market',
@@ -474,7 +427,7 @@ export function results(g: Game) {
     ui.innerHTML =
       '<div class="net-screen final"><section id="net-results" class="net-card"><div class="net-eyebrow">GAME OVER · ROOM ' +
       g.r.id +
-      '</div><h2 id="winner"></h2><div id="settlement"></div><div class="net-cols"><section><h3>Net worth</h3><div id="net-ranks"></div></section><section><h3>' +
+      '</div><h2 id="winner"></h2><div id="settlement"></div><div class="net-cols"><section><h3>Match points</h3><div id="net-ranks"></div><div id="week"></div></section><section><h3>' +
       address(P.profile(g.me.authority), 'Your profile') +
       '</h3><div id="net-profile">Waiting for settlement…</div><h3>Devnet leaderboard</h3><div id="net-leaders">Loading…</div></section></div><div class="net-actions">' +
       btn('again', icon('RotateCw') + 'Play again', 'lime') +
@@ -491,7 +444,7 @@ export function results(g: Game) {
   updateProof(g)
   const [first, second] = win(g)
   const provisional =
-    first.worth === second.worth
+    first.points === second.points
       ? 'Tied at the bell'
       : first.i === g.seat
         ? 'You lead'
@@ -520,6 +473,11 @@ export function results(g: Game) {
             : 'Settling on Solana…',
   )
   const final = g.over
+  void read('/week')
+    .then((w) => {
+      if (final === g.over) fill('week', season(w))
+    })
+    .catch(() => fill('week', 'Season unavailable'))
   void read('/leaderboard')
     .then((rows: any[]) => {
       if (final !== g.over) return
@@ -543,6 +501,7 @@ export function results(g: Game) {
       )
     })
     .catch(() => fill('net-leaders', 'Leaderboard unavailable'))
+  if (!final) return
   void read('/profile/' + g.me.authority)
     .then((p) => {
       if (final !== g.over) return

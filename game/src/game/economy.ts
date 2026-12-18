@@ -1,3 +1,4 @@
+import { rules } from '@crasho/sdk'
 import {
   owned,
   ownTicks,
@@ -61,7 +62,7 @@ export function secure(s: State, p: Player) {
 export function lock(s: State, p: Player) {
   if (p.ready > s.t || locked(s, p) || p.bank < wen(500)) return false
   p.bank -= wen(500)
-  p.manual = s.t + (60 + p.up[3] * 15) * 60
+  p.manual = s.t + rules.lockSecs(p.up[2], p.up[3]) * 60
   p.ready = p.manual + 7200
   secure(s, p)
   score(p, 20)
@@ -233,7 +234,11 @@ export function action(s: State, p: Player, cmd: string, id = 0, n = 0, ids: num
     p.bank -= wen(price(p, id))
     p.up[id]++
     score(p, [30, 75, 50, 40, 25][id])
-    return done(tracks[id] + ' upgraded!')
+    return done(
+      id === 2 || id === 3
+        ? 'Lock now ' + rules.lockSecs(p.up[2], p.up[3]) + ' s'
+        : tracks[id] + ' upgraded!',
+    )
   }
   if (cmd === 'skin' && p.total >= thresholds[id]) {
     p.skin = id

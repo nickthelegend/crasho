@@ -1,4 +1,12 @@
-import { MAP, rules, type AvatarState, type RoomState, type Pad } from '@crasho/sdk'
+import {
+  MAP,
+  rules,
+  type AvatarState,
+  type RoomState,
+  type HomeState,
+  type CrashoClient,
+  type Pad,
+} from '@crasho/sdk'
 export type XY = readonly [number, number]
 export type Pos = { x: number; z: number }
 export const xy = (p: Pos): XY => [Math.round(p.x), Math.round(p.z)]
@@ -19,69 +27,173 @@ export function limited(from: XY, to: XY, dt: number, lvl: number, stolen: boole
   ]
 }
 export const levels = rules.upgradeMax
-export function mood(r: RoomState, c: number, t: number) {
-  const a = r.coinPrice[c],
-    b = r.coinRef[c]
-  if (!a || !b || t - r.coinTs[c] > 120) return 10000
-  const bp = ((a - b) * 10000n) / b
-  return bp > 20n ? 15000 : bp < -20n ? 7000 : 10000
+export type Market = Awaited<ReturnType<CrashoClient['market']>>
+export const refuges = MAP.refugeZ.flatMap((_, i) => [rules.refugePoint(i, -1), rules.refugePoint(i, 1)])
+export const sockets = Array.from({ length: MAP.sockets }, (_, j) => rules.socketPos(j))
+export function band(r: Pick<RoomState, 'crashEnd' | 'crashAt' | 'crashKind'>, t: number) {
+  const elapsed = (t - r.crashAt - MAP.crash.warn) * 1000
+  const z = (ms: number) =>
+    Math.min(
+      MAP.streetTop,
+      MAP.streetEnd +
+        (Math.max(0, ms) * rules.waveSpeed(r.crashKind) * (MAP.streetTop - MAP.streetEnd)) /
+          (1000 * MAP.crash.streetMm),
+    )
+  return !r.crashEnd ||
+    t >= r.crashEnd ||
+    elapsed < 0 ||
+    elapsed > rules.arrivalMs(MAP.streetTop, r.crashKind)! + MAP.crash.tailMs
+    ? null
+    : [z(elapsed), z(elapsed - MAP.crash.tailMs)]
 }
-export function income(r: RoomState, p: Pad, t: number) {
-  if (!p.creature) return 0
-  const c = rules.creature(p.creature)
-  return (
-    Math.floor((c.rate * mood(r, c.coin, t) * (p.levUntil > t ? p.lev : 1)) / 10000) *
-    (r.rainUntil > t ? 2 : 1)
+export function stride(credit: number, ms: number, lvl: number, stolen: boolean) {
+  const speed = rules.runSpeed(lvl, stolen)
+  return Math.min(
+    Math.max(0, credit) + Math.floor((speed * Math.min(ms, 10000)) / 1000),
+    Math.floor(speed * 1.5) + 25,
   )
 }
 export const line = (price: bigint, lev: number) => (price * BigInt(10000 - 100 / lev)) / 10000n
-export const fresh = (r: RoomState, c: number, t: number) => !!r.coinPrice[c] && t - r.coinTs[c] <= 10
+export const live = (r: Market, c: number, t: number) =>
+  !!r.px[c] && t - r.ts[c] <= 3 && t - r.ts[c] >= -2
+export function fresh(r: Market, c: number, t: number) {
+  const b = Math.floor(t / 5)
+  return (
+    live(r, c, t) &&
+    Array.from({ length: 13 }, (_, k) => b - k).every(
+      (n) => r.bucketNo[c][n % 13] === n && r.bucket[c][n % 13] > 0,
+    )
+  )
+}
+export function mood(r: Market, c: number, t: number) {
+  if (!fresh(r, c, t)) return 10000
+  const prev = r.bucket[c][(Math.floor(t / 5) - 12) % 13],
+    bp = Math.trunc(((r.px[c] - prev) * 10000) / prev)
+  return bp > 20 ? 15000 : bp < -20 ? 7000 : 10000
+}
+export function income(r: Market, p: Pad, t: number, cycle = 0) {
+  if (!p.creature || p.lifted) return 0
+  const c = rules.creature(p.creature)
+  const mult = p.lev && p.levUntil > t && live(r, c.coin, t) ? p.lev : 1
+  return Math.floor(Math.floor((c.rate * mood(r, c.coin, t) * mult) / 10000) * rules.cycleMult(cycle))
+}
+export function runaway(o: RoomState['runaways'][number], t: number) {
+  const l = Math.floor(length(xy(o), [0, MAP.streetTop])),
+    s = 29 * Math.max(0, t - o.start)
+  const leg = MAP.streetTop - MAP.dToZ(2320),
+    u = (s - l) % (2 * leg)
+  const f = l ? Math.floor((1000 * s) / l) / 1000 : 0
+  const at: XY =
+    s <= l
+      ? [o.x + Math.trunc(-o.x * f), o.z + Math.trunc((MAP.streetTop - o.z) * f)]
+      : [0, MAP.streetTop - Math.min(u, 2 * leg - u)]
+  return { at, loose: s > l && t - o.start < 60 }
+}
 export const thiefOf = (a: AvatarState[], seat: number) =>
   a.find((b) => b.carryFrom.slice(0, b.carrying).includes(seat + 1))
-export function eligible(r: RoomState, victim: number, j: number, t: number) {
-  const v = r.bases[victim],
-    p = v.pads[j]
-  return !!p.creature && t >= Math.max(r.started + 30, v.lockUntil, p.placedAt + 30)
+export function eligible(v: HomeState, j: number, t: number, seat: number) {
+  const p = v.pads[j]
+  return (
+    !!p?.creature &&
+    !v.shieldMs &&
+    !p.lifted &&
+    !p.owned &&
+    (!p.claim || p.claim === seat + 1) &&
+    t >= Math.max(v.lockUntil, v.robbedAt + 20, p.placedAt + 30)
+  )
 }
-export function context(r: RoomState, av: AvatarState[], i: number, t: number, floor = 0) {
+export const sources = (h: HomeState) => [
+  ...h.pads.map((p) => p.creature),
+  ...[...h.bench, ...h.cold].map((x) => rules.stored(x).id),
+]
+export const settled = (h: HomeState, j: number) =>
+  j >= 12 ||
+  (!h.pads[j].claim && !h.pads[j].lifted && (!h.pads[j].lev || h.pads[j].levUntil <= Date.now() / 1000))
+export function context(r: RoomState, av: AvatarState[], i: number, t: number, homes: HomeState[]) {
   const a = av[i],
     pos = xy(a),
-    base = r.bases[i],
-    full = a.carrying >= rules.carryCap(base.upgrades[1])
-  const thief = thiefOf(av, i)
+    base = homes[i],
+    full = a.carrying >= rules.carryCap(base.upgrades[1]),
+    thief = thiefOf(av, i)
   if (thief && rules.within(pos, xy(thief), MAP.tagRadius))
     return { cmd: 'tag', label: 'Tag', id: thief.seat }
-  if (a.carrying && rules.atBase(pos, i)) {
-    if (base.pads.slice(0, rules.padCap(base.upgrades[2])).every((p) => p.creature))
-      return { cmd: '', label: 'Base full' }
-    return { cmd: 'place', label: 'Place' }
+  if (a.carrying && rules.atBase(pos, i) && a.level) {
+    const free = base.pads
+      .slice(0, rules.padCap(base.upgrades[2]))
+      .map((p, j) => (p.creature ? -1 : j))
+      .filter((j) => j >= 0)
+    if (free.some((j) => rules.floorOf(j) === a.level - 1)) return { cmd: 'place', label: 'Place' }
+    if (!free.length && base.bench.includes(0)) return { cmd: 'place', label: 'Bench' }
+    return { cmd: '', label: free.length ? 'Use stairs' : 'Base full' }
   }
   if (full) return { cmd: '', label: 'Go home' }
-  const slot = MAP.slots.findIndex(
-    (pt, j) => !!r.street[j].creature && rules.within(pos, pt, MAP.grabRadius),
-  )
-  if (slot >= 0) {
-    if (slot === MAP.vaultSlot && t >= r.vaultOpenUntil) return { cmd: '', label: 'Vault shut' }
-    return { cmd: 'grab', label: 'Grab', id: slot }
+  if (!a.level) {
+    const loose = r.runaways.findIndex(
+      (o) => o.creature && runaway(o, t).loose && rules.within(pos, runaway(o, t).at, MAP.grabRadius),
+    )
+    if (loose >= 0) return { cmd: 'runaway', label: 'Catch', id: loose }
+    if (r.insider.creature && rules.within(pos, [r.insiderX, r.insiderZ], MAP.grabRadius))
+      return { cmd: 'grab', label: 'Insider', id: MAP.insiderSlot }
+    const slot = r.street.findIndex(
+      (o) => o.creature && rules.within(pos, sockets[o.socket], MAP.grabRadius),
+    )
+    if (slot >= 0) return { cmd: 'grab', label: 'Grab', id: slot }
   }
   const victim = MAP.bases.findIndex((_, j) => j !== i && rules.atBase(pos, j))
   if (victim >= 0) {
-    const b = r.bases[victim]
-    const pad = b.pads
-      .map((p, j) => ({ j, v: rules.sellValue(p.creature) }))
-      .filter((o) => eligible(r, victim, o.j, t) && Math.abs(floor - rules.floorOf(o.j)) < 0.05)
-      .sort((a, b) => b.v - a.v)[0]
-    if (pad) return { cmd: 'yoink', label: 'Hold · Yoink', id: victim, pad: pad.j }
+    const b = homes[victim],
+      pads = b.pads
+        .map((p, j) => ({ j, v: rules.sellValue(p.creature) }))
+        .filter((o) => eligible(b, o.j, t, i))
+        .sort((a, b) => b.v - a.v)
+    const p = pads.find((o) => rules.floorOf(o.j) === a.level - 1)
+    if (p && !a.yoinkSeat) return { cmd: 'yoink', label: 'Hold · Yoink', id: victim, pad: p.j }
     return {
       cmd: '',
-      label: b.pads.some((_, j) => eligible(r, victim, j, t))
-        ? 'Use stairs'
-        : t < b.lockUntil
-          ? 'Locked'
-          : b.pads.some((p) => p.creature)
-            ? 'Shielded'
-            : 'Empty',
+      label: a.yoinkSeat
+        ? 'Holding'
+        : pads.length
+          ? 'Use stairs'
+          : t < r.gateUntil[victim]
+            ? 'Locked'
+            : b.pads.some((p) => p.creature)
+              ? 'Protected'
+              : 'Empty',
     }
   }
   return { cmd: '', label: a.carrying ? 'Go home' : 'Grab' }
+}
+// game.rs rain_pos hashes the public room address, little-endian start and burst index.
+export async function rainPositions(r: Pick<RoomState, 'key' | 'rainStart'>): Promise<XY[]> {
+  const bytes = new Uint8Array(41),
+    bounds = [0, 24, 48, 72, 92, 94]
+  bytes.set(r.key.toBytes())
+  new DataView(bytes.buffer).setBigInt64(32, BigInt(r.rainStart), true)
+  return Promise.all(
+    Array.from({ length: 100 }, async (_, i): Promise<XY> => {
+      bytes[40] = i
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+      const block = i % 5,
+        lo = bounds[block],
+        slot = lo + (h[0] % (bounds[block + 1] - lo))
+      return [MAP.mToDm(15) * (i % 10 < 5 ? 1 : -1), sockets[slot][1]]
+    }),
+  )
+}
+export function ranks(r: Pick<RoomState, 'points' | 'deliveries'>) {
+  return r.points
+    .map((points, i) => ({ i, points }))
+    .sort((a, b) => b.points - a.points || r.deliveries[b.i] - r.deliveries[a.i] || a.i - b.i)
+}
+
+export function homeRate(m: Market, h: HomeState, t: number) {
+  const cold = h.cold.reduce((total, raw) => {
+    const id = rules.stored(raw).id
+    if (!id) return total
+    const c = rules.creature(id)
+    return (
+      total + Math.floor(Math.floor((c.rate * mood(m, c.coin, t)) / 20000) * rules.cycleMult(h.cycle))
+    )
+  }, 0)
+  return h.pads.reduce((total, p) => total + income(m, p, t, h.cycle), cold)
 }

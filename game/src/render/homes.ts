@@ -29,7 +29,7 @@ function sign(l: number) {
 export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number, rotation = 0) {
   const root = group(parent, x, 0, z)
   root.rotation.y = rotation
-  const floors = Array.from({ length: rules.maxFloors }, (_, f) => {
+  const floors = Array.from({ length: rules.maxPads / rules.padsPerFloor }, (_, f) => {
     const slab = new T.Group(),
       frame = new T.Group(),
       stairs = new T.Group()

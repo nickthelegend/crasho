@@ -12,9 +12,9 @@ test('every level buys four spots and the complete stair bays fit inside a base'
   const s = create(5, Date.UTC(2026, 11, 18, 6)),
     p = s.ps[0]
   assert.deepEqual([0, 1, 2].map(rules.padCap), [4, 8, 12])
-  assert.equal(buildText(0), 'Build floor 2 · 800 Wen')
-  assert.equal(buildText(1), 'Build floor 3 · 1,280 Wen')
-  for (const cost of [800, 1280]) {
+  assert.equal(buildText(0), 'Build floor 2 · 46,280 Wen')
+  assert.equal(buildText(1), 'Build floor 3 · 303,301 Wen')
+  for (const cost of [46280, 303301]) {
     assert.equal(price(p, 2), cost)
     p.bank = wen(cost - 1)
     assert(!action(s, p, 'upgrade', 2))
@@ -104,12 +104,10 @@ test('Practice siren, surge, hold and clearance stay in phase with the SDK', asy
   until(at)
   assert.equal(front(s), 264)
   until(at + 120)
-  assert.equal(front(s), 136)
-  until(at + 240)
-  assert.equal(front(s), 8)
-  assert.equal(clearIn(s), 4)
-  until(at + 479)
-  assert.equal(front(s), 8)
-  until(at + 480)
+  assert.equal(front(s), 264 - (2 * rules.waveSpeed(s.wave.kind)) / 1000)
+  const end = at + Math.ceil((264 / s.wave.speed + 2.5) * 60)
+  until(end - 1)
+  assert(clearIn(s) > 0)
+  until(end)
   assert.equal(s.wave.active, false)
 })

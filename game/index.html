@@ -7,11 +7,47 @@
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
     <meta name="theme-color" content="#27baff" />
+    <link rel="apple-touch-icon" href="./brand/apple.png" />
+    <link rel="icon" sizes="1024x1024" href="./brand/icon.png" />
+    <style>
+      #loading {
+        --p: 10%;
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        z-index: 999;
+        background: radial-gradient(#642567, #150931);
+      }
+      #loading div {
+        position: relative;
+        width: min(75vw, 490px);
+      }
+      #loading img {
+        width: 100%;
+        filter: grayscale(1);
+        opacity: 0.26;
+      }
+      #loading .fill {
+        position: absolute;
+        inset: 0;
+        filter: none;
+        opacity: 1;
+        clip-path: inset(calc(100% - var(--p)) 0 0);
+        transition: clip-path 0.28s;
+      }
+    </style>
     <title>CRASHO · Degen Street</title>
-    <link rel="icon" href="./art/creature-01-sir-bonkalot.webp" />
-    <link rel="preload" as="image" href="./art/creature-01-sir-bonkalot.webp" />
+    <link rel="icon" href="./brand/favicon-32.png" />
+    <link rel="preload" as="image" href="./brand/logo.webp" />
   </head>
   <body>
+    <div id="loading" role="status">
+      <div>
+        <img src="./brand/logo.webp" alt="Loading CRASHO" />
+        <img class="fill" src="./brand/logo.webp" alt="" />
+      </div>
+    </div>
     <main id="world"></main>
     <div id="labels"></div>
     <div id="ui"></div>

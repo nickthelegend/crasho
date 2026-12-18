@@ -493,7 +493,11 @@ export function createView() {
           m.root.position.set(subject.x, sy + Math.sin(k * PI) * 3.05, -subject.d + 2 * k)
           m.root.rotation.z = k * 3
         }
-        m.pose(t * (moving ? 12 : 3) + i, moving, !!b.vy)
+        const hauling = b.bag.some((a) => a.from >= 0)
+        m.bag.visible = hauling
+        m.root.rotation.order = 'YXZ'
+        m.root.rotation.x = hauling ? 0.28 : 0
+        m.pose(t * (moving ? (hauling ? 9 : 12) : 3) + i, moving, !!b.vy)
         shadow.add(b.x, b.ground ? b.y + 0.061 : 0.042, -b.d, 0, 1.29, 0.94, 1, -PI / 2)
         if (!i && !falling) halo.add(b.x, b.y + 0.075, -b.d, 0, 0.97, 0.97, 1, PI / 2, 0, 0xffffff)
         b.bag.forEach((a, j) =>
@@ -651,7 +655,14 @@ export function createView() {
       }
     }
     const f = front(s)
-    wave(t, s.wave.active && s.t >= s.wave.launch ? -f : null, -264, s.wave.mega, opt.reduce)
+    wave(
+      t,
+      s.wave.active && s.t >= s.wave.launch ? -Math.max(0, f) : null,
+      Math.max(-264, -f - s.wave.speed * 2.5),
+      s.wave.mega,
+      opt.reduce,
+      s.wave.kind,
+    )
     for (const c of s.coins)
       coin.add(
         c.x,

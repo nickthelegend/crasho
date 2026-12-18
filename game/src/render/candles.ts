@@ -72,7 +72,7 @@ export function bearWave(world: T.Scene, width: number) {
   let retreat = -1,
     tail = 0,
     wasMega = false
-  return (t: number, front: number | null, back: number, mega: boolean, reduced = false) => {
+  return (t: number, front: number | null, back: number, mega: boolean, reduced = false, kind = 1) => {
     if (front !== null) {
       tail = front
       retreat = t
@@ -87,7 +87,7 @@ export function bearWave(world: T.Scene, width: number) {
     const h = (wasMega ? 2.2 : 1.58) * (1 - drain)
     sea.scale.set(1, h, Math.max(0.01, z - back))
     sea.position.set(0, h / 2 - 0.04, (z + back) / 2)
-    const clock = reduced ? 0 : t
+    const clock = reduced ? 0 : t * [0.54, 1, 1.68][kind]
     fire.uniforms.tm.value = clock
     fire.uniforms.mega.value = +wasMega
     for (let i = 0; i < n * 2; i++) {
@@ -95,8 +95,10 @@ export function bearWave(world: T.Scene, width: number) {
         backRow = i >= n
       o.position.set(((j + 0.5 - n / 2) * width) / n + (backRow ? 0.67 : 0), 0, backRow ? -2.15 : -0.015)
       o.scale.set(
-        width / n / 1.68,
-        (backRow ? 1.35 : 1.06) + 0.23 * Math.cos(2.72 * i) + 0.12 * Math.sin(6 * clock + i),
+        (width / n / 1.68) * [1.13, 1, 0.72][kind],
+        (backRow ? 1.35 : 1.06) * [0.81, 1, 1.59][kind] +
+          0.23 * Math.cos(2.72 * i) +
+          0.12 * Math.sin(6 * clock + i),
         1,
       )
       o.updateMatrix()
@@ -112,6 +114,7 @@ export function bearWave(world: T.Scene, width: number) {
         -0.22 - u * (1 + (i % 7)),
       )
       o.scale.setScalar((1 - u) * 1.6)
+      if (kind === 2 && i % 2 === 0) o.scale.z *= 12
       o.updateMatrix()
       coals.setMatrixAt(i, o.matrix)
     }

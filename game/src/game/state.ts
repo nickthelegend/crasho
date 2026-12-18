@@ -209,7 +209,7 @@ export function initial(seed: number, utc: number) {
     crown: -1,
     gate: 0,
     shut: 0,
-    wave: { launch: 2700, speed: 64, h: 2.1, mega: false, active: false },
+    wave: { launch: 2700, kind: 1, speed: 14, h: 2.1, mega: false, active: false },
     rise: 0,
     report: '',
     pending: false,

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { decodeAvatar, CrashoClient, P, MAP, rules, CATALOG } from '@crasho/sdk'
+import { MAP, rules, CATALOG } from '@crasho/sdk'
 import { cast } from '../src/game/cast'
 import { limited, length, line, levels, type XY } from '../src/online/rules'
 
@@ -45,22 +45,56 @@ test('Send It uses integer oracle units and rounds down to the liquidatable pric
   assert.equal(line(10001n, 10), 9990n)
 })
 
-import { Keypair } from '@solana/web3.js'
-import legacy from './avatar-devnet.json' with { type: 'json' }
+import { band, fresh, live, ranks, stride, refuges, sockets, mood, runaway } from '../src/online/rules'
 
-test('read the public 115-byte avatar captured in devnet room 8 with the current IDL', async () => {
-  // Construct the SDK coder only. Decoding is entirely local.
-  const url = 'https://rpc.magicblock.app/devnet'
-  const client = await CrashoClient.connect({ baseUrl: url, erUrl: url, wallet: Keypair.generate() })
-  const room = P.room(legacy.room),
-    key = P.avatar(room, legacy.seat)
-  assert.equal(String(key), legacy.address)
-  const bytes = Buffer.from(legacy.data, 'base64')
-  assert.equal(bytes.length, 115)
-  const a = decodeAvatar(client.program, key, bytes)
-  assert.equal(String(a.room), String(room))
-  assert.equal(a.seat, 0)
-  assert.equal(String(a.authority), 'AKeB1vgmrR2mPNrXNKDdZTwmCw1opFhz7Pv5mNR5qUH8')
-  assert.equal(a.steps, 133)
-  assert.throws(() => decodeAvatar(client.program, key, bytes.subarray(0, 110)))
+test('the moving bear band leaves each point dry after its 2.5 second tail', () => {
+  for (const crashKind of [0, 1, 2]) {
+    const r = { crashKind, crashAt: 100, crashEnd: 140 }
+    assert.equal(band(r, 104.999), null)
+    assert.deepEqual(band(r, 105), [MAP.streetEnd, MAP.streetEnd])
+    for (const z of [-920, -444, 0, 509]) {
+      const arrival = 105 + rules.arrivalMs(z, crashKind)! / 1000
+      assert(Math.abs(band(r, arrival)![0] - z) < 0.25)
+      assert(Math.abs(band(r, arrival + 2.5)![1] - z) < 0.25)
+    }
+    assert.equal(band(r, 139), null)
+    assert.equal(rules.arrivalMs(MAP.bases[0][1], crashKind), null)
+  }
+})
+test('a full bank of stride is bounded, and loot slows credit accrual', () => {
+  assert.equal(stride(0, 1000, 0, false), 80)
+  assert.equal(stride(0, 1000, 0, true), 60)
+  assert.equal(stride(75, 10000, 0, true), 115)
+  for (let floor = 0; floor < 3; floor++) assert.equal(rules.lockSecs(floor, 1), 75 + floor * 30)
+  assert.equal(sockets.length, 94)
+  assert.equal(refuges.length, 26)
+  assert(refuges.every((p) => rules.onHighGround(p)))
+})
+test('Send It requires a complete 13-bucket window in addition to a live price', () => {
+  const t = 650
+  const market = {
+    px: [102],
+    ts: [t],
+    bucket: [Array(13).fill(100)],
+    bucketNo: [Array.from({ length: 13 }, (_, i) => (i ? 117 + i : 130))],
+  }
+  assert(live(market, 0, t))
+  assert(fresh(market, 0, t))
+  assert.equal(mood(market, 0, t), 15000)
+  market.bucketNo[0][7] -= 13
+  assert(!fresh(market, 0, t))
+  assert.equal(mood(market, 0, t), 10000)
+  assert(!live(market, 0, t + 4))
+})
+test('the bell uses points, then deliveries, then seat order', () => {
+  assert.deepEqual(
+    ranks({ points: [2, 2, 3, 2], deliveries: [3, 4, 1, 3] }).map((a) => a.i),
+    [2, 1, 0, 3],
+  )
+})
+test('liquidated copies only become loose after crossing the street mouth', () => {
+  const a = { start: 10, x: 0, z: 640, creature: 1, from: 0, id: 1 }
+  assert(!runaway(a, 13).loose)
+  assert.deepEqual(runaway(a, 14), { at: [0, 524], loose: true })
+  assert(!runaway(a, 71).loose)
 })

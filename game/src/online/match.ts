@@ -1,11 +1,39 @@
-import { P, MAP, rules, CATALOG, type RoomState, type AvatarState } from '@crasho/sdk'
+import {
+  P,
+  MAP,
+  WAVE,
+  rules,
+  type Seat,
+  type HomeState,
+  CATALOG,
+  type RoomState,
+  type AvatarState,
+} from '@crasho/sdk'
 import { PublicKey } from '@solana/web3.js'
 import { Sound } from '../audio'
 import { names } from '../game/state'
 import { nearestSpot, walkFloor } from '../game/home'
 import { decode, sensible } from '../market/oracle'
 import { escape, now, short, reason, type Access, type Match, type Over } from './network'
-import { xy, limited, loot, context, length, levels, fresh, eligible, thiefOf, type XY } from './rules'
+import {
+  refuges,
+  sockets,
+  stride,
+  settled,
+  sources,
+  live,
+  type Market,
+  xy,
+  limited,
+  loot,
+  context,
+  length,
+  levels,
+  fresh,
+  eligible,
+  thiefOf,
+  type XY,
+} from './rules'
 import { face } from '../ui/hud'
 import type { arena } from './arena'
 import { hud, results } from './ui'
@@ -24,26 +52,34 @@ export class Game {
   holdMs = 1500
   private credit = 0
   references = new Map<number, number>()
-  get previousLayout() {
-    return this.base.pads.length < rules.padCap(rules.upgradeMax[2])
+  homes: HomeState[] = []
+  market: Market = { px: [], ts: [], bucket: [], bucketNo: [] }
+  swap: number[] = []
+  level = 0
+  private raid = -1
+  get actor(): Seat {
+    return {
+      room: this.key,
+      seat: this.seat,
+      home: this.r.homes[this.seat],
+      session: this.access.session,
+    }
   }
   get preferred() {
-    if (this.previousLayout) return this.base.pads.slice(0, 4).findIndex((p) => !p.creature)
     const [x, z] = MAP.bases[this.seat]
-    return nearestSpot(
-      this.base.upgrades[2],
-      (j) => !!this.base.pads[j].creature,
-      (this.xy.x - x) / 10,
-      (this.xy.z - z) / 10,
-      this.floor,
+    return (
+      nearestSpot(
+        this.base.upgrades[2],
+        (j) => !!this.base.pads[j].creature || rules.floorOf(j) !== this.me.level - 1,
+        (this.xy.x - x) / 10,
+        (this.xy.z - z) / 10,
+        this.floor,
+      ) ?? 255
     )
   }
   async oracle() {
-    const er = this.access.client.er
     try {
-      const keys = CATALOG.coins.map((c) => new PublicKey(c.feed))
-      const rows = await er.getMultipleAccountsInfo(keys)
-      const sol = await er.getAccountInfo(keys[0])
+      const { rows, sol } = await this.access.client.feeds()
       for (const [i, row] of rows.entries()) {
         try {
           if (!row) throw Error()
@@ -70,8 +106,9 @@ export class Game {
   validPrice(i: number) {
     const exp = this.decimals.get(i)
     return (
+      live(this.market, i, now()) &&
       exp !== undefined &&
-      sensible(CATALOG.coins[i].symbol, Number(this.r.coinPrice[i]) / 10 ** exp, this.references.get(i))
+      sensible(CATALOG.coins[i].symbol, Number(this.market.px[i]) / 10 ** exp, this.references.get(i))
     )
   }
 
@@ -122,10 +159,10 @@ export class Game {
     return this.av[this.seat]
   }
   get base() {
-    return this.r.bases[this.seat]
+    return this.homes[this.seat]
   }
   get intent() {
-    return context(this.r, this.av, this.seat, now(), this.floor)
+    return context(this.r, this.av, this.seat, now(), this.homes)
   }
   get stale() {
     return Date.now() - this.lastUpdate > 4500
@@ -136,27 +173,31 @@ export class Game {
       pos = xy(this.xy),
       thief = thiefOf(this.av, this.seat)
     if (thief) return { at: xy(thief), label: 'Catch ' + this.names[thief.seat] }
-    if (r.crashTop) {
-      const p = [...MAP.highGround].sort(
-        (a, b) => length(pos, [a[0], a[1]]) - length(pos, [b[0], b[1]]),
-      )[0]
-      return { at: [p[0], p[1]], label: a.high ? 'High ground · Safe' : 'Nearest green candle' }
+    if (r.crashEnd && a.z <= MAP.streetTop) {
+      const p = [...refuges].sort((a, b) => length(pos, [a[0], a[1]]) - length(pos, [b[0], b[1]]))[0]
+      return { at: [p[0], p[1]], label: a.level === 4 ? 'High ground · Safe' : 'Nearest green candle' }
     }
     const rival = MAP.bases.findIndex((_, i) => i !== this.seat && rules.atBase(xy(a), i))
     if (rival >= 0 && !a.carrying) {
       const c = this.intent
       if (c.cmd === 'yoink')
-        return { at: MAP.bases[rival], label: 'Hold to Yoink', id: r.bases[rival].pads[c.pad!].creature }
+        return {
+          at: MAP.bases[rival],
+          label: 'Hold to Yoink',
+          id: this.homes[rival].pads[c.pad!].creature,
+        }
       if (c.label !== 'Empty')
         return { at: MAP.bases[rival], label: this.names[rival] + ' · ' + c.label }
     }
+    if (a.z <= MAP.vaultWallZ && r.vaultOpenUntil <= now())
+      return { at: [MAP.vaultPlateIn[0], MAP.vaultPlateIn[1]], label: 'Open exit · Stand on gold' }
     if (a.carrying)
       return { at: MAP.bases[this.seat], label: 'Bring it home', id: a.carry[a.carrying - 1] }
     const target = r.street
-      .map((o, i) => ({ id: o.creature, at: MAP.slots[i], label: 'Grab a brainrot' }))
+      .map((o, i) => ({ id: o.creature, at: sockets[o.socket], label: 'Grab a brainrot' }))
       .filter((o) => o.id)
       .sort((a, b) => length(pos, a.at) - length(pos, b.at))[0]
-    if (target?.at === MAP.slots[MAP.vaultSlot] && now() >= r.vaultOpenUntil)
+    if (target && target.at[1] <= MAP.vaultWallZ && now() >= r.vaultOpenUntil)
       return { at: [MAP.vaultPlate[0], MAP.vaultPlate[1]], label: 'Open the vault' }
     return target || null
   }
@@ -174,6 +215,15 @@ export class Game {
       !av[this.seat].authority.equals(this.access.session.owner)
     )
       throw Error('This room does not contain your seat.')
+    if (
+      !P.home(this.access.session.owner).equals(r.homes[this.seat]) ||
+      String(r.homes[this.seat]) !== this.m.home
+    )
+      throw Error('Home address mismatch.')
+    const homes = await client.homes(r.homes)
+    if (homes.some((h) => !h)) throw Error('Home delegation incomplete. Rejoin this room.')
+    this.homes = homes as HomeState[]
+    localStorage.setItem('crasho.home.' + this.access.session.owner, this.m.home)
     this.av = av
     this.reset()
     this.update(r)
@@ -182,8 +232,10 @@ export class Game {
     this.oracleTimer = window.setInterval(() => void this.oracle(), 7500)
     this.watch = client.watch(
       this.key,
+      r.homes,
       (s) => {
         if (this.ended) return
+        if (s.home) this.setHome(s.home)
         if (s.avatar) this.avatar(s.avatar)
         if (s.room) this.update(s.room)
       },
@@ -191,6 +243,12 @@ export class Game {
     )
     this.pollId = window.setInterval(() => void this.poll(), 1000)
     this.frame(performance.now())
+  }
+  private setHome(h: HomeState) {
+    const seat = this.r.homes.findIndex((k) => k.equals(h.key))
+    if (seat < 0) return
+    this.homes[seat] = h
+    if (seat === this.seat) this.dirty = true
   }
   private unchecked = new Set<string>()
   private checking = false
@@ -226,11 +284,20 @@ export class Game {
     try {
       const before = this.lastUpdate,
         prior = this.av.slice()
-      const [r, av] = await Promise.all([
+      const oldHomes = this.homes.slice()
+      void this.access.client
+        .market()
+        .then((m) => (this.market = m))
+        .catch(() => {})
+      const [r, av, homes] = await Promise.all([
         this.access.client.room(this.key),
         this.access.client.avatars(this.key).catch(() => null),
+        this.access.client.homes(this.r.homes).catch(() => null),
       ])
       if (this.ended) return
+      homes?.forEach((h, i) => {
+        if (h && oldHomes[i] === this.homes[i]) this.setHome(h)
+      })
       if (av) for (const a of av) if (prior[a.seat] === this.av[a.seat]) this.avatar(a, true)
       if (r && (!this.live || r.status !== 'live' || before === this.lastUpdate)) this.update(r)
       if (this.live && now() >= this.r.endsAt) await this.readFinal()
@@ -260,12 +327,14 @@ export class Game {
     if (r.status !== 'live') return
     if (!this.live) {
       this.live = true
+      const last = document.querySelector('#candles div:last-child')
+      last?.classList.add('lit')
       this.drawUI = hud(this)
       this.controls()
       this.lastPacket = performance.now()
     }
-    if (r.crashTop) this.siren(r.crashAt, r.mega)
-    if (r.rainUntil > now()) this.rain(r.rainUntil)
+    if (r.crashEnd) this.siren(r.crashAt, !!r.crashMega, r.crashKind)
+    if (r.rainStart + 20 > now()) this.rain(r.rainStart)
   }
   private avatar(a: AvatarState, poll = false) {
     const old = this.av[a.seat]
@@ -281,7 +350,7 @@ export class Game {
       return
     this.av[a.seat] = a
     if (a.seat !== this.seat) return
-    if (a.respawns !== old.respawns || length(xy(a), xy(this.xy)) > 80) {
+    if (a.respawns !== old.respawns || a.level !== this.level || length(xy(a), xy(this.xy)) > 8) {
       this.reset()
       if (a.respawns !== old.respawns) this.swept(a.respawns)
       return
@@ -295,8 +364,9 @@ export class Game {
   }
   private reset() {
     this.xy = { x: this.me.x, z: this.me.z }
-    this.floor = 0
-    this.credit = 0
+    this.level = this.me.level
+    this.floor = this.level === 4 ? 0 : Math.max(0, this.level - 1)
+    this.credit = this.me.steps ? 0 : 100
     this.sent = xy(this.me)
     this.pending = []
     this.lastAck = performance.now()
@@ -319,24 +389,32 @@ export class Game {
     }
     const lvl = this.base.upgrades[0],
       stolen = loot(this.me)
-    this.credit = rules.spendStride(this.credit, 0, dt, lvl, stolen) ?? 0
-    const dest = limited(this.sent, xy(this.xy), dt, this.base.upgrades[0], loot(this.me))
-    if (!length(dest, this.sent)) return
-    // Even if an earlier packet was dropped, stay within the smallest
-    // step window measured from the last acknowledged avatar.
+    this.credit = stride(this.credit, dt, lvl, stolen)
+    const dest = limited(this.sent, xy(this.xy), dt, lvl, stolen)
+    const site = MAP.bases.findIndex((_, i) => rules.atBase(dest, i))
+    let level = rules.onHighGround(dest) ? 4 : site >= 0 ? 1 + Math.round(this.floor) : 0
+    if (this.level !== 4 && level !== 4)
+      level = Math.min(this.level + 1, Math.max(this.level - 1, level))
+    if (site < 0 && level > 0 && level !== 4) {
+      this.xy = { x: this.sent[0], z: this.sent[1] }
+      this.floor = Math.max(0, this.floor - 1)
+      return
+    }
+    const cost = Math.floor(length(dest, this.sent)) + (this.level === level ? 0 : 20)
     if (
-      this.pending.length >= 4 ||
-      length(xy(this.me), dest) > 0.8 * rules.maxStep(100, this.base.upgrades[0], loot(this.me))
+      !cost ||
+      cost > this.credit ||
+      this.pending.length >= 3 ||
+      length(xy(this.me), dest) > 0.8 * rules.maxStep(100, lvl, stolen)
     )
       return
-    const left = rules.spendStride(this.credit, Math.floor(length(dest, this.sent)), 0, lvl, stolen)
-    if (left === null) return
-    this.credit = left
+    this.credit -= cost
     if (!this.pending.length) this.lastAck = t
     this.sent = dest
+    this.level = level
     this.pending.push(dest)
     void this.access.client
-      .step(this.key, this.seat, dest[0], dest[1], rules.onHighGround(dest), this.access.session)
+      .step(this.actor, dest[0], dest[1], level)
       .then((sig) => this.transaction('Step', sig))
       .catch((e) => {
         this.reset()
@@ -364,8 +442,7 @@ export class Game {
     const l = Math.max(1, Math.hypot(h, v)),
       a = this.me
     if (!this.stale && now() < this.r.endsAt) {
-      const speed =
-        Math.floor((MAP.runSpeed * (100 + 12 * this.base.upgrades[0])) / 100) * (loot(a) ? 0.75 : 1)
+      const speed = rules.runSpeed(this.base.upgrades[0], loot(a))
       const s = (0.8 * speed * dt) / l
       const { minX, maxX, minZ, maxZ } = MAP.bounds
       const x = Math.max(
@@ -376,7 +453,13 @@ export class Game {
         minZ,
         Math.min(maxZ, this.xy.z + s * (h * Math.sin(this.yaw) - v * Math.cos(this.yaw))),
       )
-      if (length(xy(a), [x, z]) < 62) this.xy = { x, z }
+      const next = xy({ x, z })
+      const closed = MAP.bases.some(
+        (_, i) => this.r.gateUntil[i] > now() && rules.atBase(next, i) && !rules.atBase(xy(a), i),
+      )
+      const vault = this.r.vaultOpenUntil <= now() && next[1] > MAP.vaultWallZ !== a.z > MAP.vaultWallZ
+      if (!closed && !vault && length(xy(a), next) <= 16) this.xy = { x, z }
+      else if (closed || vault) this.xy = { x: a.x, z: a.z }
       const here = MAP.bases.findIndex((_, i) => rules.atBase(xy(this.xy), i))
       this.floor =
         here < 0
@@ -384,10 +467,10 @@ export class Game {
           : walkFloor(
               (this.xy.x - MAP.bases[here][0]) / 10,
               (this.xy.z - MAP.bases[here][1]) / 10,
-              this.r.bases[here].upgrades[2],
+              this.homes[here].upgrades[2],
               this.floor,
             )
-      if (h || v || this.r.crashTop) this.overview = false
+      if (h || v || this.r.crashEnd) this.overview = false
       this.sendStep(t)
       if (this.holdStart && this.held && !this.finishing && t - this.holdStart >= this.holdMs) {
         const j = this.me.yoinkSeat - 1
@@ -395,7 +478,7 @@ export class Game {
           j >= 0 &&
           Math.abs(this.floor - rules.floorOf(this.me.yoinkPad)) < 0.05 &&
           rules.atBase(xy(this.me), j) &&
-          eligible(this.r, j, this.me.yoinkPad, now())
+          eligible(this.homes[j], this.me.yoinkPad, now(), this.seat)
         )
           void this.act('finish')
         else if (t - this.holdStart > this.holdMs + 800) {
@@ -406,6 +489,8 @@ export class Game {
     }
     this.draw(
       this.r,
+      this.homes,
+      this.market,
       this.av,
       this.seat,
       this.xy,
@@ -437,13 +522,17 @@ export class Game {
       f()
     }
   }
-  private siren(at: number, mega: boolean) {
-    this.once('wave' + at, () =>
-      this.toast(mega ? 'MARGIN CALL! · MEGA CRASH' : 'Nana · MARGIN CALL!', 'warning'),
-    )
+  private siren(at: number, mega: boolean, kind: number) {
+    this.once('wave' + at, () => {
+      this.toast(
+        (mega ? 'MEGA CRASH · ' : 'Nana · MARGIN CALL! ') + WAVE.names[kind] + ' bear wave',
+        'warning',
+      )
+      if (kind === 2) this.sound.event({ kind: 'hit', msg: '', k: 0, i: this.seat })
+    })
   }
   private rain(t: number) {
-    this.once('rain' + t, () => this.toast('Green Candle Rain · Double Wen!', 'gift'))
+    this.once('rain' + t, () => this.toast('Green Candle Rain · Chase the gold!', 'gift'))
   }
   private swept(n: number) {
     this.once('swept' + n, () => this.toast('Swept! Back to base.', 'hit'))
@@ -451,10 +540,26 @@ export class Game {
   private event(name: string, d: any) {
     const i = this.seat,
       k = Number(d.creature || 0)
-    if (name === 'crashSiren') this.siren(Number(d.at), d.mega)
-    if (name === 'greenCandleRain') this.rain(Number(d.until))
+    if (name === 'crashSiren') this.siren(Number(d.launch) - 5, d.mega, d.kind)
+    if (name === 'greenCandleRain') this.rain(Number(d.start))
+    if (['airdropLanded', 'moonswapLanded'].includes(name) && Number(d.seat) === i)
+      this.toast(
+        (name === 'airdropLanded' ? 'Airdrop' : 'Moonswap') +
+          ' · ' +
+          (rules.creature(k)?.name ?? 'Wen refund'),
+        'gift',
+        k,
+      )
+    if (name === 'yoinkAlert' && d.victim === i)
+      this.toast('Raid! ' + this.names[d.thief] + ' is in your Home.', 'warning')
+    if (name === 'rainCoin' && d.seat === i) this.toast('Rain · +' + d.value + ' Wen', 'coin')
+    if (name === 'yoinkBroken' && d.thief === i) {
+      this.raid = -1
+      this.release()
+      this.toast('Yoink interrupted!', 'deny')
+    }
     if (name === 'listed') this.toast('Listed! Fresh bags on the street.', 'listed')
-    if (name === 'swept' && d.seat === i) this.swept(Math.max(this.me.respawns, this.base.swept, 1))
+    if (name === 'swept' && d.seat === i) this.swept(Math.max(this.me.respawns, this.r.swept[i], 1))
     if (name === 'yoinked' && d.victim === i)
       this.toast('Catch ' + this.names[d.thief] + '! Tag to recover.', 'rug', k)
     if (name === 'rugged' && d.victim === i)
@@ -476,7 +581,17 @@ export class Game {
         void this.poll()
       })
   }
+  private cancelRaid() {
+    const j = this.raid
+    this.raid = -1
+    if (j >= 0 && !this.ended)
+      void this.access.client
+        .yoinkCancel(this.actor, this.r.homes[j])
+        .then((sig) => this.transaction('cancel', sig))
+        .catch((e) => this.toast(reason(e), 'deny'))
+  }
   release() {
+    if (!this.finishing && this.holdStart) this.cancelRaid()
     this.held = 0
     this.holdStart = 0
     this.dirty = true
@@ -490,85 +605,150 @@ export class Game {
   }
   async act(cmd: string, id = 0, arg = 0) {
     if (!this.live || this.busy || this.ended || this.stale || now() >= this.r.endsAt) return
-    const { client: c, session: s } = this.access,
-      i = this.seat,
+    const c = this.access.client,
+      s = this.actor,
       r = this.r,
       b = this.base,
       p = b.pads[id],
-      k = p?.creature,
-      key = this.key,
-      t = now()
-    const hold = this.held
+      t = now(),
+      a = this.me
+    const k = sources(b)[id],
+      hold = this.held,
+      home = rules.atBase(xy(a), this.seat),
+      shop = !a.level && rules.atShop(xy(a))
     let tx: Promise<string>,
       label = '',
       kind = cmd,
       icon = 0
     switch (cmd) {
       case 'grab':
+      case 'runaway':
         if (this.intent.cmd !== cmd || this.intent.id !== id) return
-        icon = r.street[id].creature
-        tx = c.grab(key, i, id, s)
+        icon = (cmd === 'runaway' ? r.runaways[id] : id === MAP.insiderSlot ? r.insider : r.street[id])
+          .creature
+        tx = cmd === 'runaway' ? c.grabRunaway(s, id) : c.grab(s, id)
         label = 'Grabbed! Run home.'
         break
       case 'tag':
         if (this.intent.cmd !== cmd || this.intent.id !== id) return
-        tx = c.tag(key, i, id, s)
+        tx = c.tag(s, id)
         label = 'Tagged!'
         break
-      case 'place':
-        if (this.intent.cmd !== cmd) return
-        icon = this.me.carry[this.me.carrying - 1]
-        if (id !== 255 && (id >= rules.padCap(b.upgrades[2]) || p?.creature)) return
-        if (this.previousLayout && id !== this.preferred) return
-        tx = c.place(key, i, s, id)
-        label =
-          'Placed · ' +
-          (id === 255 ? 'First free' : 'Floor ' + (1 + rules.floorOf(id)) + ' · Spot ' + (id + 1))
+      case 'place': {
+        if (this.intent.cmd !== cmd || (id !== 255 && (rules.floorOf(id) !== a.level - 1 || p.creature)))
+          return
+        const from = a.carryFrom[a.carrying - 1]
+        icon = a.carry[a.carrying - 1]
+        tx = c.place(s, id, from ? r.homes[from - 1] : null)
+        label = id === 255 ? 'Stored on Bench' : 'Placed · Floor ' + a.level + ' · Spot ' + (id + 1)
         break
+      }
       case 'yoink':
-        if (this.intent.cmd !== cmd || !eligible(r, id, arg, t)) return
+        if (this.intent.cmd !== cmd || this.intent.pad !== arg || this.intent.id !== id) return
         this.holdMs = rules.yoinkHoldMs(arg)
-        tx = c.yoinkStart(key, i, id, arg, s)
+        tx = c.yoinkStart(s, id, arg, r.homes[id])
         label = 'Keep holding to Yoink'
         kind = 'hold'
         break
       case 'finish':
+        if (!a.yoinkSeat) return
         this.finishing = true
-        tx = c.yoinkFinish(key, i, s)
+        tx = c.yoinkFinish(s, r.homes[a.yoinkSeat - 1])
         label = 'Yoink! Get home before they tag you.'
         kind = 'lift'
         break
       case 'lock':
-        if (b.lockReady > t) return
-        tx = c.lock(key, i, s)
-        label = 'Diamond Lock · Base protected'
+        if (b.cash < 500 || b.lockReady > t) return
+        tx = c.lock(s)
+        label = 'Diamond Lock · ' + rules.lockSecs(b.upgrades[2], b.upgrades[3]) + ' s'
+        break
+      case 'collect':
+        if (!b.pile) return
+        tx = c.collect(s)
+        label = 'Banked ' + b.pile + ' Wen'
+        kind = 'coin'
         break
       case 'sell':
-        if (!k || arg !== k) return
-        tx = c.sell(key, i, id, s)
-        label = 'Sold · +' + rules.sellValue(k) + ' Wen'
+        if (!shop || !k || id >= 20 || arg !== k || !settled(b, id)) return
+        tx = c.sell(s, id)
         icon = k
+        label = 'Sold · +' + rules.sellValue(k) + ' Wen'
+        break
+      case 'insure':
+        if (!home || !k || !settled(b, id) || p.owned || p.insuredUntil > t || b.cash < rules.premium(k))
+          return
+        tx = c.insure(s, id)
+        label = 'Rug Insurance active'
+        break
+      case 'cold':
+        if (!home || !k || !settled(b, id) || !b.cold.includes(0)) return
+        tx = c.toCold(s, id)
+        label = 'Stored in Cold Wallet'
+        break
+      case 'unstore':
+        if (!home || !k || id < 12 || arg >= rules.padCap(b.upgrades[2]) || b.pads[arg].creature) return
+        tx = c.unstore(s, id, arg)
+        label = 'Restored to spot ' + (arg + 1)
+        break
+      case 'airdrop':
+        if (b.vrfKind || !rules.airdropDue(b)) return
+        tx = c.claimAirdrop(s)
+        label = 'Airdrop · Waiting for MagicBlock VRF'
+        break
+      case 'swap': {
+        const ids = this.swap.map((j) => sources(b)[j])
+        if (
+          !shop ||
+          b.vrfKind ||
+          ids.length !== 3 ||
+          new Set(this.swap).size !== 3 ||
+          this.swap.some((j) => j >= 20 || !settled(b, j)) ||
+          ids.some((x) => !x || rules.tier(x) > 2 || rules.tier(x) !== rules.tier(ids[0])) ||
+          b.cash < rules.moonswapFee(ids)
+        )
+          return
+        tx = c.moonswap(s, [this.swap[0], this.swap[1], this.swap[2]])
+        label = 'Moonswap · VRF rolling'
+        break
+      }
+      case 'cycle':
+        if (
+          !home ||
+          !this.canCycle ||
+          !confirm(
+            'Next Cycle resets your bank, pile, all floors, upgrades and every copy including Cold Wallet. Continue?',
+          )
+        )
+          return
+        tx = c.nextCycle(s)
+        label = 'NEXT CYCLE!'
+        kind = 'win'
         break
       case 'send':
         if (
           !k ||
-          p.levUntil > t ||
+          p.lifted ||
+          b.pads.some((x) => x.lev) ||
+          b.sendReady > t ||
           !this.validPrice(rules.creature(k).coin) ||
-          !fresh(r, rules.creature(k).coin, t) ||
+          !fresh(this.market, rules.creature(k).coin, t) ||
           ![2, 5, 10].includes(arg)
         )
           return
-        tx = c.sendIt(key, i, id, arg as 2 | 5 | 10, k, s)
+        tx = c.sendIt(s, id, arg as 2 | 5 | 10)
         label = 'Sent It · ' + arg + '×'
         icon = k
         break
-      case 'upgrade':
-        if (id === 2 && this.previousLayout) return
-        if (b.upgrades[id] >= levels[id] || b.cash < BigInt(rules.upgradeCost(id, b.upgrades[id])))
-          return
-        tx = c.upgrade(key, i, id, s)
-        label = id === 2 ? 'Floor ' + (b.upgrades[2] + 2) + ' built!' : 'Upgrade confirmed'
+      case 'upgrade': {
+        const u = b.upgrades
+        if (!home || u[id] >= levels[id] || b.cash < rules.upgradeCost(id, u[id])) return
+        tx = c.upgrade(s, id)
+        label =
+          id >= 2
+            ? 'Lock now ' + rules.lockSecs(u[2] + +(id === 2), u[3] + +(id === 3)) + ' s'
+            : 'Upgrade confirmed'
         break
+      }
       default:
         return
     }
@@ -580,15 +760,19 @@ export class Game {
         this.overview = true
         this.sound.fanfare()
       }
+      if (cmd === 'finish') this.raid = -1
+      if (cmd === 'swap' || cmd === 'sell') this.swap = []
       this.lastAction = Date.now()
       if (cmd === 'yoink') {
-        if (!hold || this.held !== hold) return
+        this.raid = id
+        if (!hold || this.held !== hold) return this.cancelRaid()
         this.holdStart = performance.now()
       }
       this.toast(label, kind, icon)
       void this.poll()
     } catch (e) {
       this.toast(reason(e), 'deny')
+      if (cmd === 'finish') this.cancelRaid()
       if (cmd === 'yoink') this.release()
     } finally {
       this.busy = false
@@ -598,6 +782,25 @@ export class Game {
         this.finishing = false
       }
     }
+  }
+  get canCycle() {
+    const b = this.base,
+      card = rules.cards[b.cycle],
+      pool = sources(b).filter((_, j) => settled(b, j))
+    return (
+      !!card &&
+      b.cash >= card[0] &&
+      !this.me.carrying &&
+      !this.me.yoinkSeat &&
+      !b.vrfKind &&
+      !b.pads.some((p) => p.lifted || p.claim) &&
+      card[1].every((id) => {
+        const j = pool.indexOf(id)
+        if (j < 0) return false
+        pool.splice(j, 1)
+        return true
+      })
+    )
   }
   changePanel(v: string) {
     this.keys.clear()
@@ -630,6 +833,7 @@ export class Game {
         this.keys.add(e.code)
         if (e.code === 'KeyH') this.overview = !this.overview
         if (e.code === 'KeyE') this.interact()
+        if (e.code === 'KeyF') void this.act('collect')
         if (e.code === 'KeyL') void this.act('lock')
         if (e.code === 'Space') {
           e.preventDefault()

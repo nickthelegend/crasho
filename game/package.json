@@ -16,7 +16,7 @@
     "qa:round2": "node tests/round2.mjs after",
     "qa:curve": "tsx tests/curve.ts",
     "qa:features": "node tests/features.mjs",
-    "qa:online": "node --import tsx tests/online.mjs"
+    "qa:online": "node --import tsx tests/round5.mjs"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.32.1",

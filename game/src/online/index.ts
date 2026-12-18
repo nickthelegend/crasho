@@ -26,6 +26,7 @@ import { names } from '../game/state'
 
 export function start(mode: Mode) {
   restore()
+  const connected = sessionStorage.getItem('crasho.wallet')
   let socket: WebSocket | undefined,
     game: Game | undefined,
     cancelled = false,
@@ -59,6 +60,13 @@ export function start(mode: Mode) {
     screen(
       'Pick your wallet',
       '<p>One signature. The server pays the fees.<br>Every move runs on MagicBlock.</p>' +
+        (connected
+          ? btn(
+              'wallet:' + wallets().findIndex((w) => w.name === connected),
+              'Continue with ' + escape(connected),
+              'yellow',
+            )
+          : '') +
         btn('guest', icon('Rocket') + 'Play as guest', 'lime') +
         '<small>Guest wallet - devnet, no real money</small>' +
         btn('connect', icon('Wallet') + 'Connect wallet') +
@@ -116,6 +124,13 @@ export function start(mode: Mode) {
       void (async () => {
         const identity = a === 'guest' ? guest() : await connect(Number(a.split(':')[1]))
         const access = await authorize(identity)
+        if (a === 'guest') {
+          sessionStorage.removeItem('crasho.owner')
+          sessionStorage.removeItem('crasho.wallet')
+        } else {
+          sessionStorage.setItem('crasho.owner', String(identity.owner))
+          sessionStorage.setItem('crasho.wallet', wallets()[Number(a!.split(':')[1])].name)
+        }
         if (cancelled) return
         queue(access)
       })().catch(error)
@@ -126,7 +141,7 @@ export function start(mode: Mode) {
     phase = 'queue'
     screen(
       'Finding runners',
-      '<p id="net-status">Connecting to matchmaking…</p><div class="net-loader"></div><div id="net-seats"></div>' +
+      '<p id="net-status">Connecting to matchmaking…</p><div id="candles"></div><div id="net-seats"></div>' +
         btn('cancel', 'Cancel'),
     )
     const ws = (socket = new WebSocket(server.replace(/^http/, 'ws') + '/mm'))
@@ -145,6 +160,23 @@ export function start(mode: Mode) {
           if (game?.pendingEnd) game.stop()
           throw Error(msg.message)
         }
+        const chart = (stage: number) =>
+          fill(
+            'candles',
+            ['Queued', 'Open', 'VRF', 'Rollup', 'Live']
+              .map(
+                (s, i) =>
+                  '<div class="' +
+                  (stage >= i ? 'lit' : '') +
+                  '"><i style="height:' +
+                  (12 + i * 8) +
+                  'px"></i>' +
+                  s +
+                  '</div>',
+              )
+              .join(''),
+          )
+        if (msg.type === 'queued') chart(0)
         if (msg.type === 'queued')
           fill(
             'net-status',
@@ -175,6 +207,7 @@ export function start(mode: Mode) {
                 )
                 .join(''),
             )
+          chart(1)
           progress(0)
           fill(
             'net-seats',
@@ -216,6 +249,7 @@ export function start(mode: Mode) {
                 msg.players.every((p: string, i: number) => p === String(r.players[i]))
               ) {
                 known = id
+                chart(r.status === 'open' ? 2 : 3)
                 progress(r.status === 'open' ? 1 : 2)
               }
             } catch {
@@ -226,6 +260,7 @@ export function start(mode: Mode) {
         }
         if (msg.type === 'match') {
           clearInterval(probe)
+          chart(3)
           phase = 'join'
           fill('net-status', 'Delegated · Waiting for the first crank…')
           if (
@@ -235,6 +270,8 @@ export function start(mode: Mode) {
             throw Error('Server changed networks during the match.')
           game = new Game(access, msg, await stage, sound)
           await game.start()
+          if (!game.live && !game.ended)
+            fill('net-status', 'Delegated · Waiting for the rollup to start…')
           phase = 'play'
           setInterval(() => {
             if (game?.live && !game.pendingEnd) {

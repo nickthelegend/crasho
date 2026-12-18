@@ -1,3 +1,4 @@
+import { rules } from '@crasho/sdk'
 import { disconnect, legacy, create, empty, type State } from './game/state'
 export const defaults = {
   volume: 80,
@@ -110,12 +111,13 @@ export function restore(): State {
           pl.up[2] = Math.min(2, Math.ceil(pl.up[2] / 4))
           pl.floor = 0
         }
-        s.wave.speed = s.wave.mega ? 66 : 64
         s.version = 3
       }
+      s.wave.kind ??= s.wave.mega ? 2 : 1
+      s.wave.speed = rules.waveSpeed(s.wave.kind) / 1000
       disconnect(s)
       store.history = history
-      store.prefs = { ...defaults, ...prefs }
+      store.prefs = { ...defaults, ...prefs, reduce: defaults.reduce || prefs.reduce }
       s.ps.forEach((p: State['ps'][number]) => {
         p.think = empty()
         p.hold = null

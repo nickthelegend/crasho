@@ -147,7 +147,7 @@ export type Pad = {
 };
 export type HomeState = {
   key: PublicKey; owner: PublicKey; inRoom: PublicKey; cash: number; pile: number; earned: number; seasonPoints: number;
-  collectRem: number; discovered: number; lockUntil: number; lockReady: number; robbedAt: number; lastSettled: number;
+  collectRem: number; discoveredBits?: string; discovered: number; lockUntil: number; lockReady: number; robbedAt: number; lastSettled: number;
   airdropNext: number; sendReady: number; pads: Pad[]; timesYoinked: number[]; shieldMs: number; activeS: number;
   cycle: number; airdrops: number; upgrades: number[]; bench: number[]; cold: number[]; robbedBy: number; seat: number;
   bot: number; vrfKind: number; swapTier: number; collectionDone: number;
@@ -161,7 +161,7 @@ export type RoomState = {
   street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
   points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
   deliveries: number[]; reseeds: number; crashes: number; crashV: number; crashKind: number; vrfPending: number; crashMega: number;
-  winner: number; vaultStocked: number; devHour: number; rainTaken: number[];
+  winner: number; vaultStocked: number; devHour: number; rainTaken: number[]; rainBits?: string[];
 };
 export type AvatarState = {
   key: PublicKey; room: PublicKey; seat: number; authority: PublicKey; bot: boolean; x: number; z: number; level: number;
@@ -171,11 +171,14 @@ export type AvatarState = {
 export type WeekState = { key: PublicKey; n: number; coinWen: number[]; top: { owner: PublicKey; points: number }[]; rooms: number };
 
 export function decodeRoom(program: Program, key: PublicKey, data: Buffer): RoomState {
-  const r = plain(program.coder.accounts.decode('room', data));
+  const raw = program.coder.accounts.decode('room', data);
+  const r = plain(raw);
+  r.rainBits = raw.rainTaken.map((n: BN) => n.toString());
   return { ...r, key, status: ROOM_STATUS[r.status], mode: r.mode === 1 ? 'bots' : 'pvp', crashV: r.crashV, sol: r.sol };
 }
 export function decodeHome(program: Program, key: PublicKey, data: Buffer): HomeState {
-  return { ...plain(program.coder.accounts.decode('home', data)), key };
+  const raw = program.coder.accounts.decode('home', data);
+  return { ...plain(raw), discoveredBits: raw.discovered.toString(), key };
 }
 export function decodeAvatar(program: Program, key: PublicKey, data: Buffer): AvatarState {
   return { ...plain(program.coder.accounts.decode('avatar', data)), key };
@@ -300,6 +303,20 @@ export class CrashoClient {
   }
 
   // ------------------------------------------------------------ reads
+
+  /** Raw oracle observations for exponent validation and the keeper's authoritative minute window. */
+  async market() {
+    const account = await this.er.getAccountInfo(P.market);
+    if (!account) throw Error('Market closed');
+    return plain(this.program.coder.accounts.decode('market', account.data)) as {
+      px: number[]; ts: number[]; bucket: number[][]; bucketNo: number[][];
+    };
+  }
+  async feeds() {
+    const rows = await this.er.getMultipleAccountsInfo(FEEDS);
+    const sol = await this.er.getAccountInfo(FEEDS[0]);
+    return { rows, sol };
+  }
 
   async config() {
     return (this.program.account as any).config.fetch(P.config);

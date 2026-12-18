@@ -75,8 +75,36 @@ export function runner(i: number) {
       return pivot
     }),
   )
+  const bag = group(root, 0, 1.12, -0.47)
+  const sack = new T.Group()
+  lathe(sack, 0xf75826, 0, 0, 0, [
+    [0, -0.48],
+    [0.38, -0.39],
+    [0.47, -0.12],
+    [0.41, 0.21],
+    [0.18, 0.4],
+    [0.28, 0.56],
+    [0, 0.53],
+  ])
+  cyl(sack, C.gold, 0, 0.38, 0, 0.22, 0.1, 0.22)
+  ring(sack, C.yellow, 0, -0.04, -0.39, 0.21, 0.048)
+  box(sack, C.yellow, 0, -0.04, -0.48, 0.2, 0.2, 0.04).rotation.z = 0.785
+  bag.add(bake(sack))
+  bag.visible = false
+  const shine = new T.Mesh(
+    new T.SphereGeometry(0.54, 12, 8),
+    new T.MeshBasicMaterial({
+      color: 0xffab25,
+      transparent: true,
+      opacity: 0.25,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    }),
+  )
+  bag.add(shine)
   return {
     root,
+    bag,
     pose(t: number, moving: number, jump: boolean) {
       body.position.y = (0.012 + moving * 0.052) * Math.abs(Math.sin(t))
       body.rotation.x = moving * 0.16

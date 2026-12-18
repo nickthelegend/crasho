@@ -30,12 +30,13 @@ export type Match = {
   room: string
   seat: number
   avatar: string
+  home: string
   players: string[]
   erUrl: string
   baseUrl: string
   mode: Mode
 }
-export type Over = { winner?: number; roomId: number; settledBy?: string }
+export type Over = { winner?: number; points?: number[]; roomId: number; settledBy?: string }
 export type Identity = { owner: PublicKey; sign: (tx: Transaction) => Promise<Transaction> }
 export function reason(e: unknown) {
   const m = e instanceof Error ? e.message : String(e)
@@ -153,7 +154,7 @@ export async function authorize(user: Identity) {
   let session: Session | undefined
   let signature = ''
   const previous = JSON.parse(sessionStorage.getItem(cache) || 'null')
-  if (previous?.expires > now() + 150 && previous.server === server) {
+  if (previous?.expires > now() + 360 && previous.server === server) {
     const signer = Keypair.fromSecretKey(bs58.decode(previous.key))
     session = { signer, owner, token: P.sessionToken(signer.publicKey, owner) }
     signature = previous.signature

@@ -1,5 +1,5 @@
 import { rules, MAP } from '@crasho/sdk'
-import { preferred, reserved } from './state'
+import { roll, preferred, reserved } from './state'
 import { holdTicks } from './home'
 import { accrue, award, collect, deliver, lock, observe } from './economy'
 import {
@@ -62,7 +62,10 @@ function waves(s: State) {
     w.mega = s.pending && s.feed.SOL?.length >= 301 && s.t >= (s.nextMega || 0)
     if (w.mega) s.pending = false
     w.launch = s.t + 300
-    w.speed = (w.mega ? 264 : 256 + 6 * v) / MAP.crash.rise
+    const dice = roll(s, 'wave', 100)
+    const [low, high] = v < 1 / 3 ? [60, 90] : v < 2 / 3 ? [25, 75] : [10, 40]
+    w.kind = w.mega ? 2 : dice < low ? 0 : dice < high ? 1 : 2
+    w.speed = rules.waveSpeed(w.kind) / 1000
     w.h = 2.1 * (1 + v) * (w.mega ? 2 : 1)
     w.active = true
     if (w.mega) megaListing(s)
@@ -141,7 +144,7 @@ function hazards(s: State) {
     if (o.d >= 231.99) o.back = true
     const target = o.d < -2 || Math.abs(o.x) > 0.001 ? point(0, -2) : point(0, o.back ? 0 : 232)
     Object.assign(o, stepTo(o, target, 5 / 60))
-    return age < 3636 && !(o.d >= 0 && s.wave.active && eta(s, o) <= 0)
+    return age < 3636 && !(o.d >= 0 && s.wave.active && eta(s, o) <= 0 && eta(s, o) > -2.5)
   })
 }
 function interact(s: State, p: Player, i: Input) {
@@ -262,7 +265,7 @@ export function tick(s: State, input: Input = empty(), feed?: Feed, utc?: number
   for (const p of order) {
     move(s, p, p.think)
     plates(s, p)
-    if (p.d >= 0 && p.result !== 'washed' && s.wave.active && eta(s, p) <= 0) {
+    if (p.d >= 0 && p.result !== 'washed' && s.wave.active && eta(s, p) <= 0 && eta(s, p) > -2.5) {
       if (!safe(s, p)) hit(s, p)
       else if (!p.result) {
         p.result = 'safe'

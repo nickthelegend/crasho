@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite. Choose **Practice (offline)** for the local game. The camera button on the title screen switches to the town flythrough.
+Open the URL printed by Vite. Choose **Practice** for the local game. The title shows a dusk view of the town. Nana calls a wave every twelve seconds. Reduced motion keeps this view still.
 
 For a production build, run the following from this directory.
 
@@ -38,14 +38,13 @@ CRASHO_HOST_KEY=.keys/devnet-host.json PORT=8787 npm run server
 
 The default matchmaker is `http://localhost:8787`. Set `VITE_CRASHO_SERVER` to the public HTTP(S) origin before starting Vite or building to change it. Use a reachable host when testing from a phone. Production HTTPS deployments need HTTPS and WSS for the matchmaker and access to the Solana RPC and MagicBlock rollup endpoints returned by its health check. Never put host signing material in the client or a Vite variable.
 
-- **Play online (PvP)** queues with other people. The server fills remaining seats with bots. **Solo vs 7 bots (online)** requests a separate room with seven bot seats. Both require the matchmaker and devnet.
+- **Play online (PvP)** queues with other people. The server fills remaining seats with bots. **Solo vs 7 bots** requests a separate room with seven bot seats. Both require the matchmaker and devnet.
 - **Play as guest** makes a disposable devnet keypair in localStorage. **Connect wallet** looks for Phantom or Solflare via Wallet Standard. The server pays for one session transaction. Later actions use a short-lived session signing key cached in sessionStorage in that tab. Closing the tab clears that cache. The sponsor rate-limits new sessions to one per wallet per ten minutes.
-- Run with WASD, arrows or the joystick. Drag to look and press Q to face the street. E or the hand button grabs near a pad, places inside your base or tags a thief. After shields expire, climb to the target floor and hold E to Yoink for 1.5, 2.25 or 3.0 seconds from bottom to top. L activates Diamond Lock. Space jumps visually. Climb a green candle for protection. The chain checks the high flag and its circle. The five-second siren precedes a four-second lava surge and a four-second hold.
-- **Base & shop** (U) shows income, upgrades, sales and Send It. The buttons show estimated liquidation prices. The program uses the live feed when the transaction lands. M opens quotes, Tab shows net worth and Escape opens options. Online uses the SDK rates and passive income. The local progression systems below apply to Practice.
-- Use **View home** or H online to inspect all floors. Start with four spots. Buy floor 2 for 800 Wen and floor 3 for 1,280 Wen in **Base & shop** or **Home → Upgrades** in Practice. Use the right staircase, cross the landing and take the left one to the flag. Tap a free spot or use E for the highlighted one. Spots 1–12 map to SDK indices 0–11.
-- Rooms with the previous eight-pad account layout only support first-free placement. The client disables floor purchases there. See the [Round 4 account checks and screenshots](../qa/round4/REPORT.md).
-- Expand **Proof** for the room, seat, program, session, VRF, crank and latest five signatures. Explorer links for rollup transactions omit private authentication tokens. Public explorers may require separate rollup access. If the bell passes while the room still reads live, the scoreboard stays provisional until the room or server confirms the result. Settlement credit requires an explicit matchmaker receipt.
-- Run `npm run preview -- --host 127.0.0.1 --port 4183` after building and start the matchmaker. With Playwright Chromium installed, `npm run qa:online -- bots` and `npm run qa:online -- pvp` use real sponsored sessions. `GAME_URL` overrides the preview URL. Set `QA_OUT` to a fresh directory ending in a slash to keep earlier captures. See the [online evidence](../qa/round3/ONLINE.md).
+- Run with WASD, arrows or the joystick. Drag to look and press Q to face downhill. E grabs, places or tags. Space jumps visually. Walk onto a green candle to change to level 4. The five-second warning names the wave. Slow, Medium and Fast travel at 9.1, 14 and 21 design metres per second. Lava stays at each street point for 2.5 seconds.
+- Walk into a Home and take the right stairs to floor 2 or left stairs to floor 3. Place on the current floor by tapping a free spot. Hold E on a rival floor for 1.5, 2.25 or 3 seconds. Stolen loot cuts speed by 25%. L spends 500 banked Wen on a 60-second Diamond Lock. Each extra floor adds 30 seconds and each Lock rank adds 15. Cooldown lasts 120 seconds after the lock ends.
+- F collects the pile. **Base & shop** (U) manages upgrades, insurance, storage, Airdrops and Next Cycle. Four pads are free. Extra floors cost 46,280 and 303,301 Wen. Sell or Moonswap three matching Common, Rare or Epic copies at the gold circle in the plaza. Send It requires a complete live minute for the coin. M opens quotes, Tab shows points, H previews your Home and Escape opens options.
+- Between matches, **My Base** reads the selected wallet’s persistent Home. **Leaderboard** includes the season table and Coin Wars. The winner has the most points, with ties broken by deliveries then seat number. Proof lists the address links and recent MagicBlock rollup signatures. The settlement line follows the matchmaker receipt.
+- Run `npm run preview -- --host 127.0.0.1 --port 4183` after building and start the matchmaker. With Playwright Chromium installed, `npm run qa:online -- bots` and `npm run qa:online -- pvp` use real sponsored sessions. `GAME_URL` overrides the preview URL. Set `QA_OUT` to a fresh directory ending in a slash to keep earlier captures. See the [online evidence](../qa/round5/REPORT.md).
 
 ## Practice first run
 
