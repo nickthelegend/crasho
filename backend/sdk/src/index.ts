@@ -10,6 +10,7 @@
  */
 import * as anchor from '@coral-xyz/anchor';
 import { BN, Program } from '@coral-xyz/anchor';
+import bs58 from 'bs58';
 import {
   Connection,
   Keypair,
@@ -528,6 +529,13 @@ export class CrashoClient {
     try {
       sig = await this.er.sendRawTransaction(tx.serialize(), { skipPreflight: o.confirm === false });
     } catch (e) {
+      // the same signed bytes already landed (an unchanged rollup blockhash makes a repeat identical): report what
+      // that transaction did, not a rejection
+      if (/already been processed/i.test((e as Error).message) && tx.signature) {
+        sig = bs58.encode(tx.signature);
+        await confirm(this.er, sig, o.timeoutMs);
+        return sig;
+      }
       const x = e as { logs?: string[] };
       throw new Error(`rollup rejected the transaction: ${(e as Error).message}\n${(x.logs ?? []).join('\n')}`);
     }
