@@ -1,1 +1,30 @@
-export default {base:'./',build:{chunkSizeWarningLimit:900}}
+import { fileURLToPath } from 'node:url'
+const local = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+export default {
+  server: {
+    watch: { usePolling: true, interval: 400 },
+    fs: { allow: [local('.'), local('../backend/sdk/src')] },
+  },
+  base: './',
+  define: { 'process.env.ANCHOR_BROWSER': 'true', global: 'globalThis' },
+  resolve: {
+    alias: {
+      '@crasho/sdk': local('../backend/sdk/src/index.ts'),
+      // The full MagicBlock barrel includes node-only attestation utilities.
+      '@magicblock-labs/ephemeral-rollups-sdk': local(
+        'node_modules/@magicblock-labs/ephemeral-rollups-sdk/lib/access-control/auth.js',
+      ),
+    },
+    dedupe: ['@coral-xyz/anchor', '@solana/web3.js', 'buffer', 'tweetnacl', 'bs58'],
+  },
+  optimizeDeps: {
+    include: [
+      'buffer',
+      '@coral-xyz/anchor',
+      '@solana/web3.js',
+      'tweetnacl',
+      '@magicblock-labs/ephemeral-rollups-sdk',
+    ],
+  },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1000 },
+}

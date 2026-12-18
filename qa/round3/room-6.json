@@ -1,0 +1,24 @@
+{
+  "mode": "pvp",
+  "errors": [],
+  "people": [
+    {
+      "steps": [],
+      "actions": [],
+      "toasts": [],
+      "room": "91rBRnbFLVPuVTJNc8dyjigY9VfZBoK6AV7JsXsG5dJE",
+      "id": 6,
+      "seat": 1,
+      "owner": "4JE8jCNKhN531KqbMfSFMDRkQkir4oXPNfHGThrK6Sjw"
+    },
+    {
+      "steps": [],
+      "actions": [],
+      "toasts": [],
+      "room": "91rBRnbFLVPuVTJNc8dyjigY9VfZBoK6AV7JsXsG5dJE",
+      "id": 6,
+      "seat": 0,
+      "owner": "6PCZMArETQNXgWs8S3f3i6xk6svzkMLs4FX21h16C35K"
+    }
+  ]
+}

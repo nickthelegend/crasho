@@ -2,6 +2,28 @@
 
 Built-in image generation. Each entry contains the verbatim request. When a filename repeats, the final entry is the selected generation unless noted in the art direction.
 
+The original art filenames remain stable through the cast name updates. The table maps each file to its in-game name.
+
+| Portrait file | Current display name |
+| --- | --- |
+| [creature-01-wenny-lambo.png](creature-01-wenny-lambo.png) | Priority Fee Plum |
+| [creature-02-sir-bonkalot.png](creature-02-sir-bonkalot.png) | Sir Bonkalot |
+| [creature-03-hat-wif-no-dog.png](creature-03-hat-wif-no-dog.png) | Hat Wif No Dog |
+| [creature-04-tooty-liquidation.png](creature-04-tooty-liquidation.png) | Tooty Liquidation |
+| [creature-05-brain-freeze-huddle.png](creature-05-brain-freeze-huddle.png) | Brain Freeze Huddle |
+| [creature-06-cheesy-bagholder.png](creature-06-cheesy-bagholder.png) | Waiting For A Tweet Cheese |
+| [creature-07-hop-the-dip.png](creature-07-hop-the-dip.png) | Ultra Rare Pepper |
+| [creature-08-sir-uselessalot.png](creature-08-sir-uselessalot.png) | Sir Uselessalot |
+| [creature-09-noodle-fees.png](creature-09-noodle-fees.png) | Foundation Sold Noodles |
+| [creature-10-octo-leverage.png](creature-10-octo-leverage.png) | Octo Leverage |
+| [creature-11-pastry-of-wen.png](creature-11-pastry-of-wen.png) | Jupuary Jellyroll |
+| [creature-12-diamond-meatballs.png](creature-12-diamond-meatballs.png) | Laser Eyes Meatballs |
+| [creature-13-lasagna-lambo.png](creature-13-lasagna-lambo.png) | Lasagna Lambo |
+| [creature-14-whale-of-the-dip.png](creature-14-whale-of-the-dip.png) | Still Early Whale |
+| [creature-15-rugzilla.png](creature-15-rugzilla.png) | Rugzilla |
+| [creature-16-candle-king-of-crash.png](creature-16-candle-king-of-crash.png) | Candle King of Crash |
+| [nana-margin-call.png](nana-margin-call.png) | Nana Margin Call |
+
 ## key-art.png
 
 The cinematic hero shot. A joyful terrified stylised young adult runner in an unmarked sky-blue hoodie, black shorts, cream chunky sneakers and a backwards lemon-yellow cap sprints straight toward the low wide-angle camera, both feet fully visible, two arms pumping, one knee thrust forward. Balanced on the cap is a single screaming ripe red tomato toy with a green leafy quiff and exactly two little chrome rocket boots spraying red juice. Behind them a monumental curling tsunami made of molten translucent candy-red financial candlesticks, each a tall rectangular chart bar with a thin central wick protruding above and below, sweeps down Degen Street like a red-hot roller coaster. Distinct graphic red chart bars jut through glossy orange wax spray. On an elevated balcony at camera right a tiny furious silver-haired grandma with hair in a bun, violet tracksuit with lime piping and red megaphone yells at the runner. Framed by a chunky clock-and-bell tower with a blank round clock face on the left, striped market stalls, awnings, bright toy city blocks, sunny blue sky. Dramatic near/far scale, crisp face and silhouette against the wave, diagonal motion, triumphant slapstick, poster-worthy focal clarity. Absolutely no title or typography.

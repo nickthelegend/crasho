@@ -1,0 +1,371 @@
+{
+  "platform": "desktop",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "stats": {
+    "count": 58,
+    "ms": 6074,
+    "fps": 9.548896937767534,
+    "p95": 199.69999992847443,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "ticker": "LIVE\nETH\nUSD 1,427.76\n5/60\nAAPL\nUSD 330.75\n5/60\nAAVE\nUSD 91.95\n5/60\nADA\nUSD 0.1273\n5/60"
+  },
+  "checkpoints": [
+    {
+      "t": 2,
+      "route": "Waiting For A Tweet Cheese",
+      "x": -3.49,
+      "d": -1.21,
+      "bag": [],
+      "placements": 0,
+      "discovered": 1,
+      "wen": 16,
+      "income": 8,
+      "needed": [
+        17,
+        27
+      ],
+      "ready": null,
+      "survived": 0,
+      "calls": 49,
+      "triangles": 121347,
+      "auto": true
+    },
+    {
+      "t": 8,
+      "route": "Waiting For A Tweet Cheese",
+      "x": -2.73,
+      "d": 40.39,
+      "bag": [],
+      "placements": 0,
+      "discovered": 1,
+      "wen": 64,
+      "income": 8,
+      "needed": [
+        17,
+        27
+      ],
+      "ready": null,
+      "survived": 0,
+      "calls": 66,
+      "triangles": 195794,
+      "auto": true
+    },
+    {
+      "t": 22,
+      "route": "Place all",
+      "x": -2.65,
+      "d": 70.69,
+      "bag": [
+        17
+      ],
+      "placements": 0,
+      "discovered": 1,
+      "wen": 176,
+      "income": 8,
+      "needed": [
+        17,
+        27
+      ],
+      "ready": null,
+      "survived": 0,
+      "calls": 84,
+      "triangles": 235845,
+      "auto": true
+    },
+    {
+      "t": 42,
+      "route": "Such Moon Cheese",
+      "x": -2.26,
+      "d": 24.61,
+      "bag": [],
+      "placements": 1,
+      "discovered": 2,
+      "wen": 546,
+      "income": 38,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 0,
+      "calls": 71,
+      "triangles": 216376,
+      "auto": true
+    },
+    {
+      "t": 46,
+      "route": "Such Moon Cheese",
+      "x": -2.16,
+      "d": 52.61,
+      "bag": [],
+      "placements": 1,
+      "discovered": 2,
+      "wen": 698,
+      "income": 38,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 0,
+      "calls": 56,
+      "triangles": 182596,
+      "auto": true
+    },
+    {
+      "t": 51,
+      "route": "Such Moon Cheese",
+      "x": -1.75,
+      "d": 87.61,
+      "bag": [],
+      "placements": 1,
+      "discovered": 2,
+      "wen": 888,
+      "income": 38,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 0,
+      "calls": 51,
+      "triangles": 173398,
+      "auto": true
+    },
+    {
+      "t": 58,
+      "route": "Shelter",
+      "x": -11.06,
+      "d": 89.99,
+      "bag": [],
+      "placements": 1,
+      "discovered": 2,
+      "wen": 1154,
+      "income": 38,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 0,
+      "calls": 49,
+      "triangles": 159234,
+      "auto": true
+    },
+    {
+      "t": 65,
+      "route": "Dev Is Doing Something",
+      "x": -3.73,
+      "d": 67.68,
+      "bag": [],
+      "placements": 1,
+      "discovered": 2,
+      "wen": 1420,
+      "income": 38,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 0,
+      "calls": 92,
+      "triangles": 256772,
+      "auto": true
+    },
+    {
+      "t": 90,
+      "route": "Zero Knowledge Dumpling",
+      "x": -12.23,
+      "d": 6.99,
+      "bag": [],
+      "placements": 2,
+      "discovered": 3,
+      "wen": 386370,
+      "income": 60038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 1,
+      "calls": 31,
+      "triangles": 59731,
+      "auto": true
+    },
+    {
+      "t": 120,
+      "route": "Foundation Sold Noodles",
+      "x": -12.19,
+      "d": 7,
+      "bag": [],
+      "placements": 2,
+      "discovered": 3,
+      "wen": 2187510,
+      "income": 60038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 1,
+      "calls": 36,
+      "triangles": 70930,
+      "auto": true
+    },
+    {
+      "t": 180,
+      "route": "Place all",
+      "x": 0.81,
+      "d": 181.45,
+      "bag": [
+        51
+      ],
+      "placements": 2,
+      "discovered": 3,
+      "wen": 5789790,
+      "income": 60038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 2,
+      "calls": 70,
+      "triangles": 189256,
+      "auto": true
+    },
+    {
+      "t": 240,
+      "route": "Candle King of Crash",
+      "x": -3.83,
+      "d": 107.55,
+      "bag": [],
+      "placements": 3,
+      "discovered": 4,
+      "wen": 9471270,
+      "income": 64038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 3,
+      "calls": 39,
+      "triangles": 100867,
+      "auto": true
+    },
+    {
+      "t": 300,
+      "route": "Place all",
+      "x": -2.1,
+      "d": 176.64,
+      "bag": [
+        48
+      ],
+      "placements": 3,
+      "discovered": 4,
+      "wen": 13313550,
+      "income": 64038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 4,
+      "calls": 75,
+      "triangles": 194556,
+      "auto": true
+    },
+    {
+      "t": 360,
+      "route": "Flash Loan Phantom",
+      "x": -11.57,
+      "d": 7,
+      "bag": [],
+      "placements": 4,
+      "discovered": 5,
+      "wen": 17155830,
+      "income": 64038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 5,
+      "calls": 43,
+      "triangles": 98533,
+      "auto": true
+    },
+    {
+      "t": 420,
+      "route": "Such Moon Cheese",
+      "x": -5.32,
+      "d": 47,
+      "bag": [],
+      "placements": 4,
+      "discovered": 5,
+      "wen": 20998110,
+      "income": 64038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 6,
+      "calls": 39,
+      "triangles": 104006,
+      "auto": true
+    },
+    {
+      "t": 480,
+      "route": "Place all",
+      "x": -1.19,
+      "d": 67.54,
+      "bag": [
+        40
+      ],
+      "placements": 4,
+      "discovered": 5,
+      "wen": 24840390,
+      "income": 64038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 7,
+      "calls": 93,
+      "triangles": 267014,
+      "auto": true
+    },
+    {
+      "t": 540,
+      "route": "Shelter",
+      "x": -7.02,
+      "d": 10.79,
+      "bag": [],
+      "placements": 5,
+      "discovered": 6,
+      "wen": 28682670,
+      "income": 64038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 7,
+      "calls": 44,
+      "triangles": 117170,
+      "auto": true
+    },
+    {
+      "t": 600,
+      "route": "Foundation Sold Noodles",
+      "x": -5.78,
+      "d": 107,
+      "bag": [],
+      "placements": 5,
+      "discovered": 7,
+      "wen": 32524950,
+      "income": 64038,
+      "needed": [
+        27
+      ],
+      "ready": null,
+      "survived": 9,
+      "calls": 29,
+      "triangles": 75782,
+      "auto": true
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,287 @@
+{
+  "id": 5,
+  "room": "62vNLjFdpGbaAxmrrmFxRm3aYcwGN9YTTZrBq78a4KYY",
+  "observedAt": "2026-12-18T08:44:32.616Z",
+  "rollup": "live",
+  "base": "seeded",
+  "ticks": 120,
+  "crashes": 1,
+  "reseeds": 1,
+  "seats": [
+    {
+      "seat": 0,
+      "bot": false,
+      "x": 0,
+      "z": 640,
+      "respawns": 1,
+      "steps": 161,
+      "cash": "364",
+      "earned": "364",
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "receipts": [
+        {
+          "name": "Step",
+          "sig": "3YEtJZqw8kEJcMTrB5styLN7KxVNxgCLjHgxueKWAikg3eNXQYCLEzHcoE3daveQPPoaPTmLUoV987uZZU4LL86c",
+          "status": {
+            "slot": 1082480522,
+            "confirmations": null,
+            "status": {
+              "Ok": null
+            },
+            "err": null,
+            "confirmationStatus": "finalized"
+          }
+        },
+        {
+          "name": "Step",
+          "sig": "5mdnS7Y7K85dpDVhgzGdkA6qevAWgBCvKngUdFBu72gq4th2ERrcx5f38ykRRoeW7v7uoHcZz472MqfSEoHYM6Kp",
+          "status": {
+            "slot": 1082483656,
+            "confirmations": null,
+            "status": {
+              "Ok": null
+            },
+            "err": null,
+            "confirmationStatus": "finalized"
+          }
+        },
+        {
+          "name": "grab",
+          "sig": "56Gti66UyBT4nZG1qRMcytrWT2fVyY3LJxrpB9j53FPzvCMy3mVtYrN9WVfT7uqaa6DgMn3KBUNJmqwSmvnM7WVB",
+          "status": {
+            "slot": 1082480745,
+            "confirmations": null,
+            "status": {
+              "Ok": null
+            },
+            "err": null,
+            "confirmationStatus": "finalized"
+          }
+        },
+        {
+          "name": "place",
+          "sig": "4NnsMWrLTGWFmRrfSpsZ78jsgy2YASLUVVAM5VEVTpWAo8d6Dv4NhiCQWa8oXFebHjeSG7JC8HztL9jf4naEtAxa",
+          "status": {
+            "slot": 1082481023,
+            "confirmations": null,
+            "status": {
+              "Ok": null
+            },
+            "err": null,
+            "confirmationStatus": "finalized"
+          }
+        },
+        {
+          "name": "lock",
+          "sig": "4UqAhsFJFp2dBA9fwiax54hgZCyQEoitRpG4n1C7UJv7nFAM1fBQvXnB1ycYz8RK4rtwzSKSiMKr8yBv4zf6W9CJ",
+          "status": {
+            "slot": 1082481617,
+            "confirmations": null,
+            "status": {
+              "Ok": null
+            },
+            "err": null,
+            "confirmationStatus": "finalized"
+          }
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "bot": true,
+      "x": 28,
+      "z": 366,
+      "respawns": 0,
+      "steps": 337,
+      "cash": "0",
+      "earned": "0",
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seat": 2,
+      "bot": true,
+      "x": 165,
+      "z": 568,
+      "respawns": 0,
+      "steps": 368,
+      "cash": "0",
+      "earned": "0",
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seat": 3,
+      "bot": true,
+      "x": 71,
+      "z": 558,
+      "respawns": 0,
+      "steps": 331,
+      "cash": "0",
+      "earned": "0",
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seat": 4,
+      "bot": true,
+      "x": -18,
+      "z": 740,
+      "respawns": 0,
+      "steps": 198,
+      "cash": "0",
+      "earned": "0",
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seat": 5,
+      "bot": true,
+      "x": -116,
+      "z": 435,
+      "respawns": 0,
+      "steps": 278,
+      "cash": "0",
+      "earned": "0",
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seat": 6,
+      "bot": true,
+      "x": -185,
+      "z": 101,
+      "respawns": 0,
+      "steps": 284,
+      "cash": "0",
+      "earned": "0",
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seat": 7,
+      "bot": true,
+      "x": -92,
+      "z": 465,
+      "respawns": 0,
+      "steps": 359,
+      "cash": "0",
+      "earned": "0",
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

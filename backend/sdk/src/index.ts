@@ -129,8 +129,15 @@ export function decodeRoom(program: Program, key: PublicKey, data: Buffer): Room
   };
 }
 
+// Pre-stride devnet avatars end at bump (115 bytes). The only addition was
+// a trailing i32, private to the program and unused by AvatarState. Allow
+// these accounts in both subscriptions and reads during a rolling upgrade.
+function avatarBytes(data: Buffer): Buffer {
+  return data.length === 115 ? Buffer.concat([data, Buffer.alloc(4)]) : data;
+}
+
 export function decodeAvatar(program: Program, key: PublicKey, data: Buffer): AvatarState {
-  const a = program.coder.accounts.decode('avatar', data);
+  const a = program.coder.accounts.decode('avatar', avatarBytes(data));
   return {
     key, room: a.room, seat: a.seat, authority: a.authority, bot: a.bot, x: a.x, z: a.z, high: a.high, respawns: a.respawns,
     carry: a.carry, carryFrom: a.carryFrom, carrying: a.carrying, yoinkSeat: a.yoinkSeat, yoinkPad: a.yoinkPad, steps: a.steps,

@@ -1,6 +1,6 @@
 id,role,type,description,size/ratio,style line ref,source
-C01,Wenny Lambo · SOL · Common,3D toy kit,"A tomato in rocket boots blasting juice trails, way too fast. Boots blast / freezes mid-air, buffering. Base 5 Wen/s, sell 200 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V01,Wenny Lambo,voice,"Outage? Still faster. · +5, breathless boast, pause like a buffering call",mono · 48 kHz,§8,generate
+C01,Priority Fee Plum · SOL · Common,3D toy kit,"A tomato in rocket boots blasting juice trails, way too fast. Boots blast / freezes mid-air, buffering. Base 5 Wen/s, sell 200 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V01,Priority Fee Plum,voice,"Outage? Still faster. · +5, breathless boast, pause like a buffering call",mono · 48 kHz,§8,generate
 C02,Sir Bonkalot · BONK · Common,3D toy kit,"A breadstick club with googly eyes and a tiny knight helmet. Bonks the air / bonks itself. Base 6 Wen/s, sell 240 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
 V02,Sir Bonkalot,voice,"Bonk to everyone. · −3, cheerful roll call with a hollow helmet tap",mono · 48 kHz,§8,generate
 C03,Hat Wif No Dog · WIF · Common,3D toy kit,"A pink knitted beanie walking on two stubby legs, the dog has left. Spins / pulls itself over its eyes. Base 7 Wen/s, sell 280 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
@@ -9,24 +9,24 @@ C04,Tooty Liquidation · FARTCOIN · Common,3D toy kit,"A green whoopee cushion 
 V04,Tooty Liquidation,voice,"This is the gas. · −2, smug whisper followed by a lip trill",mono · 48 kHz,§8,generate
 C05,Brain Freeze Huddle · PENGU · Rare,3D toy kit,"A penguin made of three stacked ice-cream scoops, always hugging something. Sprinkle burst + group hug / melts a scoop. Base 25 Wen/s, sell 1000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
 V05,Brain Freeze Huddle,voice,"Huddle for warmth. Melting anyway. · +5, shivering onset, warm sustained ending",mono · 48 kHz,§8,generate
-C06,Cheesy Bagholder · DOGE · Rare,3D toy kit,"A stretchy cheese puppy that stretches longer the more excited it gets. Stretches sky-high / flattens to a puddle. Base 30 Wen/s, sell 1200 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V06,Cheesy Bagholder,voice,"Much wow, such moon. · +6, stretch both vowels and land softly",mono · 48 kHz,§8,generate
-C07,Hop the Dip · PEPE · Rare,3D toy kit,"A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog). Hops higher, steams / shades slide off. Base 35 Wen/s, sell 1400 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V07,Hop the Dip,voice,"Probably nothing. Feels good. · +2, lazy upward glide behind a grin",mono · 48 kHz,§8,generate
+C06,Waiting For A Tweet Cheese · DOGE · Rare,3D toy kit,"A stretchy cheese puppy that stretches longer the more excited it gets. Stretches sky-high / flattens to a puddle. Base 30 Wen/s, sell 1200 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V06,Waiting For A Tweet Cheese,voice,"Much wow, such moon. · +6, stretch both vowels and land softly",mono · 48 kHz,§8,generate
+C07,Ultra Rare Pepper · PEPE · Rare,3D toy kit,"A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog). Hops higher, steams / shades slide off. Base 35 Wen/s, sell 1400 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V07,Ultra Rare Pepper,voice,"Probably nothing. Feels good. · +2, lazy upward glide behind a grin",mono · 48 kHz,§8,generate
 C08,Sir Uselessalot · USELESS · Rare,3D toy kit,"A proud silver spoon full of holes, wearing a monocle. Bows / soup leaks straight through. Base 40 Wen/s, sell 1600 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
 V08,Sir Uselessalot,voice,"Most honest coin. · −4, polished announcer with a monocle ping",mono · 48 kHz,§8,generate
-C09,Noodle Fees · ETH · Epic,3D toy kit,"A ghost of glowing noodles rising from a gas can, holding a tiny invoice. Swirls brighter / tangles itself. Base 120 Wen/s, sell 4800 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V09,Noodle Fees,voice,"Ultrasound? Ultrafee. · +3, airy question, clipped invoice thump on fee",mono · 48 kHz,§8,generate
+C09,Foundation Sold Noodles · ETH · Epic,3D toy kit,"A ghost of glowing noodles rising from a gas can, holding a tiny invoice. Swirls brighter / tangles itself. Base 120 Wen/s, sell 4800 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V09,Foundation Sold Noodles,voice,"Ultrasound? Ultrafee. · +3, airy question, clipped invoice thump on fee",mono · 48 kHz,§8,generate
 C10,Octo Leverage · HYPE · Epic,3D toy kit,"An octopus barista pouring eight drinks at once, yelling orders. Pours faster / spills everything. Base 140 Wen/s, sell 5600 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
 V10,Octo Leverage,voice,"Fifty x or nothing. · −1, eight-beat patter ending in a bark",mono · 48 kHz,§8,generate
-C11,Pastry of Wen · JUP · Epic,3D toy kit,"A planet made of pastry with cream rings and a tiny astronaut who just aped in. Rings spin / astronaut falls off. Base 160 Wen/s, sell 6400 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V11,Pastry of Wen,voice,"JUP and to the right. · +1, pitch climbs in three steps, orbit echo",mono · 48 kHz,§8,generate
-C12,Diamond Meatballs · BTC · Legendary,3D toy kit,"A knight made of meatball in gold-and-diamond armour with a fork lance. Armour sparkles / shield up, unmoved. Base 600 Wen/s, sell 24000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V12,Diamond Meatballs,voice,"Digital gold, meat edition. · −6, armour resonance then deadpan punchline",mono · 48 kHz,§8,generate
+C11,Jupuary Jellyroll · JUP · Epic,3D toy kit,"A planet made of pastry with cream rings and a tiny astronaut who just aped in. Rings spin / astronaut falls off. Base 160 Wen/s, sell 6400 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V11,Jupuary Jellyroll,voice,"JUP and to the right. · +1, pitch climbs in three steps, orbit echo",mono · 48 kHz,§8,generate
+C12,Laser Eyes Meatballs · BTC · Legendary,3D toy kit,"A knight made of meatball in gold-and-diamond armour with a fork lance. Armour sparkles / shield up, unmoved. Base 600 Wen/s, sell 24000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V12,Laser Eyes Meatballs,voice,"Digital gold, meat edition. · −6, armour resonance then deadpan punchline",mono · 48 kHz,§8,generate
 C13,Lasagna Lambo · SOL · Legendary,3D toy kit,"A supercar made of lasagna layers, cheese dripping from the wheels. Revs and drifts / stalls in smoke. Base 700 Wen/s, sell 28000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
 V13,Lasagna Lambo,voice,"Wen lambo? Lasagna. · −2, rev on the question, wet layered landing",mono · 48 kHz,§8,generate
-C14,Whale of the Dip · BTC · Legendary,3D toy kit,"An old whale in a pinstripe suit sipping espresso during the Crash. Tips hat / smirks and buys. Base 800 Wen/s, sell 32000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
-V14,Whale of the Dip,voice,"Buying dips since forever. · −5, relaxed drawl broken by a tiny sip",mono · 48 kHz,§8,generate
+C14,Still Early Whale · BTC · Legendary,3D toy kit,"An old whale in a pinstripe suit sipping espresso during the Crash. Tips hat / smirks and buys. Base 800 Wen/s, sell 32000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
+V14,Still Early Whale,voice,"Buying dips since forever. · −5, relaxed drawl broken by a tiny sip",mono · 48 kHz,§8,generate
 C15,Rugzilla · SOL · Mythic,3D toy kit,"A giant flying rug with a sly grin that tries to fly off with other creatures. Loops / rolls itself up and hides. Base 3000 Wen/s, sell 120000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
 V15,Rugzilla,voice,"Bye bye, liquidity. · +3, breezy farewell with a sliding tail",mono · 48 kHz,§8,generate
 C16,Candle King of Crash · ETH · Mythic,3D toy kit,"A king of dripping molten red candlesticks with a flame crown, boss of the street. Grows, drips gold / cools to black wax. Base 3500 Wen/s, sell 140000 Wen.",1.20 m nominal · 48 px portrait,"§5, §8–9",generate
@@ -121,9 +121,9 @@ PROP15,Green Candle Rain,3D prop,Shared green Wen pickup with block-specific den
 FX12,Send It,pooled geometry,"Risk line, 2x / 5x / 10x ticks, sweat and liquidation receipt fragments",shared pool,"§4, §8",generate
 FX13,Runaway,rig action,"All species jump the gate and flee, with back glances and catch pose",0.60 s launch,"§4, §8",generate
 FX14,Revenge and cover,pooled geometry,"Crown bounce, umbrella, shield expiry, ice chips and reversal marker",shared pool,"§5, §8",generate
-FX15,Wenny Lambo stare,rig action,"Look toward Lasagna Lambo, angle boots like wheels, rev and drip",12 s gag,§8,generate
+FX15,Priority Fee Plum stare,rig action,"Look toward Lasagna Lambo, angle boots like wheels, rev and drip",12 s gag,§8,generate
 EVT01,Brain Freeze Huddle,limited 3D edition,"Ice bath paddled by three scoops, tiny thermal blankets",Rare · 48 px portrait,§7–9,generate
-EVT02,Cheesy Bagholder,limited 3D edition,"Suspension bridge with bouncing ticket holders, four jumping legs",Rare · 48 px portrait,§7–9,generate
+EVT02,Waiting For A Tweet Cheese,limited 3D edition,"Suspension bridge with bouncing ticket holders, four jumping legs",Rare · 48 px portrait,§7–9,generate
 CARD01,YOU GOT RUGGED!,local export design,"Thief and face, rate, loss, policy, net, practice footer",1080 × 1350,§7,generate
 CARD02,Base value,local export design,"Garage snapshot, top face, value, Wen/s, Collection, times rugged, practice footer",1200 × 630,§7,generate
 UI16,Send It,responsive layout kit,"Risk selection, trigger line, suspended state, LIQUIDATED and return arrow",desktop and phone,"§4, §7",generate

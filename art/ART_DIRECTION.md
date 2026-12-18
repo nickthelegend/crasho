@@ -10,7 +10,7 @@
 | [Eight bases](concept/piazza-bases.png) | [Interface shapes](concept/ui-kit.png) |
 | ![Four pairs of garages printing Wen](concept/piazza-bases.png) | ![Pill controls, panels, stars and coins](concept/ui-kit.png) |
 
-Use the hero for acting, the two overheads for architectural shapes and the portraits for anatomy. [CHARACTERS.md](../CHARACTERS.md) supplies current display names. The numbered filenames keep their original art IDs so the same image survives a rename. [GAME_DESIGN.md §2](../GAME_DESIGN.md) governs metres, clearances and placement. All art stays free of typography and branding. Add live information in the game layer.
+Use the hero for acting, the two overheads for architectural shapes and the portraits for anatomy. [CHARACTERS.md](../CHARACTERS.md) supplies current display names. Portrait filenames retain the first-wave art slugs. Use the two-digit ID to match each portrait to its current display name. For example, Priority Fee Plum uses `creature-01-wenny-lambo.png`. The host uses `nana-margin-call.png`. [GAME_DESIGN.md §2](../GAME_DESIGN.md) governs metres, clearances and placement. All art stays free of typography and branding. Add live information in the game layer.
 
 ## Colour script
 
@@ -84,60 +84,60 @@ Set each eye to roughly 18–24% of head width. Seat an ivory shell in the face,
 
 ### Common
 
-**[01 · Wenny Lambo](concept/creature-01-wenny-lambo.png) · SOL**  
+**[01 · Priority Fee Plum](concept/creature-01-wenny-lambo.png) · SOL**<br>
 Fuse five overlapping red lobes under a swept lime leaf star. Seat two short legs in lathed chrome jets with yellow bands, sky fins, violet soles and pump vents. Angle mahogany brows into a V over inward pupils, a broad ivory grin and pink tongue. Rock the forward boot every 0.65 s and spit a small bead from the other. The two red fists pop out only in the hero’s terrified carry pose and retract flush at rest. Pump blasts two short juice trails. Dump freezes the toy in mid-stride. With 13 on the same base, turn the pupils toward the car, copy its wheel angle and attempt a 0.4 s rev every 12 s. One sad drop comes out.
 
-**[02 · Sir Bonkalot](concept/creature-02-sir-bonkalot.png) · BONK**  
+**[02 · Sir Bonkalot](concept/creature-02-sir-bonkalot.png) · BONK**<br>
 Sweep a tapered curved club from a narrow crust handle into a bulbous golden head, `#DA751F`. Cut in three diagonal cream scores, scatter a few sesame ovals and cap it with a tilted silver half-dome, slotted visor and red plume. No limbs. Offset the two googly eyes in both height and size, then add two square buck teeth. Balance on the tip, wobble 9° every 1.5 s and let the small pupil arrive late. Pump swings at empty air. Dump drops the visor onto its own face.
 
-**[03 · Hat Wif No Dog](concept/creature-03-hat-wif-no-dog.png) · WIF**  
+**[03 · Hat Wif No Dog](concept/creature-03-hat-wif-no-dog.png) · WIF**<br>
 Lathe a bubblegum dome above a broad raspberry cuff. Alternate raised braided strands and flat channels, top with a clustered pom and fit two violet stubs into pink trainers with sky collars, cream soles and lemon laces. Sink two narrowed eyes and a tiny lopsided grin directly into the cuff. March in place every 0.48 s with a delayed pom bounce. Pump spins once. Dump unrolls the cuff over both eyes.
 
-**[04 · Tooty Liquidation](concept/creature-04-tooty-liquidation.png) · FARTCOIN**  
+**[04 · Tooty Liquidation](concept/creature-04-tooty-liquidation.png) · FARTCOIN**<br>
 Flatten a lime sphere into a round cushion, ripple its crimped perimeter and flare a short lathed nozzle at upper left. Two sweeping espresso tubes form the moustache. Angle violet cat-eye shades low enough to see both raised brows and bright pupils. Show a single wide row of teeth. Inflate by 6% over 2 s, then flick the moustache ends. Pump scoots in a tiny circle on the pad. Dump collapses the centre and folds the nozzle with a squeak.
 
 ### Rare
 
-**[05 · Brain Freeze Huddle](concept/creature-05-brain-freeze-huddle.png) · PENGU**  
+**[05 · Brain Freeze Huddle](concept/creature-05-brain-freeze-huddle.png) · PENGU**<br>
 Stack three irregular scoops, violet above sky above strawberry pink. Scallop the melting seams, add sprinkle capsules and set orange feet under the bottom scoop. Wrap two navy flippers around a lemon heart biscuit. Place round, wide pupils inside a heart-shaped ivory mask with pink cheeks and a small open orange beak. Squeeze the heart every 2.2 s, compressing the middle scoop. Pump opens for a hug and scatters sprinkles. Dump slumps the bottom scoop into a pink skirt.
 
-**[06 · Cheesy Bagholder](concept/creature-06-cheesy-bagholder.png) · DOGE**  
+**[06 · Waiting For A Tweet Cheese](concept/creature-06-cheesy-bagholder.png) · DOGE**<br>
 Join a lemon-cheese head and rump with a stretchy tapered tube. Carve round holes, hang thin cheese bridges underneath and attach four bulb paws, a curled tail and two mango ears in `#FF921E`. Big oval eyes, black button nose and a loose pink tongue all crowd the front. The forepaws land first, then the rear catches up over a 1.1 s bounding loop. Pump lengthens the bridge skyward. Dump spreads it into a puddle with ears on top.
 
-**[07 · Hop the Dip](concept/creature-07-hop-the-dip.png) · PEPE**  
+**[07 · Ultra Rare Pepper](concept/creature-07-hop-the-dip.png) · PEPE**<br>
 Build a tall four-lobed candy-red pepper with a crooked leaf-green stem. Fit two short legs into violet trainers with lemon lightning inlays. A thin black frame rides below half-lidded eyes. Raise one brow and pull that corner of the mouth up. Hop 0.07 m every 1.25 s, leading with one shoe. Pump doubles the hop and vents steam around the stem. Dump lets the shades slip to the floor and the pupils follow them.
 
-**[08 · Sir Uselessalot](concept/creature-08-sir-uselessalot.png) · USELESS**  
+**[08 · Sir Uselessalot](concept/creature-08-sir-uselessalot.png) · USELESS**<br>
 Extrude a silver teardrop bowl with five circular holes, one high, two lateral and two low. Dish the vertices and roll the rim. Taper the handle to a red inset with lime and lemon chevrons. Frame the viewer-right eye in a gold torus with a short chain. Keep one brow arched, both lids low and the smile tiny. Pivot 7° on the handle every 2.6 s while the chain catches up. Pump bows. Dump lets five soup drops fall straight through.
 
 ### Epic
 
-**[09 · Noodle Fees](concept/creature-09-noodle-fees.png) · ETH**  
+**[09 · Foundation Sold Noodles](concept/creature-09-noodle-fees.png) · ETH**<br>
 Bevel a red fuel can with a hollow grip and an open lime cap. Sweep three pearly cream noodles upward from the neck, tinting the edges peach and sky. Nest the eyes and a deep oval shout between coils. Curl two dark brows toward the nose. Give the ghost two noodle arms, one waving and one gripping a blank serrated receipt. Roll a twist upward over 1.6 s while the can stays planted. Pump brightens and accelerates it. Dump knots the coils around the face.
 
-**[10 · Octo Leverage](concept/creature-10-octo-leverage.png) · HYPE**  
+**[10 · Octo Leverage](concept/creature-10-octo-leverage.png) · HYPE**<br>
 Pair a glossy violet dome with a flared lime apron and two lemon buttons. Fan exactly four curved tentacles to either side. Dot their undersides with pink cups and hook each tip through one cream pitcher handle. Red scallops and a single caramel drop distinguish the eight spouts. Pull the inner lids down over furious pupils and open the mouth into a round yell. Tilt one opposing pitcher pair every 0.3 s. Pump halves that interval. Dump tips all eight at once. Keep clear gaps between arms at thumbnail size.
 
-**[11 · Pastry of Wen](concept/creature-11-pastry-of-wen.png) · JUP**  
+**[11 · Jupuary Jellyroll](concept/creature-11-pastry-of-wen.png) · JUP**<br>
 Glaze a honey-gold sphere with a caramel drip cap. Wrap it in a thick twisted ivory torus at a 17° tilt with scattered candy sprinkles. Perch a miniature astronaut on top using white capsules, sky cuffs and a black visor with gold trim. Put four-point gold stars inside the planet’s pupils, blush under each eye and a tongue in the smile. Turn the ring once in 8 s while the astronaut rocks both arms. Pump spins it up. Dump sends the astronaut tumbling behind the ring and back to its seat.
 
 ### Legendary
 
-**[12 · Diamond Meatballs](concept/creature-12-diamond-meatballs.png) · BTC**  
+**[12 · Laser Eyes Meatballs](concept/creature-12-diamond-meatballs.png) · BTC**<br>
 Nest one textured `#A74120` meatball in a gold slotted helmet with a swept red plume. Overlap extruded breastplates and skirt plates above two boots. Set faceted sky diamonds in the armour, a silver three-tine fork on the viewer’s left and a round violet shield with a gold rim on the right. Point thick brown brows down at round eyes and pinch the mouth shut. Stamp the fork butt every 2.8 s. Pump sends a moving glint across the facets. Dump plants both boots and raises the shield.
 
-**[13 · Lasagna Lambo](concept/creature-13-lasagna-lambo.png) · SOL**  
+**[13 · Lasagna Lambo](concept/creature-13-lasagna-lambo.png) · SOL**<br>
 Stack wavy extruded pasta sheets around red sauce and ivory filling on a low wedge chassis. Drip yellow cheese over four dark tyres with violet rims and lime hubs. Add basil leaves, a blue cabin and a second lasagna slice on two spoiler struts. Set tall ivory eyes and assertive brows in the windshield, with an open smile in the grille. Dip the suspension twice every 2 s, then let the cheese settle. Pump revs into a short sideways drift within the pad. Dump shudders to a stop in a puff of smoke.
 
-**[14 · Whale of the Dip](concept/creature-14-whale-of-the-dip.png) · BTC**  
+**[14 · Still Early Whale](concept/creature-14-whale-of-the-dip.png) · BTC**<br>
 Shape a broad `#3676CE` whale head above a ribbed cream jaw and a navy `#202653` pinstripe suit. Sweep the tail up behind the viewer-right shoulder. Add a plum bowler, red tie, lime pocket square and gold chain. One flipper holds a tiny espresso cup, the other a netted gold bag. Float silver brows over half-lidded eyes and low round spectacles. Lift the cup for a calm 0.8 s sip every 3.6 s. Pump tips the hat. Dump raises one corner of the smile and lets a coin drop into the bag.
 
 ### Mythic
 
-**[15 · Rugzilla](concept/creature-15-rugzilla.png) · SOL**  
+**[15 · Rugzilla](concept/creature-15-rugzilla.png) · SOL**<br>
 Bend a thick two-sided strip into a deep S with five spine pivots. Curl the two upper corners like eyebrows. Lay turquoise `#13D0CF`, gold and cream diamonds over a cherry field. Loop gold fringe along both short ends. Build a face into the forward fold with violet wedge lids, side-glancing pupils and a strip of exposed teeth. Pass a travelling ripple down the strip every 2 s. Occasionally curl toward a neighbour without moving it. Pump loops the rug end over end. Dump rolls the face inside and leaves the fringe poking out.
 
-**[16 · Candle King of Crash](concept/creature-16-candle-king-of-crash.png) · ETH**  
+**[16 · Candle King of Crash](concept/creature-16-candle-king-of-crash.png) · ETH**<br>
 Start with a rounded red wax column, a scalloped melting rim and a lobed puddle in place of legs. Connect the gold crown to a short central wick and top three lime-set points with orange flame shapes. Drape a dark cherry cape with violet lining and pearl-cream trim over two arms braced on hips. Keep the small rising-arrow clasp purely geometric. Thick red brows cut across the eyes above a two-fang grin. Float the crown 0.04 m every 1.9 s as one wax bead slides down the temple. Pump stretches the column and drips gold. Dump cools the wax to `#271B30`, keeping eyes and fangs bright.
 
 ## Review and handoff

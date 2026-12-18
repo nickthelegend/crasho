@@ -1,202 +1,745 @@
 import * as T from 'three'
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
-import {C,PI,bake,box,canvasMap,cyl,put,ring,shape,stamp} from './kit'
-import {runner} from './runner'
-import {toy} from './toys'
-import {town} from './town'
-import {cast,dist,home,lot,names,pad,point,rate,side,zone,ranking,amt,type Point,type State,type Item} from '../game/state'
-import {front,clamp} from '../game/physics'
-import {mood} from '../market/oracle'
-import {short,time,art,clock} from '../ui/format'
-export type Options={low:boolean,reduce:boolean,shake:boolean}
-function crash(){
- const g=new T.Group()
- box(g,0xcf1023,0,.483,-.5,28,.968,1)
- for(let i=0;i<28;i++){
-  const x=i-13.5,y=.85+.13*Math.cos(i*17)
-  box(g,[0xff2537,0xff551f,0xff1826][i%3],x,y/2,.014,.98,y,.035,.016)
-  box(g,0xffb234,x,y,.026,.93,.048,.03)
-  box(g,0x9d0b25,x,y+.04,.01,.104,.32,.01)
-  for(const z of [.054,.021]){
-   const j=(z>.04?.35:.69)+.141*Math.sin(i*.9)
-   box(g,0xa00822,x,j,z,.079,.588,.013)
-   box(g,0xfc1643,x,j,z+.01,.579,.366,.018)
-   box(g,0xff7e26,x-.242,j,z+.023,.055,.31,.003)
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { C, PI, bake, box, canvasMap, cyl, put, ring, shape, stamp } from './kit'
+import { runner } from './runner'
+import { animate, stageTime } from './acting'
+import { levels } from './lod'
+import { progress, coinOf } from '../ui/format'
+import { toy, rigId } from './toys'
+import { town } from './town'
+import {
+  cast,
+  visibleTo,
+  dist,
+  home,
+  lot,
+  names,
+  pad,
+  point,
+  rate,
+  side,
+  zone,
+  ranking,
+  amt,
+  type Point,
+  type State,
+  type Item,
+} from '../game/state'
+import { front, clamp, eta, nearDeck, safe, groundedHeight, context } from '../game/physics'
+import { mood } from '../market/oracle'
+import { short, time, art, clock } from '../ui/format'
+export type Options = { low: boolean; reduce: boolean; shake: boolean }
+function crash() {
+  const g = new T.Group()
+  box(g, 0xcf1023, 0, 0.483, -0.5, 28, 0.968, 1)
+  for (let i = 0; i < 28; i++) {
+    const x = i - 13.5,
+      y = 0.85 + 0.13 * Math.cos(i * 17)
+    box(g, [0xff2537, 0xff551f, 0xff1826][i % 3], x, y / 2, 0.014, 0.98, y, 0.035, 0.016)
+    box(g, 0xffb234, x, y, 0.026, 0.93, 0.048, 0.03)
+    box(g, 0x9d0b25, x, y + 0.04, 0.01, 0.104, 0.32, 0.01)
+    for (const z of [0.054, 0.021]) {
+      const j = (z > 0.04 ? 0.35 : 0.69) + 0.141 * Math.sin(i * 0.9)
+      box(g, 0xa00822, x, j, z, 0.079, 0.588, 0.013)
+      box(g, 0xfc1643, x, j, z + 0.01, 0.579, 0.366, 0.018)
+      box(g, 0xff7e26, x - 0.242, j, z + 0.023, 0.055, 0.31, 0.003)
+    }
   }
- }
- return bake(g)
+  for (let j = 0; j < 9; j++)
+    for (let k = 0; k < 28; k++) {
+      const v = Math.sin(39 * j + k * 3),
+        c = (j + k) % 4
+      box(
+        g,
+        [0xff3c19, 0xee152d, 0xd00b2d, 0xf22238][c],
+        k - 13.5,
+        0.963,
+        -0.042 - j * 0.111,
+        1.026,
+        0.064 + v * 0.04,
+        0.13,
+      )
+      if (c === 1) box(g, 0xffaf29, k - 13.5, 1.006, -0.04 - j * 0.111, 0.573, 0.049, 0.022)
+    }
+  return bake(g)
 }
-function disc(){
- const g=new T.Group()
- cyl(g,0x3c3256,0,.044,0,.789,.088)
- cyl(g,0x786886,0,.1,0,.752,.059)
- ring(g,0xc6ff4e,0,.141,0,.699,.056,22).rotation.x=PI/2
- return bake(g)
+function disc() {
+  const g = new T.Group()
+  cyl(g, 0x3c3256, 0, 0.044, 0, 0.789, 0.088)
+  cyl(g, 0x786886, 0, 0.1, 0, 0.752, 0.059)
+  ring(g, 0xc6ff4e, 0, 0.141, 0, 0.699, 0.056, 22).rotation.x = PI / 2
+  return bake(g)
 }
-function pool(world:T.Scene,m:T.Mesh,n:number){
- const mesh=put(world,new T.InstancedMesh(m.geometry,m.material,n));mesh.frustumCulled=false;mesh.count=0
- const tmp=new T.Object3D()
- return {mesh,add(x:number,y:number,z:number,a=0,w=1,h=w,d=w,rx=0,rz=0,color?:number){
-  if(mesh.count>=n)return
-  tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(rx,a,rz,'YXZ');tmp.updateMatrix()
-  if(color!==undefined)mesh.setColorAt(mesh.count,new T.Color(color))
-  mesh.setMatrixAt(mesh.count++,tmp.matrix)
- }}
+function pool(world: T.Scene, m: T.Mesh, n: number) {
+  const mesh = put(world, new T.InstancedMesh(m.geometry, m.material, n))
+  mesh.frustumCulled = false
+  mesh.count = 0
+  const tmp = new T.Object3D()
+  return {
+    mesh,
+    add(x: number, y: number, z: number, a = 0, w = 1, h = w, d = w, rx = 0, rz = 0, color?: number) {
+      if (mesh.count >= n) return
+      tmp.position.set(x, y, z)
+      tmp.scale.set(w, h, d)
+      tmp.rotation.set(rx, a, rz, 'YXZ')
+      tmp.updateMatrix()
+      if (color !== undefined) mesh.setColorAt(mesh.count, new T.Color(color))
+      mesh.setMatrixAt(mesh.count++, tmp.matrix)
+    },
+  }
 }
-export function createView(){
- const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
- const canvas=renderer.domElement;document.querySelector('#world')!.append(canvas)
- const world=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.08,340)
- world.background=new T.Color(0x96ddff);world.fog=new T.Fog(0xa6e1ff,38,155)
- renderer.outputColorSpace=T.SRGBColorSpace
- const sun=put(world,new T.DirectionalLight(0xffe1b0,2.4),-4,6,3)
- world.add(new T.HemisphereLight(0xc1e7ff,0xffca9f,1.64))
- const pm=new T.PMREMGenerator(renderer),env=new RoomEnvironment()
- world.environment=pm.fromScene(env,.04).texture;world.environmentIntensity=.62;pm.dispose();env.dispose()
- const updateTown=town(world)
- const players=names.map((_,i)=>{const m=runner(i);world.add(m.root);return m})
- const toys=cast.slice(1).map((_,j)=>pool(world,toy(j+1),112)),special=[pool(world,toy(5,true),4),pool(world,toy(6,true),4)]
- const props=pool(world,disc(),160)
- const coin=pool(world,new T.Mesh(new T.CylinderGeometry(.16,.16,.058,12),new T.MeshStandardMaterial({color:C.gold,roughness:.24,metalness:.43})),470)
- const halo=pool(world,new T.Mesh(new T.TorusGeometry(.59,.034,5,24),new T.MeshBasicMaterial()),200)
- const {ctx,map}=canvasMap(64,64),grad=ctx.createRadialGradient(32,32,0,32,32,31)
- grad.addColorStop(0,'#2a102ab0');grad.addColorStop(.56,'#2a102a87');grad.addColorStop(1,'#2a102a00');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64)
- const shadow=pool(world,new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})),190)
- const spark=pool(world,new T.Mesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial()),500)
- const wave=put(world,crash())
- const pools=[...toys,...special,props,coin,halo,shadow,spark]
- const fx:{x:number,y:number,z:number,v:number,w:number,c:number,end:number,dur:number}[]=[]
- let shakeEnd=0,shakeSize=0,focus=new T.Vector3(),first=true,aspect='',lastLabels='',lastTime=0
- const labels=document.getElementById('labels')!,proj=new T.Vector3(),eye=new T.Vector3()
- let html='',labelRects:number[][]=[]
- function label(pt:Point,y:number,text:string,cls:string,action='',wide=110){
-  proj.set(pt.x,y,-pt.d).project(cam)
-  if(Math.abs(proj.x)>1||Math.abs(proj.y)>1||proj.z>1||proj.z<0)return
-  const x=Math.round((proj.x+1)*innerWidth/2),h=Math.round((1-proj.y)*innerHeight/2)
-  if(x<wide*.3||x>innerWidth-wide*.3||h<45||h>innerHeight-48)return
-  if(labelRects.some(([a,b,w])=>Math.abs(x-a)<(wide+w)/2&&Math.abs(h-b)<39))return
-  labelRects.push([x,h,wide])
-  html+='<div class="float '+cls+'" style="left:'+x+'px;top:'+h+'px" '+(action?'data-go="'+action+'"':'')+'>'+text+'</div>'
- }
- function burst(pt:Point,y:number,n:number,c:number,clock:number){
-  for(let j=0;j<n;j++)fx.push({x:pt.x,y,z:-pt.d,v:Math.random()*6.28,w:1+Math.random()*2,c:c||[C.red,C.lime,C.sky,C.yellow,C.violet][j%5],end:clock+(c?.6:1.8),dur:c?.6:1.8})
- }
- function draw(s:State,t:number,yaw:number,pitch:number,opt:Options,title=false){
-  const p=s.ps[0],phone=innerWidth<768
-  const size=innerWidth+'-'+innerHeight+'-'+opt.low
-  if(aspect!==size){
-   renderer.setPixelRatio(opt.low?Math.min(1,devicePixelRatio):Math.min(1.5,devicePixelRatio))
-   renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;aspect=size
+export function createView() {
+  const renderer = new T.WebGLRenderer({
+    antialias: innerWidth >= 768,
+    alpha: false,
+    powerPreference: 'high-performance',
+  })
+  const canvas = renderer.domElement
+  document.querySelector('#world')!.append(canvas)
+  const world = new T.Scene(),
+    cam = new T.PerspectiveCamera(58, 1, 0.08, 340)
+  world.background = new T.Color(0x96ddff)
+  world.fog = new T.Fog(0xa6e1ff, 38, 155)
+  renderer.outputColorSpace = T.SRGBColorSpace
+  const sun = put(world, new T.DirectionalLight(0xffe1b0, 2.4), -4, 6, 3)
+  world.add(new T.HemisphereLight(0xc1e7ff, 0xffca9f, 1.64))
+  const pm = new T.PMREMGenerator(renderer),
+    env = new RoomEnvironment()
+  world.environment = pm.fromScene(env, 0.04).texture
+  world.environmentIntensity = 0.62
+  pm.dispose()
+  env.dispose()
+  const updateTown = town(world)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1024, 1024)
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 104 })
+  sun.shadow.normalBias = 0.036
+  sun.shadow.bias = -0.0005
+  sun.shadow.intensity = 0.72
+  world.add(sun.target)
+  world.traverse((m) => {
+    if (m instanceof T.Mesh && !m.material.isShaderMaterial) {
+      m.receiveShadow = true
+      m.castShadow = !(m.geometry instanceof T.PlaneGeometry)
+    }
+  })
+  const frustum = new T.Frustum(),
+    clipMatrix = new T.Matrix4(),
+    testSphere = new T.Sphere(new T.Vector3(), 1.6)
+  const scenery: Array<(f: T.Frustum, c: T.Camera, r: number) => void> = []
+  world.traverse((m) => {
+    if (m.userData.clip) scenery.push(m.userData.clip)
+  })
+  const inside = (x: number, y: number, z: number) => {
+    testSphere.center.set(x, y, z)
+    return frustum.intersectsSphere(testSphere)
   }
-  for(const a of pools)a.mesh.count=0
-  const dt=Math.min(.1,t-lastTime);lastTime=t
-  const dx=Math.sin(yaw),dz=-Math.cos(yaw),boom=(phone?7.4:6.4)+p.bag.length*.35
-  eye.set(p.x+dx*.6,p.y+1.25+p.bag.length*.15,-p.d+dz*.6)
-  if(title){
-   const d=opt.reduce?14:12+(t*5)%157
-   cam.position.set(5*Math.sin(t*.34),8+Math.sin(t*.54),-d+14)
-   cam.lookAt(0,2,-d-6);cam.fov=53;first=true
-  }else{
-   if(first||opt.reduce||focus.distanceTo(eye)>6)focus.copy(eye)
-   else focus.lerp(eye,1-Math.pow(.5,dt/.075))
-   first=false
-   cam.position.copy(focus).add(new T.Vector3(-dx*Math.cos(pitch),Math.sin(pitch),-dz*Math.cos(pitch)).multiplyScalar(boom))
-   if(lot(p)>=0)cam.position.x=clamp(cam.position.x,-30.39,30.39)
-   if(p.d>0&&Math.abs(cam.position.x)>13.9)cam.position.x=clamp(cam.position.x,-13.9,13.9)
-   if(p.d>=0&&Math.abs(cam.position.x)>4&&Math.abs(p.x)<4)cam.position.y+=Math.min(3,(Math.abs(cam.position.x)-4)*.8)
-   if(p.d>=0&&p.d<240&&cam.position.z< -239.6)cam.position.z=-239.6
-   if(!opt.reduce&&opt.shake&&t<shakeEnd)cam.position.x+=Math.sin(t*107)*shakeSize
-   cam.lookAt(focus);cam.fov=phone?65:58
+  const players = names.map((_, i) => {
+    const m = runner(i)
+    world.add(m.root)
+    return m
+  })
+  for (const player of players) player.root.traverse((m) => (m.castShadow = true))
+  const toys = cast.slice(1).map((_, j) => pool(world, toy(j + 1), 112)),
+    special = [pool(world, toy(16, true), 4), pool(world, toy(17, true), 4)]
+  const lod = toys.map((m) => levels(m.mesh).map((l) => pool(world, l, 112)))
+  const rigs = new Map([...toys, ...lod.flat(), ...special].map((o) => [o, animate(o.mesh)]))
+  const props = pool(world, disc(), 160)
+  props.mesh.castShadow = true
+  toys.forEach((o) => (o.mesh.castShadow = true))
+  const coin = pool(
+    world,
+    new T.Mesh(
+      new T.CylinderGeometry(0.16, 0.16, 0.058, 12),
+      new T.MeshStandardMaterial({ color: C.gold, roughness: 0.24, metalness: 0.43 }),
+    ),
+    470,
+  )
+  const halo = pool(
+    world,
+    new T.Mesh(new T.TorusGeometry(0.59, 0.034, 5, 24), new T.MeshBasicMaterial()),
+    200,
+  )
+  const { ctx, map } = canvasMap(64, 64),
+    grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 31)
+  grad.addColorStop(0, '#2a102ab0')
+  grad.addColorStop(0.56, '#2a102a87')
+  grad.addColorStop(1, '#2a102a00')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, 64, 64)
+  const shadow = pool(
+    world,
+    new T.Mesh(
+      new T.PlaneGeometry(1, 1),
+      new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+    ),
+    190,
+  )
+  const spark = pool(world, new T.Mesh(new T.OctahedronGeometry(1), new T.MeshBasicMaterial()), 500)
+  const wave = put(world, crash())
+  const pools = [...toys, ...lod.flat(), ...special, props, coin, halo, shadow, spark]
+  const fx: {
+    x: number
+    y: number
+    z: number
+    v: number
+    w: number
+    c: number
+    end: number
+    dur: number
+  }[] = []
+  let shakeEnd = 0,
+    shakeSize = 0,
+    focus = new T.Vector3(),
+    first = true,
+    aspect = '',
+    lastLabels = '',
+    lastTime = 0
+  const labels = document.getElementById('labels')!,
+    proj = new T.Vector3(),
+    eye = new T.Vector3()
+  let pressure = 0,
+    qualityScale = 1
+  let html = '',
+    labelRects: number[][] = []
+  function label(pt: Point, y: number, text: string, cls: string, action = '', wide = 110) {
+    proj.set(pt.x, y, -pt.d).project(cam)
+    if (Math.abs(proj.x) > 1 || Math.abs(proj.y) > 1 || proj.z > 1 || proj.z < 0) return
+    const x = Math.round(((proj.x + 1) * innerWidth) / 2),
+      h = Math.round(((1 - proj.y) * innerHeight) / 2)
+    if (
+      x < wide * 0.65 ||
+      x > innerWidth - wide * 0.65 ||
+      h < (innerWidth < 768 ? 292 : 106) ||
+      h > innerHeight - 80
+    )
+      return
+    if (
+      cls !== 'refuge' &&
+      Math.abs(x - innerWidth / 2) < wide / 2 + 40 &&
+      h > innerHeight * 0.4 &&
+      h < innerHeight * 0.675
+    )
+      return
+    if (labelRects.some(([a, b, w]) => Math.abs(x - a) < (wide + w) / 2 && Math.abs(h - b) < 57)) return
+    labelRects.push([x, h, wide])
+    html +=
+      '<div class="float ' +
+      cls +
+      '" style="left:' +
+      x +
+      'px;top:' +
+      h +
+      'px" ' +
+      (action ? 'data-go="' + action + '"' : '') +
+      '>' +
+      text +
+      '</div>'
   }
-  cam.updateProjectionMatrix();cam.updateMatrixWorld()
-  updateTown(s,cam)
-  const centre=title?point(cam.position.x,-cam.position.z):p
-  const range=opt.low?32:56
-  html='';labelRects=[]
-  function toyAt(a:Item,x:number,y:number,d:number,yaw:number,w:number,body?:number){
-   const k=a.k,mod=opt.reduce?0:1,phase=t*3.49+a.uid*1.81
-   const moodNow=mood(s.feed[cast[k].coin]),pump=moodNow>1,dump=moodNow<1
-   const bounce=mod*(.024*Math.sin(phase)+(pump?.2:0)*Math.abs(Math.sin(phase*1.4)))
-   const tilt=mod*(k===2?.147:k===7?.111:.051)*Math.sin(phase*.72)
-   const h=w*(1+mod*.029*Math.sin(phase)-(dump?.12:0))
-   if(body===undefined)shadow.add(x,y+.013,-d,0,w*1.34,1.12*w,1,-PI/2)
-   const turn=k===13?-.38:k===6?-.38:k===11?.18*Math.sin(t):0
-   const pose=pump&&(k===3||k===15)?t*3:turn
-   const model=a.edition?special[k-5]:toys[k-1]
-   model.add(x,y+Math.max(0,bounce)+(k===7?.078*Math.abs(Math.sin(phase*1.7))*mod:0),-d,yaw+pose,w,h,w,0,tilt)
-   if(a.from>=0){
-    for(let j=0;j<2;j++)halo.add(x,y+.23+j*.23,-d,t,.93,.93,1,PI/2,.13*j,0xff29af)
-    for(let j=0;j<5;j++)spark.add(x-.12*j*Math.sin(yaw),y+.3+.11*Math.sin(j+t*12),-d-j*.12*Math.cos(yaw),0,.055,.064,.055,0,0,0xff29af)
-   }
-   if(pump||dump)for(let j=0;j<(pump?5:3);j++)spark.add(x+.54*Math.cos(j*3+t),y+(pump?.32+((t+j*.21)%1):1.41-(t+j*.28)%1),-d+.5*Math.sin(j*3+t),0,.047,pump?.072:.115,.047,0,0,pump?C.green:C.sky)
+  function burst(pt: Point, y: number, n: number, c: number, clock: number) {
+    for (let j = 0; j < n; j++)
+      fx.push({
+        x: pt.x,
+        y,
+        z: -pt.d,
+        v: Math.random() * 6.28,
+        w: 1 + Math.random() * 2,
+        c: c || [C.red, C.lime, C.sky, C.yellow, C.violet][j % 5],
+        end: clock + (c ? 0.6 : 1.8),
+        dur: c ? 0.6 : 1.8,
+      })
   }
-  const nearDrops=[...s.stock,...s.loose].sort((a,b)=>dist(a,centre)-dist(b,centre))
-  if(!title){
-   label(point(0,-18),2.2,'Pawn Shop','shop','pawn',96)
-   label(point(0,-32),1.8,'Standings','shop','scores',102)
-   if(p.d>218)label(point(0,237),3,gateOpenText(s),'shop','',110)
+  function draw(s: State, t: number, yaw: number, pitch: number, opt: Options, title = false) {
+    const p = s.ps[0],
+      phone = innerWidth < 768
+    const falling = !title && p.stun > s.t && p.stun - s.t >= 56 && p.impact !== undefined
+    const subject = falling ? p.impact : p,
+      sy = falling ? p.impactY : p.y
+    // Keep UI native. Lower only the 3D buffer after sustained slow presentation.
+    if (!title && opt.low && lastTime) {
+      const frame = t - lastTime
+      pressure = clamp(pressure + (frame > 0.038 ? 1 : frame < 0.028 ? -0.25 : 0), 0, 28)
+      if (pressure >= 9) qualityScale = phone ? 0.79 : 0.64
+      if (!pressure) qualityScale = 1
+    } else {
+      pressure = 0
+      qualityScale = 1
+    }
+    const size = innerWidth + '-' + innerHeight + '-' + opt.low + '-' + qualityScale
+    if (aspect !== size) {
+      renderer.setPixelRatio(
+        opt.low ? Math.min(1, devicePixelRatio) * qualityScale : Math.min(1.5, devicePixelRatio),
+      )
+      renderer.setSize(innerWidth, innerHeight)
+      cam.aspect = innerWidth / innerHeight
+      aspect = size
+    }
+    stageTime.value = opt.reduce ? 0 : t
+    for (const a of pools) a.mesh.count = 0
+    const dt = Math.min(0.1, t - lastTime)
+    lastTime = t
+    const dx = Math.sin(yaw),
+      dz = -Math.cos(yaw),
+      boom = (phone ? 7.4 : 6.4) + p.bag.length * 0.35
+    eye.set(subject.x + dx * 0.6, sy + 1.25 + p.bag.length * 0.15, -subject.d + dz * 0.6)
+    if (title) {
+      const d = opt.reduce ? 14 : 12 + ((t * 5) % 157)
+      cam.position.set(5 * Math.sin(t * 0.34), 8 + Math.sin(t * 0.54), -d + 14)
+      cam.lookAt(0, 2, -d - 6)
+      cam.fov = 53
+      first = true
+    } else {
+      if (first || opt.reduce || focus.distanceTo(eye) > 6) focus.copy(eye)
+      else focus.lerp(eye, 1 - Math.pow(0.5, dt / 0.075))
+      first = false
+      cam.position
+        .copy(focus)
+        .add(
+          new T.Vector3(-dx * Math.cos(pitch), Math.sin(pitch), -dz * Math.cos(pitch)).multiplyScalar(
+            boom,
+          ),
+        )
+      if (lot(p) >= 0) {
+        cam.position.x = clamp(cam.position.x, -30.39, 30.39)
+        const door = -home(lot(p)).d
+        cam.position.z = clamp(cam.position.z, door - 4.53, door + 4.53)
+        cam.position.y = Math.min(cam.position.y, 4.05)
+      }
+      if (p.d < 0 && Math.abs(p.x) > 12.2 && Math.abs(p.x) <= 15 && Math.abs(cam.position.x) > 15) {
+        cam.position.x = clamp(cam.position.x, -18.7, 18.7)
+        cam.position.z = clamp(cam.position.z, -p.d - 3.33, -p.d + 3.33)
+      }
+      if (p.d > 0 && Math.abs(cam.position.x) > 13.9) cam.position.x = clamp(cam.position.x, -13.9, 13.9)
+      if (p.d >= 0 && Math.abs(cam.position.x) > 4 && Math.abs(p.x) < 4)
+        cam.position.y += Math.min(3, (Math.abs(cam.position.x) - 4) * 0.8)
+      if (p.d >= 0 && p.d < 240 && cam.position.z < -239.6) cam.position.z = -239.6
+      if (!opt.reduce && opt.shake && t < shakeEnd) cam.position.x += Math.sin(t * 107) * shakeSize
+      if (p.d >= 0 && Math.abs(p.x) > 4 && Math.abs(nearDeck(p.d) - p.d) > 3) {
+        cam.position.x = clamp(cam.position.x, -10.25, 10.25)
+        cam.position.y = Math.max(cam.position.y, sy + 4.6)
+      }
+      cam.lookAt(focus)
+      cam.fov = phone ? 65 : 58
+    }
+    cam.updateProjectionMatrix()
+    cam.updateMatrixWorld()
+    sun.castShadow = !opt.low
+    const px = title ? cam.position.x : p.x,
+      pz = title ? cam.position.z : -p.d
+    sun.position.set(px - 24, 36, pz + 18)
+    sun.target.position.set(px, 0, pz)
+    updateTown(s, cam)
+    frustum.setFromProjectionMatrix(
+      clipMatrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
+    )
+    for (const clip of scenery) clip(frustum, cam, opt.low ? 46 : 105)
+    ;(world.fog as T.Fog).near = opt.low ? 30 : 44
+    ;(world.fog as T.Fog).far = opt.low ? 74 : 133
+    const centre = title ? point(cam.position.x, -cam.position.z) : subject
+    const range = opt.low ? 28 : 51
+    html = ''
+    labelRects = []
+    function toyAt(a: Item, x: number, y: number, d: number, yaw: number, w: number, body?: number) {
+      const k = rigId(a.k),
+        mod = opt.reduce ? 0 : 1,
+        phase = t * 3.49 + a.uid * 1.81
+      const moodNow = mood(s.feed[cast[a.k].coin]),
+        pump = moodNow > 1,
+        dump = moodNow < 1
+      const bounce = mod * (0.024 * Math.sin(phase) + (pump ? 0.2 : 0) * Math.abs(Math.sin(phase * 1.4)))
+      const tilt = mod * (k === 2 ? 0.147 : k === 7 ? 0.111 : 0.051) * Math.sin(phase * 0.72)
+      const h = w * (1 + mod * 0.029 * Math.sin(phase) - (dump ? 0.12 : 0))
+      if (body === undefined) shadow.add(x, y + 0.013, -d, 0, w * 1.34, 1.12 * w, 1, -PI / 2)
+      const beat = Math.sin(phase),
+        wavelet = mod * Math.sin(t * 2.09 + a.uid)
+      const turn =
+        k === 13
+          ? -0.38 + 0.08 * wavelet
+          : k === 6
+            ? -0.38
+            : k === 11
+              ? 0.18 * wavelet
+              : k === 8
+                ? 0.12 * wavelet
+                : k === 15
+                  ? 0.14 * wavelet
+                  : 0
+      const pose = pump && (k === 3 || k === 15) ? t * 3 : turn
+      const range = Math.hypot(x - centre.x, d - centre.d)
+      const model = a.edition
+        ? special[a.k - 16]
+        : range > (opt.low ? 18 : 30)
+          ? lod[a.k - 1][1]
+          : range > (opt.low ? 7 : 12)
+            ? lod[a.k - 1][0]
+            : toys[a.k - 1]
+      const squash = dump ? ([4, 6, 15].includes(k) ? 0.54 : k === 5 ? 0.8 : 1) : 1
+      const length = (k === 6 ? 1 + 0.13 * wavelet : 1) * (pump && k === 6 ? 1.25 : 1)
+      const angle =
+        k === 8 && pump
+          ? 0.6 * Math.max(0, beat)
+          : k === 2 && dump
+            ? 0.5 * beat
+            : k === 14
+              ? 0.075 * wavelet
+              : 0
+      const lift =
+        k === 1 && dump
+          ? 0.16
+          : k === 7
+            ? (pump ? 0.24 : 0.078) * Math.abs(Math.sin(phase * 1.7)) * mod
+            : 0
+      const roll = k === 15 && pump ? phase * 1.2 : k === 2 ? tilt * 2.3 : tilt
+      rigs.get(model)!.setXYZ(model.mesh.count, k, (a.uid % 117) * 0.91, pump ? 1 : dump ? -1 : 0)
+      model.add(
+        x,
+        y + Math.max(0, bounce) + lift,
+        -d,
+        yaw + pose,
+        w * (dump && k === 6 ? 1.25 : 1),
+        h * squash * (k === 16 && pump ? 1.22 : 1),
+        w * length,
+        angle,
+        roll,
+        k === 16 && dump ? 0x372642 : 0xffffff,
+      )
+      if (cast[a.k].tier >= 4 && body === undefined && range < 17) {
+        const hue = [0xff3985, 0x23eada, 0x64ff64, 0xffef98][cast[a.k].tier - 4]
+        for (let i = 0; i < 6; i++) {
+          const r = (i / 6) * PI * 2 + mod * t * 1.4
+          spark.add(
+            x + 0.71 * Math.cos(r),
+            y + 0.54 + 0.41 * Math.sin(r * 2 + t * mod),
+            -d + 0.71 * Math.sin(r),
+            r,
+            0.047,
+            0.12,
+            0.047,
+            0,
+            0,
+            hue,
+          )
+        }
+      }
+      if (k === 1 && pump)
+        for (let j = 0; j < 4; j++)
+          spark.add(
+            x + 0.19 * (j % 2 ? 1 : -1),
+            y + 0.05 + j * 0.07,
+            -d - 0.19,
+            0,
+            0.067,
+            0.14,
+            0.058,
+            0,
+            0,
+            C.red,
+          )
+      if ((k === 10 && pump) || (k === 8 && dump))
+        for (let j = 0; j < 5; j++)
+          spark.add(
+            x + (j - 2) * 0.19,
+            y + 0.56 - ((t + j * 0.18) % 0.58),
+            -d + 0.09,
+            0,
+            0.032,
+            0.064,
+            0.032,
+            0,
+            0,
+            C.honey,
+          )
+      if (a.from >= 0) {
+        for (let j = 0; j < 2; j++)
+          halo.add(x, y + 0.23 + j * 0.23, -d, t, 0.93, 0.93, 1, PI / 2, 0.13 * j, 0xff29af)
+        for (let j = 0; j < 5; j++)
+          spark.add(
+            x - 0.12 * j * Math.sin(yaw),
+            y + 0.3 + 0.11 * Math.sin(j + t * 12),
+            -d - j * 0.12 * Math.cos(yaw),
+            0,
+            0.055,
+            0.064,
+            0.055,
+            0,
+            0,
+            0xff29af,
+          )
+      }
+      if (pump || dump)
+        for (let j = 0; j < (pump ? 5 : 3); j++)
+          spark.add(
+            x + 0.54 * Math.cos(j * 3 + t),
+            y + (pump ? 0.32 + ((t + j * 0.21) % 1) : 1.41 - ((t + j * 0.28) % 1)),
+            -d + 0.5 * Math.sin(j * 3 + t),
+            0,
+            0.047,
+            pump ? 0.072 : 0.115,
+            0.047,
+            0,
+            0,
+            pump ? C.green : C.sky,
+          )
+    }
+    const alarm = !title && s.wave.active && p.d >= 0 && eta(s, p) > -2.5
+    const target = context(s, p)
+    if (alarm && !safe(s, p)) {
+      const d = p.d > 240 ? 252 : Math.min(230, nearDeck(p.d))
+      for (const j of [-1, 1]) {
+        label(point(j * 5.45, d), 2.52, '↑ CLIMB', 'refuge', '', 88)
+        for (let n = 0; n < 10; n++) {
+          const x = 4.2 + n * 0.63,
+            y = groundedHeight(s, point(x, d)) + 0.52
+          halo.add(j * x, y, -d, 0, 0.41, 0.41, 0.41, Math.PI / 2, -j * 0.64, 0x94ff31)
+        }
+      }
+    }
+    const nearDrops = [...s.stock, ...s.loose].sort((a, b) => dist(a, centre) - dist(b, centre))
+    if (!title) {
+      label(point(0, -18), 2.2, 'Pawn Shop', 'shop', 'pawn', 96)
+      label(point(0, -32), 1.8, 'Standings', 'shop', 'scores', 102)
+      if (p.d > 218) label(point(0, 237), 3, gateOpenText(s), 'shop', '', 110)
+    }
+    for (const b of s.ps) {
+      const i = b.i,
+        distB = dist(b, centre),
+        m = players[i],
+        h = home(i)
+      m.root.visible =
+        (!i && falling) || (distB < range && b.stun <= s.t && (!i || distB > 1.18 || title))
+      m.root.rotation.z = 0
+      if (i && !inside(b.x, b.y + 1.1, -b.d)) m.root.visible = false
+      if (m.root.visible) {
+        const moving = Math.min(1, Math.hypot(b.vx, b.vd) / 5)
+        m.root.position.set(b.x, b.y + 0.03, -b.d)
+        m.root.rotation.y = PI - b.yaw
+        if (!i && falling) {
+          const k = (72 - b.stun + s.t) / 16
+          m.root.position.set(subject.x, sy + Math.sin(k * PI) * 3.05, -subject.d + 2 * k)
+          m.root.rotation.z = k * 3
+        }
+        m.pose(t * (moving ? 12 : 3) + i, moving, !!b.vy)
+        shadow.add(b.x, b.ground ? b.y + 0.061 : 0.042, -b.d, 0, 1.29, 0.94, 1, -PI / 2)
+        if (!i && !falling) halo.add(b.x, b.y + 0.075, -b.d, 0, 0.97, 0.97, 1, PI / 2, 0, 0xffffff)
+        b.bag.forEach((a, j) =>
+          toyAt(a, b.x, b.y + 1.9 + 0.78 * j, -m.root.position.z, Math.PI - b.yaw + PI, 0.58, i),
+        )
+        if (i && distB < 20)
+          label(
+            b,
+            2.06 + b.bag.length * 0.74,
+            b.chatEnd > s.t ? b.chat : names[i] + ' · ' + b.score,
+            'bot',
+            '',
+            108,
+          )
+      }
+      if (dist(h, centre) > range) continue
+      const own = i === 0
+      label(
+        h,
+        3.43,
+        (s.crown === i ? '♛ +25% ' : '') +
+          (i ? names[i] : 'Your base') +
+          '<small>' +
+          clock(s, b) +
+          '</small>',
+        own ? 'mine' : 'base',
+        'base:' + i,
+        122,
+      )
+      if (own && dist(p, h) > 2) label(h, 0.93, short(amt(b.pile)) + ' Wen', 'cash', 'collect', 85)
+      for (let j = 0; j < Math.min(14, Math.floor(amt(b.pile) / 50)); j++)
+        coin.add(h.x, 0.094 + 0.063 * j, -h.d, 0, 1.6, 1, 1.6)
+      const car = b.items.find((a) => a.k === 39 && a.slot >= 0)
+      for (let j = 0; j < 4 + b.up[2]; j++) {
+        const pt = pad(i, j)
+        halo.add(pt.x, 0.161, -pt.d, 0, 1.42, 1.42, 1, PI / 2, 0, C.lime)
+      }
+      for (const a of b.items) {
+        if (a.slot < 0) continue
+        const q = pad(i, a.slot),
+          look = a.k === 15 && car ? pad(i, car.slot) : null
+        if (dist(q, centre) > range || !inside(q.x, 0.8, -q.d)) continue
+        toyAt(a, q.x, 0.176, q.d, look ? Math.atan2(look.x - q.x, q.d - look.d) : (-side(i) * PI) / 2, 1)
+        if (dist(p, q) < 13)
+          label(
+            q,
+            1.823,
+            coinOf(a.k) + short(rate(s, b, a)) + ' Wen/s<small>' + progress(a) + '</small>',
+            'cash',
+            own ? 'item:' + a.uid : 'base:' + i,
+            87,
+          )
+        const k = ((t + a.uid * 0.215) % 1) / 0.65
+        if (k < 1 && dist(q, centre) < 24 && (dist(h, p) > 1 || k < 0.68))
+          coin.add(
+            q.x + (h.x - q.x) * k,
+            1.42 * (1 - k) + Math.sin(k * PI) * 1.55 + 0.322,
+            -q.d + (q.d - h.d) * k,
+            t * 5,
+            1,
+            1,
+            1,
+            PI / 2,
+          )
+      }
+    }
+    for (const o of nearDrops) {
+      const a = o.item,
+        l = dist(o, centre)
+      if (!visibleTo(centre, o) || l > range || !inside(o.x, 1, -o.d)) continue
+      const loose = o.owner >= 0,
+        y = loose ? Math.max(0, Math.sin(Math.min(1, (s.t - o.start) / 36) * PI) * 4) : 0.157
+      if (!loose) props.add(o.x, 0.014, -o.d)
+      if (!title && target.verb === 'Grab' && target.id === a.uid) {
+        const size = 1.72 + (opt.reduce ? 0 : 0.12 * Math.sin(t * 8))
+        halo.add(o.x, 0.209, -o.d, 0, size, size, 1, PI / 2, 0, 0xfff039)
+      }
+      toyAt(a, o.x, y, o.d, Math.atan2(centre.x - o.x, o.d - centre.d), 1)
+      if (l < (alarm ? 4 : phone ? 7 : 11) && !title && (!loose || l > 2.6))
+        label(
+          o,
+          y + 1.55,
+          coinOf(a.k) + cast[a.k].name + '<small>$' + short(cast[a.k].base) + '/s</small>',
+          loose ? 'bad' : 'drop',
+          'pin:' + a.k,
+          163,
+        )
+    }
+    if (!title) {
+      const hold = p.hold
+      if (hold) {
+        const v = s.ps[hold.victim],
+          a = v.items.find((a) => a.uid === hold.uid)
+        if (a) {
+          const q = pad(v.i, a.slot)
+          for (let j = 0; j < Math.ceil((s.t - hold.start) / 3); j++) {
+            const theta = (j * PI) / 15
+            spark.add(
+              q.x + 0.99 * Math.cos(theta),
+              0.253,
+              -q.d + 0.99 * Math.sin(theta),
+              0,
+              0.091,
+              0.095,
+              0.091,
+              0,
+              0,
+              0xff27bb,
+            )
+          }
+        }
+      }
+      if ((hold || p.bag.length) && !alarm) {
+        const l = lot(p),
+          goal = l > 0 ? home(l) : p.d >= 0 ? point(-2, -1) : home(0),
+          d = dist(p, goal)
+        for (let i = 0; i < Math.min(15, d / 0.85); i++) {
+          const v = ((i + ((t * 1.74) % 1)) * 0.85) / Math.max(0.001, d)
+          spark.add(
+            p.x + v * (goal.x - p.x),
+            0.19,
+            -p.d - v * (goal.d - p.d),
+            t,
+            0.088,
+            0.088,
+            0.088,
+            0,
+            0,
+            0xffef5e,
+          )
+        }
+      }
+    }
+    const f = front(s),
+      end = Math.min(264, f + 2.5 * s.wave.speed)
+    wave.visible = s.wave.active && f <= 264 && end >= 0
+    if (wave.visible) {
+      wave.position.z = -Math.max(f, 0)
+      wave.scale.set(1, s.wave.h, Math.max(0.01, end - Math.max(f, 0)))
+      for (let j = 0; j < 64; j++)
+        spark.add(
+          (j % 28) - 13.5,
+          s.wave.h + Math.sin(t * 5 + j) * 0.33,
+          -Math.max(0, f) - 0.23,
+          0,
+          0.113,
+          0.164,
+          0.113,
+          0,
+          0,
+          j % 2 ? C.orange : C.gold,
+        )
+    }
+    for (const c of s.coins)
+      coin.add(
+        c.x,
+        0.45 + Math.max(0, (c.life - 159) * 0.3),
+        -c.d,
+        t * 4,
+        1.6,
+        1.6,
+        1.6,
+        PI / 2,
+        0,
+        C.green,
+      )
+    for (let i = fx.length - 1; i >= 0; i--) {
+      const a = fx[i],
+        k = 1 - (a.end - t) / a.dur
+      if (k >= 1) {
+        fx.splice(i, 1)
+        continue
+      }
+      const l = a.w * (a.dur > 1 ? 0.25 + 0.75 * k : k)
+      spark.add(
+        a.x + l * Math.sin(a.v),
+        a.y + Math.sin(k * PI) * a.w + (a.dur > 1 ? 0.36 * Math.cos(a.v) : 0),
+        a.z + l * Math.cos(a.v),
+        t * 4,
+        0.067,
+        0.115,
+        0.036,
+        k * 9,
+        0,
+        a.c,
+      )
+    }
+    if (title) html = ''
+    if (html !== lastLabels) {
+      labels.innerHTML = html
+      lastLabels = html
+    }
+    for (const a of pools) {
+      a.mesh.visible = !!a.mesh.count
+      if (a.mesh.count) {
+        a.mesh.instanceMatrix.needsUpdate = true
+        const attr = rigs.get(a)
+        if (attr) attr.needsUpdate = true
+        if (a.mesh.instanceColor) a.mesh.instanceColor.needsUpdate = true
+      }
+    }
+    renderer.render(world, cam)
   }
-  for(const b of s.ps){
-   const i=b.i,distB=dist(b,centre),m=players[i],h=home(i)
-   m.root.visible=distB<range&&b.stun<=s.t
-   if(m.root.visible){
-    const moving=Math.min(1,Math.hypot(b.vx,b.vd)/5)
-    m.root.position.set(b.x,b.y+.03,-b.d);m.root.rotation.y=PI-b.yaw
-    m.pose(t*(moving?12:3)+i,moving,!!b.vy)
-    shadow.add(b.x,b.ground?b.y+.061:.042,-b.d,0,1.29,.94,1,-PI/2)
-    if(!i)halo.add(b.x,b.y+.075,-b.d,0,.97,.97,1,PI/2,0,0xffffff)
-    b.bag.forEach((a,j)=>toyAt(a,b.x,b.y+1.9+.78*j,-m.root.position.z,Math.PI-b.yaw+PI,.58,i))
-    if(i&&distB<20)label(b,2.06+b.bag.length*.74,b.chatEnd>s.t?b.chat:names[i]+' · '+b.score,'bot','',108)
-   }
-   if(dist(h,centre)>range)continue
-   const own=i===0
-   label(h,3.43,(s.crown===i?'♛ ':'')+(i?names[i]:'Your base')+'<small>'+clock(s,b)+'</small>',own?'mine':'base','base:'+i,122)
-   if(own)label(h,.93,short(amt(b.pile))+' Wen','cash','collect',85)
-   for(let j=0;j<Math.min(14,Math.floor(amt(b.pile)/50));j++)coin.add(h.x,.094+.063*j,-h.d,0,1.6,1,1.6)
-   const car=b.items.find(a=>a.k===13&&a.slot>=0)
-   for(let j=0;j<4+b.up[2];j++){
-    const pt=pad(i,j)
-    halo.add(pt.x,.161,-pt.d,0,1.42,1.42,1,PI/2,0,C.lime)
-   }
-   for(const a of b.items){
-    if(a.slot<0)continue
-    const q=pad(i,a.slot),look=a.k===1&&car?pad(i,car.slot):null
-    if(dist(q,centre)>range)continue
-    toyAt(a,q.x,.176,q.d,look?Math.atan2(look.x-q.x,q.d-look.d):-side(i)*PI/2,1)
-    if(dist(p,q)<13)label(q,1.823,short(rate(s,b,a))+' Wen/s'+(s.t<a.safe?' ◆':''),'cash',own?'item:'+a.uid:'base:'+i,87)
-    const k=(t+a.uid*.215)%1/.65
-    if(k<1&&dist(q,centre)<24)coin.add(q.x+(h.x-q.x)*k,1.42*(1-k)+Math.sin(k*PI)*1.55+.322,-q.d+(q.d-h.d)*k,t*5,1,1,1,PI/2)
-   }
+  return {
+    draw,
+    burst,
+    canvas,
+    renderer,
+    shake(t: number, v: number) {
+      shakeEnd = t + 0.23
+      shakeSize = v
+    },
   }
-  for(const o of nearDrops){
-   const a=o.item,l=dist(o,centre)
-   if(l>range)continue
-   const loose=o.owner>=0,y=loose?Math.max(0,Math.sin(Math.min(1,(s.t-o.start)/36)*PI)*4):.157
-   if(!loose)props.add(o.x,.014,-o.d)
-   toyAt(a,o.x,y,o.d,Math.atan2(centre.x-o.x,o.d-centre.d),1)
-   if(l<10&&!title)label(o,y+1.55,cast[a.k].name+'<small>'+cast[a.k].base+' Wen/s</small>',loose?'bad':'drop','pin:'+a.k,114)
-  }
-  const f=front(s),end=Math.min(264,f+2.5*s.wave.speed)
-  wave.visible=s.wave.active&&f<=264&&end>=0
-  if(wave.visible){
-   wave.position.z=-Math.max(f,0);wave.scale.set(1,s.wave.h,Math.max(.01,end-Math.max(f,0)))
-   for(let j=0;j<64;j++)spark.add(j%28-13.5,s.wave.h+Math.sin(t*5+j)*.33,-Math.max(0,f)-.23,0,.113,.164,.113,0,0,j%2?C.orange:C.gold)
-  }
-  for(const c of s.coins)coin.add(c.x,.45+Math.max(0,(c.life-159)*.3),-c.d,t*4,1.6,1.6,1.6,PI/2,0,C.green)
-  for(let i=fx.length-1;i>=0;i--){
-   const a=fx[i],k=1-(a.end-t)/a.dur
-   if(k>=1){fx.splice(i,1);continue}
-   const l=a.w*k
-   spark.add(a.x+l*Math.sin(a.v),a.y+Math.sin(k*PI)*a.w,a.z+l*Math.cos(a.v),t*4,.067,.115,.036,k*9,0,a.c)
-  }
-  if(title)html=''
-  if(html!==lastLabels){labels.innerHTML=html;lastLabels=html}
-  for(const a of pools){
-   a.mesh.visible=!!a.mesh.count
-   if(a.mesh.count){a.mesh.instanceMatrix.needsUpdate=true;if(a.mesh.instanceColor)a.mesh.instanceColor.needsUpdate=true}
-  }
-  renderer.render(world,cam)
- }
- return {draw,burst,canvas,renderer,shake(t:number,v:number){shakeEnd=t+.23;shakeSize=v}}
 }
-function gateOpenText(s:State){const p=s.ps[0];return s.gate>s.t?'Open · '+time(s.gate-s.t):p.plate?'Plate · '+Math.round(p.plate/36*100)+'%':'Stand on gold'}
+function gateOpenText(s: State) {
+  const p = s.ps[0]
+  return s.gate > s.t
+    ? 'Open · ' + time(s.gate - s.t)
+    : p.plate
+      ? 'Plate · ' + Math.round((p.plate / 36) * 100) + '%'
+      : 'Stand on gold'
+}

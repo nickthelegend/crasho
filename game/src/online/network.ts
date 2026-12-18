@@ -1,0 +1,185 @@
+import { CrashoClient, PROGRAM_ID, P, SESSION_PROGRAM, createSessionIx, type Session } from '@crasho/sdk'
+import { Keypair, PublicKey, Transaction } from '@solana/web3.js'
+import { getWallets } from '@wallet-standard/app'
+import type { StandardConnectFeature } from '@wallet-standard/features'
+import type { SolanaSignTransactionFeature } from '@solana/wallet-standard-features'
+import bs58 from 'bs58'
+import idl from '../../../backend/sdk/src/idl/crasho.json'
+
+export const server = (import.meta.env.VITE_CRASHO_SERVER || 'http://localhost:8787').replace(/\/$/, '')
+export const short = (s: string) => s.slice(0, 4) + '…' + s.slice(-4)
+export const escape = (s: unknown) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+export const address = (p: PublicKey | string, label?: string) =>
+  '<a target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/' +
+  encodeURIComponent(String(p)) +
+  '?cluster=devnet" title="' +
+  escape(p) +
+  '">' +
+  escape(label || short(String(p))) +
+  ' ↗</a>'
+export const now = () => Math.floor(Date.now() / 1000)
+export type Mode = 'bots' | 'pvp'
+export type Match = {
+  roomId: number
+  room: string
+  seat: number
+  avatar: string
+  players: string[]
+  erUrl: string
+  baseUrl: string
+  mode: Mode
+}
+export type Over = { winner?: number; roomId: number; settledBy?: string }
+export type Identity = { owner: PublicKey; sign: (tx: Transaction) => Promise<Transaction> }
+export function reason(e: unknown) {
+  const m = e instanceof Error ? e.message : String(e)
+  const code = m.match(/custom program error: (0x[0-9a-f]+|\d+)|"Custom":(\d+)|Error Number: (\d+)/i)
+  const entry = idl.errors.find(
+    (a) =>
+      m.includes('Error Code: ' + a.name) ||
+      m === a.name ||
+      a.code === Number(code?.[1] || code?.[2] || code?.[3]),
+  )
+  if (entry) return entry.msg
+  if (/reject(ed)? by user|user rejected|declin|cancelled/i.test(m)) return 'Wallet signature cancelled.'
+  if (/waiting for the room back on Solana/i.test(m))
+    return 'Settlement timed out. The room has not returned to Solana.'
+  if (/failed to fetch|fetch failed|timeout|timed out/i.test(m))
+    return 'Connection interrupted. Check the game server and devnet, then retry.'
+  return m
+    .split('\n')[0]
+    .replace(/token=[^&\s]+/g, 'token=…')
+    .slice(0, 210)
+}
+export async function read(path: string) {
+  const r = await fetch(server + path, { signal: AbortSignal.timeout(9000), cache: 'no-store' })
+  if (!r.ok) throw Error((await r.json().catch(() => null))?.error || 'Game server offline')
+  return r.json()
+}
+export function guest(): Identity {
+  const key = 'crasho.devnet.guest'
+  const old = localStorage.getItem(key)
+  const kp = old ? Keypair.fromSecretKey(bs58.decode(old)) : Keypair.generate()
+  if (!old) localStorage.setItem(key, bs58.encode(kp.secretKey))
+  return {
+    owner: kp.publicKey,
+    sign: async (tx) => {
+      tx.partialSign(kp)
+      return tx
+    },
+  }
+}
+const registry = getWallets()
+export const wallets = () =>
+  registry
+    .get()
+    .filter(
+      (w) =>
+        /phantom|solflare/i.test(w.name) &&
+        w.features['standard:connect'] &&
+        w.features['solana:signTransaction'] &&
+        w.chains.includes('solana:devnet'),
+    )
+export async function connect(index: number): Promise<Identity> {
+  const w = wallets()[index]
+  if (!w) throw Error('Open Phantom or Solflare and enable devnet, then retry.')
+  const f = w.features as StandardConnectFeature & SolanaSignTransactionFeature
+  const account = (await f['standard:connect'].connect()).accounts.find((a) =>
+    a.chains.includes('solana:devnet'),
+  )
+  if (!account) throw Error('Select a devnet account in your wallet.')
+  return {
+    owner: new PublicKey(account.publicKey),
+    sign: async (tx) => {
+      const [signed] = await f['solana:signTransaction'].signTransaction({
+        account,
+        chain: 'solana:devnet',
+        transaction: tx.serialize({ requireAllSignatures: false }),
+      })
+      const result = Transaction.from(signed.signedTransaction)
+      if (!result.serializeMessage().equals(tx.serializeMessage()))
+        throw Error('Wallet changed the session request.')
+      return result
+    },
+  }
+}
+// Only authorize a sponsored CRASHO session. Never sign arbitrary instructions supplied by a server.
+function validate(tx: Transaction, host: PublicKey, owner: PublicKey) {
+  const ix = tx.instructions[0],
+    signer = ix?.keys[1]?.pubkey
+  if (
+    tx.instructions.length !== 1 ||
+    !signer ||
+    !ix.programId.equals(SESSION_PROGRAM) ||
+    !tx.feePayer?.equals(host) ||
+    host.equals(owner) ||
+    !tx.verifySignatures(false)
+  )
+    throw Error('Invalid session sponsor.')
+  const expected = createSessionIx(P.sessionToken(signer, owner), signer, host, owner, 3600)
+  const expiry = Number(
+    new DataView(ix.data.buffer, ix.data.byteOffset, ix.data.byteLength).getBigInt64(10, true),
+  )
+  if (
+    ix.keys.length !== expected.keys.length ||
+    ix.keys.some(
+      (k, i) =>
+        !k.pubkey.equals(expected.keys[i].pubkey) ||
+        k.isSigner !== expected.keys[i].isSigner ||
+        k.isWritable !== expected.keys[i].isWritable,
+    ) ||
+    ix.data.length !== 19 ||
+    !Buffer.from(ix.data).subarray(0, 10).equals(expected.data.subarray(0, 10)) ||
+    ix.data[18] !== 0 ||
+    expiry <= now() ||
+    expiry > now() + 3660
+  )
+    throw Error('Unexpected session instructions. Nothing signed.')
+}
+export async function authorize(user: Identity) {
+  const health = await read('/health').catch(() => {
+    throw Error('Game server offline')
+  })
+  if (!health.ok || health.program !== String(PROGRAM_ID))
+    throw Error('Game server program does not match CRASHO.')
+  const { owner } = user
+  const cache = 'crasho.session.' + owner
+  let session: Session | undefined
+  let signature = ''
+  const previous = JSON.parse(sessionStorage.getItem(cache) || 'null')
+  if (previous?.expires > now() + 150 && previous.server === server) {
+    const signer = Keypair.fromSecretKey(bs58.decode(previous.key))
+    session = { signer, owner, token: P.sessionToken(signer.publicKey, owner) }
+    signature = previous.signature
+  }
+  if (!session) {
+    session = await CrashoClient.sponsoredSession(server, health.baseUrl, owner, async (tx) => {
+      validate(tx, new PublicKey(health.host), owner)
+      const signed = await user.sign(tx)
+      signature = bs58.encode(signed.signature!)
+      return signed
+    })
+    sessionStorage.setItem(
+      cache,
+      JSON.stringify({
+        key: bs58.encode(session.signer.secretKey),
+        expires: now() + 3500,
+        server,
+        signature,
+      }),
+    )
+  }
+  const client = await CrashoClient.connect({
+    baseUrl: health.baseUrl,
+    erUrl: health.erUrl,
+    wallet: session.signer,
+  })
+  return { client, session, health, signature }
+}
+export type Access = Awaited<ReturnType<typeof authorize>>

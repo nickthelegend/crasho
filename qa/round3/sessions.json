@@ -1,0 +1,77 @@
+[
+  {
+    "room": 5,
+    "owner": "GoDLtupkaSuJMBrimUexkvC5iYzX4TsrkeotsHZJJbz8",
+    "seat": 0,
+    "sig": "5xWL8X8RRwZ5AKcRopdNuQo7ggvEsidRDi6WbQsQFusV9MRmZY4DbiqRtZEPhmFQkSVJ54bgroabSQvcZ6xeDA5D",
+    "status": {
+      "confirmationStatus": "finalized",
+      "confirmations": null,
+      "err": null,
+      "slot": 534361952,
+      "status": {
+        "Ok": null
+      }
+    }
+  },
+  {
+    "room": 7,
+    "owner": "FEKEC3mF72eQ8YhJV3x9LL7DY6PANKH4ggN1ht2fCTx8",
+    "seat": 0,
+    "sig": "1pMfSavUmTdYSyL5HszfdkEsGAL2vPEuystagzGfVmRHp19KW7Y8v6FQDFhaULcwE7fA7C3J1GFqUGmmfrufTmV",
+    "status": {
+      "confirmationStatus": "finalized",
+      "confirmations": null,
+      "err": null,
+      "slot": 534363605,
+      "status": {
+        "Ok": null
+      }
+    }
+  },
+  {
+    "room": 7,
+    "owner": "HZUq9gdSyLTCBD2nQcF7uuuud9pBVFV5QovC3VnRXniF",
+    "seat": 1,
+    "sig": "2uHiTc92wy1RBLY8H9bTZr8pk3bpj7yjRDtQy59N68SbyujEhtsH13L9j4kWTE8K3xe4jAB6zStqTJWhXcvbMN5H",
+    "status": {
+      "confirmationStatus": "finalized",
+      "confirmations": null,
+      "err": null,
+      "slot": 534363605,
+      "status": {
+        "Ok": null
+      }
+    }
+  },
+  {
+    "room": 8,
+    "owner": "AKeB1vgmrR2mPNrXNKDdZTwmCw1opFhz7Pv5mNR5qUH8",
+    "seat": 0,
+    "sig": "48gGEjCdoaa4L5ne4Vtf7z4KtRB8EjQ3GXtYpg8hqonzooSoKUDFG5zApuJLXz9cT1tNkrHxp9oNyxUa2ZBAaGLe",
+    "status": {
+      "confirmationStatus": "finalized",
+      "confirmations": null,
+      "err": null,
+      "slot": 534364102,
+      "status": {
+        "Ok": null
+      }
+    }
+  },
+  {
+    "room": 9,
+    "owner": "GL9wGfEJKs6H3uWsq1QCnsyfe6fv3RJGgZtvDfP3ntWP",
+    "seat": 0,
+    "sig": "3hm7pwRoDNHLHASY9VUCiNDWvKddY5hgccmVeZgQMpTJaxN4wZbhbkrJcP3cGC5pDDXBQqTDqZL5o7voyCuW37yT",
+    "status": {
+      "confirmationStatus": "finalized",
+      "confirmations": null,
+      "err": null,
+      "slot": 534364792,
+      "status": {
+        "Ok": null
+      }
+    }
+  }
+]
