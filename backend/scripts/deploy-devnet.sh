@@ -5,7 +5,9 @@
 set -u
 cd "$(dirname "$0")/.."
 S="${SOLANA_CLI:-/Volumes/Extreme SSD/dev-cache/agave-4.5.0-rc.1/solana-release/bin/solana}"
-KEY=.keys/devnet-host.json BUF_KEY=.keys/deploy-buffer.json PROG_KEY=.keys/crasho-program.json
+# CRASHO_KEYS: the folder holding the keys (default .keys; a worktree points at the main checkout's)
+D="${CRASHO_KEYS:-.keys}"
+KEY="$D/devnet-host.json" BUF_KEY="$D/deploy-buffer.json" PROG_KEY="$D/crasho-program.json"
 BUF=$("$S" address -k "$BUF_KEY")
 L=$(mktemp); trap 'rm -f "$L"' EXIT
 "$S" program show "$BUF" --url https://rpc.magicblock.app/devnet >/dev/null 2>&1 && \

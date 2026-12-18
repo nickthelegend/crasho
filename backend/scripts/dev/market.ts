@@ -8,7 +8,7 @@ import { CATALOG, P } from '../../sdk/src/index.ts';
 const er = new Connection(process.env.CRASHO_ER_URL ?? 'https://devnet-tee.magicblock.app', 'confirmed');
 const info = await er.getAccountInfo(P.market);
 if (!info) throw new Error(`Market ${P.market.toBase58()} not on the rollup (run scripts/setup.ts, then start the server)`);
-const m = new BorshAccountsCoder(idl as any).decode('market', info.data);
+const m = new BorshAccountsCoder(idl as any).decode('Market', info.data);
 const now = Math.floor(Date.now() / 1000);
 console.log(`market ${P.market.toBase58()} samples ${m.samples.toString()} sol-ring filled ${m.sol.filter((x: any) => !x.isZero()).length}/301`);
 CATALOG.coins.forEach((c, i) => {

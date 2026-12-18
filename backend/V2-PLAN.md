@@ -41,3 +41,24 @@ vault one-shot door, Send It rules + runaways (closed form), liquidation in the 
 - Not built, with reason: the two launch-exclusive event editions (need serial-edition pads and a release manifest:
   Phase D+ if wanted) and Genesis on a +/-5% SOL day (the Market keeps 5 minutes of SOL, not 24 hours). Genesis comes
   only in the clock-derived Dev hour.
+
+## Phase D decisions (Dec 18)
+- Income x 3^R / 2^R (exact) per completed Cycle; Next Cycle cards 1-10 name GD's 16 faces by roster id; the reset keeps
+  R, the Collection, times yoinked, season score, shield age and the Airdrop clock.
+- Moonswap and Airdrops roll through MagicBlock's rollup VRF: the request takes the inputs and locks the Home
+  (`vrf_kind`); the callback places the copy (lowest free pad, then the Bench; with nowhere left it is sold on the spot,
+  never lost). Bots' Airdrops are claimed by the host on the same 300-active-second clock.
+- Hold-to-own per tier (1 h Common to 24 h Mythic+) of unbroken tenure: the crank marks it in a match, `mature_home`
+  on Solana for Homes at rest. Owned copies keep the bit through the Bench and Cold Wallet.
+- Floors are priced as GD's four pad openings each (46,280 then 303,301); other upgrades follow GD's 1.6^k curve with
+  round-half-up and no compounding of rounded costs.
+- Season points land on the Home at the bell; the settle Magic Action also writes the Week (top 20 + Coin Wars). A
+  Week that nobody opened is skipped, never an error; the server opens this week and next.
+- v2 Homes use new seeds (`home2`, `bothome2`), so v1 devnet Homes are left untouched.
+
+## Phase E notes (Dec 18)
+- Devnet: program data extended 647,344 -> 1,000,000 bytes; v2 deployed to CF654PLX...; Market created and delegated;
+  the market crank runs in 3 feed parts at 1 Hz for 24 h at a time (the server tops it up when SOL goes stale).
+- The SDK decodes accounts to plain numbers (every game value fits in 2^53) and mirrors the map/rules; a TS test checks
+  the mirrors against numbers the program writes.
+- The game client (`game/src/online/network.ts`) still speaks v1: the Astra round rewires it to the v2 SDK.
