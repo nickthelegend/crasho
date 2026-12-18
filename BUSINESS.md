@@ -1,4 +1,7 @@
-# Business plan: token, fees, hooks (v1, Dec 18; Claude's proposal, Nick decides)
+# Business plan: token, fees, hooks (v2, Dec 18; Claude's proposal, Nick decides)
+
+Nick: the token launches ONLY after we win. Until then the money comes from the game (see EARNING.md: steal it, hold
+it, own it; Market fee, mint fee, listings, pass, boosts). Phase 1 below happens after the win.
 
 ## The big idea: the brainrot game IS a launchpad
 Pump.fun-style launchpads make their money from trading fees on every coin, but their coins are just tickers. We make
@@ -7,7 +10,7 @@ every coin a living brainrot that walks the street, earns, gets stolen and dance
 | Phase | What ships | How we earn |
 |---|---|---|
 | 0. Free game | The browser game (Astra Games gallery, X clips, Telegram mini app). 16 brainrots tied to real coins, play money, no wallet. | Nothing yet. This is the audience. |
-| 1. $TOKEN | Launch our one-word token on a Solana launchpad that pays the creator a share of every trade. Its own brainrot joins the game and earns more when the token pumps. | Creator fee on every trade, forever. Bags.fm is reported at 1% of volume to the creator; pump.fun pays 0.30% on the curve, then a tier that falls with market cap (verify both on the official pages before launch). |
+| 1. $CRASHO (after we win) | Launch our one-word token on a Solana launchpad that pays the creator a share of every trade. Its own brainrot joins the game and earns more when the token pumps. | Creator fee on every trade, forever. Bags.fm is reported at 1% of volume to the creator; pump.fun pays 0.30% on the curve, then a tier that falls with market cap (verify both on the official pages before launch). |
 | 2. Brainrot Launchpad | Anyone types a prompt, gets an AI brainrot plus its own coin, launched through Meteora's Dynamic Bonding Curve with us as the partner (`feeClaimer`). New coins walk onto Degen Street immediately; their mood follows their own pool price, read on chain. | Partner share of trading fees on EVERY brainrot coin, plus listing fees for existing communities. |
 | 3. MagicBlock | Real 8-player rooms on Ephemeral Rollups, VRF airdrops, Private ER for the Rug Vault, session keys. | Season pass, cosmetics, server boosts, sponsored waves. |
 

@@ -623,3 +623,1395 @@ art/concept/creature-04-tootinator.png: PNG image data, 1024 x 1024, 8-bit/color
 
 hook: PostToolUse
 hook: PostToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-197a624f-705a-4335-80d5-cae225c70c6e.png\" --out \"art/concept/creature-02-bonkalot.png\" > /dev/null && file \"art/concept/creature-02-bonkalot.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-02-bonkalot.png
+
+A single upright breadstick shaped like a stout caveman club, broad round end up, slim rounded handle down. Warm baked honey crust with sesame seeds and a couple of diagonal bread scores. Two wonderfully mismatched googly eyes and a bucktoothed chuckle on the club head. Perched at a jaunty angle on top is a tiny polished steel-blue medieval knight helmet with a candy red plume, open above the eyes. The breadstick itself is the entire living character: absolutely no human torso, no arms, legs, hands or feet. Tilt it slightly like it is about to bonk something.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+art/concept/creature-02-bonkalot.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-26c9b522-7539-4bb3-890c-876329048e39.png\" --out \"art/concept/creature-03-hatstay.png\" > /dev/null && file \"art/concept/creature-03-hatstay.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-03-hatstay.png
+
+One living bubblegum pink knitted winter beanie, hollow, no dog and no animal face inside. Folded deep-pink ribbed cuff bears two huge shining mischievous eyes and an impish little smile. Big fuzzy pom-pom on top and a sculpted cable-knit pattern. Only two short stubby violet legs ending in bright pink and cream chunky marching shoes with tiny lime soles. One foot lifted mid-march. No arms, no hands, no ears, no body under hat. Charming designer knit vinyl collectible.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+art/concept/creature-03-hatstay.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cp \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-f7b12f8d-62d0-489f-9721-c5971c83e50c.png\" \"art/concept/ui-kit.png\" && file \"art/concept/ui-kit.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## ui-kit.png
+
+Front-on game UI components style sheet, exactly 3:2 landscape with generous safe margins on a smooth flat pale lavender background. A precise graphic design grid of isolated tactile 3D arcade menu components, aligned rows, equal gaps and soft contact shadows. Top two rows: chunky blank pill-shaped and rounded rectangular bevelled pushbuttons, lime, candy red, violet, sky blue and lemon yellow in raised and pressed states. Middle row: two empty wide cream rounded panels with thick dark violet moulded rims, subtle inset recessed blank label areas and tiny corner studs. Below: five collectible star-shaped rarity badges ascending in splendour, lime, sky blue, violet, gold, rainbow-red. Bottom: thick blank gold coin chips in frontal, tilted and neatly stacked views and three round colour swatches. Simplified graphic silhouettes and glossy specular highlights. Pure shapes and colour only. Absolutely no labels, no letterforms, no pictograms other than stars, no checkmarks, no faces or characters, no marks on the coins, no numbers or writing. Entire kit within frame.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+art/concept/ui-kit.png: PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+exec
+/bin/zsh -lc "cp \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-a3a8aa59-e33e-4b4d-828b-76d5752dcbdc.png\" \"art/concept/piazza-bases.png\" && file \"art/concept/piazza-bases.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## piazza-bases.png
+
+High oblique near-isometric aerial of one lively rectangular toy city plaza with exactly EIGHT separate colourful little personal base garages in two straight parallel rows facing each other across a wide cream stone-paved plaza: EXACTLY FOUR individual roofed garages along the left and EXACTLY FOUR individual roofed garages along the right. Keep all eight complete roofs, garages and pads in frame. Point the long central aisle toward an open city street at the far end. Each matching garage has its own saturated curved awning colour and a row of circular lit pedestals with glossy little loot creatures standing on the pads printing floating blank gold coins in short arcs to neat gold stacks. Include tiny red tomatoes with rocket boots, pink knit hats with feet, yellow cheese puppies and red peppers with shades. Keep a strong repeating rhythm of units separated by gaps, visible bright cyan security bars at a couple of doors. Clear centre plaza, striped pavement, playful sunny backdrop of market trees and secondary colourful city towers well beyond the plaza edge, high quality game hub environment art. No other garages anywhere, no currency markings, no prices.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+art/concept/piazza-bases.png: PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+
+exec
+/bin/zsh -lc "cp \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-040deac6-f680-440a-b990-a02d06af0cba.png\" \"art/concept/corso-day.png\" && file \"art/concept/corso-day.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## corso-day.png
+
+A stunning high three-quarter aerial view of the entire long straight toy city race street as a highly legible playable game level diorama. A wide raised establishing camera looking diagonally from the near left end up the entire course to the far right end. All FIVE consecutive distinct broad coloured pavement sections visible, running in a single straight line away from a wide entry plaza, NEVER side by side: first a lime green block with a tiered fountain and market awnings, then a lemon yellow block with a cream bell and clock tower with a blank dial, then orange paving with scaffolding and sky blue food trucks, then a red block passing under a chunky raised bridge and finally a short deep violet vault end building with a huge gold round steel safe door. The length is the focus, open central lane, paired rooftop refuges and wide accessible stair ramps on both sides of each block, little glowing round pads along the lane, sunlit saturated toy skyline with fluffy blue sky. Crisp miniature architecture, strong sculptural detail, composition fits the entire route, no labels, map markings, arrows or HUD, no waves.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+art/concept/corso-day.png: PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PostToolUse Completed
+codex
+The street view shows all five zones, and the UI sheet has blank controls and five distinct rarity badges. The first plaza image has eight bases, but the nearest roofs touch the frame edges. I’ll regenerate it with a wider camera.
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-8514b2ec-a503-463c-950f-c18b8b2f736b.png\" --out \"art/concept/creature-07-pepperfeels.png\" > /dev/null && file \"art/concept/creature-07-pepperfeels.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-07-pepperfeels.png
+
+A single very obviously red glossy bell pepper character, with three bulbous lobes, distinctive chunky green curved stem, tiny black shades riding low below expressive eyes, infuriatingly smug asymmetrical closed-mouth grin and arched brow. Exactly two very short red legs and two violet and cream sneakers, hopping in midair, one foot higher than the other. No arms or hands, no other limbs, no frog or animal features. Read as a real capsicum turned into a little show-off.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+art/concept/creature-07-pepperfeels.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-31685538-d37b-4731-a1b1-b8b31a8e6900.png\" --out \"art/concept/creature-09-gasnoodle.png\" > /dev/null && file \"art/concept/creature-09-gasnoodle.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-09-gasnoodle.png
+
+One pearly cream glowing noodle ghost billowing upward in a continuous curving spiral of separate thick luminous noodle tubes out of the open spout of a small chunky candy-red vintage gasoline jerrycan. Jerrycan has a moulded handle and a completely plain blank face, no markings anywhere. One face only on the noodle ghost with huge eyes, stressed raised brows and an outraged open mouth. Exactly two short ivory noodle arms, one holding a tiny completely blank rectangular white invoice with a serrated bottom edge and the other gesturing in exasperation. Absolutely nothing printed on the paper. No legs, legs replaced by a tapering noodle swirl attached to can. Contained sky-blue and pale violet highlights.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+art/concept/creature-09-gasnoodle.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-ff27d4a9-07dc-4380-8bc7-03b0abde50b5.png\" --out \"art/concept/creature-12-meatgold.png\" > /dev/null && file \"art/concept/creature-12-meatgold.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-12-meatgold.png
+
+A stubby heroic meatball knight. A single spherical brown textured meatball face peeks out of an open gold jousting helmet with a short candy-red crest, enormous brave eyes, tiny proud frown. Polished chunky golden armour inset with chunky light sky-blue faceted diamonds, two stubby armoured boots, two arms only. One gauntlet holds an upright short gleaming three-tined dinner fork lance in full view, the other holds a small round shield with a single blue gem and a polished gold rim. All fork tips and feet fully visible. No insignia, no patterns or lettering.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+hook: PostToolUse Completed
+ succeeded in 15ms:
+art/concept/creature-12-meatgold.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-10bc1ee5-547a-44c3-85c6-f577c8e87937.png\" --out \"art/concept/creature-05-huddlescoop.png\" > /dev/null && file \"art/concept/creature-05-huddlescoop.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-05-huddlescoop.png
+
+One small original penguin entirely made of exactly THREE visibly separate stacked ice cream scoops: dark blueberry violet scoop head with cream face patch and a tiny orange beak, smaller sky-blue scoop chest, melting strawberry pink bottom scoop. Two little lemon-orange penguin feet. Exactly TWO navy flippers, one on each side, clasping a small plain lemon-yellow heart-shaped cookie against its chest. One face only, huge affectionate eyes, a few rainbow sprinkles, sculpted ice cream texture. No cap, cone, background or extra flippers. Make this a unique ice cream sculpture with the body clearly made of three scoops.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-103f9146-e762-4dff-9b04-ce667361d94a.png\" --out \"art/concept/creature-06-muchwow.png\" > /dev/null && file \"art/concept/creature-06-muchwow.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-06-muchwow.png
+
+A ridiculously excited elastic cheese puppy, entirely made from glossy lemon yellow melted cheese with a few distinct round Swiss-cheese holes, orange floppy cheese ears, black jellybean nose, small pink tongue out. A very long pulled-cheese torso between forelegs and hind legs, like an excited dachshund in mid-stretch, creamy goo strings under belly. Exactly FOUR clearly separated rounded paws in a bounding pose and a single curved cheese tail. Side three-quarter view, smiling face turned toward viewer, rear and tail in full view. No collar or accessories.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-878b8133-40c1-462c-87d1-67f16961413c.png\" --out \"art/concept/creature-08-spoonothing.png\" > /dev/null && file \"art/concept/creature-08-spoonothing.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-08-spoonothing.png
+
+An absurdly self-important upright polished silver slotted spoon toy. Its large elongated oval reflective metal spoon bowl is its single head, on a short chrome handle below. Five clearly punched circular holes through the spoon bowl arranged around its face, a gold rimmed monocle over ONE wide eye with a fine attached gold chain, one raised eyebrow and a small self-satisfied grin. Lovely cool blue reflections with violet accents. No limbs, no body or extra accessories. Entire handle and tip in view. Not a ladle or a cup.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-a06d0b6b-06c7-4f32-b48b-e7fd03e2bf97.png\" --out \"art/concept/creature-10-octoleverage.png\" > /dev/null && file \"art/concept/creature-10-octoleverage.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-10-octoleverage.png
+
+A glossy violet octopus barista toy shouting orders with determined eyes and an open mouth, wearing a little bright lime blank cafe apron. Exactly EIGHT clearly separated curled tentacles total, FOUR rising on the left and FOUR on the right at different heights like a perfectly legible symmetrical fan. No other limbs, no feet. Each of the eight tips is curled around ONE miniature cream espresso pitcher tipping a short suspended bead of caramel coffee, eight tiny pitchers total. Hide no tentacle behind the body, no tentacles hanging below. Clear simple graphic spacing, uninterrupted silhouette, generous margin around all cups. No countertop.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 18ms:
+art/concept/creature-08-spoonothing.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+ succeeded in 21ms:
+art/concept/creature-06-muchwow.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PostToolUse Completed
+ succeeded in 26ms:
+art/concept/creature-10-octoleverage.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+ succeeded in 35ms:
+art/concept/creature-05-huddlescoop.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PostToolUse Completed
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-4e09ae92-c98f-4d9a-9192-66fcc16e78d0.png\" --out \"art/concept/creature-11-jupright.png\" > /dev/null && file \"art/concept/creature-11-jupright.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-11-jupright.png
+
+A single round golden-brown glazed pastry planet with a smiling cheeky face and round starry eyes. A thick sculpted ivory whipped cream orbital ring tilts around its middle like Saturn, with a few colourful sprinkles. On the top sits ONE minuscule adorable toy astronaut in a white and sky blue spacesuit, single glossy dark round opaque visor with a gold rim, two mitten arms raised in joy and two tiny dangling boots. No other figures. The pastry planet has no limbs. The entire cream orbit is connected and fits within the frame.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-ba85a73d-9628-4278-a0f7-0663ace1b03d.png\" --out \"art/concept/creature-13-lambolasagna.png\" > /dev/null && file \"art/concept/creature-13-lambolasagna.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-13-lambolasagna.png
+
+A chubby absurd wedge-shaped toy supercar made of lasagna with broad wavy golden pasta sheets, vivid layers of red sauce, white cream and bubbling cheese forming the entire car body. Yellow melted cheese drips over the black wheels. Four wheels correctly mounted on two axles, far wheels naturally occluded. Sky-blue curved windshield with two bold excited eyes, playful grin at the front bumper, aerodynamic little pasta spoiler. Front three-quarter view showing the nose, entire side and rear wing. No limbs, no driver, no registration plate or vehicle badge. Unique exaggerated toy proportions. No real car design.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 20ms:
+art/concept/creature-13-lambolasagna.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+ succeeded in 21ms:
+art/concept/creature-11-jupright.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PostToolUse Completed
+codex
+The portraits are coming through with distinct silhouettes and materials. Hatstay has a cable-knit cuff, Muchwow stretches into strands of cheese, and Gasnoodle’s invoice is blank. I’ll check the more complex shapes, especially Octoleverage’s eight arms, against the full set.
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cp \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-22da1eca-77b8-410e-808d-d230c29de876.png\" \"art/concept/piazza-bases.png\" && file \"art/concept/piazza-bases.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## piazza-bases.png · generation 2
+
+Zoomed WAY OUT, high overhead three-quarter orthographic photo of an entire self-contained miniature toy playset in the middle of a large open landscaped park. Frame the entire playset in the CENTRAL 72 percent, leave plenty of grass, bushes, sidewalks and toy trees as border on all four sides. The compact plaza playset has exactly EIGHT separate colourful personal garage bases with little arched garage roofs. Precisely four spaced-out garages in the LEFT column, precisely four garages in the RIGHT column, mirrored across a narrow cream-tiled plaza. The camera is high enough to count every single building, lots of empty space to the left and right of this neat formation. Each garage has a bright roof and its own forecourt of small neon-lime glowing circular pads, occupied by tiny glossy creatures: chrome-boot tomatoes with exactly two boots, two-footed pink beanies, little cheese puppies, peppers with shades. Each little toy prints a short arc of floating plain gold coins into a gold stack. Blue laser security gates. Saturated whimsical downtown park with a pedestrian path leading into the distant sunny city, no other garages. All eight garages entirely visible with background around each.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+art/concept/piazza-bases.png: PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-d59f4927-46f0-4d69-99fb-48fd5353190a.png\" --out \"art/concept/creature-15-rugzilla.png\" > /dev/null && file \"art/concept/creature-15-rugzilla.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-15-rugzilla.png
+
+A giant mischievous flying carpet as one living rectangular woven rug, smoothly airborne in a dramatic S curl, both front corners hooking upward as if trying to scoop something up. View slightly above so the patterned top plane reads clearly. Rich candy red and violet velvet field with turquoise and cream repeating diamond borders, thick twisted gold fringe across the two short edges. Two large glossy slanted eyes and a single sly toothy smirk embedded in the leading part of the rug surface. No arms or legs, no humanoid anatomy, no rider or other objects. Clean bold graphic pattern, no writing of any kind. Entire carpet silhouette and fringe fully in frame.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-765cfb28-4c26-47c3-9ef6-2ef040c8d07a.png\" --out \"art/concept/creature-14-dipboomer.png\" > /dev/null && file \"art/concept/creature-14-dipboomer.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-14-dipboomer.png
+
+One elderly blue whale financier with one large rounded enormous blue head, pale cream underjaw, gently raised silver brows, small gold round spectacles and a sly unbothered smile. A tailored ink-blue pinstripe suit, white shirt, small candy-red tie, little dark bowler hat with violet band. One pair of rounded blue whale flippers coming from suit sleeves, one holding a tiny cream espresso cup close to the lips. A single upturned whale tail with two flukes visible behind to the side. No human hands, no legs, no feet, no other fins. Charming old ocean tycoon.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-a0c3d53d-e12a-4682-82ce-c8f787ffe7d1.png\" --out \"art/concept/creature-16-crashking.png\" > /dev/null && file \"art/concept/creature-16-crashking.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## creature-16-crashking.png
+
+A tiny tyrant monarch made entirely of molten red financial candlesticks. The king's one chunky vertical red rectangular wax body with a thin projecting wick has two huge glaring eyes, expressive lowered brows, a fanged cocky grin. A floating gold crown with three sculpted translucent orange flame points burns right above his head. Dark crimson dripping wax mantle with cream trim. Exactly two short thick red wax arms ending in clenched fists planted on hips. The lower body is one continuous scalloped puddle of solidified red wax instead of legs. No feet, no weapons, no loose debris. Glossy red, hot orange, lemon gold and violet shadows. Entire crown, flame tips, fists and wax base inside the frame.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+exec
+/bin/zsh -lc "sips -z 1024 1024 \"/Users/jaibajrang/.codex/generated_images/01a287a2-0d1e-7c22-9d67-5029c65f42cb/exec-8a44d416-0568-4c26-9bad-3f2218a5d83c.png\" --out \"art/concept/nana.png\" > /dev/null && file \"art/concept/nana.png\" && cat >> art/concept/prompts.md <<'EXACT_PROMPT'
+## nana.png · generation 2
+
+A single stout elderly grandma mascot, very compact stylized proportions with silver hair sculpted in a high round bun secured with a neon lime hair tie, raised silver eyebrows, little circular golden wire spectacles perched low on her nose. She looks furious and hilarious, yelling into a bright red and cream megaphone held toward the left with one hand while the other hand is a raised fist. Matching solid vivid violet tracksuit jacket and trousers with narrow neon lime piping. Two cream sneakers. Exactly two arms, two hands, two legs. No other accessories, absolutely no duck, inflatable, float, swimming gear, hat, belt or extra props. Full figure standing centred in a square with transparent air above her bun and below both feet. Wide camera so the whole figurine is at most 78 percent of frame height.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+EXACT_PROMPT" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 23ms:
+art/concept/nana.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+ succeeded in 35ms:
+art/concept/creature-16-crashking.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PostToolUse Completed
+ succeeded in 54ms:
+art/concept/creature-14-dipboomer.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+ succeeded in 55ms:
+art/concept/creature-15-rugzilla.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'cd art/concept
+for f in creature-*.png nana.png; do printf "%s " "$f"; ffmpeg -hide_banner -i "$f" -vf '"'alphaextract,bbox=min_val=128' -frames:v 1 -f null - 2>&1 | sed -n 's/.*x1:\\(.*\\) w:.*/\\1/p'; done
+ffmpeg -loglevel error -y -pattern_type glob -i 'creature-*.png' -vf \"scale=315:315,format=rgba,tile=4x4:padding=10:margin=10:color=0xEEEAFE,format=rgb24\" -frames:v 1 /private/tmp/crasho-proof.png
+ffmpeg -loglevel error -y -i key-art.png -i corso-day.png -i piazza-bases.png -i ui-kit.png -i nana.png -filter_complex \"[0]scale=540:360[a];[1]scale=540:360[b];[2]scale=540:360[c];[3]scale=540:360[d];[4]scale=400:400,format=rgb24,pad=400:720:0:160[e];[a][b]hstack=2[f];[c][d]hstack=2[g];[f][g]vstack=2[h];[h][e]hstack=2\" -frames:v 1 /private/tmp/crasho-world.png
+grep '"'^## '"' prompts.md" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 845ms:
+creature-01-solablast.png 56 x2:935 y1:36 y2:984
+creature-02-bonkalot.png 243 x2:750 y1:8 y2:1007
+creature-03-hatstay.png 145 x2:856 y1:15 y2:1010
+creature-04-tootinator.png 33 x2:971 y1:44 y2:995
+creature-05-huddlescoop.png 209 x2:796 y1:43 y2:989
+creature-06-muchwow.png 11 x2:1011 y1:146 y2:791
+creature-07-pepperfeels.png 171 x2:836 y1:23 y2:1003
+creature-08-spoonothing.png 303 x2:713 y1:12 y2:1013
+creature-09-gasnoodle.png 152 x2:868 y1:21 y2:1001
+creature-10-octoleverage.png 5 x2:1014 y1:143 y2:874
+creature-11-jupright.png 33 x2:992 y1:29 y2:979
+creature-12-meatgold.png 74 x2:949 y1:17 y2:988
+creature-13-lambolasagna.png 14 x2:1009 y1:170 y2:874
+creature-14-dipboomer.png 12 x2:1015 y1:9 y2:1011
+creature-15-rugzilla.png 78 x2:938 y1:15 y2:999
+creature-16-crashking.png 106 x2:909 y1:12 y2:1017
+nana.png 82 x2:894 y1:61 y2:977
+## key-art.png
+## creature-01-solablast.png
+## nana.png
+## creature-04-tootinator.png
+## creature-02-bonkalot.png
+## creature-03-hatstay.png
+## ui-kit.png
+## piazza-bases.png
+## corso-day.png
+## creature-07-pepperfeels.png
+## creature-09-gasnoodle.png
+## creature-12-meatgold.png
+## creature-08-spoonothing.png
+## creature-06-muchwow.png
+## creature-10-octoleverage.png
+## creature-05-huddlescoop.png
+## creature-13-lambolasagna.png
+## creature-11-jupright.png
+## piazza-bases.png · generation 2
+## nana.png · generation 2
+## creature-16-crashking.png
+## creature-14-dipboomer.png
+## creature-15-rugzilla.png
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+context compacted
+hook: SessionStart
+hook: SessionStart Completed
+codex
+I’ve reviewed the full lineup. The wider plaza now fits all eight bases, and Octoleverage has four arms on each side. I’ll check the remaining details and turn the approved portraits into the Three.js build guide.
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cat CHARACTERS.md; grep -n '"'^#'"' GAME_DESIGN.md; ls -lah art/concept; git status --short" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+# CRASHO: the cast (v5, Dec 18: game name is ONE word; creature names are funny multi-word names that fit each coin's vibe)
+
+The game is **CRASHO** (one word; possible ticker $CRASHO). Every creature has a funny name (several words are fine) that a
+holder of its coin instantly gets. Style for every creature: surreal, glossy, toy-like 3D, half food or object, half crypto joke,
+with big expressive eyes, chunky proportions and a clear silhouette at 48 px. All are original: no existing brainrot
+meme characters, no real people, no logos, no Pepe the Frog, no Pudgy Penguins likeness, and no slurs.
+
+| # | Name | Coin | Rarity | Base $/s | Funny look | Catchphrase | Pump / dump |
+|---|---|---|---|---|---|---|---|
+| 1 | Wenny Lambo | SOL | Common | 5 | A tomato in rocket boots blasting juice trails, way too fast | "Outage? Still faster." | Boots blast / freezes mid-air, buffering |
+| 2 | Sir Bonkalot | BONK | Common | 6 | A breadstick club with googly eyes and a tiny knight helmet | "Bonk to everyone." | Bonks the air / bonks itself |
+| 3 | Hat Wif No Dog | WIF | Common | 7 | A pink knitted beanie walking on two stubby legs, the dog has left | "Hat stays on. Dog left." | Spins / pulls itself over its eyes |
+| 4 | Tooty Liquidation | FARTCOIN | Common | 8 | A green whoopee cushion with a curly moustache and tiny sunglasses | "This is the gas." | Toots a victory lap / deflates with a squeak |
+| 5 | Brain Freeze Huddle | PENGU | Rare | 25 | A penguin made of three stacked ice-cream scoops, always hugging something | "Huddle for warmth. Melting anyway." | Sprinkle burst + group hug / melts a scoop |
+| 6 | Cheesy Bagholder | DOGE | Rare | 30 | A stretchy cheese puppy that stretches longer the more excited it gets | "Much wow, such moon." | Stretches sky-high / flattens to a puddle |
+| 7 | Hop the Dip | PEPE | Rare | 35 | A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog) | "Probably nothing. Feels good." | Hops higher, steams / shades slide off |
+| 8 | Sir Uselessalot | USELESS | Rare | 40 | A proud silver spoon full of holes, wearing a monocle | "Most honest coin." | Bows / soup leaks straight through |
+| 9 | Noodle Fees | ETH | Epic | 120 | A ghost of glowing noodles rising from a gas can, holding a tiny invoice | "Ultrasound? Ultrafee." | Swirls brighter / tangles itself |
+| 10 | Octo Leverage | HYPE | Epic | 140 | An octopus barista pouring eight drinks at once, yelling orders | "Fifty x or nothing." | Pours faster / spills everything |
+| 11 | Pastry of Wen | JUP | Epic | 160 | A pastry planet with cream rings and a tiny astronaut who just aped in | "JUP and to the right." | Rings spin / astronaut falls off |
+| 12 | Diamond Meatballs | BTC | Legendary | 600 | A meatball knight in gold-and-diamond armour with a fork lance | "Digital gold, meat edition." | Armour sparkles / shield up, unmoved |
+| 13 | Lasagna Lambo | SOL | Legendary | 700 | A supercar made of lasagna layers, cheese dripping from the wheels | "Wen lambo? Lasagna." | Revs and drifts / stalls in smoke |
+| 14 | Whale of the Dip | BTC | Legendary | 800 | An old whale in a pinstripe suit sipping espresso during the crash | "Buying dips since forever." | Tips hat / smirks and buys |
+| 15 | Rugzilla | SOL | Mythic | 3000 | A giant flying rug with a sly grin that tries to fly off with other creatures | "Bye bye, liquidity." | Loops / rolls itself up and hides |
+| 16 | Candle King of Crash | ETH | Mythic | 3500 | A king of dripping molten red candlesticks with a flame crown, boss of the street | "Red candles. Bow." | Grows, drips gold / cools to black wax |
+
+Running gag: Wenny Lambo (common tomato) desperately wants to be Lasagna Lambo (legendary). When both are on your base,
+Wenny Lambo stares at it.
+
+Host (not collectible): **Nana Margin Call**, a tiny furious grandma in a tracksuit on a rooftop with a megaphone. She yells
+"MARGIN CALL!" before every wave, "YOU GOT RUGGED!" when someone steals, and "NEXT CYCLE!" on rebirth.
+
+Bots: **100x Larry** (over-leveraged, always one candle from liquidation), **Stable Sid** (hides at home, "I'm just
+watching"), **Forever Bag Benny** (never sells, clutches burning creatures), **Copy Cat Carl** (copies whoever is first, "I was
+doing that"), **Diamond Dan** (locks his base all the time), **Airdrop Andy** (lives for the free-gift timer),
+**Short Sally** (roots for the wave, steals during panics).
+
+Glossary: wave = **the Crash**; street = **Degen Street**; vault = **the Rug Vault**; currency = **Wen**
+(e.g. "1.2k Wen/s"); steal = **Yoink**; robbed alert = **YOU GOT RUGGED!**; base lock = **Diamond Lock**; rebirth =
+**Next Cycle**; trade-up = **Moonswap**; sell shop = **the Pawn Shop**; free gift every 5 min = **Airdrop**;
+insurance = **Rug Insurance**; steal-proof storage = **Cold Wallet**; leverage = **Send It** (2x / 5x / 10x).
+
+Rarity colours: Common lime, Rare sky blue, Epic violet, Legendary gold, Mythic rainbow-red.
+1:# CRASHO
+9:## 1 · The fantasy
+13:### First lap and long game
+20:## 2 · Plaza and Degen Street
+22:### Survey and collision
+39:### Five blocks, 264 m end to end
+59:## 3 · Run, grab, climb, bank
+61:### Handling and view
+73:### Stock and custody
+97:### Yoink · from pad to pursuit
+110:### Diamond Lock · buy time with the button
+120:## 4 · Crash and the real market
+122:### Crash clock
+138:### Oracle contract
+149:### Five-minute SOL events
+158:### Send It · the creature is the collateral
+174:## 5 · Wen, Next Cycle and score
+176:### Every face has a price
+203:### Pawn Shop and Airdrop
+210:### Where the Wen goes
+226:### Upgrade curves
+238:### Next Cycle cards
+257:### Thirty minutes on paper
+312:### Score, cosmetics and sessions
+331:## 6 · The seven neighbours
+333:### Shared movement, raids and defence
+369:## 7 · Screens, controls and legibility
+375:### Controls
+391:### Screen inventory
+428:### The two receipts people will want to post
+435:### “Dev is doing something” hour and limited creatures
+443:### Coin Wars
+449:### Copy deck · short buttons, sharp consequences
+492:## 8 · Motion, cast and sound
+494:### Action score
+538:### Sixteen voices and silhouettes
+565:### Original WebAudio score
+573:## 9 · Art direction and production plan
+579:### Making the toys in Three.js
+587:### Asset manifest index
+591:## 10 · Technical contract
+593:### Boundaries and data flow
+612:### Deterministic tick and saves
+623:### Business boundaries and later integration
+634:### Performance contract
+651:## 11 · Acceptance checklist
+655:### World and runner
+662:### Real markets and risk
+671:### Yoink, defence and economy
+681:### Hooks, accessibility and reliability
+total 57088
+drwxr-xr-x@ 24 jaibajrang  staff   768B Dec 18 10:25 .
+drwxr-xr-x@  3 jaibajrang  staff    96B Dec 18 10:09 ..
+-rw-r--r--@  1 jaibajrang  staff   2.7M Dec 18 10:17 corso-day.png
+-rw-r--r--@  1 jaibajrang  staff   1.0M Dec 18 10:13 creature-01-solablast.png
+-rw-r--r--@  1 jaibajrang  staff   695K Dec 18 10:16 creature-02-bonkalot.png
+-rw-r--r--@  1 jaibajrang  staff   1.1M Dec 18 10:17 creature-03-hatstay.png
+-rw-r--r--@  1 jaibajrang  staff   1.2M Dec 18 10:16 creature-04-tootinator.png
+-rw-r--r--@  1 jaibajrang  staff   1.1M Dec 18 10:23 creature-05-huddlescoop.png
+-rw-r--r--@  1 jaibajrang  staff   752K Dec 18 10:23 creature-06-muchwow.png
+-rw-r--r--@  1 jaibajrang  staff   873K Dec 18 10:21 creature-07-pepperfeels.png
+-rw-r--r--@  1 jaibajrang  staff   603K Dec 18 10:23 creature-08-spoonothing.png
+-rw-r--r--@  1 jaibajrang  staff   765K Dec 18 10:22 creature-09-gasnoodle.png
+-rw-r--r--@  1 jaibajrang  staff   1.3M Dec 18 10:23 creature-10-octoleverage.png
+-rw-r--r--@  1 jaibajrang  staff   1.1M Dec 18 10:23 creature-11-jupright.png
+-rw-r--r--@  1 jaibajrang  staff   1.4M Dec 18 10:22 creature-12-meatgold.png
+-rw-r--r--@  1 jaibajrang  staff   1.2M Dec 18 10:23 creature-13-lambolasagna.png
+-rw-r--r--@  1 jaibajrang  staff   1.4M Dec 18 10:25 creature-14-dipboomer.png
+-rw-r--r--@  1 jaibajrang  staff   1.5M Dec 18 10:25 creature-15-rugzilla.png
+-rw-r--r--@  1 jaibajrang  staff   993K Dec 18 10:25 creature-16-crashking.png
+-rw-r--r--@  1 jaibajrang  staff   2.4M Dec 18 10:13 key-art.png
+-rw-r--r--@  1 jaibajrang  staff   954K Dec 18 10:25 nana.png
+-rw-r--r--@  1 jaibajrang  staff   3.3M Dec 18 10:25 piazza-bases.png
+-rw-r--r--@  1 jaibajrang  staff    42K Dec 18 10:25 prompts.md
+-rw-r--r--@  1 jaibajrang  staff   1.6M Dec 18 10:17 ui-kit.png
+ M art/concept/nana.png
+ M art/concept/prompts.md
+ M logs/02-art.log
+?? art/concept/corso-day.png
+?? art/concept/creature-02-bonkalot.png
+?? art/concept/creature-03-hatstay.png
+?? art/concept/creature-04-tootinator.png
+?? art/concept/creature-05-huddlescoop.png
+?? art/concept/creature-06-muchwow.png
+?? art/concept/creature-07-pepperfeels.png
+?? art/concept/creature-08-spoonothing.png
+?? art/concept/creature-09-gasnoodle.png
+?? art/concept/creature-10-octoleverage.png
+?? art/concept/creature-11-jupright.png
+?? art/concept/creature-12-meatgold.png
+?? art/concept/creature-13-lambolasagna.png
+?? art/concept/creature-14-dipboomer.png
+?? art/concept/creature-15-rugzilla.png
+?? art/concept/creature-16-crashking.png
+?? art/concept/piazza-bases.png
+?? art/concept/ui-kit.png
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "git log -3 --oneline; sed -n '20,59p;538,590p;634,650p' GAME_DESIGN.md; head -25 BRIEF.md; grep '"'^## '"' art/concept/prompts.md; ls -lT CHARACTERS.md GAME_DESIGN.md; git log -2 --oneline -- CHARACTERS.md" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+aa9b72c Build prompt: switch to multi-word names before building
+bd9a0e5 Crasho cast: funny multi-word coin-vibe names; game name stays one word
+8718499 Crasho: one-word coin-vibe cast, economy and business plan, final update prompt
+## 2 · Plaza and Degen Street
+
+### Survey and collision
+
+Use horizontal metres (x,d), with +x right when facing down the street, +d toward the Rug Vault and y up. Map to Three.js (x,y,−d). Ground is y = 0. Intervals include the near boundary and exclude the far one, except at the end wall. Inset solid perimeters by the 0.35 m runner radius. Pads, signs, cash, effects, actors and decorative props never block movement. Block the outer perimeter, base walls and closed gates, street shoulders, raised shelter sides and Rug Vault wall. Keep trucks and building art outside playable space or under decks.
+
+The **plaza** spans x = −32…32 and d = −48…0. The Crash stops at the 28 m opening at d = 0, x = −14…14. A checker stripe marks dry ground at d < 0. The Pawn Shop counter is at (0,−18), the standings pole at (0,−32) and an overhead ticker at (0,−46). Leave the central court clear for diagonal chases. A blue pavement arrow points to your gate. All eight bases are colourful open-front garages with a single central entrance.
+
+| Row d | West, centre x = −23 | East, centre x = +23 |
+|---|---|---|
+| −6 | 0 · You, blue hoodie | 1 · Larry100x |
+| −18 | 2 · Stablesid | 3 · Bagbenny |
+| −30 | 4 · Copycarl | 5 · Diamonddan |
+| −42 | 6 · Airdropandy | 7 · Shortsally |
+
+- Each base occupies absolute x = 15…31 and row d ±5. Side, back and front walls cannot be jumped. The only door is at absolute x = 15, row d ±2. Recessed floor arrows lead from each pad to the door. Open or locked, the **home stripe** is the owner's 4 m wide exterior apron from absolute x = 14…15, aligned to the door. Crossing onto it counts as reaching home. Spawn, recover and collect the pile at its centre, facing the street. Home actions work inside the owner's lot and on that stripe even when the gate is shut.
+- Twelve 2 m sockets, row-major, at absolute x = 20, 23, 26, 29 for each of row d −3, row d, row d +3. Start with the first four open. Cover others with numbered steel caps. The home panel is available from the stripe or a terminal at absolute x = 17, row centre. Paint a **gate clock** over every door, plus name, score and seat icon. All finishes share these bounds.
+- An attacker's shortest straight run between adjacent same-side door centres is 12 m. Opposite doors are 30 m apart. No shortcut through another lot. The outside stripe can receive cargo but cannot be used to steal through a wall.
+
+### Five blocks, 264 m end to end
+
+Degen Street is 28 m wide, x = −14…14. The centre 8 m is a straight sprint lane to the Rug Vault door. Each boundary has a bright floor inlay, painted icon, overhead name and distance. Zones use floor colours. Creature rarity uses separate badges and one to five stars.
+
+| Block and depth | Floor and sign | Landmark, sound and paired refuge centres d | Listings by ID |
+|---|---|---|---|
+| Green · 0–60 · 60 m | Turf #79CB66, sneaker | Fountain top at 30, spray and plinks. Fruit stalls at 10, 50 | Common 01–04 |
+| Yellow · 60–120 · 60 m | Yellow #F3CC51, clock | Clock tower stairs at 90, double chime. Food truck roofs at 70, 110 | Rare 05–08 |
+| Orange · 120–180 · 60 m | Orange #F39048, hard hat | Construction scaffolding at 150, wrench clinks. Rooftop stands at 130, 170 | Epic 09–11 |
+| Red · 180–240 · 60 m | Red #C95345, arch | Both bridge arches at 210, tyre rumble overhead. Billboard maintenance decks at 190, 230 | Legendary 12–14 |
+| Rug Vault · 240–264 · 24 m | Ink #31243C, keyhole | Two steel service roofs at 252, a deep latch thump. The end wall at 264 splits to emit the crash | Mythic 15–16 |
+
+**Billboards.** Six pairs face both directions at d = 20, 60, 100, 140, 180 and 220, west then east in the oracle order in §4. Each shows the coin, all linked faces, USD quote, signed 60 s change and a 12-candle chart. Group the last 60 genuine one-second samples into five-second open/high/low/close buckets. Leave incomplete buckets blank. No fabricated candles, including on the title. Reuse one quote source for billboards, inspection, ticker and mood.
+
+**Refuges.** At each of the 13 listed centres, mirror one on each side, giving 26 shelters. Each spans centre d ±3. Across that strip, walk from absolute x = 4 to 10 up a linear ramp from y = 0 to 4.6, then stand on the level deck out to x = 14. Model steps, simulate a smooth slope at full horizontal speed. Enter via the inner foot, walk or jump off any edge. No invisible railing. Top faces have white chevrons and a shield. Stripe the ramp at the current safe height. A foot marker changes from a warning triangle to a solid shield when safe. During a Mega Crash, all decks and their ramps extend as specified in §4. The yellow route always targets the full-height deck. Nana stands on an inaccessible rooftop above the west bridge at y = 8. Her warning cut-in is visible everywhere.
+
+**Escape audit.** Between normal decks the largest longitudinal gap to a ramp edge is 7 m. Inside the end room it is 9 m. Even from an outer wall beside the gap, going diagonally to the inner foot then straight up costs at most `√(10² + 9²) + 6 = 19.46 m`. At 5.25 m/s plus 0.15 s acceleration allowance that is under 3.86 s. Use the near edge of the ramp as a waypoint, with 0.4 m steering inset for AI. For ledges use centre-point support, permit a grounded approach only at the foot, and allow a drop from above. Do not inflate the ramp footprint by the capsule radius. At the gate always choose a refuge on the current side. From the plaza spawn a Green listing lies within 22 m at refresh. A full return trip to d = 258 at starting speed with one rider takes roughly 80 s before stops, so the safest Rug Vault route includes a roof.
+
+**Rug Vault door.** Solid wall across d = 240 with a 6 m clear central opening, x = −3…3. Two flush brass plates, centres (0,234) and (0,246), radius 1.6. One grounded runner standing on either plate for 0.60 s continuously is sufficient. A brass ring fills, the slab lifts for 0.30 s, then the passage is traversable for exactly 8.00 s for everyone. Display its remaining time on both faces. At expiry block entry and animate down for 0.30 s. Resolve anyone within 0.40 m of the plane to 0.41 m on the side their centre has reached, exact tie toward home. No crush damage. After closing, wait 1.50 s before accepting a fresh hold. A plate must be vacated before it can trigger again. No extensions or stored progress while busy. Either direction can reopen it. From rest, a full stack can cross in well under 2 s of open time. The inner plate and roof remain usable with the door shut. The flood passes through the grate regardless of door state.
+
+## 3 · Run, grab, climb, bank
+### Sixteen voices and silhouettes
+
+The printed lines are literal in both speech bubbles and Collection. Pitch offsets are semitones on original syllables. The two reactions replace the ordinary idle, with the shared mood cues layered over them.
+
+| ID · name · coin | Silhouette and prop | Pump / dump | Exact line | Delivery |
+|---|---|---|---|---|
+| 01 · Solablast · SOL | A tomato in rocket boots blasting juice trails, way too fast | Boots blast / freezes mid-air, buffering | "Outage? Still faster." | +5, breathless boast, pause like a buffering call |
+| 02 · Bonkalot · BONK | A breadstick club with googly eyes and a tiny knight helmet | Bonks the air / bonks itself | "Bonk to everyone." | −3, cheerful roll call with a hollow helmet tap |
+| 03 · Hatstay · WIF | A pink knitted beanie walking on two stubby legs, the dog has left | Spins / pulls itself over its eyes | "Hat stays on. Dog left." | +4, solemn first sentence, tiny disappointed second |
+| 04 · Tootinator · FARTCOIN | A green whoopee cushion with a curly moustache and tiny sunglasses | Toots a victory lap / deflates with a squeak | "This is the gas." | −2, smug whisper followed by a lip trill |
+| 05 · Huddlescoop · PENGU | A penguin made of three stacked ice-cream scoops, always hugging something | Sprinkle burst + group hug / melts a scoop | "Huddle for warmth." | +5, shivering onset, warm sustained ending |
+| 06 · Muchwow · DOGE | A stretchy cheese puppy that stretches longer the more excited it gets | Stretches sky-high / flattens to a puddle | "Much wow, such moon." | +6, stretch both vowels and land softly |
+| 07 · Pepperfeels · PEPE | A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog) | Hops higher, steams / shades slide off | "Feels good, man." | +2, lazy upward glide behind a grin |
+| 08 · Spoonothing · USELESS | A proud silver spoon full of holes, wearing a monocle | Bows / soup leaks straight through | "Most honest coin." | −4, polished announcer with a monocle ping |
+| 09 · Gasnoodle · ETH | A ghost of glowing noodles rising from a gas can, holding a tiny invoice | Swirls brighter / tangles itself | "Ultrasound? Ultrafee." | +3, airy question, clipped invoice thump on fee |
+| 10 · Octoleverage · HYPE | An octopus barista pouring eight drinks at once, yelling orders | Pours faster / spills everything | "Fifty x or nothing." | −1, eight-beat patter ending in a bark |
+| 11 · Jupright · JUP | A planet made of pastry with cream rings and a tiny astronaut who just aped in | Rings spin / astronaut falls off | "JUP and to the right." | +1, pitch climbs in three steps, orbit echo |
+| 12 · Meatgold · BTC | A knight made of meatball in gold-and-diamond armour with a fork lance | Armour sparkles / shield up, unmoved | "Digital gold, meat edition." | −6, armour resonance then deadpan punchline |
+| 13 · Lambolasagna · SOL | A supercar made of lasagna layers, cheese dripping from the wheels | Revs and drifts / stalls in smoke | "Wen lambo? Lasagna." | −2, rev on the question, wet layered landing |
+| 14 · Dipboomer · BTC | An old whale in a pinstripe suit sipping espresso during the crash | Tips hat / smirks and buys | "Buying dips since forever." | −5, relaxed drawl broken by a tiny sip |
+| 15 · Rugzilla · SOL | A giant flying rug with a sly grin that tries to fly off with other creatures | Loops / rolls itself up and hides | "Bye bye, liquidity." | +3, breezy farewell with a sliding tail |
+| 16 · Crashking · ETH | A king of dripping molten red candlesticks with a flame crown, boss of the street | Grows, drips gold / cools to black wax | "Red candles. Bow." | −7, two deep pulses, absolute silence after Bow |
+
+**The long trade.** Whenever Solablast and Lambolasagna occupy the same base, Solablast stares at the nearest Lambolasagna, even across rows. Eyes turn first, boots slowly copy the wheel angle. Every 12 s it tries a 0.4 s engine rev, produces a single drop of tomato juice, then checks if anybody saw. If the car is taken, track its exit and stare at the empty socket for 2 s. Use no extra spoken line. Keep head tracking layered under mood acting. Rugzilla's attempts to scoop up neighbours are pantomime with no custody changes.
+
+**Nana** is a tiny furious grandma in a high-contrast tracksuit on a rooftop. Give her an oversized megaphone, a braced heel and a great lungful of air. She is the host, never an inventory item. Record original calls at +1 semitone with a parallel band-pass megaphone layer. Split “MARGIN CALL!” across two beats with the first at warning onset. Use a single sharp “YOU GOT RUGGED!” at lift, and hold the second syllable of “NEXT CYCLE!” as the new multiplier appears. No real-person impression.
+
+### Original WebAudio score
+
+- **“Exit Velocity”** is an original 120 BPM, 4/4, 16-bar, 32 s loop of springy arcade synths and half-time trap. Two-bar eighth-note lead in F minor, **F4 F4 C5 rest A♭4 B♭4 C5 E♭5 / C5 rest F5 E♭5 A♭4 rest G4 F4**. Four-bar progression Fm9, D♭maj7, A♭, E♭sus4. Repeat four times with call, answer, clipped octave response and percussion break. Last eighth is a breath before the loop. No licensed samples, existing tunes or browser speech.
+- Use a triangle carrier with a short 2:1 sine FM transient and 90 ms decay for the rubber lead. Add low-passed saw chord stabs on offbeats. Trap kick sweeps 145→48 Hz over 75 ms on beats 1, 2-and and 4-and. Snare noise plus a 185 Hz body on 3. Eighth hats at 56% swing, sixteenth rolls every fourth bar. Sine 808 follows roots. Bring in a muted pulse on a Yoink and answer it with a descending square-wave bass in pursuit. Crossfade the chase stem over 0.18 s, preserve beat phase on return.
+- Unlock audio on Play. Schedule 100 ms ahead, refill every 25 ms. Add a hats stem with depth. Cut bass and duck music 9 dB for a warning, restore over 0.45 s at launch. The action table is the SFX list. Add local fountain spray, clock chimes, scaffold clanks, bridge rumble, gate relays, crowd and Airdrop clock. Use synthesized noise, oscillators, envelopes and short delays. Pan world sounds within 24 m. Warnings, victim alerts and personal confirmations stay centred.
+- Default master/music/effects/voice 80/55/75/85%. Peak ceiling −1 dB. Limit effects to 16 voices desktop, 10 phone. Coalesce coins and footfalls. Speech priority is warning, local Yoink, Next Cycle, other theft, own creature, rival. Fade lower priority in 40 ms. If crash and theft coincide, show both captions immediately, follow the crash call with the theft call within 1.2 s. Group simultaneous thefts behind one shout but list every victim, thief and asset. Warnings never queue.
+- Assemble short original syllable clips with WebAudio buffer playback rate **2^(semitones/12)** and 12 ms crossfades. With no take available, use exact caption and a two-note species chirp. Show the full bubble for 2.4 s at pickup, replay on portrait tap and rotate one rider chant every 18 s. Keep 6 s between incidental lines. Captions default on. All critical HUD information remains visible with sound off.
+
+## 9 · Art direction and production plan
+
+**Style formula.** Sunny saturated cartoon city, chunky glossy toys, oversized expressive eyes, soft bevels, warm directional light, cool blue fill, big street graphics and one absurd silhouette detail readable at 48 px.
+
+Use the clock tower to break the left skyline. Frame the Rug Vault keyhole under the bridge. Give asphalt a soft painted grain, rooftops a white safe stripe and food trucks colourful side panels. Keep static Red pavement less luminous than molten candles. Reserve cyan bars for gates, a broken chain and magenta outline for stolen cargo, gold coin arcs for earnings. Check all signals in grayscale. No borrowed map, UI, real logos, people or meme likenesses. Huddlescoop must read as three scoops with hugging arms and an original face. The PEPE asset is a pepper. The lasagna car has no marque.
+
+### Making the toys in Three.js
+
+1. **Block out the contour.** Model in local metres with bottom pivot at zero, face toward local +Z. Fit a typical pad creature into a 1.20 m cube, up to 1.55 m across for whale, rug and car. Compose one large readable shape, one secondary gag and two dominant eyes. Eyes 18–24% of head width each, ivory shells, inset pupils and a fixed highlight. Test black silhouettes and the actual lit face at 48 × 48 before any surface detailing.
+2. **Build reusable shapes.** Squashed spheres, capsules, cones, rounded boxes and low-segment tori make the bulk. Revolve 8–12 point profiles with 16–24 segments for boots, cups, scoops, round pastry body and crown wax. Extrude closed 2D outlines 0.04–0.14 m with two bevel steps for boot fins, cheese layers, glasses, fork lance, invoice, monocle, tracksuit cuffs and armour. Use real contour holes for the spoon. Use short tapered tube splines for moustaches, tentacles and noodles. A segmented curved strip with five bone pivots rolls the rug. No flat character cards in the playable space.
+3. **Finish and pose.** Vertex colours plus shared physically based material families. Food roughness 0.32, enamel 0.23, cloth 0.65, metal 0.20 with metalness 0.8. Fake diamond refractions with flat facets and rim tint. One hemisphere fill and one warm sun, small generated reflection environment, instanced contact blobs. No expensive transmission. Merge rigid parts per material and pivot. Animate root, eyes, accessory and appendage pivots with local curves. Flat idle breath ±3% over 1.8 s, blink 0.11 s every 2.8–5 s with cosmetic phase. Pump adds 0.20 m bounce, dump lowers root 0.12 m, then apply the species-specific pose in §8. No pose affects simulation bounds.
+4. **Match the next art pass.** For every cast ID compare front, three-quarter and silhouette views with the future approved art. Lock proportions, colour swatches, signature prop and eye spacing before refining small detail. Use the same model for pad, ride, book and ticker portrait. Bake tiny portrait thumbnails from the model at load or on demand. The design needs no generated image to run its rules.
+5. **Stage the flood.** Instance a two-row irregular wall of extruded wax candles across the entire width with bright wicks, darker trailing wax and a clean continuous leading skirt. Keep the solid crest exactly at H (2H for Mega). Offset flame tips only. The tail's last visible edge must coincide with the damage boundary. Use an opaque warm gradient and sparse additive sparks. Preserve the player's outline and shield above spray.
+
+### Asset manifest index
+
+[design/assets.csv](design/assets.csv) is the detailed inventory for future production. IDs C01–C16 and V01–V16 pair toys and performances. H, P and B identify host, player and rivals. SET, LOT, PROP and FX cover the street, skins, interactables and pooled effects. UI, MUS, SFX and VO cover interface, original score, sound and Nana. EVT and CARD cover limited editions and the two export layouts. Modular sets are reused across instances. All listed files are planned work. Only the design and its inventory are authored in this step.
+
+### Performance contract
+
+Measure a production build after 30 s warm-up, including a full listing refresh, all eight runners, 96 earning pads and eight visible gate timers. In successive passes exercise live billboards, a three-rider chase with three reserved sockets, a maximal Mega Crash, Green Candle Rain, eight simultaneous runaways and an open Collection. Test the densest plaza and Rug Vault views separately. Targets are sustained, not peak.
+
+| Budget | 2021 MacBook Air class, 1440 × 900 CSS | Mid-range phone, 390 × 844 CSS target |
+|---|---|---|
+| Frame pacing over 5 min | 60 fps target, median ≤16.7 ms, p95 ≤20 ms | ≥30 fps, median ≤33.3 ms, p95 ≤38 ms |
+| CPU main thread / GPU p95 | ≤7 / 13 ms | ≤12 / 27 ms |
+| Visible triangles / draw calls incl. effects | ≤420k / 155 | ≤180k / 90 |
+| Active pixel ratio, min–max | 0.8–1.5 | 0.70–1.25 |
+| Texture allocation / JS heap after warm-up | ≤128 / 160 MiB | ≤64 / 96 MiB |
+| Initial compressed payload / first input | ≤4 MiB / ≤4 s on 10 Mbps, 100 ms RTT, cached fonts local | Same payload, ≤5 s on same link |
+
+- Target ≤4,500 triangles per close toy, 1,100 at 12–30 m, 240 beyond 30 m. Far figures retain silhouette, props and eyes. Use shared geometries, material atlases, instanced rigid parts and merged street chunks per 20 m. Batch by visible chunk and material. Update only visible animated pivots. Culling and LOD never change availability or timing. Batch price digits, labels, billboard candles, trails and laser bars into shared atlases or instances. Keep the eight clocks and thief arrows in a separate uncullable HUD layer. Use contact blobs, optional single 1024² near shadow map on High desktop, no real-time shadows on mobile, no full-screen bloom.
+- Pool scratch vectors, particles, event buffers and character rigs. Avoid allocations in the hot loop. Update HUD digits on value change, countdown tenths at 10 Hz only in the last 5 s, oracle rows at 1 Hz. Lazy-load optional vocal takes and wardrobe detail after input works. One audio graph, one animation loop, clean up listeners on hot reload and restore.
+- Auto quality lowers pixel ratio in 0.1 increments after two consecutive 2 s windows above budget, then removes shadows, halves cosmetic particles and moves far LOD inward 25%. Restore one step after 10 s below 80% of budget. Never reduce simulation frequency, reaction time, hazard readability or touch area. A development overlay records frame percentiles, CPU/GPU, draw calls, triangles, heap, tick, seed, current feed age and state hash. Save replay traces for failures.
+
+# CRASHO. Brief (v2, Dec 18)
+
+(Folder `scappa`; the game is CRASHO. CHARACTERS.md names and glossary override anything here. ECONOMY.md is the economy.)
+
+A 3D browser game in the "collect creatures, escape the wave, earn while idle, steal, rebirth" genre (the genre of
+Roblox's steal-a-brainrot / escape-the-tsunami games and Free Fire's Lava For Brainrot), made ORIGINAL: our own name,
+map, hazard and cast of crypto-degen brainrot characters with funny chant names (not Italian). Do not copy any
+existing game's name, map, UI, characters or art. No existing brainrot meme characters, real people, real logos,
+Pepe the Frog or Pudgy Penguins likeness.
+
+## The pitch in one breath
+Eight degens, eight bases, one market. Sprint down Degen Street to grab crypto-brainrot creatures; the deeper you
+go, the rarer they get. Nana screams "MARGIN CALL!" and a red-hot wave of molten candlesticks floods the
+street: climb to high ground or lose what you carry. Bring creatures home, they print Wen every second (more
+when their real coin pumps). Yoink creatures from other bases, Diamond Lock your own, sell at the Pawn Shop, Moonswap
+three into a better one, Next Cycle for a multiplier, fill the Collection, top the leaderboard.
+
+## Setting
+Degen Street: a sunny, saturated cartoon city street lined with market stalls, food trucks, giant candlestick-chart
+billboards that show the real coin moves, rooftops, scaffolding, a fountain, a clock tower and a bridge. Eight
+colourful bases face a plaza at the start of the street; the street runs away from the plaza through five zones to
+the Rug Vault at the far end.
+
+## The live market (real, never simulated)
+Every creature belongs to a real coin. Prices come live from MagicBlock's on-chain Pyth Lazer oracle accounts on
+## key-art.png
+## creature-01-solablast.png
+## nana.png
+## creature-04-tootinator.png
+## creature-02-bonkalot.png
+## creature-03-hatstay.png
+## ui-kit.png
+## piazza-bases.png
+## corso-day.png
+## creature-07-pepperfeels.png
+## creature-09-gasnoodle.png
+## creature-12-meatgold.png
+## creature-08-spoonothing.png
+## creature-06-muchwow.png
+## creature-10-octoleverage.png
+## creature-05-huddlescoop.png
+## creature-13-lambolasagna.png
+## creature-11-jupright.png
+## piazza-bases.png · generation 2
+## nana.png · generation 2
+## creature-16-crashking.png
+## creature-14-dipboomer.png
+## creature-15-rugzilla.png
+-rw-r--r--@ 1 jaibajrang  staff    4916 Dec 18 10:16:07 2026 CHARACTERS.md
+-rw-r--r--@ 1 jaibajrang  staff  135986 Dec 18 10:08:26 2026 GAME_DESIGN.md
+bd9a0e5 Crasho cast: funny multi-word coin-vibe names; game name stays one word
+8718499 Crasho: one-word coin-vibe cast, economy and business plan, final update prompt
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'for entry in 10-octoleverage 16-crashking 13-lambolasagna 08-spoonothing; do ffmpeg -loglevel error -y -f lavfi -i color=c=0xe5dffa:s=1024x1024 -i art/concept/creature-$entry.png -filter_complex "[0:v][1:v]overlay=shortest=1,scale=600:600" -frames:v 1 /private/tmp/crasho-$entry-proof.png; done; head -15 art/concept/prompts.md; file art/concept/*.png' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 100ms:
+# CRASHO · Concept prompt log
+
+Built-in image generation. Each entry contains the verbatim request. When a filename repeats, the final entry is the selected generation unless noted in the art direction.
+
+## key-art.png
+
+The cinematic hero shot. A joyful terrified stylised young adult runner in an unmarked sky-blue hoodie, black shorts, cream chunky sneakers and a backwards lemon-yellow cap sprints straight toward the low wide-angle camera, both feet fully visible, two arms pumping, one knee thrust forward. Balanced on the cap is a single screaming ripe red tomato toy with a green leafy quiff and exactly two little chrome rocket boots spraying red juice. Behind them a monumental curling tsunami made of molten translucent candy-red financial candlesticks, each a tall rectangular chart bar with a thin central wick protruding above and below, sweeps down Degen Street like a red-hot roller coaster. Distinct graphic red chart bars jut through glossy orange wax spray. On an elevated balcony at camera right a tiny furious silver-haired grandma with hair in a bun, violet tracksuit with lime piping and red megaphone yells at the runner. Framed by a chunky clock-and-bell tower with a blank round clock face on the left, striped market stalls, awnings, bright toy city blocks, sunny blue sky. Dramatic near/far scale, crisp face and silhouette against the wave, diagonal motion, triumphant slapstick, poster-worthy focal clarity. Absolutely no title or typography.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-01-solablast.png
+
+A ridiculously overconfident bright candy-red plump tomato character zooming forward. One lobed tomato body with a sculpted lime leafy star quiff, two excited eyes and a big cocky open smile. Exactly two short legs wearing oversized shiny chrome retro rocket boots with sky-blue and lemon trim, tiny boosters spraying two SHORT curved red tomato juice trails with a few juice beads. One boot strides forward. No arms, hands or other limbs. Keep both trails and every leaf within the padded area.
+art/concept/corso-day.png:                PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+art/concept/creature-01-solablast.png:    PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-02-bonkalot.png:     PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-03-hatstay.png:      PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-04-tootinator.png:   PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-05-huddlescoop.png:  PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-06-muchwow.png:      PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-07-pepperfeels.png:  PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-08-spoonothing.png:  PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-09-gasnoodle.png:    PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-10-octoleverage.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-11-jupright.png:     PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-12-meatgold.png:     PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-13-lambolasagna.png: PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-14-dipboomer.png:    PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-15-rugzilla.png:     PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/creature-16-crashking.png:    PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/key-art.png:                  PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+art/concept/nana.png:                     PNG image data, 1024 x 1024, 8-bit/color RGBA, non-interlaced
+art/concept/piazza-bases.png:             PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+art/concept/ui-kit.png:                   PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc 'cat art/concept/prompts.md' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+# CRASHO · Concept prompt log
+
+Built-in image generation. Each entry contains the verbatim request. When a filename repeats, the final entry is the selected generation unless noted in the art direction.
+
+## key-art.png
+
+The cinematic hero shot. A joyful terrified stylised young adult runner in an unmarked sky-blue hoodie, black shorts, cream chunky sneakers and a backwards lemon-yellow cap sprints straight toward the low wide-angle camera, both feet fully visible, two arms pumping, one knee thrust forward. Balanced on the cap is a single screaming ripe red tomato toy with a green leafy quiff and exactly two little chrome rocket boots spraying red juice. Behind them a monumental curling tsunami made of molten translucent candy-red financial candlesticks, each a tall rectangular chart bar with a thin central wick protruding above and below, sweeps down Degen Street like a red-hot roller coaster. Distinct graphic red chart bars jut through glossy orange wax spray. On an elevated balcony at camera right a tiny furious silver-haired grandma with hair in a bun, violet tracksuit with lime piping and red megaphone yells at the runner. Framed by a chunky clock-and-bell tower with a blank round clock face on the left, striped market stalls, awnings, bright toy city blocks, sunny blue sky. Dramatic near/far scale, crisp face and silhouette against the wave, diagonal motion, triumphant slapstick, poster-worthy focal clarity. Absolutely no title or typography.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-01-solablast.png
+
+A ridiculously overconfident bright candy-red plump tomato character zooming forward. One lobed tomato body with a sculpted lime leafy star quiff, two excited eyes and a big cocky open smile. Exactly two short legs wearing oversized shiny chrome retro rocket boots with sky-blue and lemon trim, tiny boosters spraying two SHORT curved red tomato juice trails with a few juice beads. One boot strides forward. No arms, hands or other limbs. Keep both trails and every leaf within the padded area.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## nana.png
+
+A tiny furious elderly grandma announcer figurine in a rich violet zipped tracksuit with neon lime side piping, cream chunky sneakers, silver hair swept into a round high bun, thick arched grey eyebrows and little round gold spectacles. One hand holds a big candy-red and cream megaphone beside her wide open yelling mouth, the other hand planted on her hip. Braced power stance with two visible feet, exactly two arms, two hands and two legs. Comically fierce expression, adorable formidable authority. The megaphone points diagonally toward camera left without obscuring her eyes. No balcony.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-04-tootinator.png
+
+A single lime-green inflatable whoopee cushion, shaped as a round squashed rubber bladder with a distinct short flared valve sticking out of its upper left edge, rolled seam around the rim, slightly puckered sides. A magnificent glossy black handlebar moustache curves up at each end, tiny dark violet sunglasses tipped low enough to reveal gleeful eyes, huge smug cheeky grin. Floating at a cheeky angle. No arms, no legs, no hands or feet, no effects or props. Read unmistakably as a classic novelty rubber whoopee cushion.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-02-bonkalot.png
+
+A single upright breadstick shaped like a stout caveman club, broad round end up, slim rounded handle down. Warm baked honey crust with sesame seeds and a couple of diagonal bread scores. Two wonderfully mismatched googly eyes and a bucktoothed chuckle on the club head. Perched at a jaunty angle on top is a tiny polished steel-blue medieval knight helmet with a candy red plume, open above the eyes. The breadstick itself is the entire living character: absolutely no human torso, no arms, legs, hands or feet. Tilt it slightly like it is about to bonk something.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-03-hatstay.png
+
+One living bubblegum pink knitted winter beanie, hollow, no dog and no animal face inside. Folded deep-pink ribbed cuff bears two huge shining mischievous eyes and an impish little smile. Big fuzzy pom-pom on top and a sculpted cable-knit pattern. Only two short stubby violet legs ending in bright pink and cream chunky marching shoes with tiny lime soles. One foot lifted mid-march. No arms, no hands, no ears, no body under hat. Charming designer knit vinyl collectible.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## ui-kit.png
+
+Front-on game UI components style sheet, exactly 3:2 landscape with generous safe margins on a smooth flat pale lavender background. A precise graphic design grid of isolated tactile 3D arcade menu components, aligned rows, equal gaps and soft contact shadows. Top two rows: chunky blank pill-shaped and rounded rectangular bevelled pushbuttons, lime, candy red, violet, sky blue and lemon yellow in raised and pressed states. Middle row: two empty wide cream rounded panels with thick dark violet moulded rims, subtle inset recessed blank label areas and tiny corner studs. Below: five collectible star-shaped rarity badges ascending in splendour, lime, sky blue, violet, gold, rainbow-red. Bottom: thick blank gold coin chips in frontal, tilted and neatly stacked views and three round colour swatches. Simplified graphic silhouettes and glossy specular highlights. Pure shapes and colour only. Absolutely no labels, no letterforms, no pictograms other than stars, no checkmarks, no faces or characters, no marks on the coins, no numbers or writing. Entire kit within frame.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## piazza-bases.png
+
+High oblique near-isometric aerial of one lively rectangular toy city plaza with exactly EIGHT separate colourful little personal base garages in two straight parallel rows facing each other across a wide cream stone-paved plaza: EXACTLY FOUR individual roofed garages along the left and EXACTLY FOUR individual roofed garages along the right. Keep all eight complete roofs, garages and pads in frame. Point the long central aisle toward an open city street at the far end. Each matching garage has its own saturated curved awning colour and a row of circular lit pedestals with glossy little loot creatures standing on the pads printing floating blank gold coins in short arcs to neat gold stacks. Include tiny red tomatoes with rocket boots, pink knit hats with feet, yellow cheese puppies and red peppers with shades. Keep a strong repeating rhythm of units separated by gaps, visible bright cyan security bars at a couple of doors. Clear centre plaza, striped pavement, playful sunny backdrop of market trees and secondary colourful city towers well beyond the plaza edge, high quality game hub environment art. No other garages anywhere, no currency markings, no prices.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## corso-day.png
+
+A stunning high three-quarter aerial view of the entire long straight toy city race street as a highly legible playable game level diorama. A wide raised establishing camera looking diagonally from the near left end up the entire course to the far right end. All FIVE consecutive distinct broad coloured pavement sections visible, running in a single straight line away from a wide entry plaza, NEVER side by side: first a lime green block with a tiered fountain and market awnings, then a lemon yellow block with a cream bell and clock tower with a blank dial, then orange paving with scaffolding and sky blue food trucks, then a red block passing under a chunky raised bridge and finally a short deep violet vault end building with a huge gold round steel safe door. The length is the focus, open central lane, paired rooftop refuges and wide accessible stair ramps on both sides of each block, little glowing round pads along the lane, sunlit saturated toy skyline with fluffy blue sky. Crisp miniature architecture, strong sculptural detail, composition fits the entire route, no labels, map markings, arrows or HUD, no waves.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-07-pepperfeels.png
+
+A single very obviously red glossy bell pepper character, with three bulbous lobes, distinctive chunky green curved stem, tiny black shades riding low below expressive eyes, infuriatingly smug asymmetrical closed-mouth grin and arched brow. Exactly two very short red legs and two violet and cream sneakers, hopping in midair, one foot higher than the other. No arms or hands, no other limbs, no frog or animal features. Read as a real capsicum turned into a little show-off.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-09-gasnoodle.png
+
+One pearly cream glowing noodle ghost billowing upward in a continuous curving spiral of separate thick luminous noodle tubes out of the open spout of a small chunky candy-red vintage gasoline jerrycan. Jerrycan has a moulded handle and a completely plain blank face, no markings anywhere. One face only on the noodle ghost with huge eyes, stressed raised brows and an outraged open mouth. Exactly two short ivory noodle arms, one holding a tiny completely blank rectangular white invoice with a serrated bottom edge and the other gesturing in exasperation. Absolutely nothing printed on the paper. No legs, legs replaced by a tapering noodle swirl attached to can. Contained sky-blue and pale violet highlights.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-12-meatgold.png
+
+A stubby heroic meatball knight. A single spherical brown textured meatball face peeks out of an open gold jousting helmet with a short candy-red crest, enormous brave eyes, tiny proud frown. Polished chunky golden armour inset with chunky light sky-blue faceted diamonds, two stubby armoured boots, two arms only. One gauntlet holds an upright short gleaming three-tined dinner fork lance in full view, the other holds a small round shield with a single blue gem and a polished gold rim. All fork tips and feet fully visible. No insignia, no patterns or lettering.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-08-spoonothing.png
+
+An absurdly self-important upright polished silver slotted spoon toy. Its large elongated oval reflective metal spoon bowl is its single head, on a short chrome handle below. Five clearly punched circular holes through the spoon bowl arranged around its face, a gold rimmed monocle over ONE wide eye with a fine attached gold chain, one raised eyebrow and a small self-satisfied grin. Lovely cool blue reflections with violet accents. No limbs, no body or extra accessories. Entire handle and tip in view. Not a ladle or a cup.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-06-muchwow.png
+
+A ridiculously excited elastic cheese puppy, entirely made from glossy lemon yellow melted cheese with a few distinct round Swiss-cheese holes, orange floppy cheese ears, black jellybean nose, small pink tongue out. A very long pulled-cheese torso between forelegs and hind legs, like an excited dachshund in mid-stretch, creamy goo strings under belly. Exactly FOUR clearly separated rounded paws in a bounding pose and a single curved cheese tail. Side three-quarter view, smiling face turned toward viewer, rear and tail in full view. No collar or accessories.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-10-octoleverage.png
+
+A glossy violet octopus barista toy shouting orders with determined eyes and an open mouth, wearing a little bright lime blank cafe apron. Exactly EIGHT clearly separated curled tentacles total, FOUR rising on the left and FOUR on the right at different heights like a perfectly legible symmetrical fan. No other limbs, no feet. Each of the eight tips is curled around ONE miniature cream espresso pitcher tipping a short suspended bead of caramel coffee, eight tiny pitchers total. Hide no tentacle behind the body, no tentacles hanging below. Clear simple graphic spacing, uninterrupted silhouette, generous margin around all cups. No countertop.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-05-huddlescoop.png
+
+One small original penguin entirely made of exactly THREE visibly separate stacked ice cream scoops: dark blueberry violet scoop head with cream face patch and a tiny orange beak, smaller sky-blue scoop chest, melting strawberry pink bottom scoop. Two little lemon-orange penguin feet. Exactly TWO navy flippers, one on each side, clasping a small plain lemon-yellow heart-shaped cookie against its chest. One face only, huge affectionate eyes, a few rainbow sprinkles, sculpted ice cream texture. No cap, cone, background or extra flippers. Make this a unique ice cream sculpture with the body clearly made of three scoops.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-13-lambolasagna.png
+
+A chubby absurd wedge-shaped toy supercar made of lasagna with broad wavy golden pasta sheets, vivid layers of red sauce, white cream and bubbling cheese forming the entire car body. Yellow melted cheese drips over the black wheels. Four wheels correctly mounted on two axles, far wheels naturally occluded. Sky-blue curved windshield with two bold excited eyes, playful grin at the front bumper, aerodynamic little pasta spoiler. Front three-quarter view showing the nose, entire side and rear wing. No limbs, no driver, no registration plate or vehicle badge. Unique exaggerated toy proportions. No real car design.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-11-jupright.png
+
+A single round golden-brown glazed pastry planet with a smiling cheeky face and round starry eyes. A thick sculpted ivory whipped cream orbital ring tilts around its middle like Saturn, with a few colourful sprinkles. On the top sits ONE minuscule adorable toy astronaut in a white and sky blue spacesuit, single glossy dark round opaque visor with a gold rim, two mitten arms raised in joy and two tiny dangling boots. No other figures. The pastry planet has no limbs. The entire cream orbit is connected and fits within the frame.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## piazza-bases.png · generation 2
+
+Zoomed WAY OUT, high overhead three-quarter orthographic photo of an entire self-contained miniature toy playset in the middle of a large open landscaped park. Frame the entire playset in the CENTRAL 72 percent, leave plenty of grass, bushes, sidewalks and toy trees as border on all four sides. The compact plaza playset has exactly EIGHT separate colourful personal garage bases with little arched garage roofs. Precisely four spaced-out garages in the LEFT column, precisely four garages in the RIGHT column, mirrored across a narrow cream-tiled plaza. The camera is high enough to count every single building, lots of empty space to the left and right of this neat formation. Each garage has a bright roof and its own forecourt of small neon-lime glowing circular pads, occupied by tiny glossy creatures: chrome-boot tomatoes with exactly two boots, two-footed pink beanies, little cheese puppies, peppers with shades. Each little toy prints a short arc of floating plain gold coins into a gold stack. Blue laser security gates. Saturated whimsical downtown park with a pedestrian path leading into the distant sunny city, no other garages. All eight garages entirely visible with background around each.
+
+Landscape, exactly 1536x1024 pixels, 3:2 aspect ratio, full-bleed environment concept art. Entire focal subjects fully in frame, clear margins. All signs, merchandise, clothing, buildings and coins completely free of writing or markings.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## nana.png · generation 2
+
+A single stout elderly grandma mascot, very compact stylized proportions with silver hair sculpted in a high round bun secured with a neon lime hair tie, raised silver eyebrows, little circular golden wire spectacles perched low on her nose. She looks furious and hilarious, yelling into a bright red and cream megaphone held toward the left with one hand while the other hand is a raised fist. Matching solid vivid violet tracksuit jacket and trousers with narrow neon lime piping. Two cream sneakers. Exactly two arms, two hands, two legs. No other accessories, absolutely no duck, inflatable, float, swimming gear, hat, belt or extra props. Full figure standing centred in a square with transparent air above her bun and below both feet. Wide camera so the whole figurine is at most 78 percent of frame height.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-16-crashking.png
+
+A tiny tyrant monarch made entirely of molten red financial candlesticks. The king's one chunky vertical red rectangular wax body with a thin projecting wick has two huge glaring eyes, expressive lowered brows, a fanged cocky grin. A floating gold crown with three sculpted translucent orange flame points burns right above his head. Dark crimson dripping wax mantle with cream trim. Exactly two short thick red wax arms ending in clenched fists planted on hips. The lower body is one continuous scalloped puddle of solidified red wax instead of legs. No feet, no weapons, no loose debris. Glossy red, hot orange, lemon gold and violet shadows. Entire crown, flame tips, fists and wax base inside the frame.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-14-dipboomer.png
+
+One elderly blue whale financier with one large rounded enormous blue head, pale cream underjaw, gently raised silver brows, small gold round spectacles and a sly unbothered smile. A tailored ink-blue pinstripe suit, white shirt, small candy-red tie, little dark bowler hat with violet band. One pair of rounded blue whale flippers coming from suit sleeves, one holding a tiny cream espresso cup close to the lips. A single upturned whale tail with two flukes visible behind to the side. No human hands, no legs, no feet, no other fins. Charming old ocean tycoon.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+## creature-15-rugzilla.png
+
+A giant mischievous flying carpet as one living rectangular woven rug, smoothly airborne in a dramatic S curl, both front corners hooking upward as if trying to scoop something up. View slightly above so the patterned top plane reads clearly. Rich candy red and violet velvet field with turquoise and cream repeating diamond borders, thick twisted gold fringe across the two short edges. Two large glossy slanted eyes and a single sly toothy smirk embedded in the leading part of the rug surface. No arms or legs, no humanoid anatomy, no rider or other objects. Clean bold graphic pattern, no writing of any kind. Entire carpet silhouette and fringe fully in frame.
+
+Square 1024x1024 transparent PNG. Single isolated character, centred FULL BODY including every prop and extremity, clean transparent alpha all around, minimum 9% empty padding on all four sides. No ground, no shadow on the background, no plinth, no halo, no frame, no checkerboard or scenery. Strong readable three-quarter front view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours, candy red, lime green, lemon yellow, sky blue, violet, cream, with tiny hot neon-green pump accents. Chunky rounded proportions, big expressive eyes, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. No text, no letters, no numerals, no signatures, no watermarks, no logos, no real people, no existing meme characters.
+
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "grep -nE '0\\.30 s blend|every 3 s|0\\.72 m|glints|raindrops|"'^## .*v5'"' GAME_DESIGN.md; ls -la art; git show 8718499:CHARACTERS.md | head -29" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+71:| Readability | Head stack rests at 1.90, 2.68, 3.46 m above feet, 0.72 m max body size, newest on top. A projected ground ring and home arrow remain visible under the stack. Only feet determine ground and flood contact |
+402:| Market | Bottom strip shows four quote cells, advance one every 3 s. Open panel lists 12 rows with face group, symbol, USD, 60 s %, state, multiplier and freshness. SOL row shows RV, 300 s change, history n/300 and next hazard estimate | One 366 px swipeable cell, automatic 3 s advance. Tap for scrolling list, 56 px rows. Cycle grouped faces on shared coins every 1 s. Never hide a negative sign by truncation |
+508:| Climb / safe / clear | Feet track stairs, shield locks 0.12, tail unrolls a green check 0.2 | 4 cream glints | — | Two rising glass pings, then relieved breath. “Clear!” |
+511:| Income / mood | Coin arcs into pile over 0.65 each second. Change pose over 0.3, repeat reaction every 3 s | 1 coin per near pad, 5 green glints or 3 raindrops | — | Single pooled soft coin every 2 s near home, up/down synth interval on change |
+total 0
+drwxr-xr-x@  3 jaibajrang  staff   96 Dec 18 10:09 .
+drwxr-xr-x@ 15 jaibajrang  staff  480 Dec 18 10:16 ..
+drwxr-xr-x@ 24 jaibajrang  staff  768 Dec 18 10:25 concept
+# CRASHO: the cast (v4, Dec 18: one-word names that fit each coin's vibe; Grok's ideas, curated by Claude)
+
+The game is **CRASHO** (one word; possible ticker $CRASHO). Every creature has a one-word name that a holder of
+its coin instantly gets. Style for every creature: surreal, glossy, toy-like 3D, half food or object, half crypto joke,
+with big expressive eyes, chunky proportions and a clear silhouette at 48 px. All are original: no existing brainrot
+meme characters, no real people, no logos, no Pepe the Frog, no Pudgy Penguins likeness, and no slurs.
+
+| # | Name | Coin | Rarity | Base $/s | Funny look | Catchphrase | Pump / dump |
+|---|---|---|---|---|---|---|---|
+| 1 | Solablast | SOL | Common | 5 | A tomato in rocket boots blasting juice trails, way too fast | "Outage? Still faster." | Boots blast / freezes mid-air, buffering |
+| 2 | Bonkalot | BONK | Common | 6 | A breadstick club with googly eyes and a tiny knight helmet | "Bonk to everyone." | Bonks the air / bonks itself |
+| 3 | Hatstay | WIF | Common | 7 | A pink knitted beanie walking on two stubby legs, the dog has left | "Hat stays on. Dog left." | Spins / pulls itself over its eyes |
+| 4 | Tootinator | FARTCOIN | Common | 8 | A green whoopee cushion with a curly moustache and tiny sunglasses | "This is the gas." | Toots a victory lap / deflates with a squeak |
+| 5 | Huddlescoop | PENGU | Rare | 25 | A penguin made of three stacked ice-cream scoops, always hugging something | "Huddle for warmth." | Sprinkle burst + group hug / melts a scoop |
+| 6 | Muchwow | DOGE | Rare | 30 | A stretchy cheese puppy that stretches longer the more excited it gets | "Much wow, such moon." | Stretches sky-high / flattens to a puddle |
+| 7 | Pepperfeels | PEPE | Rare | 35 | A red bell pepper in sunglasses with a smug grin, bouncing (NOT a frog) | "Feels good, man." | Hops higher, steams / shades slide off |
+| 8 | Spoonothing | USELESS | Rare | 40 | A proud silver spoon full of holes, wearing a monocle | "Most honest coin." | Bows / soup leaks straight through |
+| 9 | Gasnoodle | ETH | Epic | 120 | A ghost of glowing noodles rising from a gas can, holding a tiny invoice | "Ultrasound? Ultrafee." | Swirls brighter / tangles itself |
+| 10 | Octoleverage | HYPE | Epic | 140 | An octopus barista pouring eight drinks at once, yelling orders | "Fifty x or nothing." | Pours faster / spills everything |
+| 11 | Jupright | JUP | Epic | 160 | A pastry planet with cream rings and a tiny astronaut who just aped in | "JUP and to the right." | Rings spin / astronaut falls off |
+| 12 | Meatgold | BTC | Legendary | 600 | A meatball knight in gold-and-diamond armour with a fork lance | "Digital gold, meat edition." | Armour sparkles / shield up, unmoved |
+| 13 | Lambolasagna | SOL | Legendary | 700 | A supercar made of lasagna layers, cheese dripping from the wheels | "Wen lambo? Lasagna." | Revs and drifts / stalls in smoke |
+| 14 | Dipboomer | BTC | Legendary | 800 | An old whale in a pinstripe suit sipping espresso during the crash | "Buying dips since forever." | Tips hat / smirks and buys |
+| 15 | Rugzilla | SOL | Mythic | 3000 | A giant flying rug with a sly grin that tries to fly off with other creatures | "Bye bye, liquidity." | Loops / rolls itself up and hides |
+| 16 | Crashking | ETH | Mythic | 3500 | A king of dripping molten red candlesticks with a flame crown, boss of the street | "Red candles. Bow." | Grows, drips gold / cools to black wax |
+
+Running gag: Solablast (common tomato) desperately wants to be Lambolasagna (legendary). When both are on your base,
+Solablast stares at it.
+
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+`CHARACTERS.md` changed while the images were generating. The designs and IDs still match, so I’m keeping the requested filenames and pairing each one with its current display name in the guide. I also verified all 23 prompt entries, including the two replacements, against the exact requests sent to the tool.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "cat > art/ART_DIRECTION.md <<'EOF'
+# CRASHO · Art direction
+
+**A toy shop in the path of a market crash.** From across the street, read a blue runner, a screaming red wall and a clean white route to safety. At arm’s length, find the absurdity. The barista is spilling all eight drinks. The whale is still taking a sip. The tomato thinks it’s a sports car. Light the whole catastrophe like a new toy on its first afternoon out of the box.
+
+## Reference board
+
+| [Hero](concept/key-art.png) | [Degen Street](concept/corso-day.png) |
+| --- | --- |
+| "'![Runner and tomato outrun the Crash](concept/key-art.png) | ![Five coloured blocks with paired elevated refuges](concept/corso-day.png) |
+| [Eight bases](concept/piazza-bases.png) | [Interface shapes](concept/ui-kit.png) |
+| ![Four pairs of garages printing Wen](concept/piazza-bases.png) | ![Pill controls, panels, stars and coins](concept/ui-kit.png) |
+
+Use the hero for acting, the two overheads for architectural shapes and the portraits for anatomy. [CHARACTERS.md](../CHARACTERS.md) supplies current display names. The numbered filenames keep their original art IDs so the same image survives a rename. [GAME_DESIGN.md §2](../GAME_DESIGN.md) governs metres, clearances and placement. All art stays free of typography and branding. Add live information in the game layer.
+
+## Colour script
+
+These are authoring targets in **sRGB**. Use the middle colour of a lit surface as the reference. Save white for tiny highlights. Keep large areas warm cream, sky or the local paving colour so the brightest red and green still have work to do.
+
+| Swatch | Hex | Where it belongs |
+| --- | --- | --- |
+| Candy red / deep cherry | `#F51E35` / `#A50932` | Tomato, megaphone, awnings, glossy button lip and shadow |
+| Molten orange / hot wax | `#FF6329` / `#FFBC51` | Crest, torn droplets and backlit candle edges |
+| Lime / leaf | `#A5E600` / `#548C18` | Common, active pads, piping, basil, cuffs |
+| Pump | `#39FF58` | Short-lived upward glints, boot vents and positive market pulses. Keep under 5% of the frame in ordinary play |
+| Lemon / Wen gold / honey | `#FFE32D` / `#FFB914` / `#BC600B` | Cap and buttons / Legendary and coin faces / coin edges |
+| Sky / deep blue | `#32BFFF` / `#1876D4` | Rare, hoodie, truck bodies, deep folds |
+| Violet / plum | `#A727ED` / `#571083` | Epic, tracksuit, panel rims and recesses |
+| Bubblegum / raspberry | `#FF61AB` / `#C61562` | Knitwear, blush, suction cups, tongue |
+| Cream / ivory / glint | `#FFE8C2` / `#FFF5E3` / `#FFFFFF` | Stone and controls / eyes, trim and teeth / specular pinpoints |
+| Ink / espresso / silver | `#31243C` / `#28151D` / `#C6D4E7` | Readable UI, brows and pupils, chrome base tint |
+| Gate cyan / Yoink magenta | `#53E7FF` / `#FF29AF` | Horizontal lock bars / broken chain, outline and pursuit trail |
+| Lilac | `#E4CCFA` | UI proof ground and soft cool shadows |
+
+**Rarity** uses one lime, two sky, three violet, four gold or five rainbow-red stars. For Mythic, keep a candy-red outer rim and sweep orange → lemon → pump → sky → violet across the convex centre. At small sizes keep the red edge and a single diagonal rainbow band. Pair every status colour with the corresponding silhouette, count or motion. Red paving stays distinctly duller than hot wax.
+
+## Surface and light
+
+Build one family of rounded, weighty objects. Aim for one broad curved reflection over the crown of each form and a narrow bright rim on the opposite side. Bevel an exposed edge by about 4% of its smaller dimension. Leave a dark crease where two soft pieces meet. Vary gloss before adding texture.
+
+| Surface | Three.js roughness / metalness | Treatment |
+| --- | --- | --- |
+| Cast vinyl, trainers, hard candy and buttons | 0.23 / 0 | Smooth normals, two bevel steps, light upper lip, darker underside |
+| Food, pastry and produce | 0.32 / 0 | Warm vertex colour in seams. Concentrate pores, seeds and crumbs near the silhouette. Use 0.18 on fresh sauce |
+| Ice cream, knit, suit and fleece | 0.65 / 0 | Broad fill and shallow repeating relief. Keep facial features clean and glossy |
+| Chrome and gold | 0.20 / 0.80 | Cool upper and warm lower reflections. Leave a dark band between them to describe curvature |
+| Eyes, lacquered wax and jewels | 0.14 / 0 | Dark pupil dome with two fixed glints. Facet jewels with alternating cool faces and a white corner. Paint wax depth into the edge gradient |
+| Painted masonry / pavement | 0.58 / 0 and 0.78 / 0 | Cream bevels, restrained grain, soft contact darkening. Keep the sprint lane quiet |
+
+Use MeshStandardMaterial families with vertex colours and a shared PMREM environment. Make the reflection source from a broad ivory rectangle high left, a thin sky strip at right and a warm floor. No live reflections or refraction passes. Author colour textures in sRGB, masks and normals in linear space. Use linear working light, Neutral tone mapping, exposure 1.0 and sRGB output. Tune against the cream panel and red tomato together so both retain shading.
+
+- **Portrait bench.** Face +Z toward the camera. Place one warm sun at (−4, 6, 3), tint `#FFE0AD`, intensity 2.4. Hemisphere sky `#C1E7FF`, ground `#FFCA9F`, intensity 1.25. Start environment intensity at 0.65. Let the reflection strip pick out dark ears and violet shoulders. Keep eyes clear of the brightest reflection. Use an orthographic camera 8° above eye level with 8% breathing room around the widest animated pose.
+- **Street.** Hold that light direction fixed in world space. Turn the rig once so the sun sits high left looking toward the Rug Vault. Fade the distant skyline toward `#A8DFFF` from 90 to 310 m. Leave wayfinding and warning overlays crisp. Use an instanced oval plum contact shadow at 22% opacity under feet and pads. Shrink and soften it as a toy jumps. High desktop can add one 1024² near shadow map. Use blobs alone on phones.
+- **Effects.** Animate the shape first. Draw a hard, readable wick, then a soft orange edge and a few escaping drops. Reserve unlit materials for hot edges, catchlights and timed glints. Avoid full-screen bloom. A still frame must show which side of the Crash is dangerous.
+
+## Stage and cast leads
+
+**Hero shot.** Keep the low camera, huge near sneaker, curls under a backwards lemon cap, cream drawstrings, sky hoodie and charcoal shorts. Use a tapered capsule torso, round hood, separate shoe soles and slightly oversized mitten fists. Drive the opposite arm and knee forward. The runner sees the exit, the rider sees the wave, Nana sees the idiot. Keep sky between all three heads. The blank bell clock balances Nana’s balcony across the frame.
+
+**[Nana Margin Call](concept/nana.png).** Give half her height to the head and swept silver bun. Stack curved tapered hair lobes around a lime tie. Curve two thick white brows down over large espresso pupils and low gold wire torus glasses. Stretch the dark mouth vertically around a bright tongue and one upper tooth band. Use violet puffed sleeves, lime zip and piping, cream shoes and a lathed red megaphone with an ivory throat on the viewer’s left. Raise the opposite fist. Every 2.4 s she shifts onto the forward shoe, checks the street and tightens her grip. For a call, inflate the cheeks for 0.12 s, snap forward 12° and let the bun recoil two frames late at 60 fps. Preserve horn, brow and bun in the warning cut-in.
+
+**Degen Street.** Cream arches, bulb finials, striped awnings and pillowy trees frame a long vanishing point. Keep the central 8 m open. Move the fountain bowl into the side refuges and repeat the overhead’s stair language on both sides at all 13 refuge pairs. White chevrons climb the ramps, ending in a solid shield. Oversized rooftop animals are decorative sculptures only. Keep them behind the playable edge and less saturated than pickups.
+
+| Depth | Floor | Landmark and high-ground read |
+| --- | --- | --- |
+| 0–60 m | Green `#79CB66` | Blue fountain spray between fruit stands, scalloped awnings below white deck edges |
+| 60–120 m | Yellow `#F3CC51` | Blank clock, swinging gold bell and red dome on the left, blue food truck roofs |
+| 120–180 m | Orange `#F39048` | Chunky scaffold uprights, violet cross braces and amber cloth, raised market stands |
+| 180–240 m | Red `#C95345` | Broad bridge arches, billboard catwalks, Nana on the west rooftop |
+| 240–264 m | Rug Vault `#31243C` | Violet housing, round gold mechanism on a lifting slab, brass pressure rings, silver service roofs |
+
+**The Crash.** Curl the spray like the hero’s breaking wave. Build the playable wall from two staggered rows of instanced rounded rectangular candles with thinner axial wicks. Join the bases with one continuous opaque skirt. Keep the front, tail and solid crest on the rule boundaries, including double height in Mega Crash. Only flame tips and stray sparks may cross them. Let hotter edges catch the player’s shoe and hood without flooding their face red.
+
+**Plaza.** Four opposed pairs of ribbed canopy garages sit on pale tile with grass beyond. Keep the concept’s colour rhythm, lime discs and short coin arcs. Rotate entrances inward and place the cyan bars across each individual door, leaving the middle free for a chase. Each lot has twelve sockets, four initially open. Put the timer above each canopy. Send one blank gold disc from each visible active pad to its owner’s stack over 0.65 s each second. Distinguish a stolen toy with a magenta contour and broken chain even against red roofs.
+
+**Interface.** Use the [shape sheet](concept/ui-kit.png) as a construction guide. A raised pill has a 6 px lower lip, 2 px top glint and a soft 4 px contact shadow at 48 px height. On press, drop the face 4 px in 70 ms and reveal the inset shadow from row two. Release over 130 ms. Stretch the middle of the cream panels, preserving 22 px corners, violet rim and four lime studs. Centre ink labels on a flat central field and use ivory on deep plum. Keep a 48 px touch target at 390 px width. Render stars and Wen chips from simple beveled profiles. Keep the coin face blank at every angle.
+
+## Building the toys
+
+Work in metres. Place the bottom pivot at zero, front toward +Z. A normal pad toy fits a 1.20 m cube. The car, whale and rug can span 1.55 m. Scale riders to 0.72 m maximum, retaining their silhouettes and face spacing. Use one model across pad, carry, inspection and thumbnail views. Render the model into a small portrait for the HUD. Keep the large reference PNGs out of the initial game payload.
+
+Use squashed spheres, capsules and rounded boxes first. Lathe 8–12 profile points around 16–24 segments for helmets, cups and boots. Extrude closed shapes 0.04–0.14 m deep with two bevel steps. Use tapered TubeGeometry along short curves for soft appendages. Merge by pivot and material, instance repeated parts and bake fixed small detail into vertex colours or a shared atlas. Keep moving parts on local pivots. Use real silhouettes in the world.
+
+Set each eye to roughly 18–24% of head width. Seat an ivory shell in the face, float a dark pupil just above it, then add an upper-left pearl and a smaller pin light. Animate the lids independently of the pupils. Start with a ±3% breath over 1.8 s and a 0.11 s blink every 2.8–5 s. Offset phases across a full base. The individual beats below sit over that motion. Blend to market reactions in 0.30 s, repeating every 3 s. Pump lifts 0.20 m with five green glints. Dump settles 0.12 m with three drops. Keep planted parts above the pad by compressing the body. Poses never move the gameplay bounds.
+
+### Common
+
+**[01 · Wenny Lambo](concept/creature-01-solablast.png) · SOL**  
+Fuse five overlapping red lobes under a swept lime leaf star. Seat two short legs in lathed chrome jets with yellow bands, sky fins, violet soles and pump vents. Angle mahogany brows into a V over inward pupils, a broad ivory grin and pink tongue. Rock the forward boot every 0.65 s and spit a small bead from the other. The two red fists pop out only in the hero’s terrified carry pose and retract flush at rest. Pump blasts two short juice trails. Dump freezes the toy in mid-stride. With 13 on the same base, turn the pupils toward the car, copy its wheel angle and attempt a 0.4 s rev every 12 s. One sad drop comes out.
+
+**[02 · Sir Bonkalot](concept/creature-02-bonkalot.png) · BONK**  
+Sweep a tapered curved club from a narrow crust handle into a bulbous golden head, `#DA751F`. Cut in three diagonal cream scores, scatter a few sesame ovals and cap it with a tilted silver half-dome, slotted visor and red plume. No limbs. Offset the two googly eyes in both height and size, then add two square buck teeth. Balance on the tip, wobble 9° every 1.5 s and let the small pupil arrive late. Pump swings at empty air. Dump drops the visor onto its own face.
+
+**[03 · Hat Wif No Dog](concept/creature-03-hatstay.png) · WIF**  
+Lathe a bubblegum dome above a broad raspberry cuff. Alternate raised braided strands and flat channels, top with a clustered pom and fit two violet stubs into pink trainers with sky collars, cream soles and lemon laces. Sink two narrowed eyes and a tiny lopsided grin directly into the cuff. March in place every 0.48 s with a delayed pom bounce. Pump spins once. Dump unrolls the cuff over both eyes.
+
+**[04 · Tooty Liquidation](concept/creature-04-tootinator.png) · FARTCOIN**  
+Flatten a lime sphere into a round cushion, ripple its crimped perimeter and flare a short lathed nozzle at upper left. Two sweeping espresso tubes form the moustache. Angle violet cat-eye shades low enough to see both raised brows and bright pupils. Show a single wide row of teeth. Inflate by 6% over 2 s, then flick the moustache ends. Pump scoots in a tiny circle on the pad. Dump collapses the centre and folds the nozzle with a squeak.
+
+### Rare
+
+**[05 · Brain Freeze Huddle](concept/creature-05-huddlescoop.png) · PENGU**  
+Stack three irregular scoops, violet above sky above strawberry pink. Scallop the melting seams, add sprinkle capsules and set orange feet under the bottom scoop. Wrap two navy flippers around a lemon heart biscuit. Place round, wide pupils inside a heart-shaped ivory mask with pink cheeks and a small open orange beak. Squeeze the heart every 2.2 s, compressing the middle scoop. Pump opens for a hug and scatters sprinkles. Dump slumps the bottom scoop into a pink skirt.
+
+**[06 · Cheesy Bagholder](concept/creature-06-muchwow.png) · DOGE**  
+Join a lemon-cheese head and rump with a stretchy tapered tube. Carve round holes, hang thin cheese bridges underneath and attach four bulb paws, a curled tail and two mango ears in `#FF921E`. Big oval eyes, black button nose and a loose pink tongue all crowd the front. The forepaws land first, then the rear catches up over a 1.1 s bounding loop. Pump lengthens the bridge skyward. Dump spreads it into a puddle with ears on top.
+
+**[07 · Hop the Dip](concept/creature-07-pepperfeels.png) · PEPE**  
+Build a tall four-lobed candy-red pepper with a crooked leaf-green stem. Fit two short legs into violet trainers with lemon lightning inlays. A thin black frame rides below half-lidded eyes. Raise one brow and pull that corner of the mouth up. Hop 0.07 m every 1.25 s, leading with one shoe. Pump doubles the hop and vents steam around the stem. Dump lets the shades slip to the floor and the pupils follow them.
+
+**[08 · Sir Uselessalot](concept/creature-08-spoonothing.png) · USELESS**  
+Extrude a silver teardrop bowl with five circular holes, one high, two lateral and two low. Dish the vertices and roll the rim. Taper the handle to a red inset with lime and lemon chevrons. Frame the viewer-right eye in a gold torus with a short chain. Keep one brow arched, both lids low and the smile tiny. Pivot 7° on the handle every 2.6 s while the chain catches up. Pump bows. Dump lets five soup drops fall straight through.
+
+### Epic
+
+**[09 · Noodle Fees](concept/creature-09-gasnoodle.png) · ETH**  
+Bevel a red fuel can with a hollow grip and an open lime cap. Sweep three pearly cream noodles upward from the neck, tinting the edges peach and sky. Nest the eyes and a deep oval shout between coils. Curl two dark brows toward the nose. Give the ghost two noodle arms, one waving and one gripping a blank serrated receipt. Roll a twist upward over 1.6 s while the can stays planted. Pump brightens and accelerates it. Dump knots the coils around the face.
+
+**[10 · Octo Leverage](concept/creature-10-octoleverage.png) · HYPE**  
+Pair a glossy violet dome with a flared lime apron and two lemon buttons. Fan exactly four curved tentacles to either side. Dot their undersides with pink cups and hook each tip through one cream pitcher handle. Red scallops and a single caramel drop distinguish the eight spouts. Pull the inner lids down over furious pupils and open the mouth into a round yell. Tilt one opposing pitcher pair every 0.3 s. Pump halves that interval. Dump tips all eight at once. Keep clear gaps between arms at thumbnail size.
+
+**[11 · Pastry of Wen](concept/creature-11-jupright.png) · JUP**  
+Glaze a honey-gold sphere with a caramel drip cap. Wrap it in a thick twisted ivory torus at a 17° tilt with scattered candy sprinkles. Perch a miniature astronaut on top using white capsules, sky cuffs and a black visor with gold trim. Put four-point gold stars inside the planet’s pupils, blush under each eye and a tongue in the smile. Turn the ring once in 8 s while the astronaut rocks both arms. Pump spins it up. Dump sends the astronaut tumbling behind the ring and back to its seat.
+
+### Legendary
+
+**[12 · Diamond Meatballs](concept/creature-12-meatgold.png) · BTC**  
+Nest one textured `#A74120` meatball in a gold slotted helmet with a swept red plume. Overlap extruded breastplates and skirt plates above two boots. Set faceted sky diamonds in the armour, a silver three-tine fork on the viewer’s left and a round violet shield with a gold rim on the right. Point thick brown brows down at round eyes and pinch the mouth shut. Stamp the fork butt every 2.8 s. Pump sends a moving glint across the facets. Dump plants both boots and raises the shield.
+
+**[13 · Lasagna Lambo](concept/creature-13-lambolasagna.png) · SOL**  
+Stack wavy extruded pasta sheets around red sauce and ivory filling on a low wedge chassis. Drip yellow cheese over four dark tyres with violet rims and lime hubs. Add basil leaves, a blue cabin and a second lasagna slice on two spoiler struts. Set tall ivory eyes and assertive brows in the windshield, with an open smile in the grille. Dip the suspension twice every 2 s, then let the cheese settle. Pump revs into a short sideways drift within the pad. Dump shudders to a stop in a puff of smoke.
+
+**[14 · Whale of the Dip](concept/creature-14-dipboomer.png) · BTC**  
+Shape a broad `#3676CE` whale head above a ribbed cream jaw and a navy `#202653` pinstripe suit. Sweep the tail up behind the viewer-right shoulder. Add a plum bowler, red tie, lime pocket square and gold chain. One flipper holds a tiny espresso cup, the other a netted gold bag. Float silver brows over half-lidded eyes and low round spectacles. Lift the cup for a calm 0.8 s sip every 3.6 s. Pump tips the hat. Dump raises one corner of the smile and lets a coin drop into the bag.
+
+### Mythic
+
+**[15 · Rugzilla](concept/creature-15-rugzilla.png) · SOL**  
+Bend a thick two-sided strip into a deep S with five spine pivots. Curl the two upper corners like eyebrows. Lay turquoise `#13D0CF`, gold and cream diamonds over a cherry field. Loop gold fringe along both short ends. Build a face into the forward fold with violet wedge lids, side-glancing pupils and a strip of exposed teeth. Pass a travelling ripple down the strip every 2 s. Occasionally curl toward a neighbour without moving it. Pump loops the rug end over end. Dump rolls the face inside and leaves the fringe poking out.
+
+**[16 · Candle King of Crash](concept/creature-16-crashking.png) · ETH**  
+Start with a rounded red wax column, a scalloped melting rim and a lobed puddle in place of legs. Connect the gold crown to a short central wick and top three lime-set points with orange flame shapes. Drape a dark cherry cape with violet lining and pearl-cream trim over two arms braced on hips. Keep the small rising-arrow clasp purely geometric. Thick red brows cut across the eyes above a two-fang grin. Float the crown 0.04 m every 1.9 s as one wax bead slides down the temple. Pump stretches the column and drips gold. Dump cools the wax to `#271B30`, keeping eyes and fangs bright.
+
+## Review and handoff
+
+The selected set contains four 1536 × 1024 landscape PNGs and seventeen 1024 × 1024 transparent portraits including the host. The [prompt log](concept/prompts.md) preserves all 23 requests in generation order as recorded. The latest entry for each filename is the selected version.
+
+| Review | Disposition |
+| --- | --- |
+| Plaza, first pass | Replaced. The near roofs touched the frame and one miniature had an extra booster. The wider second pass holds all eight garages, their pads and their coin piles inside the shot. |
+| Nana, first pass | Replaced. An unrelated flotation ring hid the tracksuit. The second pass restores the braced stance, lime trim, horn and raised fist from the hero. |
+| Full lineup | Accepted. Checked the cast together for silhouette, palette, accidental writing, duplicate appendages and clipped edges. The spoon holes show the background, the invoice is blank, and the barista has eight separate pitchers. No further regeneration is queued. |
+
+**Model review for the next step.** Compare front, three-quarter and solid-black silhouettes at 48 px, then inspect the full-size model against its linked portrait on cream and plum. Preserve the eye direction and signature prop before surface detail. Budget 4,500 triangles per close toy, 1,100 at 12–30 m and 240 farther out. Collapse knit stitches, links, sprinkles and individual fringe loops first. Retain the nozzle, perforated spoon contour, eight-arm fan, fork, spoiler, rug bend and crown. Check that three stacked riders leave the ground marker visible, and that a cyan gate, magenta Yoink and red Crash can all be read in the same phone frame.
+EOF
+wc -w art/ART_DIRECTION.md' in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 0ms:
+    3790 art/ART_DIRECTION.md
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+The guide now covers all 16 creatures, Nana, the street, the bases and the UI. I’m doing a final file check for dimensions, transparency, prompt coverage and working links from the guide to each image.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+import re,struct
+folder=Path('art/concept')
+guide=Path('art/ART_DIRECTION.md').read_text()
+log=(folder/'prompts.md').read_text()
+files=sorted(folder.glob('*.png'))
+assert len(files)==21
+links=set(re.findall(r'\\]\\((["'^)]+)'"\\)',guide))
+assert all((folder.parent/link).exists() for link in links)
+for f in files:
+    with f.open('rb') as img: hdr=img.read(26)
+    w,h,depth,color=struct.unpack('>IIBB',hdr[16:])
+    portrait=f.name=='nana.png' or f.name.startswith('creature')
+    assert (w,h,depth,color)==((1024,1024,8,6) if portrait else (1536,1024,8,2))
+    assert 'concept/'+f.name in links and '## '+f.name+'\\n' in log
+chars=re.findall(r'"'^'"\\| (\\d+) \\| (["'^|]+?) '"\\|',Path('CHARACTERS.md').read_text(),re.M)
+assert len(chars)==16
+for ident,name in chars: assert '%02d · %s'%(int(ident),name) in guide
+print('21 image files verified. All links resolve. All 16 cast names and IDs matched.')
+PY
+for f in art/concept/creature*.png art/concept/nana.png; do printf '%s  ' \""'${f:t}"; ffmpeg -v info -i "$f" -vf '"'alphaextract,bbox=min_val=40' -f null - 2>&1 | grep 'x1:' | cut -d ']' -f 2 | awk '{print "'$4,$5,$6,$7}'"'; done
+git status --short -- art; git diff --check -- art" in /Volumes/Extreme SSD/Projects/grokbot/projects/scappa
+ succeeded in 496ms:
+21 image files verified. All links resolve. All 16 cast names and IDs matched.
+creature-01-solablast.png  x1:55 x2:935 y1:35 y2:984
+creature-02-bonkalot.png  x1:242 x2:751 y1:8 y2:1007
+creature-03-hatstay.png  x1:144 x2:856 y1:14 y2:1010
+creature-04-tootinator.png  x1:32 x2:971 y1:43 y2:996
+creature-05-huddlescoop.png  x1:208 x2:796 y1:42 y2:990
+creature-06-muchwow.png  x1:10 x2:1012 y1:146 y2:792
+creature-07-pepperfeels.png  x1:171 x2:837 y1:23 y2:1003
+creature-08-spoonothing.png  x1:302 x2:713 y1:12 y2:1013
+creature-09-gasnoodle.png  x1:151 x2:869 y1:20 y2:1001
+creature-10-octoleverage.png  x1:4 x2:1014 y1:142 y2:874
+creature-11-jupright.png  x1:33 x2:992 y1:28 y2:980
+creature-12-meatgold.png  x1:73 x2:950 y1:16 y2:989
+creature-13-lambolasagna.png  x1:14 x2:1010 y1:169 y2:874
+creature-14-dipboomer.png  x1:11 x2:1015 y1:9 y2:1012
+creature-15-rugzilla.png  x1:77 x2:938 y1:15 y2:999
+creature-16-crashking.png  x1:106 x2:909 y1:11 y2:1018
+nana.png  x1:81 x2:894 y1:60 y2:977
+ M art/concept/nana.png
+ M art/concept/prompts.md
+?? art/ART_DIRECTION.md
+?? art/concept/corso-day.png
+?? art/concept/creature-02-bonkalot.png
+?? art/concept/creature-03-hatstay.png
+?? art/concept/creature-04-tootinator.png
+?? art/concept/creature-05-huddlescoop.png
+?? art/concept/creature-06-muchwow.png
+?? art/concept/creature-07-pepperfeels.png
+?? art/concept/creature-08-spoonothing.png
+?? art/concept/creature-09-gasnoodle.png
+?? art/concept/creature-10-octoleverage.png
+?? art/concept/creature-11-jupright.png
+?? art/concept/creature-12-meatgold.png
+?? art/concept/creature-13-lambolasagna.png
+?? art/concept/creature-14-dipboomer.png
+?? art/concept/creature-15-rugzilla.png
+?? art/concept/creature-16-crashking.png
+?? art/concept/piazza-bases.png
+?? art/concept/ui-kit.png
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+Completed all **21 CRASHO concept images** using built-in image generation.
+
+- [Concept art folder](art/concept/) — four landscape images and 17 transparent portraits.
+- [Art direction](art/ART_DIRECTION.md) — final palette, materials, lighting, Three.js modelling recipes and character animations.
+- [Exact generation prompts](art/concept/prompts.md) — all 23 requests, including two regenerations.
+
+Regenerated the plaza and Nana after visual review. Verified every final image’s dimensions and portrait transparency.
+
+The cast names changed during generation, so I preserved the requested filenames and mapped them to the latest names in the guide.
+
+No game code was written.
+hook: Stop
+hook: Stop
+hook: Stop Completed
+hook: Stop Completed
+tokens used
+361,503
+Completed all **21 CRASHO concept images** using built-in image generation.
+
+- [Concept art folder](art/concept/) — four landscape images and 17 transparent portraits.
+- [Art direction](art/ART_DIRECTION.md) — final palette, materials, lighting, Three.js modelling recipes and character animations.
+- [Exact generation prompts](art/concept/prompts.md) — all 23 requests, including two regenerations.
+
+Regenerated the plaza and Nana after visual review. Verified every final image’s dimensions and portrait transparency.
+
+The cast names changed during generation, so I preserved the requested filenames and mapped them to the latest names in the guide.
+
+No game code was written.

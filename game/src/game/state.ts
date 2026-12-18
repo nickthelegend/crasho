@@ -1,0 +1,126 @@
+import { cast } from './cast'
+import { mood, type Feed, type Quote } from '../market/oracle'
+export {cast}
+export const names=['You','100x Larry','Stable Sid','Forever Bag Benny','Copy Cat Carl','Diamond Dan','Airdrop Andy','Short Sally']
+export const tiers=['Common','Rare','Epic','Legendary','Mythic'], zones=['Green','Yellow','Orange','Red','Rug Vault']
+export const groups=[[1,2,3,4],[5,6,7,8],[9,10,11],[12,13,14],[15,16]]
+export const decks=[10,30,50,70,90,110,130,150,170,190,210,230,252]
+export const cardCost=[550000,3000000,6000000,10000000,16000000,27000000,44000000,72000000,115000000,185000000]
+export const cards=[[6,9],[1,7,10,12],[2,5,11,13],[3,4,8,14],[9,10,12,15],[5,5,13,14,16],[9,9,10,10,15,16],[12,12,13,13,14,15],[11,11,14,14,15,16,16],[12,13,14,15,15,16,16]]
+export const tracks=['Speed','Carry','Base pads','Diamond Lock','Magnet'],caps=[6,2,8,4,4],prices=[400,8000,5000,3000,250],radius=[.9,2,4,7,12]
+export const skins=['Concrete','Graffiti','Gold','Neon','Candy','Vault steel'], thresholds=[0,500,1500,4000,7500,12000]
+export const U=3686400n,wen=(n:number)=>BigInt(Math.round(n*Number(U))),amt=(n:bigint)=>Number(n)/Number(U)
+export type Point={x:number,d:number}
+export const point=(x=0,d=0)=>({x,d}),side=(i:number)=>i%2?1:-1
+export const home=(i:number)=>point(side(i)*14.5,-6-12*Math.floor(i/2)),shop=point(0,-18)
+export const pad=(i:number,j:number)=>point(side(i)*(20+j%4*3),home(i).d+3*(Math.floor(j/4)-1))
+export const dist=(p:Point,q:Point)=>Math.hypot(p.x-q.x,p.d-q.d)
+export const lot=(p:Point)=>p.d<0&&Math.abs(p.x)>15?2*Math.floor(-p.d/12)+(p.x>0?1:0):-1
+export const atHome=(p:Player)=>lot(p)===p.i||(p.x*side(p.i)>=14&&Math.abs(p.d-home(p.i).d)<=2)
+export const zone=(p:Point)=>Math.min(4,Math.floor(p.d/60))
+export type Item={uid:number,k:number,slot:number,safe:number,policy:number,from:number,crown:boolean,lostRate:number,edition:string,rescued:boolean}
+export type Drop=Point&{item:Item,start:number,back:boolean,owner:number}
+export type Contract={uid:number,entry:Quote,lev:number,left:number,coin:string}
+export type Hold={victim:number,uid:number,start:number,crown:boolean}
+export const empty=()=>({x:0,d:0,jump:false,e:false,press:false,lock:false,collect:false})
+export type Input=ReturnType<typeof empty>
+export const player=(i:number)=>({
+ i,...home(i),y:0,vx:0,vd:0,vy:0,yaw:i%2?-.95:.95,ground:true,coyote:0,jump:0,stun:0,lastE:0,
+ bank:0n,pile:0n,remainder:0n,score:0,total:0,r:0,skin:0,up:[0,0,0,0,0],bag:[] as Item[],items:[] as Item[],
+ manual:0,ready:0,robbed:0,revenge:{} as Record<number,number>,ban:{} as Record<number,number>,awards:{} as Record<string,number>,hold:null as Hold|null,
+ order:null as Contract|null,sendReady:0,lastLev:0,seen:[] as number[],editions:[] as string[],yoinks:{} as Record<number,number>,losses:0,
+ covered:false,stored:false,lastGift:0,deliveries:0,steals:0,tags:0,opened:-1,plate:0,plateUsed:false,
+ result:'',saved:0,washed:[] as Item[],think:empty(),target:null as Point|null,raid:-1,raidAt:[0,75,0,120,60,100,5,40][i]*60,
+ wait:0,route:'',wasHome:false,shopAt:3600,shopTrip:false,build:0,lastRaid:-9999,chat:'',chatEnd:0
+})
+export type Player=ReturnType<typeof player>
+export type Receipt={i:number,k:number,rate:number,pay:number,tick:number}
+export type Notice={kind:string,msg:string,k:number,i:number}
+export type War={sum:bigint,mine:bigint,seats:number,by:Record<number,bigint>}
+export function initial(seed:number,utc:number){
+ return {version:1,seed,t:0,utc,streams:{} as Record<string,number>,bags:[[],[],[]] as number[][],uid:0,ps:names.map((_,i)=>player(i)),feed:{} as Feed,
+ stock:[] as Drop[],loose:[] as Drop[],crown:-1,gate:0,shut:0,wave:{launch:2700,speed:14,h:2.1,mega:false,active:false},rise:0,report:'',
+ pending:false,bonus:false,rain:0,coins:[] as (Point&{life:number,value:number})[],cool:0,reset:true,trigger:0,dev:false,windows:[] as string[],
+ wars:{} as Record<string,War>,previous:{} as Record<string,War>,lastRank:[] as string[],week:0,
+ notices:[] as Notice[],receipts:[] as Receipt[],auto:false,usedAuto:false,session:0,started:false,dirty:false,banter:0}
+}
+export type State=ReturnType<typeof initial>
+export function note(s:State,kind:string,msg:string,k=0,i=0){s.notices.push({kind,msg,k,i});s.dirty=true}
+export function roll(s:State,key:string,n:number){
+ let x=s.streams[key]
+ if(!x){x=2166136261;for(const ch of s.seed+'/'+key)x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;x=x||1}
+ do{x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0}while(x>Math.floor(4294967295/n)*n)
+ s.streams[key]=x;return (x-1)%n
+}
+function mix<T>(s:State,key:string,a:T[]){
+ for(let j=a.length-1;j>0;j--){const n=roll(s,key,j+1);[a[j],a[n]]=[a[n],a[j]]}
+ return a
+}
+export const make=(s:State,k:number):Item=>({uid:++s.uid,k,slot:-1,safe:0,policy:0,from:-1,crown:false,lostRate:0,edition:'',rescued:false})
+export const drop=(p:Point,item:Item,owner=-1,start=0):Drop=>({...p,x:p.x,d:p.d,item,owner,start,back:false})
+export const launchUTC=Date.UTC(2026,11,18,6), eventOne=Date.UTC(2026,11,19,18)
+export function calendar(s:State,utc:number){
+ s.utc=Math.max(utc,s.utc)
+ const date=new Date(s.utc),week=Math.floor((s.utc+259200000)/604800000)
+ if(week>s.week){s.previous=s.wars;s.wars={};s.lastRank=[];s.week=week;s.dirty=true}
+ const dev=date.getUTCDay()===6&&date.getUTCHours()===18
+ if(s.dev&&!dev){s.stock=s.stock.filter(o=>!o.item.edition);note(s,'end','Dev logged off. The receipts remain.')}
+ s.dev=dev
+}
+export function refresh(s:State){
+ const hasBonus=s.bonus&&s.feed.SOL?.length>=301, mode=s.dev?2:hasBonus?1:0
+ if(hasBonus)s.bonus=false
+ const b=s.bags[mode]
+ if(!b.length)b.push(...mix(s,'bag'+mode,[0,0,0,mode===2?1:0,1]))
+ const special=b.pop()!
+ const counts=[[[22,11,5,2,0],[22,12,4,1,1]],[[11,22,5,2,0],[10,24,4,1,1]],[[4,22,10,4,0],[4,23,9,3,1]]][mode][special]
+ s.stock=[]
+ counts.forEach((count,z)=>{
+  const loc=mix(s,'pads'+z,Array.from({length:z===4?2:z===3?20:24},(_,j)=>point(side(j)*2.5,z===4?258:z*60+2.5+5*Math.floor(j/2))))
+  if(!z&&!loc.slice(0,count).some(o=>o.d<=7.5))loc[count-1]=loc.find(o=>o.d===2.5)!
+  let ks:number[]=[]
+  for(const p of loc.slice(0,count)){
+   if(!ks.length)ks=mix(s,'faces'+z,[...groups[z]])
+   s.stock.push(drop(p,make(s,ks.pop()!)))
+  }
+ })
+ if(s.dev)for(let j=0;j<2;j++){
+  const minute=Math.floor((s.utc-eventOne-j*604800000)/60000),id='0'+(j+1)+'-'+(minute/15+1)
+  if(minute>=0&&minute<60&&minute%15===0&&!s.windows.includes(id)){
+   const o=s.stock.find(o=>o.item.k===5+j)??s.stock.find(o=>zone(o)===1)!
+   o.item.k=5+j;o.item.edition=id;s.windows.push(id)
+  }
+ }
+}
+export const price=(p:Player,j:number)=>Math.round(prices[j]*1.6**p.up[j])
+export const score=(p:Player,n:number)=>{p.score+=n;p.total+=n}
+export const locked=(s:State,p:Player)=>Math.max(p.manual,p.robbed)>s.t
+export const incoming=(s:State,p:Player)=>s.ps.find(a=>a.hold?.victim===p.i||a.bag.some(b=>b.from===p.i))
+export const contested=(s:State,a:Item)=>s.ps.some(p=>p.hold?.uid===a.uid)
+export const active=(p:Player,a:Item)=>p.order?.uid===a.uid
+export const printed=(a:Item)=>cast[a.k].base
+export const sale=(a:Item)=>printed(a)*40
+export const free=(s:State,p:Player)=>Array.from({length:4+p.up[2]},(_,i)=>i).find(j=>!p.items.some(a=>a.slot===j)&&!s.ps.some(b=>b.bag.some(a=>a.from===p.i&&a.slot===j)))??-1
+export function rate(s:State,p:Player,a:Item){
+ const q=s.feed[cast[a.k].coin]
+ return a.slot===-1?0:printed(a)*mood(q)*1.5**p.r*(a.slot===-2?.5:1)*(active(p,a)&&q?.length>=61?p.order!.lev:1)
+}
+export const income=(s:State,p:Player)=>p.items.reduce((v,a)=>v+rate(s,p,a),0)
+export const value=(p:Player)=>amt(p.bank+p.pile)+p.items.reduce((n,a)=>n+sale(a),0)
+export function own(s:State,p:Player,a:Item,slot=free(s,p)){
+ Object.assign(a,{slot,from:-1,safe:slot<0?0:s.t+1800,policy:0})
+ p.items.push(a)
+ if(a.edition&&!p.editions.includes(a.edition))p.editions.push(a.edition)
+ if(!p.seen.includes(a.k)){p.seen.push(a.k);score(p,p.seen.length===16?1100:100)}
+ s.dirty=true
+}
+export function gift(s:State,p:Player){
+ const key='gift'+p.i,n=roll(s,key,100),group=groups[!s.t?+(n>=80):n<52?0:n<80?1:n<95?2:3],k=group[roll(s,key,group.length)]
+ own(s,p,make(s,k));p.lastGift=k;score(p,15);note(s,'gift','Airdrop! '+cast[k].name,k,p.i)
+}
+export function create(seed:number,utc:number){
+ const s=initial(seed,utc);calendar(s,utc);refresh(s);s.ps.forEach(p=>gift(s,p));return s
+}
+export function ranking(s:State){return [...s.ps].sort((a,b)=>b.score-a.score||b.deliveries-a.deliveries||a.i-b.i)}
+export const needed=(p:Player)=>cards[p.r]||[]
+export const pinned=(p:Player,a:Item)=>p.items.filter(v=>v.k===a.k&&!v.edition).sort((a,b)=>a.slot-b.slot).slice(0,needed(p).filter(k=>a.k===k).length).includes(a)

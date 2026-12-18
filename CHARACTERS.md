@@ -40,4 +40,5 @@ Glossary: wave = **the Crash**; street = **Degen Street**; vault = **the Rug Vau
 **Next Cycle**; trade-up = **Moonswap**; sell shop = **the Pawn Shop**; free gift every 5 min = **Airdrop**;
 insurance = **Rug Insurance**; steal-proof storage = **Cold Wallet**; leverage = **Send It** (2x / 5x / 10x).
 
-Rarity colours: Common lime, Rare sky blue, Epic violet, Legendary gold, Mythic rainbow-red.
+FULL ROSTER: 64 brainrots in 8 tiers (Common, Rare, Epic, Legendary, Mythic, Whale, Insider, Genesis) are in ROSTER.md,
+which wins on tiers and $/s. The 16 above are the first wave and keep their art.
