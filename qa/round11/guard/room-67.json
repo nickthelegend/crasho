@@ -1,0 +1,418 @@
+{
+  "index": 1,
+  "live": {
+    "id": 67,
+    "room": "7anDryJxpTL8qUNNadScjXkhjNnSFoGFp2Uu1Fyk9Bsr",
+    "mode": "bots",
+    "players": [
+      "2FuhcP95QTcxnSeDRyuw74ZfsNhTt2QhUppUeg3Rk2oi"
+    ],
+    "status": "live",
+    "retries": [],
+    "startedAt": 1797631294,
+    "endsAt": 1797631594,
+    "vrf": {
+      "seedMs": 13423,
+      "reseeds": 0,
+      "reseedErrors": []
+    }
+  },
+  "latest": {
+    "info": {
+      "id": 67,
+      "room": "7anDryJxpTL8qUNNadScjXkhjNnSFoGFp2Uu1Fyk9Bsr",
+      "mode": "bots",
+      "players": [
+        "2FuhcP95QTcxnSeDRyuw74ZfsNhTt2QhUppUeg3Rk2oi"
+      ],
+      "status": "live",
+      "retries": [],
+      "startedAt": 1797631294,
+      "endsAt": 1797631594,
+      "vrf": {
+        "seedMs": 13423,
+        "reseeds": 0,
+        "reseedErrors": []
+      }
+    },
+    "tick": 590,
+    "points": [
+      0,
+      2347,
+      977,
+      981,
+      3434,
+      886,
+      1141,
+      2324
+    ],
+    "crashes": 6,
+    "liquidated": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "runaways": [],
+    "avatars": [
+      [
+        0,
+        607,
+        1,
+        7,
+        0
+      ],
+      [
+        -44,
+        735,
+        0,
+        603,
+        0
+      ],
+      [
+        2,
+        542,
+        0,
+        548,
+        0
+      ],
+      [
+        164,
+        986,
+        0,
+        1006,
+        0
+      ],
+      [
+        -127,
+        803,
+        0,
+        735,
+        1
+      ],
+      [
+        -41,
+        361,
+        4,
+        749,
+        0
+      ],
+      [
+        -1,
+        570,
+        0,
+        730,
+        0
+      ],
+      [
+        -25,
+        874,
+        0,
+        839,
+        0
+      ]
+    ],
+    "bots": [
+      {
+        "seat": 1,
+        "name": "100x Larry",
+        "steps": 607,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "sendIt": 2,
+          "grab": 1,
+          "place": 6,
+          "collect": 9,
+          "upgrade": 13,
+          "yoinkStart": 15,
+          "yoinkFinish": 15,
+          "moonswap": 1
+        },
+        "failed": {
+          "place": 1,
+          "yoinkStart": 1,
+          "sendIt": 1
+        }
+      },
+      {
+        "seat": 2,
+        "name": "Stable Sid",
+        "steps": 563,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 4,
+          "place": 4,
+          "collect": 3,
+          "lock": 1,
+          "upgrade": 7,
+          "insure": 1,
+          "yoinkStart": 2,
+          "yoinkFinish": 2
+        },
+        "failed": {}
+      },
+      {
+        "seat": 3,
+        "name": "Forever Bag Benny",
+        "steps": 1055,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 5,
+          "place": 4,
+          "collect": 2,
+          "upgrade": 6,
+          "moonswap": 1,
+          "yoinkStart": 1,
+          "yoinkFinish": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 4,
+        "name": "Copy Cat Carl",
+        "steps": 738,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 1,
+          "place": 11,
+          "collect": 7,
+          "upgrade": 10,
+          "yoinkStart": 23,
+          "yoinkFinish": 23,
+          "moonswap": 1,
+          "sell": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 5,
+        "name": "Diamond Dan",
+        "steps": 781,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 4,
+          "place": 3,
+          "collect": 2,
+          "lock": 1,
+          "upgrade": 7,
+          "moonswap": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 6,
+        "name": "Airdrop Andy",
+        "steps": 787,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 3,
+          "place": 3,
+          "collect": 2,
+          "upgrade": 7,
+          "moonswap": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 7,
+        "name": "Short Sally",
+        "steps": 846,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 2,
+          "place": 6,
+          "collect": 5,
+          "upgrade": 8,
+          "moonswap": 1,
+          "yoinkStart": 14,
+          "yoinkFinish": 14
+        },
+        "failed": {
+          "yoinkStart": 2
+        }
+      }
+    ]
+  },
+  "closed": {
+    "id": 67,
+    "room": "7anDryJxpTL8qUNNadScjXkhjNnSFoGFp2Uu1Fyk9Bsr",
+    "mode": "bots",
+    "players": [
+      "2FuhcP95QTcxnSeDRyuw74ZfsNhTt2QhUppUeg3Rk2oi"
+    ],
+    "status": "closed",
+    "retries": [],
+    "startedAt": 1797631294,
+    "endsAt": 1797631594,
+    "vrf": {
+      "seedMs": 13423,
+      "reseeds": 0,
+      "reseedErrors": []
+    },
+    "winner": 4,
+    "points": [
+      0,
+      2347,
+      977,
+      981,
+      3434,
+      886,
+      1141,
+      2404
+    ],
+    "ranks": [
+      {
+        "seat": 4,
+        "points": 3434,
+        "deliveries": 1,
+        "wen": 23388,
+        "rank": 1
+      },
+      {
+        "seat": 7,
+        "points": 2404,
+        "deliveries": 2,
+        "wen": 21516,
+        "rank": 2
+      },
+      {
+        "seat": 1,
+        "points": 2347,
+        "deliveries": 1,
+        "wen": 45601,
+        "rank": 3
+      },
+      {
+        "seat": 6,
+        "points": 1141,
+        "deliveries": 3,
+        "wen": 11744,
+        "rank": 4
+      },
+      {
+        "seat": 3,
+        "points": 981,
+        "deliveries": 4,
+        "wen": 7769,
+        "rank": 5
+      },
+      {
+        "seat": 2,
+        "points": 977,
+        "deliveries": 4,
+        "wen": 11941,
+        "rank": 6
+      },
+      {
+        "seat": 5,
+        "points": 886,
+        "deliveries": 3,
+        "wen": 10223,
+        "rank": 7
+      },
+      {
+        "seat": 0,
+        "points": 0,
+        "deliveries": 0,
+        "wen": 0,
+        "rank": 8
+      }
+    ],
+    "settledBy": "magic action",
+    "release": "released"
+  },
+  "frames": [
+    {
+      "type": "over",
+      "roomId": 67,
+      "winner": 4,
+      "points": [
+        0,
+        2347,
+        977,
+        981,
+        3434,
+        886,
+        1141,
+        2404
+      ],
+      "ranks": [
+        {
+          "seat": 4,
+          "points": 3434,
+          "deliveries": 1,
+          "wen": 23388,
+          "rank": 1
+        },
+        {
+          "seat": 7,
+          "points": 2404,
+          "deliveries": 2,
+          "wen": 21516,
+          "rank": 2
+        },
+        {
+          "seat": 1,
+          "points": 2347,
+          "deliveries": 1,
+          "wen": 45601,
+          "rank": 3
+        },
+        {
+          "seat": 6,
+          "points": 1141,
+          "deliveries": 3,
+          "wen": 11744,
+          "rank": 4
+        },
+        {
+          "seat": 3,
+          "points": 981,
+          "deliveries": 4,
+          "wen": 7769,
+          "rank": 5
+        },
+        {
+          "seat": 2,
+          "points": 977,
+          "deliveries": 4,
+          "wen": 11941,
+          "rank": 6
+        },
+        {
+          "seat": 5,
+          "points": 886,
+          "deliveries": 3,
+          "wen": 10223,
+          "rank": 7
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action"
+    }
+  ],
+  "homes": [
+    {
+      "owner": "2FuhcP95QTcxnSeDRyuw74ZfsNhTt2QhUppUeg3Rk2oi",
+      "inRoom": "11111111111111111111111111111111",
+      "home": "ErKMXrudUvmnKvycBnRVYjgKsNA3hgSdycb9bJTDgF11"
+    }
+  ]
+}

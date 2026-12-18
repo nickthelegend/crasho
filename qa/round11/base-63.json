@@ -1,0 +1,61 @@
+{
+  "slot": 534559929,
+  "key": "3jbH8CCRV2XxLMLVaUtNbgD4XmdBxHvoFpTtWXAP7EQA",
+  "status": "settled",
+  "started": 1797629953,
+  "endsAt": 1797630253,
+  "points": [
+    0,
+    0,
+    3834,
+    1102,
+    1197,
+    2599,
+    1157,
+    1210
+  ],
+  "winner": 2,
+  "score": [
+    0,
+    0,
+    473445,
+    13572,
+    17588,
+    26183,
+    11408,
+    130813
+  ],
+  "deliveries": [
+    0,
+    0,
+    0,
+    4,
+    3,
+    1,
+    4,
+    1
+  ],
+  "ticks": 600,
+  "crashes": 6,
+  "liquidated": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swept": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+  ],
+  "reseeds": 1
+}

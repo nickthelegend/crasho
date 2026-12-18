@@ -1,0 +1,62 @@
+{
+  "room": 55,
+  "roomKey": "Hfj7xTQQS1dVvAy9ZAqviE1FLc5N22diB28XmzCgdRkm",
+  "signature": "2jGW8uV3Xa3pzRRRMYNvarhUbeHNnEkvVNRGAmTj2XYeKwd2rCLyeSEjGzS2JRdTTbUBuxj221JXC7ecufXWv7kK",
+  "slot": 1086951605,
+  "err": {
+    "InstructionError": [
+      0,
+      "InvalidAccountOwner"
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797627581,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf invoke [1]",
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf consumed 98 of 400000 compute units",
+    "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf failed: Invalid account owner"
+  ],
+  "accountKeys": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+    "MagicContext1111111111111111111111111111111",
+    "2iJ8qgoRRA49VgQ3ay2SB5KZ5S6uFQMPyQTQqGZEKdiw",
+    "3q9ZjFnuP7GyhGsmuddYcV8q7prGgqTdaQX8DZjxV12D",
+    "5unzf22y6rdYyKjE5MDr4wA8gjfD9Pvymp5hnGUsH8fD",
+    "77QWdoc1NR5LzzJzJSk6dYsVUyQaydunQ4c64yNFuQVe",
+    "7CorZ7uGoxU2REivxjdDpe6sqQTBzpscXHHKXYktMMh1",
+    "8GRV1fYtqNWe7rqLUvtJpqYu3yW8NCeHVFiy9HSQFbNK",
+    "8hP6d2qJD3opuC6JcwVF5jFSxUPCYJn6JFoXF8XSgWPg",
+    "8tUWeSsJkmeVmJ4235Yyq56uaevJax91Yay5D4ydwQgc",
+    "9XSPnPJt7aoK3jbp4vikgBqTKpzD9qRVkQiLw1LJGAmQ",
+    "9fp1SkTiV149UAWpq7F6FbPgjACgd9DQLVCe5c6ds8mX",
+    "AYZ1u2QqunRP5fADtQxwCsBgL7b4qFm6NM6swN6oC9Nz",
+    "CJr6WCME3BTjBNFUBsafBkytYYUAyF9MLsLjk225zby3",
+    "CtSgrMXyDsa7zNCQd2jBMCeW2vd3QqLraDEBiKexj7nK",
+    "Dztg2CKs9HUroYrfC6MVJevX271yWLFCmBWK36Mx7KRt",
+    "EPTcnKzcv82sgUk6Az1NQFhraeWMx7GBAS9SyUEsfDUi",
+    "EThpdEq5orWDRrexdqo1gzf32ykfxiYBJd5NiY8vHVw1",
+    "EUJssY6kG5fb35s9Lc6jyh6joRPo2e2MhJqoKCqcTt5b",
+    "Gk1BZjAvtxRoaBbSD4ci1cdbKSqR4ivhjCzgga9KWqpT",
+    "HBrkaLrpR1yaPMCfi5fdK2ETqr8aD5ABfd59x2fNy82N",
+    "Hfj7xTQQS1dVvAy9ZAqviE1FLc5N22diB28XmzCgdRkm",
+    "J7A2tJmWuGCuBoaikN5KhPVBzo9oDnNSqpRmuPbyzQwF",
+    "Magic11111111111111111111111111111111111111",
+    "Sysvar1nstructions1111111111111111111111111",
+    "eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf",
+    "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "CoRJwJxhPa4cjh7EZ5sd7kAMhdsk9qhfrn6TqoW1WQfR"
+  ],
+  "avatarSeats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
+}

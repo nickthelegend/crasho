@@ -1,0 +1,19 @@
+
+> server
+> tsx server/src/index.ts
+
+(node:60444) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+22:01:08.937 market crank { fresh: true, solAge: 1 }
+22:01:09.820 CRASHO server on :8787 · host 4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg · rollup https://devnet-tee.magicblock.app
+22:01:24.587 room 67 opened on Solana, VRF requested
+22:01:25.805 room 67 seeded by MagicBlock VRF in 2388 ms
+22:01:30.219 room 67: 1 Homes joined, 7 bot Homes opened, RoomSecret opened
+22:01:33.282 room 67 delegated to the rollup (9865 ms since open)
+22:01:33.972 room 67 seal confirmed 5g69mQGMpARhVqHr4uuEkVXJueA6bfHpD82Ph1GrorpngTGMGtmrd4FJ9T5VowLbgY2mfk37exZ5gtqqayPh1vpf
+22:01:34.292 room 67 reseed requested EAY4nWrT3JBExjMbGYAxuicZ6Snbu6VLHWjHgoLvW6RnGiVoZsbSzBXYTj8PFfsZEaLjpH2QzHUXHkvAJHjs3M9
+22:01:34.395 room 67: secret seeded by the rollup VRF
+22:01:34.850 room 67 start confirmed 3MJT1pg2Az5Ddp1Vxae8wMo9VEKShGSbXhKkokFaVZJxpZBWxTLKaeFwnRD8uFB3dfa4WcF75MSxMJBcTKfLEpNw
+22:01:34.952 room 67 started on the rollup; crank scheduled
+22:06:38.717 room 67 release verified: eight unbound Homes
+22:06:39.888 room 67 settled (magic action) and closed; Homes home, rent back to the host

@@ -1,0 +1,40 @@
+{
+  "room": 58,
+  "roomKey": "Co9uz34vTMCbpDxbQc8CxviKum9odLPud9LNYHABEdL",
+  "signature": "65njMQYk88XMisquEGnur4GU4rUfKHWHiws5sUw3iJfmHkNJwadRbWriyNtHfHTiP46dxHzLnLVy2xZZPBL1k6KZ",
+  "slot": 1087038583,
+  "err": null,
+  "memo": null,
+  "blockTime": 1797628450,
+  "confirmationStatus": "finalized",
+  "events": [
+    {
+      "name": "tagged",
+      "data": {
+        "room": "Co9uz34vTMCbpDxbQc8CxviKum9odLPud9LNYHABEdL",
+        "owner": 7,
+        "thief": 2,
+        "creature": 17
+      }
+    }
+  ],
+  "logs": [
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: Tag",
+    "Program data: DLtka3nPbjMDBZM1ZLY6ewJURZya9jeBNd8j69u+oQoPGh9uJve5bwcCEQ==",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 12068 of 200000 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+  ],
+  "accountKeys": [
+    "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+    "14L64JzVYaXyvqiVcPNXqqR7gCgJTURmPigtpNGBB5HR",
+    "Co9uz34vTMCbpDxbQc8CxviKum9odLPud9LNYHABEdL",
+    "DgAAgDq6FRC7dysRNmTrjF7DzuVQahFJ2hmN1eY9bUWN",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "H8dJvsHk1PxDpvidLr3mds8GHP6GUtGJj2rBAg8ei1S"
+  ],
+  "avatarSeats": [
+    2,
+    7
+  ]
+}

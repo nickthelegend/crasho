@@ -1,0 +1,518 @@
+{
+  "index": 8,
+  "live": {
+    "id": 61,
+    "room": "G3iqoJRdxoUQqzRK4CUnGnWkopAtZ3QefsntmvHyd6nq",
+    "mode": "pvp",
+    "players": [
+      "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh",
+      "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2"
+    ],
+    "status": "live",
+    "retries": [
+      {
+        "at": 1797629288899,
+        "phase": "reseed",
+        "attempt": 1,
+        "delayMs": 750,
+        "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+      },
+      {
+        "at": 1797629289861,
+        "phase": "reseed",
+        "attempt": 2,
+        "delayMs": 1500,
+        "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+      }
+    ],
+    "startedAt": 1797629292,
+    "endsAt": 1797629592,
+    "vrf": {
+      "seedMs": 9665,
+      "reseeds": 0,
+      "reseedErrors": []
+    }
+  },
+  "latest": {
+    "info": {
+      "id": 61,
+      "room": "G3iqoJRdxoUQqzRK4CUnGnWkopAtZ3QefsntmvHyd6nq",
+      "mode": "pvp",
+      "players": [
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh",
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2"
+      ],
+      "status": "live",
+      "retries": [
+        {
+          "at": 1797629288899,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        },
+        {
+          "at": 1797629289861,
+          "phase": "reseed",
+          "attempt": 2,
+          "delayMs": 1500,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797629292,
+      "endsAt": 1797629592,
+      "vrf": {
+        "seedMs": 9665,
+        "reseeds": 0,
+        "reseedErrors": []
+      }
+    },
+    "tick": 590,
+    "points": [
+      0,
+      0,
+      2423,
+      896,
+      1422,
+      2800,
+      1256,
+      1313
+    ],
+    "crashes": 6,
+    "liquidated": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "runaways": [],
+    "avatars": [
+      [
+        0,
+        598,
+        1,
+        7,
+        0
+      ],
+      [
+        184,
+        690,
+        1,
+        6,
+        0
+      ],
+      [
+        75,
+        554,
+        0,
+        801,
+        1
+      ],
+      [
+        121,
+        571,
+        0,
+        924,
+        1
+      ],
+      [
+        -63,
+        361,
+        4,
+        836,
+        0
+      ],
+      [
+        -58,
+        245,
+        4,
+        758,
+        0
+      ],
+      [
+        18,
+        566,
+        0,
+        656,
+        0
+      ],
+      [
+        16,
+        587,
+        0,
+        619,
+        0
+      ]
+    ],
+    "bots": [
+      {
+        "seat": 2,
+        "name": "100x Larry",
+        "steps": 803,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "sendIt": 2,
+          "grab": 1,
+          "place": 7,
+          "collect": 9,
+          "upgrade": 15,
+          "yoinkStart": 18,
+          "yoinkFinish": 17,
+          "tag": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 3,
+        "name": "Stable Sid",
+        "steps": 1102,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 6,
+          "place": 5,
+          "collect": 3,
+          "lock": 2,
+          "upgrade": 7,
+          "insure": 2
+        },
+        "failed": {}
+      },
+      {
+        "seat": 4,
+        "name": "Forever Bag Benny",
+        "steps": 858,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 5,
+          "place": 5,
+          "collect": 4,
+          "upgrade": 7,
+          "moonswap": 2
+        },
+        "failed": {}
+      },
+      {
+        "seat": 5,
+        "name": "Copy Cat Carl",
+        "steps": 761,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 1,
+          "place": 12,
+          "collect": 9,
+          "upgrade": 11,
+          "moonswap": 1,
+          "yoinkStart": 18,
+          "yoinkFinish": 18,
+          "sell": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 6,
+        "name": "Diamond Dan",
+        "steps": 692,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 3,
+          "place": 3,
+          "collect": 2,
+          "lock": 2,
+          "upgrade": 7,
+          "moonswap": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 7,
+        "name": "Airdrop Andy",
+        "steps": 685,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 3,
+          "place": 3,
+          "collect": 6,
+          "upgrade": 11,
+          "moonswap": 1
+        },
+        "failed": {}
+      }
+    ]
+  },
+  "closed": {
+    "id": 61,
+    "room": "G3iqoJRdxoUQqzRK4CUnGnWkopAtZ3QefsntmvHyd6nq",
+    "mode": "pvp",
+    "players": [
+      "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh",
+      "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2"
+    ],
+    "status": "closed",
+    "retries": [
+      {
+        "at": 1797629288899,
+        "phase": "reseed",
+        "attempt": 1,
+        "delayMs": 750,
+        "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+      },
+      {
+        "at": 1797629289861,
+        "phase": "reseed",
+        "attempt": 2,
+        "delayMs": 1500,
+        "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+      }
+    ],
+    "startedAt": 1797629292,
+    "endsAt": 1797629592,
+    "vrf": {
+      "seedMs": 9665,
+      "reseeds": 0,
+      "reseedErrors": []
+    },
+    "winner": 5,
+    "points": [
+      0,
+      0,
+      2423,
+      896,
+      1422,
+      2800,
+      1256,
+      1313
+    ],
+    "ranks": [
+      {
+        "seat": 5,
+        "points": 2800,
+        "deliveries": 1,
+        "wen": 33038,
+        "rank": 1
+      },
+      {
+        "seat": 2,
+        "points": 2423,
+        "deliveries": 1,
+        "wen": 56211,
+        "rank": 2
+      },
+      {
+        "seat": 4,
+        "points": 1422,
+        "deliveries": 5,
+        "wen": 11462,
+        "rank": 3
+      },
+      {
+        "seat": 7,
+        "points": 1313,
+        "deliveries": 3,
+        "wen": 21857,
+        "rank": 4
+      },
+      {
+        "seat": 6,
+        "points": 1256,
+        "deliveries": 3,
+        "wen": 14251,
+        "rank": 5
+      },
+      {
+        "seat": 3,
+        "points": 896,
+        "deliveries": 5,
+        "wen": 10534,
+        "rank": 6
+      },
+      {
+        "seat": 0,
+        "points": 0,
+        "deliveries": 0,
+        "wen": 0,
+        "rank": 7
+      },
+      {
+        "seat": 1,
+        "points": 0,
+        "deliveries": 0,
+        "wen": 0,
+        "rank": 8
+      }
+    ],
+    "settledBy": "magic action",
+    "release": "released"
+  },
+  "frames": [
+    {
+      "type": "over",
+      "roomId": 61,
+      "winner": 5,
+      "points": [
+        0,
+        0,
+        2423,
+        896,
+        1422,
+        2800,
+        1256,
+        1313
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 2800,
+          "deliveries": 1,
+          "wen": 33038,
+          "rank": 1
+        },
+        {
+          "seat": 2,
+          "points": 2423,
+          "deliveries": 1,
+          "wen": 56211,
+          "rank": 2
+        },
+        {
+          "seat": 4,
+          "points": 1422,
+          "deliveries": 5,
+          "wen": 11462,
+          "rank": 3
+        },
+        {
+          "seat": 7,
+          "points": 1313,
+          "deliveries": 3,
+          "wen": 21857,
+          "rank": 4
+        },
+        {
+          "seat": 6,
+          "points": 1256,
+          "deliveries": 3,
+          "wen": 14251,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 896,
+          "deliveries": 5,
+          "wen": 10534,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action"
+    },
+    {
+      "type": "over",
+      "roomId": 61,
+      "winner": 5,
+      "points": [
+        0,
+        0,
+        2423,
+        896,
+        1422,
+        2800,
+        1256,
+        1313
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 2800,
+          "deliveries": 1,
+          "wen": 33038,
+          "rank": 1
+        },
+        {
+          "seat": 2,
+          "points": 2423,
+          "deliveries": 1,
+          "wen": 56211,
+          "rank": 2
+        },
+        {
+          "seat": 4,
+          "points": 1422,
+          "deliveries": 5,
+          "wen": 11462,
+          "rank": 3
+        },
+        {
+          "seat": 7,
+          "points": 1313,
+          "deliveries": 3,
+          "wen": 21857,
+          "rank": 4
+        },
+        {
+          "seat": 6,
+          "points": 1256,
+          "deliveries": 3,
+          "wen": 14251,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 896,
+          "deliveries": 5,
+          "wen": 10534,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action"
+    }
+  ],
+  "homes": [
+    {
+      "owner": "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh",
+      "inRoom": "11111111111111111111111111111111",
+      "home": "Dztg2CKs9HUroYrfC6MVJevX271yWLFCmBWK36Mx7KRt"
+    },
+    {
+      "owner": "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2",
+      "inRoom": "11111111111111111111111111111111",
+      "home": "9fp1SkTiV149UAWpq7F6FbPgjACgd9DQLVCe5c6ds8mX"
+    }
+  ]
+}

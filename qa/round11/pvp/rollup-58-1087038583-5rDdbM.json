@@ -1,0 +1,37 @@
+{
+  "room": 58,
+  "roomKey": "Co9uz34vTMCbpDxbQc8CxviKum9odLPud9LNYHABEdL",
+  "signature": "5rDdbMjeAXExkUHFzwwZdsXypmSs8bj2ytrTMmJ5bTPZKmirk5N9gSaT4i3c8ErjDqq4GKm7WrMUZPKoBqDfKW25",
+  "slot": 1087038583,
+  "err": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 6008
+      }
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797628450,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: Place",
+    "Program log: AnchorError thrown in programs/crasho/src/lib.rs:918. Error Code: NothingCarried. Error Number: 6008. Error Message: You are not carrying anything.",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 11741 of 200000 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN failed: custom program error: 0x1778"
+  ],
+  "accountKeys": [
+    "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+    "14L64JzVYaXyvqiVcPNXqqR7gCgJTURmPigtpNGBB5HR",
+    "4SDnQzVDwyXtuuqDPBY63ki3JAWGVqpnv5XbLKBJ1Wqp",
+    "Co9uz34vTMCbpDxbQc8CxviKum9odLPud9LNYHABEdL",
+    "DgAAgDq6FRC7dysRNmTrjF7DzuVQahFJ2hmN1eY9bUWN",
+    "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+  ],
+  "avatarSeats": [
+    2
+  ]
+}

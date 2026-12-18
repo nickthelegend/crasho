@@ -1,0 +1,52 @@
+{
+  "players": {
+    "A": "2FuhcP95QTcxnSeDRyuw74ZfsNhTt2QhUppUeg3Rk2oi"
+  },
+  "rows": [
+    {
+      "index": 1,
+      "id": 67,
+      "mode": "bots",
+      "room": "7anDryJxpTL8qUNNadScjXkhjNnSFoGFp2Uu1Fyk9Bsr",
+      "retries": [],
+      "frames": 1,
+      "winner": 4,
+      "points": [
+        0,
+        2347,
+        977,
+        981,
+        3434,
+        886,
+        1141,
+        2404
+      ],
+      "release": "released",
+      "settledBy": "magic action",
+      "snapshotSlot": 534565524,
+      "settleSignature": "5MoUSer2q1axKkYxFEGSYzWMp3NuR1iJ1J2Y4Pt7b33riW24xjemhySqHMengK9Y9zznhLv7pUkAEEsCSPsNAJMh",
+      "botSampleTick": 590,
+      "counts": {
+        "ok": {
+          "claimAirdrop": 7,
+          "sendIt": 2,
+          "grab": 20,
+          "place": 37,
+          "collect": 30,
+          "upgrade": 58,
+          "yoinkStart": 55,
+          "yoinkFinish": 55,
+          "moonswap": 6,
+          "lock": 2,
+          "insure": 1,
+          "sell": 1
+        },
+        "failed": {
+          "place": 1,
+          "yoinkStart": 3,
+          "sendIt": 1
+        }
+      }
+    }
+  ]
+}

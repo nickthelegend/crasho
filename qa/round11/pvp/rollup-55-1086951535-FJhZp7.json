@@ -1,0 +1,45 @@
+{
+  "room": 55,
+  "roomKey": "Hfj7xTQQS1dVvAy9ZAqviE1FLc5N22diB28XmzCgdRkm",
+  "signature": "FJhZp7s8KZ2siknksfpB8CgzqCXJ6aS6k8Sfv8NP7FMTufa3VHQzyhwhbytkZnWh8Dbtj5cpE9Ja65xBiLs7Hae",
+  "slot": 1086951535,
+  "err": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 3007
+      }
+    ]
+  },
+  "memo": null,
+  "blockTime": 1797627580,
+  "confirmationStatus": "finalized",
+  "events": [],
+  "logs": [
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+    "Program log: Instruction: ClaimAirdrop",
+    "Program log: AnchorError caused by account: room. Error Code: AccountOwnedByWrongProgram. Error Number: 3007. Error Message: The given account is owned by a different program than expected.",
+    "Program log: Left:",
+    "Program log: DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+    "Program log: Right:",
+    "Program log: CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 9137 of 200000 compute units",
+    "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN failed: custom program error: 0xbbf"
+  ],
+  "accountKeys": [
+    "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+    "5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc",
+    "8tUWeSsJkmeVmJ4235Yyq56uaevJax91Yay5D4ydwQgc",
+    "Hfj7xTQQS1dVvAy9ZAqviE1FLc5N22diB28XmzCgdRkm",
+    "11111111111111111111111111111111",
+    "2kvvUEKAZk1t4m6sQ7QZn7DtEqbwaBu1q1VK34wLTUdV",
+    "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+    "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "J7A2tJmWuGCuBoaikN5KhPVBzo9oDnNSqpRmuPbyzQwF",
+    "SysvarS1otHashes111111111111111111111111111",
+    "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+  ],
+  "avatarSeats": [
+    3
+  ]
+}

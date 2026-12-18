@@ -1,0 +1,94 @@
+{
+  "live": [],
+  "recent": [
+    {
+      "id": 67,
+      "room": "7anDryJxpTL8qUNNadScjXkhjNnSFoGFp2Uu1Fyk9Bsr",
+      "mode": "bots",
+      "players": [
+        "2FuhcP95QTcxnSeDRyuw74ZfsNhTt2QhUppUeg3Rk2oi"
+      ],
+      "status": "closed",
+      "retries": [],
+      "startedAt": 1797631294,
+      "endsAt": 1797631594,
+      "vrf": {
+        "seedMs": 13423,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 4,
+      "points": [
+        0,
+        2347,
+        977,
+        981,
+        3434,
+        886,
+        1141,
+        2404
+      ],
+      "ranks": [
+        {
+          "seat": 4,
+          "points": 3434,
+          "deliveries": 1,
+          "wen": 23388,
+          "rank": 1
+        },
+        {
+          "seat": 7,
+          "points": 2404,
+          "deliveries": 2,
+          "wen": 21516,
+          "rank": 2
+        },
+        {
+          "seat": 1,
+          "points": 2347,
+          "deliveries": 1,
+          "wen": 45601,
+          "rank": 3
+        },
+        {
+          "seat": 6,
+          "points": 1141,
+          "deliveries": 3,
+          "wen": 11744,
+          "rank": 4
+        },
+        {
+          "seat": 3,
+          "points": 981,
+          "deliveries": 4,
+          "wen": 7769,
+          "rank": 5
+        },
+        {
+          "seat": 2,
+          "points": 977,
+          "deliveries": 4,
+          "wen": 11941,
+          "rank": 6
+        },
+        {
+          "seat": 5,
+          "points": 886,
+          "deliveries": 3,
+          "wen": 10223,
+          "rank": 7
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    }
+  ],
+  "recovering": []
+}

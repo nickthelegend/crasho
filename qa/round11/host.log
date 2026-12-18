@@ -1,0 +1,198 @@
+
+> server
+> tsx server/src/index.ts
+
+(node:21195) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+20:47:41.509 market crank { fresh: true, solAge: 0 }
+20:47:42.399 CRASHO server on :8787 · host 4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg · rollup https://devnet-tee.magicblock.app
+20:48:55.537 room 54 opened on Solana, VRF requested
+20:48:56.226 room 54 seeded by MagicBlock VRF in 1883 ms
+20:48:59.911 room 54: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:49:02.641 room 54 delegated to the rollup (8298 ms since open)
+20:49:03.308 room 54 seal confirmed JjRqYvSrBmtH5JCTwY5bdbiDYYeMMUvhN5ajWj6TewA3QDqFbxz4USnTAPziwJ39qnSrnRG9mVGaJFgohE19iJG
+20:49:03.623 room 54 reseed requested 2qAUcMRpgiS14i3D78yHUHbVMSkF555Urnc53YEorytLbHUhtSt1jV46aaK1HatNexG9HzEWDZ6tebzVQtHTG5w2
+20:49:03.725 room 54: secret seeded by the rollup VRF
+20:49:04.186 room 54 start confirmed 39X4uo9iz6uND6aGHRpwbTacxsDfEsxruFev5SzqFgipi5tDfV9utUNTkEFkqQEdEf8XW6LD5pA8cNgVGda3cwWf
+20:49:04.289 room 54 started on the rollup; crank scheduled
+20:54:13.586 room 54 release verified: eight unbound Homes
+20:54:14.773 room 54 settled (magic action) and closed; Homes home, rent back to the host
+20:54:30.781 room 55 opened on Solana, VRF requested
+20:54:30.925 room 55 seeded by MagicBlock VRF in 1698 ms
+20:54:34.608 room 55: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+20:54:37.337 room 55 delegated to the rollup (8110 ms since open)
+20:54:38.145 room 55 seal confirmed 3A6cXfxKazG5bJkd8oasVKmWjyTqSbkM72QwK6AbiKL3DxvHXLaCvogDKzu6BDYUMQMHVNbuz9eNCikHqSh8bvCW
+2026-12-18T20:54:38.371Z room 55 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+20:54:39.451 room 55 reseed requested 4hVU133yd4EbFk9kFqcbVPSfQUBqv8GDB4HyMbc2V3ToAryzNUP3nXsokYn674EeJ1CKjFyrYogqCh5VPVRGR5pW
+20:54:39.553 room 55: secret seeded by the rollup VRF
+20:54:40.111 room 55 start confirmed GEQtYj6quumz4PbZfSr7orHij7npmN1g3v6P3vuAGoeEHqE5P2BfMkumxWLUJ9Nk3PpG2NWuYqSiT8sTGrKXvsC
+20:54:40.222 room 55 started on the rollup; crank scheduled
+20:59:44.880 room 55 release verified: eight unbound Homes
+20:59:46.082 room 55 settled (magic action) and closed; Homes home, rent back to the host
+21:00:01.312 room 56 opened on Solana, VRF requested
+21:00:02.003 room 56 seeded by MagicBlock VRF in 1860 ms
+21:00:07.833 room 56: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:00:10.524 room 56 delegated to the rollup (10381 ms since open)
+21:00:11.224 room 56 seal confirmed ufa2otoAKTkafMQHbFAFv26rCeCPC2QHryCK7YYs9BU9Z8YmYbyLKddSaKtwnsgLKrBr1yPmst69g274bNzYwue
+21:00:11.552 room 56 reseed requested 2kE5HuG8FAB2aiwwWHcMBfmd531GhjUGCwJLk3A3FcUgjdT7vBrYh6kmM6okwCu31PXJ3VmfBozSRPuHj6KVF9x2
+21:00:11.660 room 56: secret seeded by the rollup VRF
+21:00:12.143 room 56 start confirmed TyfdZmwWMzpUM2oXVZGCG1rssah9VJvj6c2rCKcjp8NT226E1iNQKgGrQW2YDUN7vswcV9TipgVEaVBuymxUd8v
+21:00:12.251 room 56 started on the rollup; crank scheduled
+21:05:33.668 room 56: crank missed bell, ending by host at tick 600
+21:05:34.199 room 56 endByHost confirmed 3ecsKqLWwxEVE52AWMF5mwyYSJvmJ1seNsbbFxg66hDdxHBXzxPbghzhXs1qkeBJ9YihZ7z2f9bmkKiEyVdt3fCz
+21:05:42.005 room 56 release verified: eight unbound Homes
+21:05:43.181 room 56 settled (magic action) and closed; Homes home, rent back to the host
+21:05:58.609 room 57 opened on Solana, VRF requested
+21:05:59.293 room 57 seeded by MagicBlock VRF in 1862 ms
+21:06:02.624 room 57: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:06:05.699 room 57 delegated to the rollup (8268 ms since open)
+21:06:06.387 room 57 seal confirmed 3WgPkymrLMzR6siFbAnFbXPd28tC2ha2hRStmtQtzQNARD65hi4RRcoFxSjm9oWWSNPerj1DDvdmgxG5eFfrYA5u
+21:06:06.706 room 57 reseed requested 2MNpjm5dEyA1uean8udxSd3Z4SbKwVRdkCWv3arNt4RmaXQwAB3HCSeZwppbW9U9hXXWebN9yxaWXzdBNM9qr4LZ
+21:06:06.811 room 57: secret seeded by the rollup VRF
+21:06:07.274 room 57 start confirmed 3HVmRshLAKsWBcL32noiX6ATjbVow8hmCVEa4EyY3rUv4m4DdXfhae3QPb7UmTfaT6SsbnzzzqkG3TSyHHfCBcU4
+21:06:07.378 room 57 started on the rollup; crank scheduled
+21:11:11.629 room 57 release verified: eight unbound Homes
+21:11:12.810 room 57 settled (magic action) and closed; Homes home, rent back to the host
+21:11:26.713 room 58 opened on Solana, VRF requested
+21:11:27.403 room 58 seeded by MagicBlock VRF in 1873 ms
+21:11:31.084 room 58: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:11:33.774 room 58 delegated to the rollup (8244 ms since open)
+21:11:34.448 room 58 seal confirmed jjCMgHbvQYSKQSPtA5DMVA4v19B2AJUmxHf1Ra54RFAXW7a9dZFeTSUuRKSUgGt1iZ7PCRLmLcZJZ82Dc5xLTHP
+21:11:34.763 room 58 reseed requested 3P5KVVAp3J122vjWu55jCTsCdZ678XquAG9t7rACyviB4GLzvN4Wh8174pjCyj74rbF7AAC3trH5r2KQ9VML6Bms
+21:11:34.866 room 58: secret seeded by the rollup VRF
+21:11:35.473 room 58 start confirmed 2QjCWc9mSWQbkbjYKhLTDo8xoHsvoJ9FXHXbJu21wyzQGDRFdzU474AuZwo75NbBSYjsNeoMTXHo42KHNgDD7J6F
+21:11:35.573 room 58 started on the rollup; crank scheduled
+21:16:39.925 room 58 release verified: eight unbound Homes
+21:16:41.474 room 58 settled (magic action) and closed; Homes home, rent back to the host
+21:16:56.775 room 59 opened on Solana, VRF requested
+21:16:57.450 room 59 seeded by MagicBlock VRF in 1828 ms
+21:17:01.456 room 59: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:17:04.502 room 59 delegated to the rollup (8880 ms since open)
+21:17:05.196 room 59 seal confirmed 4wgKjvubQTaGfKKxnHszb8qVnnPk5yfosbr5ahAag6tXRojAxwu4gvuWFxj7U1ydPgLpLYhqCBWHiH4kZhM32Wd2
+2026-12-18T21:17:05.413Z room 59 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+21:17:06.488 room 59 reseed requested 3HrM7Jz4fZTDz1ZcEaxaAYViTp1AfrFzws4TNQm3szSZcKiUc7ydBgBqCxJc5Mkbcq3XWtvJVmCYkeWp9MrQkNwE
+21:17:06.593 room 59: secret seeded by the rollup VRF
+21:17:07.161 room 59 start confirmed 35zLs4PjRXpaZxKRLF5JrVTc9rkdGsKsLPhPC3dNW7RXtLRjc4pYKYRqXAV6oqxVDTGxEyt1RTeHSTgKWxXVgdPi
+21:17:07.269 room 59 started on the rollup; crank scheduled
+21:22:11.975 room 59 release verified: eight unbound Homes
+21:22:13.573 room 59 settled (magic action) and closed; Homes home, rent back to the host
+21:22:28.389 room 60 opened on Solana, VRF requested
+21:22:29.623 room 60 seeded by MagicBlock VRF in 2433 ms
+21:22:33.778 room 60: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:22:36.887 room 60 delegated to the rollup (9697 ms since open)
+21:22:37.554 room 60 seal confirmed Z5eDDgSThWYpuMSMW5AxGf5MF5cmJpaAKpoccc2pPmbs5Fyy2wXACfUsDd9KSPyyX8McgCMheJH5pa3giTDDEGr
+2026-12-18T21:22:37.764Z room 60 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+21:22:38.818 room 60 reseed requested BimevZQ63Mq8q5TV4gKpbpzq4UFNSbdq9bFxnD2EPp5u1MGpd1xzcVAX3PTyd3W6utydrKUkZSyqRg5qxh5A13g
+21:22:38.915 room 60: secret seeded by the rollup VRF
+21:22:39.367 room 60 start confirmed 2rb7j6bS97f6NzT31kNByYZkSA2BSSf3bVhiMh2HLjyXzw3QQdwTzahxWkkfzHiGGAE46rZtNwxELFCbDRfj2PBf
+21:22:39.465 room 60 started on the rollup; crank scheduled
+21:27:43.881 room 60 release verified: eight unbound Homes
+21:27:45.042 room 60 settled (magic action) and closed; Homes home, rent back to the host
+21:28:00.336 room 61 opened on Solana, VRF requested
+21:28:01.554 room 61 seeded by MagicBlock VRF in 2378 ms
+21:28:05.348 room 61: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:28:08.013 room 61 delegated to the rollup (8837 ms since open)
+21:28:08.694 room 61 seal confirmed 5E3iPr19D9Xh9mW6qP5aJv8H1fKPfwC6FkpkZhtxaWVt512Ft7d5Lc9jgFcqdwB6yRw2uwyWHiQN1gNzQqJHut87
+2026-12-18T21:28:08.899Z room 61 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+2026-12-18T21:28:09.861Z room 61 reseed attempt 2 retry in 1500 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+21:28:11.772 room 61 reseed requested 4nox1TCFPsaVyCKrAD6dwLi86Sezebwpobtk2Mh8RK3RiGH1FLgUQYWDyxuQet4Jo8JP5b5T8ipmvhRh9gdzsqxj
+21:28:11.871 room 61: secret seeded by the rollup VRF
+21:28:12.318 room 61 start confirmed 28QbkzRavhsmG2uq4Kwrfkdef34zjxT9fNaUzSzQvVdBeySAwt1ocJYnxGS1R6pAsRynEGrUzzBETxBnfYWJBxbW
+21:28:12.419 room 61 started on the rollup; crank scheduled
+21:33:17.994 room 61 release verified: eight unbound Homes
+21:33:19.171 room 61 settled (magic action) and closed; Homes home, rent back to the host
+21:33:33.425 room 62 opened on Solana, VRF requested
+21:33:34.102 room 62 seeded by MagicBlock VRF in 1840 ms
+21:33:37.717 room 62: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:33:40.485 room 62 delegated to the rollup (8223 ms since open)
+21:33:41.196 room 62 seal confirmed 4PBuYUh5EpvKN9hri2yj7uFcVZ9tKQEBjpvYJjXiJDouChwKTCpsvf4sxhHitPsymeoGQkRSX72shYj7MhqXj7SS
+2026-12-18T21:33:41.413Z room 62 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+21:33:42.486 room 62 reseed requested 3PstJe9UMpcEwBvh9XnsXeM5yoSQa7e5AAQy5xbTZR3dpepbDRwZdHTkePZgSGRTSYYMgZKkPUMdjTyR5rJGeyVq
+21:33:42.588 room 62: secret seeded by the rollup VRF
+21:33:43.273 room 62 start confirmed 56RV71ULQPkpsNC6UkxAetRK5JRXdrriv58iXur4msnFzt6qf4tx5E5cMHESR9SMmBkNhsTxxYUfZx9hSdKyNSc9
+21:33:43.379 room 62 started on the rollup; crank scheduled
+21:38:47.447 room 62 release verified: eight unbound Homes
+21:38:48.617 room 62 settled (magic action) and closed; Homes home, rent back to the host
+21:39:02.512 room 63 opened on Solana, VRF requested
+21:39:03.194 room 63 seeded by MagicBlock VRF in 1843 ms
+21:39:07.978 room 63: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:39:10.761 room 63 delegated to the rollup (9410 ms since open)
+21:39:11.427 room 63 seal confirmed 2QpC4i4wLzMa1BVt7HAeBhc84ogpDEVPUDf6ehiivoKDTmETzVCDPDSFtB7JxFVwtPCpF5xkPNaBquRqg17PiRMR
+2026-12-18T21:39:11.638Z room 63 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+21:39:12.702 room 63 reseed requested 3ZUAPziU7fyNea9VGruoJMjTXZd11n7K9Ax75wLfTsuQ2ZZ54JpiVcetDaWSx1PYsFgdv5Pzhvww97vGbESBpPcm
+21:39:12.801 room 63: secret seeded by the rollup VRF
+21:39:13.256 room 63 start confirmed 64fz1YGE97kDjhh26gA8owHK5xx7Fcfz5wTjTcFqYm35qMdTMrYY2W7G3EXy7FkNdYtfZmXPwkMPBTVULLDqQRUr
+21:39:13.355 room 63 started on the rollup; crank scheduled
+21:44:17.943 room 63 release verified: eight unbound Homes
+21:44:19.084 room 63 settled (magic action) and closed; Homes home, rent back to the host
+21:44:27.586 room 64 opened on Solana, VRF requested
+21:44:28.785 room 64 seeded by MagicBlock VRF in 2366 ms
+21:44:32.716 room 64: 1 Homes joined, 7 bot Homes opened, RoomSecret opened
+21:44:35.425 room 64 delegated to the rollup (9006 ms since open)
+21:44:36.113 room 64 seal confirmed 4NDqsP3tcRiinxUBofqd9yspkDyUrA1Utt5GDNJbWDbGhw3D2rMDukKMXCzEZ6peZECByqiK5wgJC4kKmCHZSgyo
+2026-12-18T21:44:36.335Z room 64 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+21:44:37.409 room 64 reseed requested 5AgHvaAGBsbirAPs1E2DucXTEoS1rw3jjrPQj1Kfbnps7sJx72vyiXHtxiLh5Gq8qPDhCZjNaSbzij2HEQzwNFaG
+21:44:37.515 room 64: secret seeded by the rollup VRF
+21:44:38.078 room 64 start confirmed 5jneXrX3VBKF7xGnf8zzsyK3ue9dBe6inTqnbLxZGX5RiaSLDoFiqVJvYFW1Gu6ugP1vhNW6pfaYH7syPseLfDxf
+21:44:38.183 room 64 started on the rollup; crank scheduled
+21:49:42.288 room 64 release verified: eight unbound Homes
+21:49:43.434 room 64 settled (magic action) and closed; Homes home, rent back to the host
+21:49:51.107 room 65 opened on Solana, VRF requested
+21:49:51.771 room 65 seeded by MagicBlock VRF in 1796 ms
+21:49:55.305 room 65: 1 Homes joined, 7 bot Homes opened, RoomSecret opened
+21:49:57.932 room 65 delegated to the rollup (7957 ms since open)
+21:49:58.623 room 65 seal confirmed 5jDAc7g4ttW6ZrTgXPcpMCiTT18FHuJaSWAkzNTET9Pb3PZQdzptCgc2jrFDr5gKRoRdQMsd28TeqeQeDxFstrt6
+21:49:58.948 room 65 reseed requested xhNfFzdc2WoFRBRLpoSneUxmqPFCmN9xatEbg2FwBktQsGPRNb1F974Q73TCPavLNwKFQhPJq6XgwKQAbu2vNdU
+21:49:59.052 room 65: secret seeded by the rollup VRF
+21:49:59.512 room 65 start confirmed 5urvMn2D8BLT6UKSQw6jYrmZCJJ4Wj1xS1PZVRqtzXofVHcbhPeefdstidonroayfm47Fwf1D668kiKkHHAbdnZR
+21:49:59.617 room 65 started on the rollup; crank scheduled
+21:55:04.597 room 65 release verified: eight unbound Homes
+21:55:05.755 room 65 settled (magic action) and closed; Homes home, rent back to the host
+21:55:20.647 room 66 opened on Solana, VRF requested
+21:55:21.323 room 66 seeded by MagicBlock VRF in 1833 ms
+21:55:25.323 room 66: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+21:55:28.419 room 66 delegated to the rollup (8929 ms since open)
+21:55:29.117 room 66 seal confirmed 3Q1NBZw8fTD1r4tF1CuoEtwDUHFMYuHVCwSZE5haoLhtJLMYhgNHMmQftMYTEqSVRL3nVD8T6BceDQWreJEMVeFa
+2026-12-18T21:55:29.334Z room 66 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+21:55:30.408 room 66 reseed requested 4ifsK6FvxmeTVDZai9G5Nkf5VyGmEQqwBFjXCnetxNSnH7LdNqkzkdeZkcfkKJphxtMQHQypeFs9vse4jrHY1QH2
+21:55:30.511 room 66: secret seeded by the rollup VRF
+21:55:31.075 room 66 start confirmed 7yNvMX7jASGR2SCejFGPL91TkEaFQtoyR5tcB1DeoZgziFQ9A7NhMV1zmzgK5ZxyGYVRRjN1EJWhuxP3j6mhdiN
+21:55:31.184 room 66 started on the rollup; crank scheduled
+22:00:36.050 room 66 release verified: eight unbound Homes
+22:00:37.225 room 66 settled (magic action) and closed; Homes home, rent back to the host

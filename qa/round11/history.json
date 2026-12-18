@@ -1,0 +1,1232 @@
+{
+  "live": [],
+  "recent": [
+    {
+      "id": 66,
+      "room": "5TxH8AkzoYDUzrFBfy3BGHYZNt1BTbRhqdaS5CNQkvHs",
+      "mode": "pvp",
+      "players": [
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2",
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797630929334,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797630930,
+      "endsAt": 1797631230,
+      "vrf": {
+        "seedMs": 9746,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 5,
+      "points": [
+        1231,
+        1097,
+        2238,
+        996,
+        1142,
+        3920,
+        1088,
+        1357
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 3920,
+          "deliveries": 1,
+          "wen": 103131,
+          "rank": 1
+        },
+        {
+          "seat": 2,
+          "points": 2238,
+          "deliveries": 0,
+          "wen": 54856,
+          "rank": 2
+        },
+        {
+          "seat": 7,
+          "points": 1357,
+          "deliveries": 3,
+          "wen": 38530,
+          "rank": 3
+        },
+        {
+          "seat": 0,
+          "points": 1231,
+          "deliveries": 13,
+          "wen": 8888,
+          "rank": 4
+        },
+        {
+          "seat": 4,
+          "points": 1142,
+          "deliveries": 3,
+          "wen": 19814,
+          "rank": 5
+        },
+        {
+          "seat": 1,
+          "points": 1097,
+          "deliveries": 10,
+          "wen": 12649,
+          "rank": 6
+        },
+        {
+          "seat": 6,
+          "points": 1088,
+          "deliveries": 3,
+          "wen": 21685,
+          "rank": 7
+        },
+        {
+          "seat": 3,
+          "points": 996,
+          "deliveries": 5,
+          "wen": 11784,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 65,
+      "room": "BazUZqV61xE7kRLVyHxjaJYKK8nNmXGeXMdudopQJwzj",
+      "mode": "bots",
+      "players": [
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2"
+      ],
+      "status": "closed",
+      "retries": [],
+      "startedAt": 1797630599,
+      "endsAt": 1797630899,
+      "vrf": {
+        "seedMs": 8746,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 7,
+      "points": [
+        0,
+        3167,
+        1167,
+        1342,
+        2227,
+        978,
+        1182,
+        3393
+      ],
+      "ranks": [
+        {
+          "seat": 7,
+          "points": 3393,
+          "deliveries": 1,
+          "wen": 22998,
+          "rank": 1
+        },
+        {
+          "seat": 1,
+          "points": 3167,
+          "deliveries": 1,
+          "wen": 46187,
+          "rank": 2
+        },
+        {
+          "seat": 4,
+          "points": 2227,
+          "deliveries": 0,
+          "wen": 60743,
+          "rank": 3
+        },
+        {
+          "seat": 3,
+          "points": 1342,
+          "deliveries": 5,
+          "wen": 14232,
+          "rank": 4
+        },
+        {
+          "seat": 6,
+          "points": 1182,
+          "deliveries": 2,
+          "wen": 36559,
+          "rank": 5
+        },
+        {
+          "seat": 2,
+          "points": 1167,
+          "deliveries": 5,
+          "wen": 12797,
+          "rank": 6
+        },
+        {
+          "seat": 5,
+          "points": 978,
+          "deliveries": 3,
+          "wen": 16393,
+          "rank": 7
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 64,
+      "room": "EJ8MEv3poQD3P2heh5f8e4vpbzxbuEP1YAKXUACD7NdP",
+      "mode": "bots",
+      "players": [
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797630276335,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797630277,
+      "endsAt": 1797630577,
+      "vrf": {
+        "seedMs": 9799,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 1,
+      "points": [
+        0,
+        2941,
+        1467,
+        1016,
+        2719,
+        1197,
+        891,
+        1993
+      ],
+      "ranks": [
+        {
+          "seat": 1,
+          "points": 2941,
+          "deliveries": 1,
+          "wen": 57881,
+          "rank": 1
+        },
+        {
+          "seat": 4,
+          "points": 2719,
+          "deliveries": 1,
+          "wen": 26852,
+          "rank": 2
+        },
+        {
+          "seat": 7,
+          "points": 1993,
+          "deliveries": 1,
+          "wen": 16387,
+          "rank": 3
+        },
+        {
+          "seat": 2,
+          "points": 1467,
+          "deliveries": 6,
+          "wen": 15134,
+          "rank": 4
+        },
+        {
+          "seat": 5,
+          "points": 1197,
+          "deliveries": 2,
+          "wen": 17834,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 1016,
+          "deliveries": 4,
+          "wen": 13266,
+          "rank": 6
+        },
+        {
+          "seat": 6,
+          "points": 891,
+          "deliveries": 2,
+          "wen": 8762,
+          "rank": 7
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 63,
+      "room": "3jbH8CCRV2XxLMLVaUtNbgD4XmdBxHvoFpTtWXAP7EQA",
+      "mode": "pvp",
+      "players": [
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2",
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797629951638,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797629953,
+      "endsAt": 1797630253,
+      "vrf": {
+        "seedMs": 10247,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 2,
+      "points": [
+        0,
+        0,
+        3834,
+        1102,
+        1197,
+        2599,
+        1157,
+        1210
+      ],
+      "ranks": [
+        {
+          "seat": 2,
+          "points": 3834,
+          "deliveries": 0,
+          "wen": 473445,
+          "rank": 1
+        },
+        {
+          "seat": 5,
+          "points": 2599,
+          "deliveries": 1,
+          "wen": 26183,
+          "rank": 2
+        },
+        {
+          "seat": 7,
+          "points": 1210,
+          "deliveries": 1,
+          "wen": 130813,
+          "rank": 3
+        },
+        {
+          "seat": 4,
+          "points": 1197,
+          "deliveries": 3,
+          "wen": 17588,
+          "rank": 4
+        },
+        {
+          "seat": 6,
+          "points": 1157,
+          "deliveries": 4,
+          "wen": 11408,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 1102,
+          "deliveries": 4,
+          "wen": 13572,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 62,
+      "room": "FJUyi7a9ymzUtpweqHGN698PKtjeRsejTL5fNfpVkP9Z",
+      "mode": "pvp",
+      "players": [
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2",
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797629621413,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797629623,
+      "endsAt": 1797629923,
+      "vrf": {
+        "seedMs": 9054,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 2,
+      "points": [
+        0,
+        0,
+        2866,
+        1412,
+        1031,
+        2568,
+        1297,
+        1087
+      ],
+      "ranks": [
+        {
+          "seat": 2,
+          "points": 2866,
+          "deliveries": 1,
+          "wen": 41489,
+          "rank": 1
+        },
+        {
+          "seat": 5,
+          "points": 2568,
+          "deliveries": 1,
+          "wen": 23820,
+          "rank": 2
+        },
+        {
+          "seat": 3,
+          "points": 1412,
+          "deliveries": 6,
+          "wen": 12359,
+          "rank": 3
+        },
+        {
+          "seat": 6,
+          "points": 1297,
+          "deliveries": 4,
+          "wen": 13281,
+          "rank": 4
+        },
+        {
+          "seat": 7,
+          "points": 1087,
+          "deliveries": 2,
+          "wen": 29551,
+          "rank": 5
+        },
+        {
+          "seat": 4,
+          "points": 1031,
+          "deliveries": 3,
+          "wen": 8004,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 61,
+      "room": "G3iqoJRdxoUQqzRK4CUnGnWkopAtZ3QefsntmvHyd6nq",
+      "mode": "pvp",
+      "players": [
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh",
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797629288899,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        },
+        {
+          "at": 1797629289861,
+          "phase": "reseed",
+          "attempt": 2,
+          "delayMs": 1500,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797629292,
+      "endsAt": 1797629592,
+      "vrf": {
+        "seedMs": 9665,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 5,
+      "points": [
+        0,
+        0,
+        2423,
+        896,
+        1422,
+        2800,
+        1256,
+        1313
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 2800,
+          "deliveries": 1,
+          "wen": 33038,
+          "rank": 1
+        },
+        {
+          "seat": 2,
+          "points": 2423,
+          "deliveries": 1,
+          "wen": 56211,
+          "rank": 2
+        },
+        {
+          "seat": 4,
+          "points": 1422,
+          "deliveries": 5,
+          "wen": 11462,
+          "rank": 3
+        },
+        {
+          "seat": 7,
+          "points": 1313,
+          "deliveries": 3,
+          "wen": 21857,
+          "rank": 4
+        },
+        {
+          "seat": 6,
+          "points": 1256,
+          "deliveries": 3,
+          "wen": 14251,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 896,
+          "deliveries": 5,
+          "wen": 10534,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 60,
+      "room": "6sGusxDPLxP8giGHKyxTsY5ZLkcjEw5Xp6apyqPjpaEo",
+      "mode": "pvp",
+      "players": [
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2",
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797628957764,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797628959,
+      "endsAt": 1797629259,
+      "vrf": {
+        "seedMs": 10562,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 5,
+      "points": [
+        0,
+        0,
+        2646,
+        887,
+        1383,
+        3005,
+        1026,
+        1066
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 3005,
+          "deliveries": 1,
+          "wen": 40538,
+          "rank": 1
+        },
+        {
+          "seat": 2,
+          "points": 2646,
+          "deliveries": 1,
+          "wen": 44149,
+          "rank": 2
+        },
+        {
+          "seat": 4,
+          "points": 1383,
+          "deliveries": 5,
+          "wen": 16074,
+          "rank": 3
+        },
+        {
+          "seat": 7,
+          "points": 1066,
+          "deliveries": 2,
+          "wen": 34561,
+          "rank": 4
+        },
+        {
+          "seat": 6,
+          "points": 1026,
+          "deliveries": 3,
+          "wen": 11906,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 887,
+          "deliveries": 3,
+          "wen": 13532,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 59,
+      "room": "F3LPABBpmxEwhvLhLzzWVrf6XS3QDuTsjXGHrEsKeoeD",
+      "mode": "pvp",
+      "players": [
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2",
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797628625413,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797628627,
+      "endsAt": 1797628927,
+      "vrf": {
+        "seedMs": 9695,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 5,
+      "points": [
+        0,
+        0,
+        2484,
+        966,
+        1241,
+        2785,
+        1148,
+        1291
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 2785,
+          "deliveries": 0,
+          "wen": 27031,
+          "rank": 1
+        },
+        {
+          "seat": 2,
+          "points": 2484,
+          "deliveries": 1,
+          "wen": 50895,
+          "rank": 2
+        },
+        {
+          "seat": 7,
+          "points": 1291,
+          "deliveries": 2,
+          "wen": 12029,
+          "rank": 3
+        },
+        {
+          "seat": 4,
+          "points": 1241,
+          "deliveries": 5,
+          "wen": 11760,
+          "rank": 4
+        },
+        {
+          "seat": 6,
+          "points": 1148,
+          "deliveries": 3,
+          "wen": 17175,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 966,
+          "deliveries": 5,
+          "wen": 12566,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 58,
+      "room": "Co9uz34vTMCbpDxbQc8CxviKum9odLPud9LNYHABEdL",
+      "mode": "pvp",
+      "players": [
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2",
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh"
+      ],
+      "status": "closed",
+      "retries": [],
+      "startedAt": 1797628295,
+      "endsAt": 1797628595,
+      "vrf": {
+        "seedMs": 9093,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 2,
+      "points": [
+        0,
+        0,
+        3164,
+        937,
+        1176,
+        2755,
+        977,
+        1157
+      ],
+      "ranks": [
+        {
+          "seat": 2,
+          "points": 3164,
+          "deliveries": 1,
+          "wen": 54518,
+          "rank": 1
+        },
+        {
+          "seat": 5,
+          "points": 2755,
+          "deliveries": 1,
+          "wen": 35866,
+          "rank": 2
+        },
+        {
+          "seat": 4,
+          "points": 1176,
+          "deliveries": 3,
+          "wen": 14052,
+          "rank": 3
+        },
+        {
+          "seat": 7,
+          "points": 1157,
+          "deliveries": 3,
+          "wen": 13098,
+          "rank": 4
+        },
+        {
+          "seat": 6,
+          "points": 977,
+          "deliveries": 2,
+          "wen": 11449,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 937,
+          "deliveries": 5,
+          "wen": 15399,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 57,
+      "room": "5Tvf2SyyK7kE7k7UGxk5gjzRP4ZdGzykWdArL5MxLWBW",
+      "mode": "pvp",
+      "players": [
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2",
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh"
+      ],
+      "status": "closed",
+      "retries": [],
+      "startedAt": 1797627967,
+      "endsAt": 1797628267,
+      "vrf": {
+        "seedMs": 9111,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 5,
+      "points": [
+        0,
+        0,
+        2527,
+        1087,
+        1133,
+        3795,
+        1134,
+        1398
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 3795,
+          "deliveries": 1,
+          "wen": 71752,
+          "rank": 1
+        },
+        {
+          "seat": 2,
+          "points": 2527,
+          "deliveries": 1,
+          "wen": 98891,
+          "rank": 2
+        },
+        {
+          "seat": 7,
+          "points": 1398,
+          "deliveries": 3,
+          "wen": 32573,
+          "rank": 3
+        },
+        {
+          "seat": 6,
+          "points": 1134,
+          "deliveries": 2,
+          "wen": 47510,
+          "rank": 4
+        },
+        {
+          "seat": 4,
+          "points": 1133,
+          "deliveries": 4,
+          "wen": 16413,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 1087,
+          "deliveries": 5,
+          "wen": 12764,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 56,
+      "room": "3Goqjtfm4cPHxc81UXqFzsRAAL3CnxEDE9CNF3JagBoY",
+      "mode": "pvp",
+      "players": [
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh",
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2"
+      ],
+      "status": "closed",
+      "retries": [],
+      "startedAt": 1797627612,
+      "endsAt": 1797627912,
+      "vrf": {
+        "seedMs": 11217,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 5,
+      "points": [
+        0,
+        0,
+        583,
+        912,
+        3466,
+        3735,
+        1317,
+        1542
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 3735,
+          "deliveries": 1,
+          "wen": 29410,
+          "rank": 1
+        },
+        {
+          "seat": 4,
+          "points": 3466,
+          "deliveries": 3,
+          "wen": 4858393,
+          "rank": 2
+        },
+        {
+          "seat": 7,
+          "points": 1542,
+          "deliveries": 5,
+          "wen": 14485,
+          "rank": 3
+        },
+        {
+          "seat": 6,
+          "points": 1317,
+          "deliveries": 4,
+          "wen": 12592,
+          "rank": 4
+        },
+        {
+          "seat": 3,
+          "points": 912,
+          "deliveries": 5,
+          "wen": 15307,
+          "rank": 5
+        },
+        {
+          "seat": 2,
+          "points": 583,
+          "deliveries": 0,
+          "wen": 19771,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 55,
+      "room": "Hfj7xTQQS1dVvAy9ZAqviE1FLc5N22diB28XmzCgdRkm",
+      "mode": "pvp",
+      "players": [
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh",
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797627278371,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797627280,
+      "endsAt": 1797627580,
+      "vrf": {
+        "seedMs": 9112,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 2,
+      "points": [
+        0,
+        0,
+        3423,
+        893,
+        1069,
+        2299,
+        854,
+        1351
+      ],
+      "ranks": [
+        {
+          "seat": 2,
+          "points": 3423,
+          "deliveries": 1,
+          "wen": 85753,
+          "rank": 1
+        },
+        {
+          "seat": 5,
+          "points": 2299,
+          "deliveries": 0,
+          "wen": 48096,
+          "rank": 2
+        },
+        {
+          "seat": 7,
+          "points": 1351,
+          "deliveries": 1,
+          "wen": 110368,
+          "rank": 3
+        },
+        {
+          "seat": 4,
+          "points": 1069,
+          "deliveries": 2,
+          "wen": 24265,
+          "rank": 4
+        },
+        {
+          "seat": 3,
+          "points": 893,
+          "deliveries": 4,
+          "wen": 17204,
+          "rank": 5
+        },
+        {
+          "seat": 6,
+          "points": 854,
+          "deliveries": 3,
+          "wen": 23187,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 54,
+      "room": "2ZjeuKR9EVA7SChctapK5ExMTBCBdwHsa81F72ZHJGUp",
+      "mode": "pvp",
+      "players": [
+        "GrvzvWS9qBiBrZQQKKv9CNSgqJR9BB4JrAr6Zabkz4dh",
+        "AvzmVGQnctFT1bXgcbUZBBgHF3wnt2sZjWdXGwzun2m2"
+      ],
+      "status": "closed",
+      "retries": [],
+      "startedAt": 1797626944,
+      "endsAt": 1797627244,
+      "vrf": {
+        "seedMs": 11511,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 5,
+      "points": [
+        0,
+        0,
+        1194,
+        767,
+        1071,
+        3799,
+        1273,
+        1241
+      ],
+      "ranks": [
+        {
+          "seat": 5,
+          "points": 3799,
+          "deliveries": 1,
+          "wen": 106633,
+          "rank": 1
+        },
+        {
+          "seat": 6,
+          "points": 1273,
+          "deliveries": 3,
+          "wen": 66371,
+          "rank": 2
+        },
+        {
+          "seat": 7,
+          "points": 1241,
+          "deliveries": 2,
+          "wen": 10046,
+          "rank": 3
+        },
+        {
+          "seat": 2,
+          "points": 1194,
+          "deliveries": 0,
+          "wen": 28607,
+          "rank": 4
+        },
+        {
+          "seat": 4,
+          "points": 1071,
+          "deliveries": 4,
+          "wen": 8985,
+          "rank": 5
+        },
+        {
+          "seat": 3,
+          "points": 767,
+          "deliveries": 5,
+          "wen": 12799,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 0,
+          "deliveries": 0,
+          "wen": 0,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    }
+  ],
+  "recovering": []
+}
