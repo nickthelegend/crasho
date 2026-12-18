@@ -17,6 +17,28 @@ const PERSONAS: Persona[] = ['larry', 'sid', 'benny', 'carl', 'dan', 'andy', 'sa
 type P2 = [number, number];
 const BEAT_MS = 200;
 
+// Room 55 moved back to the delegation program while the last Airdrop
+// decisions were in flight. Leave a second for RPC and the crank's clock.
+export const beforeBotBell = (endsAt: number, nowMs: number) => nowMs < (endsAt - 1) * 1000;
+
+// logic.rs::runaway_pos uses whole seconds and signed integer division.
+// The first leg (including the exact mouth) cannot be grabbed.
+export function runawayPos(from: P2, seconds: number): { at: P2; loose: boolean } {
+  const [x, z] = from;
+  const distance = 29 * Math.max(0, Math.floor(seconds));
+  const first = Math.floor(Math.sqrt(x * x + (MAP.streetTop - z) ** 2));
+  if (distance <= first) {
+    const f = first ? Math.floor(distance * 1000 / first) : 0;
+    return { at: [x + Math.trunc(-x * f / 1000), z + Math.trunc((MAP.streetTop - z) * f / 1000)], loose: false };
+  }
+  const leg = MAP.streetTop - MAP.dToZ(2320);
+  const u = (distance - first) % (2 * leg);
+  return { at: [0, MAP.streetTop - Math.min(u, 2 * leg - u)], loose: true };
+}
+
+const stolenFrom = (a: AvatarState, seat: number) => a.carryFrom.slice(0, a.carrying).includes(seat + 1);
+const opensAt = (h: HomeState) => Math.max(h.lockUntil, h.robbedAt ? h.robbedAt + 20 : 0);
+
 type Bot = {
   me: Seat;
   persona: Persona;
@@ -86,6 +108,8 @@ export class BotSquad {
   }
 
   private async act(b: Bot, name: string, f: () => Promise<unknown>, key = name) {
+    // A fresh account read in decide() may have crossed the cutoff.
+    if (!this.room || this.room.status !== 'live' || !beforeBotBell(this.room.endsAt, Date.now())) return false;
     // the same action again: 4 s after a failure; 15 s after a success, since our Home subscription can lag the chain
     // and resending identical bytes on an unchanged rollup blockhash is just "already processed"
     if (b.last.key === key && Date.now() - b.last.at < (b.last.ok ? 15_000 : 4_000)) return false;
@@ -121,6 +145,15 @@ export class BotSquad {
     if (d < 6 && !levelChange) return true;
     const k = d < 1 ? 1 : Math.min(1, Math.max(max, 0) / d);
     const next: P2 = [Math.round(b.pos[0] + dx * k), Math.round(b.pos[1] + dz * k)];
+    // A simultaneous delivery may have just auto-locked the target. Only
+    // pay for another read on the boundary, not on every walking step.
+    const entry = MAP.bases.findIndex((_, i) => rules.atBase(next, i) && !rules.atBase([me.x, me.z], i));
+    if (entry >= 0) {
+      if (this.room!.gateUntil[entry] * 1000 > Date.now()) return false;
+      const current = await this.c.room(this.key);
+      if (!current || current.status !== 'live' || !beforeBotBell(current.endsAt, Date.now()) ||
+          current.gateUntil[entry] * 1000 > Date.now()) return false;
+    }
     // a candle is climbed only standing on it; floors only inside a base, one per step
     let lvl = b.level;
     if (levelChange) {
@@ -142,11 +175,25 @@ export class BotSquad {
     return k >= 1 && lvl === level;
   }
 
+  private pending = new Set<number>();
+  private lastTick = -1;
+  private tickSeenAt = 0;
   private async think(b: Bot) {
+    const seat = b.me.seat;
+    if (this.pending.has(seat)) return;
+    this.pending.add(seat);
+    try { await this.decide(b); } finally { this.pending.delete(seat); }
+  }
+
+  private async decide(b: Bot) {
     const r = this.room;
     const me = this.avatars[b.me.seat];
     const h = this.homes[b.me.seat];
-    if (!r || !me || !h || r.status !== 'live' || Date.now() < b.busyUntil) return;
+    if (!r || !me || !h || r.status !== 'live' || !beforeBotBell(r.endsAt, Date.now()) || Date.now() < b.busyUntil) return;
+    if (r.ticks > this.lastTick) {
+      this.lastTick = r.ticks;
+      this.tickSeenAt = Date.now();
+    }
     const now = Math.floor(Date.now() / 1000);
     // steps are fire-and-forget, so a refused one only shows as drift: resync once moves have settled
     const drift = Math.hypot(me.x - b.pos[0], me.z - b.pos[1]);
@@ -183,16 +230,27 @@ export class BotSquad {
     // 2. a yoink in progress: hold, then lift
     if (me.yoinkSeat) {
       const victimHome = r.homes[me.yoinkSeat - 1];
+      if (now < r.gateUntil[me.yoinkSeat - 1] || !rules.atBase([me.x, me.z], me.yoinkSeat - 1)) return;
       if (Date.now() - b.yoinkAt >= rules.yoinkHoldMs(me.yoinkPad) + 250) {
+        if (!await this.raidReady(victimHome, me.yoinkPad, seat, false)) return;
         await this.act(b, 'yoinkFinish', () => this.c.yoinkFinish(b.me, victimHome));
       }
       return;
     }
 
     // 3. tag a thief carrying our brainrot
-    const thief = this.avatars.find((a) => a && a.seat !== seat && a.carryFrom.slice(0, a.carrying).includes(seat + 1));
+    const thief = this.avatars.find((a) => a && a.seat !== seat && stolenFrom(a, seat));
     if (thief && Math.hypot(thief.x - b.pos[0], thief.z - b.pos[1]) < 220) {
-      if (rules.within(b.pos, [thief.x, thief.z], MAP.tagRadius - 6)) return void (await this.act(b, 'tag', () => this.c.tag(b.me, thief.seat)));
+      if (rules.within(b.pos, [thief.x, thief.z], MAP.tagRadius - 6)) {
+        // Tick returns the loot at the same radius. Racing it with a manual
+        // tag can lose even after a fresh read (room 55). Only intervene if
+        // three half-second ticks went missing, then verify both avatars.
+        if (Date.now() - this.tickSeenAt < 1_500) return;
+        const av = await this.c.avatars(this.key);
+        const target = av[thief.seat], self = av[seat];
+        if (!stolenFrom(target, seat) || !rules.within([self.x, self.z], [target.x, target.z], MAP.tagRadius)) return;
+        return void (await this.act(b, 'tag', () => this.c.tag(b.me, thief.seat), 'tag.' + thief.seat));
+      }
       return void (await this.walk(b, [thief.x, thief.z]));
     }
 
@@ -204,7 +262,10 @@ export class BotSquad {
       const free = h.pads.slice(0, padCap).findIndex((p) => p.creature === 0);
       const floor = free >= 0 ? rules.floorOf(free) : b.level >= 1 ? b.level - 1 : 0;
       if (b.level !== floor + 1) return void (await this.walk(b, home, floor + 1));
-      const from = me.carryFrom[me.carrying - 1];
+      if (free < 0 && h.bench.every(Boolean)) return;
+      const self = await this.c.avatar(this.key, seat);
+      if (!self.carrying || self.level !== floor + 1 || !rules.atBase([self.x, self.z], seat)) return;
+      const from = self.carryFrom[self.carrying - 1];
       return void (await this.act(b, 'place', () => this.c.place(b.me, 255, from ? r.homes[from - 1] : null)));
     }
     if (atHome && b.level > 1 && !me.yoinkSeat) return void (await this.walk(b, home, b.level - 1));
@@ -260,6 +321,7 @@ export class BotSquad {
       if (t) {
         const at = MAP.bases[t.victim] as unknown as P2;
         if (!rules.atBase(b.pos, t.victim) || b.level !== rules.floorOf(t.pad) + 1) return void (await this.walk(b, at, rules.atBase(b.pos, t.victim) ? rules.floorOf(t.pad) + 1 : 0));
+        if (!await this.raidReady(r.homes[t.victim], t.pad, seat, true)) return;
         b.yoinkAt = Date.now();
         return void (await this.act(b, 'yoinkStart', () => this.c.yoinkStart(b.me, t.victim, t.pad, r.homes[t.victim])));
       }
@@ -271,10 +333,27 @@ export class BotSquad {
     }
 
     // 9. a liquidated brainrot running loose
-    const run = r.runaways.map((x, i) => ({ ...x, i })).filter((x) => x.creature).map((x) => ({ ...x, d: Math.hypot(x.x - b.pos[0], x.z - b.pos[1]) })).sort((x, y) => x.d - y.d)[0];
+    const run = r.runaways.flatMap((o, i) => {
+      if (!o.creature || now - o.start > 60) return [];
+      const { at, loose } = runawayPos([o.x, o.z], now - o.start);
+      if (!loose) return [];
+      return [{ i, o, at, d: Math.hypot(at[0] - b.pos[0], at[1] - b.pos[1]) }];
+    }).sort((x, y) => x.d - y.d)[0];
     if (run && run.d < 250 && me.carrying < cap) {
-      if (run.d < MAP.grabRadius - 6) return void (await this.act(b, 'grabRunaway', () => this.c.grabRunaway(b.me, run.i)));
-      return void (await this.walk(b, [run.x, run.z]));
+      if (run.d <= MAP.grabRadius && me.level === 0 && rules.within([me.x, me.z], run.at, MAP.grabRadius)) {
+        // Recheck the slot identity, actual runner and whole-second rollover before signing.
+        const [latest, self] = await Promise.all([this.c.room(this.key), this.c.avatar(this.key, seat)]);
+        const o = latest?.runaways[run.i];
+        if (!o?.creature || o.id !== run.o.id || self.level !== 0 || self.carrying >= cap) return;
+        const ms = Date.now();
+        for (const t of [ms, ms + 350]) {
+          const age = Math.floor(t / 1000) - o.start;
+          const { at, loose } = runawayPos([o.x, o.z], age);
+          if (!loose || age > 60 || !rules.within([self.x, self.z], at, MAP.grabRadius)) return;
+        }
+        return void (await this.act(b, 'grabRunaway', () => this.c.grabRunaway(b.me, run.i), 'catch.' + o.id));
+      }
+      return void (await this.walk(b, run.at));
     }
 
     // 10. grab the best listing we can reach
@@ -308,10 +387,19 @@ export class BotSquad {
     return best;
   }
 
+  private async raidReady(key: PublicKey, pad: number, seat: number, starting: boolean) {
+    const h = await this.c.home(key, 'er');
+    const now = Math.floor(Date.now() / 1000);
+    if (!h || h.shieldMs || now < opensAt(h)) return false;
+    const p = h.pads[pad];
+    if (!p?.creature || p.lifted || p.owned) return false;
+    return starting ? !p.claim && now >= p.placedAt + 30 : p.claim === seat + 1;
+  }
+
   private yoinkTarget(b: Bot, r: RoomState, now: number) {
     const options: { victim: number; pad: number; v: number }[] = [];
     this.homes.forEach((h, victim) => {
-      if (!h || victim === b.me.seat || h.shieldMs > 0 || now < r.gateUntil[victim]) return;
+      if (!h || victim === b.me.seat || h.shieldMs > 0 || now < Math.max(opensAt(h), r.gateUntil[victim])) return;
       h.pads.slice(0, rules.padCap(h.upgrades[2])).forEach((p, pad) => {
         if (!p.creature || p.lifted || p.owned || (p.claim && p.claim !== b.me.seat + 1) || now < p.placedAt + 30) return;
         const human = !this.bots.some((x) => x.me.seat === victim);

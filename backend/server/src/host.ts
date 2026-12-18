@@ -12,11 +12,12 @@ import { BN } from '@coral-xyz/anchor';
 import { Keypair, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, Transaction, TransactionInstruction } from '@solana/web3.js';
 import { randomBytes } from 'node:crypto';
 import {
-  CrashoClient, ER_VRF_QUEUE, FEEDS, MAGIC_CONTEXT, MAGIC_PROGRAM, P, SEATS, VRF_QUEUE, weekOf,
+  CrashoClient, decodeHome, type RoomState, ER_VRF_QUEUE, FEEDS, MAGIC_CONTEXT, MAGIC_PROGRAM, P, SEATS, VRF_QUEUE, weekOf,
 } from '../../sdk/src/index.ts';
+import { retryPhase, type Observer } from './reliability.ts';
 
 export const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 23), ...a);
-const dbg = (...a: unknown[]) => process.env.CRASHO_DEBUG && log(...a);
+
 
 export async function until<T>(what: string, ms: number, f: () => Promise<T | null | undefined | false>, every = 400): Promise<T> {
   const t0 = Date.now();
@@ -150,12 +151,14 @@ export class Host {
   private claimed = new Set<number>();
 
   /** Solana: open + VRF seed, seat the Homes, open the secret, delegate everything. Returns once the rollup sees it. */
-  async prepare(players: PublicKey[], mode: 'pvp' | 'bots'): Promise<Prepared> {
+  async prepare(players: PublicKey[], mode: 'pvp' | 'bots', opened?: (id: number, room: PublicKey) => void): Promise<Prepared> {
     await this.ensureProfiles(players);
     await this.ensureHomes(players);
     const turn = this.opening.then(() => this.open(players, mode));
     this.opening = turn.catch(() => {});
-    return this.seat(await turn, players);
+    const openedRoom = await turn;
+    opened?.(openedRoom.id, openedRoom.room);
+    return this.seat(openedRoom, players);
   }
 
   private async open(players: PublicKey[], mode: 'pvp' | 'bots') {
@@ -215,8 +218,8 @@ export class Host {
     await Promise.all(batches.map((b) => this.base(b)));
     const delRoom = await this.m.delegateRoom(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room }).instruction();
     await this.base([delRoom]);
-    const all = [room, ...av, ...homes];
-    await until('the rollup to see the room, avatars and Homes', 45_000, async () => {
+    const all = [room, ...av, ...homes, P.secret(room)];
+    await until('the rollup to see the room, avatars, Homes and RoomSecret', 45_000, async () => {
       const infos = await this.c.er.getMultipleAccountsInfo(all, 'confirmed');
       return infos.every((i) => i && i.owner.equals(this.c.program.programId));
     });
@@ -228,32 +231,53 @@ export class Host {
    * Rollup: seal the RoomSecret (MagicBlock access-control permission, private, no members: no RPC client can read
    * the street draws), seed it with the rollup VRF, then start the match and its crank.
    */
-  async start(p: Prepared) {
-    const { room } = p;
+  async start(p: Prepared, observe?: Observer) {
+    const { room, id } = p;
     const secret = P.secret(room);
+    const read = async () => {
+      const r = await this.c.room(room);
+      if (!r || !['seeded', 'live'].includes(r.status)) throw Error('Expected a seeded or live room');
+      return r;
+    };
     const seal = await this.em.sealSecret().accountsPartial({
       host: this.host.publicKey, config: P.config, room, secret, permission: P.permission(secret),
     }).instruction();
-    dbg(`room ${p.id}: sealing the RoomSecret`);
-    await this.er([seal]);
-    const sealedInfo = await this.c.er.getAccountInfo(secret, 'confirmed').catch(() => null);
-    log(`room ${p.id}: RoomSecret sealed (rollup RPC read: ${sealedInfo ? 'VISIBLE' : 'refused'})`);
-    const before = (await this.c.room(room))!.reseeds;
-    await this.reseed(room);
+    await retryPhase(id, 'seal', async (attempt) => {
+      const r = await read();
+      if (r.status === 'live' || r.reseeds || r.vrfPending) return;
+      // A sealed secret is private. Only positive permission evidence can
+      // establish a previous seal, never a missing RPC response.
+      if (attempt > 1 && await this.c.er.getAccountInfo(P.permission(secret), 'confirmed')) return;
+      log(`room ${id} seal confirmed`, await this.er([seal]));
+    }, observe);
+    await retryPhase(id, 'reseed', async () => {
+      const r = await read();
+      if (r.status === 'live' || r.reseeds || r.vrfPending) return;
+      log(`room ${id} reseed requested`, await this.reseed(room));
+    }, observe);
     await until('the rollup VRF to seed the secret', 45_000, async () => {
-      const r = await this.c.room(room);
-      return r && r.vrfPending === 0 && r.reseeds > before;
+      const r = await read();
+      return !r.vrfPending && r.reseeds > 0;
     }, 500);
-    log(`room ${p.id}: secret seeded by the rollup VRF`);
-    dbg(`room ${p.id}: start_room`);
+    log(`room ${id}: secret seeded by the rollup VRF`);
     const cfg = await this.c.config();
     const ix = await this.em.startRoom().accountsPartial({
       host: this.host.publicKey, config: P.config, room, market: P.market, secret, keeper: P.keeper,
       magicFeeVault: P.feeVault(cfg.erValidator), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
     }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
-    await this.er([ix]);
-    log(`room ${p.id} started on the rollup; crank scheduled`);
+    await retryPhase(id, 'start', async () => {
+      const r = await read();
+      if (r.status === 'live') return;
+      if (r.vrfPending || !r.reseeds) throw Error('VRF pending');
+      log(`room ${id} start confirmed`, await this.er([ix]));
+    }, observe);
+    const live = await until('confirmed live room', 15_000, async () => {
+      const r = await read();
+      return r.status === 'live' && r;
+    });
+    log(`room ${id} started on the rollup; crank scheduled`);
+    return live;
   }
 
   /** Rollup VRF re-roll of the hidden seed stream (at start and at each Crash siren). Fails loudly. */
@@ -261,7 +285,7 @@ export class Host {
     const ix = await this.em.requestReseed([...randomBytes(32)]).accountsPartial({
       host: this.host.publicKey, config: P.config, room, secret: P.secret(room), oracleQueue: ER_VRF_QUEUE,
     }).instruction();
-    await this.er([ix]);
+    return this.er([ix]);
   }
 
   /** Rebuilds a room's Prepared from chain state (for recovery after a server crash). */
@@ -277,37 +301,51 @@ export class Host {
    * Recovery: brings a room abandoned by a crashed server home. Waits for its bell (ending it by host if the crank
    * died), then settles, releases the Homes, avatars and secret, and closes it.
    */
-  async recover(id: number): Promise<'magic action' | 'by hand' | 'never started'> {
-    const p = await this.preparedOf(id);
-    const onEr = await this.c.room(p.room, 'er');
-    const now = Math.floor(Date.now() / 1000);
-    if (onEr && (onEr.status === 'open' || onEr.status === 'seeded')) {
-      // never started: abort_room marks it settled (no profile touched) and sends it home; then everything else follows
+  async recover(id: number, observe?: Observer, snapshot?: (room: RoomState) => void) {
+    const p = await retryPhase(id, 'lookup', () => this.preparedOf(id), observe, () => true);
+    const neverPlayed = await retryPhase(id, 'abort', async () => {
+      const base = await this.c.base.getAccountInfo(p.room, 'confirmed');
+      const local = base?.owner.equals(this.c.program.programId);
+      const state = await this.c.room(p.room, local ? 'base' : 'er');
+      if (!state) throw Error('Room not visible during recovery');
+      if (state.status === 'settled') return !state.started;
+      if (state.status === 'live' || state.status === 'ended') return false;
+      if (local) throw Error('Room has not been delegated. Cannot abort on the rollup yet.');
       const ix = await this.em.abortRoom().accountsPartial({
         host: this.host.publicKey, config: P.config, room: p.room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       }).instruction();
-      await this.er([ix]);
-      log(`room ${id} never started: aborted on the rollup`);
-      await this.release(p);
-      await this.closeOut(p);
+      log(`room ${id} never started: aborted on the rollup`, await this.er([ix]));
+      return true;
+    }, observe, () => true);
+    if (neverPlayed) {
+      await this.releaseAndClose(p, observe);
       return 'never started' as const;
     }
-    if (onEr?.status === 'live') {
-      if (now < onEr.endsAt + 20) {
-        log(`room ${id} is live until ${new Date(onEr.endsAt * 1000).toISOString()}; waiting for its bell`);
-        await until('the bell', (onEr.endsAt + 25 - now) * 1000, async () => (await this.c.room(p.room, 'er'))?.status !== 'live', 2000).catch(() => null);
-      }
-      if ((await this.c.room(p.room, 'er'))?.status === 'live') await this.endByHost(p);
+    // A lost start confirmation must not cause an active game to be aborted.
+    const live = await this.c.room(p.room);
+    if (live?.status === 'live') {
+      await until('the bell', Math.max(1, (live.endsAt + 21) * 1000 - Date.now()),
+        async () => (await this.c.room(p.room))?.status !== 'live', 2000).catch(() => false);
+      await this.endByHost(p, observe);
     }
-    return this.wrapUp(p);
+    return this.wrapUp(p, snapshot, observe);
   }
 
   /** The host's own end, only if the crank never rang the bell. */
-  async endByHost(p: Prepared) {
+  async endByHost(p: Prepared, observe?: Observer) {
     const ix = await this.em.endRoom().accountsPartial({
       host: this.host.publicKey, config: P.config, room: p.room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
     }).remainingAccounts([...metas(P.avatars(p.room)), ...metas(p.homes)]).instruction();
-    await this.er([ix]);
+    await retryPhase(p.id, 'endByHost', async () => {
+      const base = await this.c.room(p.room, 'base');
+      if (base?.status === 'ended' || base?.status === 'settled') return;
+      const r = await this.c.room(p.room);
+      if (r?.status === 'ended' || r?.status === 'settled') return;
+      if (r?.status !== 'live') throw Error('Cannot confirm a live room for fallback');
+      if (Date.now() < (r.endsAt + 15) * 1000) throw Error('Host bell grace period still active');
+      log(`room ${p.id}: crank missed bell, ending by host at tick ${r.ticks}`);
+      log(`room ${p.id} endByHost confirmed`, await this.er([ix]));
+    }, observe, () => true);
   }
 
   /**
@@ -315,7 +353,7 @@ export class Host {
    * hand only if the action never lands (Magic Actions are not atomic with the undelegation). Then sends the Homes,
    * avatars and secret home and reclaims the rent. Returns who settled it.
    */
-  async wrapUp(p: Prepared): Promise<'magic action' | 'by hand'> {
+  async wrapUp(p: Prepared, snapshot?: (room: RoomState) => void, observe?: Observer): Promise<'magic action' | 'by hand'> {
     const { room, id } = p;
     await until('the room back on Solana', 90_000, async () => {
       const info = await this.c.base.getAccountInfo(room, 'confirmed');
@@ -324,14 +362,20 @@ export class Host {
     let by: 'magic action' | 'by hand' = 'magic action';
     const settled = await until('the settle Magic Action', 30_000, async () => (await this.c.room(room, 'base'))?.status === 'settled', 1000).catch(() => false);
     if (!settled) {
-      by = 'by hand';
       const r = (await this.c.room(room, 'base'))!;
-      const accounts = [...r.players.slice(0, r.humans).map((pl) => P.profile(pl)), P.week(weekOf(r.endsAt))];
-      const ix = await this.m.settleRoom().accountsPartial({ room }).remainingAccounts(metas(accounts)).instruction();
-      await this.base([ix]);
+      if (r.status === 'ended') {
+        const accounts = [...r.players.slice(0, r.humans).map((pl) => P.profile(pl)), P.week(weekOf(r.endsAt))];
+        const ix = await this.m.settleRoom().accountsPartial({ room }).remainingAccounts(metas(accounts)).instruction();
+        log(`room ${id} manual settlement confirmed`, await this.base([ix]));
+        by = 'by hand';
+      }
     }
-    await this.release(p);
-    await this.closeOut(p);
+    const final = await until('settled receipt', 15_000, async () => {
+      const r = await this.c.room(room, 'base');
+      return r?.status === 'settled' && r;
+    });
+    snapshot?.(final);
+    await this.releaseAndClose(p, observe);
     log(`room ${id} settled (${by}) and closed; Homes home, rent back to the host`);
     return by;
   }
@@ -340,11 +384,6 @@ export class Host {
   private async closeOut(p: Prepared) {
     const { room, id } = p;
     const av = P.avatars(room);
-    const back = [room, ...av, ...p.homes, P.secret(room)];
-    await until('the Homes, avatars and secret back on Solana', 120_000, async () => {
-      const infos = await this.c.base.getMultipleAccountsInfo(back, 'confirmed');
-      return infos.every((i) => i?.owner.equals(this.c.program.programId));
-    }, 1500);
     const close = await this.m.closeRoom(new BN(id)).accountsPartial({
       host: this.host.publicKey, config: P.config, room, secret: P.secret(room),
       a0: av[0], a1: av[1], a2: av[2], a3: av[3], a4: av[4], a5: av[5], a6: av[6], a7: av[7],
@@ -352,7 +391,25 @@ export class Host {
     await this.base([close]);
   }
 
-  /** Rollup: sends the Homes (season points, bank, long-game progress), avatars and secret home, 4 per commit. */
+  private async releaseAndClose(p: Prepared, observe?: Observer) {
+    // Retrying a partial release must only send accounts still delegated.
+    // Check the actual binding too: ownership alone isn't proof of release.
+    await retryPhase(p.id, 'release', async () => {
+      await this.release(p);
+      const keys = [...p.homes, ...P.avatars(p.room), P.secret(p.room), p.room];
+      await until('confirmed release of all Homes, avatars, secret and room', 12_000, async () => {
+        const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
+        return infos.every((account, i) => account?.owner.equals(this.c.program.programId) &&
+          (i >= p.homes.length || decodeHome(this.c.program, keys[i], account.data).inRoom.equals(PublicKey.default)));
+      }, 750);
+    }, observe, () => true);
+    log(`room ${p.id} release verified: eight unbound Homes`);
+    await retryPhase(p.id, 'close', async (attempt) => {
+      if (attempt > 1 && !await this.c.base.getAccountInfo(p.room, 'confirmed')) return;
+      await this.closeOut(p);
+    }, observe, () => true);
+  }
+
   async release(p: Prepared) {
     const { room } = p;
     // only what is still on the rollup (a recovery may run after a partial release)

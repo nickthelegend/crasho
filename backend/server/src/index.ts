@@ -18,6 +18,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { Transaction } from '@solana/web3.js';
 import { CrashoClient, P, createSessionIx, weekOf } from '../../sdk/src/index.ts';
 import { Host, log } from './host.ts';
+import { diagnostic } from './reliability.ts';
 import { RoomRunner, type RoomInfo } from './rooms.ts';
 
 const env = (k: string, d?: string) => {
@@ -63,6 +64,12 @@ type Ticket = { ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'b
 const queue: Ticket[] = [];
 const rooms = new Map<number, RoomRunner>();
 const history: RoomInfo[] = [];
+// Keep unresolved releases addressable even after the 50-room history rolls over.
+const recovering = new Map<number, RoomInfo>();
+function remember(info: RoomInfo) {
+  history.unshift(info);
+  history.splice(50);
+}
 let starting = 0;
 
 const send = (ws: WebSocket, m: unknown) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
@@ -72,29 +79,54 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
   const players = tickets.map((t) => t.wallet);
   tickets.forEach((t) => send(t.ws, { type: 'matched', players: players.map((p) => p.toBase58()), bots: 8 - players.length, status: 'opening room on Solana + VRF seed' }));
   const runner = new RoomRunner(host, c, players, mode);
+  let registered = false;
+  const over = (info: RoomInfo) => tickets.forEach((t) => send(t.ws, {
+    type: 'over', roomId: info.id, winner: info.winner, points: info.points, ranks: info.ranks, settledBy: info.settledBy,
+  }));
   try {
     const { id, room } = await runner.prepare();
     rooms.set(id, runner);
-    tickets.forEach((t, seat) => send(t.ws, { type: 'match', roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58(), home: P.home(t.wallet).toBase58() }));
+    registered = true;
     starting--;
+    tickets.forEach((t, seat) => send(t.ws, { type: 'match', roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58(), home: P.home(t.wallet).toBase58() }));
     const info = await runner.play();
-    tickets.forEach((t) => send(t.ws, { type: 'over', roomId: id, winner: info.winner, points: info.points, settledBy: info.settledBy }));
-    history.unshift(info);
-    history.splice(50);
+    remember(info);
+    over(info);
   } catch (e) {
-    const msg = (e as Error).message;
-    log(`room failed: ${msg}`);
-    runner.info.error = msg;
-    history.unshift(runner.info);
-    tickets.forEach((t) => send(t.ws, { type: 'error', message: `Room failed: ${msg.split('\n')[0]}` }));
-    if (runner.info.id < 0) starting--;
-    // never strand anyone's Home on the rollup: bring the room home in the background
-    if (runner.prepared) {
-      const id = runner.prepared.id;
-      host.recover(id).then((by) => log(`room ${id} recovered (${by})`)).catch((err) => log(`room ${id} recovery failed: ${(err as Error).message.split('\n')[0]}`));
+    const info = runner.info;
+    const { id } = info;
+    const msg = diagnostic(e);
+    log(`room ${id} failed: ${msg}`);
+    info.error = msg;
+    if (id >= 0) {
+      info.release = 'recovering';
+      recovering.set(id, info);
+      rooms.delete(id);
+    }
+    remember(info);
+    tickets.forEach((t) => send(t.ws, { type: 'error', roomId: id, release: info.release, message: 'Room failed: ' + msg }));
+    if (id >= 0) {
+      try {
+        const by = await host.recover(id, runner.observe, runner.snapshot);
+        info.release = 'released';
+        recovering.delete(id);
+        if (by !== 'never started') {
+          info.status = 'closed';
+          info.settledBy = by;
+          delete info.error;
+          over(info);
+        }
+        log(`room ${id} recovered (${by}), release verified`);
+      } catch (err) {
+        info.release = 'escalated';
+        info.recoveryError = diagnostic(err);
+        log(`ALERT: room ${id} RELEASE UNVERIFIED. Operator intervention required: ${info.recoveryError}`);
+        tickets.forEach(t => send(t.ws, { type: 'error', roomId: id, release: info.release, message: info.recoveryError }));
+      }
     }
   } finally {
-    if (runner.info.id >= 0) rooms.delete(runner.info.id);
+    if (!registered) starting--;
+    rooms.delete(runner.info.id);
   }
 }
 
@@ -152,11 +184,14 @@ const server = createServer(async (req, res) => {
       return json(res, 200, { tx: tx.serialize({ requireAllSignatures: false }).toString('base64') });
     }
     if (url.pathname === '/health') return json(res, 200, { ok: true, host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
-    if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history });
+    if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history, recovering: [...recovering.values()] });
     const m = url.pathname.match(/^\/rooms\/(\d+)$/);
     if (m) {
       const r = rooms.get(Number(m[1]));
-      if (!r) return json(res, 404, { error: 'no such live room' });
+      if (!r) {
+        const info = recovering.get(Number(m[1])) ?? history.find(row => row.id === Number(m[1]));
+        return info ? json(res, 200, { info }) : json(res, 404, { error: 'no such room' });
+      }
       return json(res, 200, { info: r.info, room: r.room, avatars: r.squad?.avatars, homes: r.homes, bots: r.squad?.summary(), events: r.events.slice(-50) });
     }
     const pm = url.pathname.match(/^\/profile\/(\w{32,44})$/);
