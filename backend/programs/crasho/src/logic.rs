@@ -77,6 +77,45 @@ pub fn at_base(p: (i32, i32), seat: usize) -> bool {
     seat < 8 && within(p, BASES[seat], BASE_RADIUS)
 }
 
+/// The base circle `p` is in, if any.
+pub fn base_at(p: (i32, i32)) -> Option<usize> {
+    (0..8).find(|&s| at_base(p, s))
+}
+
+/// Changing height (a staircase or climbing a candle) costs this much running credit, decimetres.
+pub const LEVEL_COST: i64 = 20;
+
+/// Whether `level` is a legal height at `to`, coming from `from_level`: home floors 1-3 one per step and only inside a
+/// base circle; a green candle (4) only from or to the street, standing on one; 0 anywhere.
+pub fn level_ok(to: (i32, i32), from_level: u8, level: u8) -> bool {
+    match (from_level, level) {
+        // a green candle is climbed from (or jumped off to) the street
+        (0 | 4, 4) => on_high_ground(to),
+        (4, 0) => true,
+        (4, _) | (_, 4) => false,
+        // home stairs: one floor per step
+        (f, l) if l.abs_diff(f) > 1 => false,
+        (_, 0) => true,
+        (_, 1..=3) => base_at(to).is_some(),
+        _ => false,
+    }
+}
+
+/// Where a visitor inside a base whose gate just shut is put: the nearest point just outside its circle.
+pub fn eject_point(p: (i32, i32), seat: usize) -> (i32, i32) {
+    let c = BASES[seat];
+    let (dx, dz) = ((p.0 - c.0) as i64, (p.1 - c.1) as i64);
+    let d = isqrt(dx * dx + dz * dz);
+    let out = (BASE_RADIUS + 12) as i64;
+    if d == 0 {
+        // dead centre: out the front door, toward the plaza
+        let (fx, fz) = ((PLAZA.0 - c.0) as i64, (PLAZA.1 - c.1) as i64);
+        let f = isqrt(fx * fx + fz * fz).max(1);
+        return ((c.0 as i64 + fx * out / f) as i32, (c.1 as i64 + fz * out / f) as i32);
+    }
+    ((c.0 as i64 + dx * out / d) as i32, (c.1 as i64 + dz * out / d) as i32)
+}
+
 // ---------------------------------------------------------------- movement
 
 /// Base run speed, decimetres per second (8 m/s), plus 12% per Run Speed level.
@@ -121,13 +160,18 @@ pub fn isqrt(n: i64) -> i64 {
 /// Spends running credit on a step from `from` to `to`, `dt_ms` after the last one. Returns the credit left, or None
 /// when the step is out of bounds or longer than the credit (too fast).
 pub fn spend_stride(credit: i64, from: (i32, i32), to: (i32, i32), dt_ms: i64, speed_lvl: u8, carrying_loot: bool) -> Option<i64> {
+    spend_stride_up(credit, from, to, dt_ms, speed_lvl, carrying_loot, 0)
+}
+
+/// spend_stride plus `extra` decimetres (a level change).
+pub fn spend_stride_up(credit: i64, from: (i32, i32), to: (i32, i32), dt_ms: i64, speed_lvl: u8, carrying_loot: bool, extra: i64) -> Option<i64> {
     if !in_bounds(to) {
         return None;
     }
     let speed = run_speed(speed_lvl, carrying_loot);
     let cap = speed * STRIDE_BANK_MS / 1000 + MOVE_SLACK;
     let available = (credit.max(0) + speed * dt_ms.clamp(0, 10_000) / 1000).min(cap);
-    let len = isqrt(dist2(from, to));
+    let len = isqrt(dist2(from, to)) + extra;
     if len > available { None } else { Some(available - len) }
 }
 
@@ -289,9 +333,10 @@ pub fn wave_front(start: i64, now: i64, top: i32) -> Option<i32> {
     Some(WAVE_FLOOR + (((top - WAVE_FLOOR) as i64) * rise / CRASH_RISE) as i32)
 }
 
-/// Whether an avatar at `p` (standing on high ground or not) is swept by a wave whose front is at `front`.
-pub fn swept(p: (i32, i32), high: bool, front: i32) -> bool {
-    !(high && on_high_ground(p)) && p.1 < front
+/// Whether an avatar at `p` and height `level` is swept by a wave whose front is at `front` (only a green candle,
+/// level 4, keeps you dry; homes sit above the wave's reach).
+pub fn swept(p: (i32, i32), level: u8, front: i32) -> bool {
+    !(level == crate::state::LEVEL_CANDLE && on_high_ground(p)) && p.1 < front
 }
 
 // ---------------------------------------------------------------- fair stealing
@@ -306,6 +351,12 @@ pub const ROBBED_LOCK: i64 = 20;
 pub const YOINK_HOLD_MS: i64 = 1_500;
 /// Rob your robber within this window for the revenge bonus (2x the brainrot's sell value).
 pub const REVENGE_WINDOW: i64 = 90;
+/// Diamond Lock costs this much from the bank per activation (GD §3).
+pub const LOCK_COST: u64 = 500;
+/// A new human Home can't be yoinked for its first 600 active seconds, across matches (GD §3).
+pub const PLAYER_SHIELD_MS: u32 = 600_000;
+/// A Home stuck in a room that never finished can be sent home this long after the room's bell.
+pub const RECOVER_AFTER: i64 = 600;
 /// Diamond Lock: 60 s (+15 s per Lock Time level), then a 120 s cooldown.
 pub const LOCK_SECS: i64 = 60;
 pub const LOCK_PER_LVL: i64 = 15;
@@ -447,10 +498,10 @@ mod tests {
         assert_eq!(wave_front(100, 114, top), None);
         // high ground keeps you dry; claiming it off a roof doesn't
         let roof = (HIGH_GROUND[3].0, HIGH_GROUND[3].1);
-        assert!(!swept(roof, true, 500));
-        assert!(swept(roof, false, 500));
-        assert!(swept((400, 0), true, 500));
-        assert!(!swept((0, 700), false, 500));
+        assert!(!swept(roof, 4, 500));
+        assert!(swept(roof, 0, 500));
+        assert!(swept((400, 0), 4, 500));
+        assert!(!swept((0, 700), 0, 500));
     }
 
     #[test]

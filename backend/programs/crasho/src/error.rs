@@ -70,4 +70,24 @@ pub enum CrashoError {
     NothingToTag,
     #[msg("Wrong profile account")]
     WrongProfile,
+    #[msg("That is not this seat's Home")]
+    WrongHome,
+    #[msg("That Home is already in another room")]
+    HomeBusy,
+    #[msg("Stand on that spot's floor")]
+    WrongFloor,
+    #[msg("That floor isn't built yet")]
+    NotBuilt,
+    #[msg("Owned for good: hold-to-own makes it steal-proof")]
+    OwnedForGood,
+    #[msg("Someone else is already lifting that one")]
+    Claimed,
+    #[msg("You are already holding a yoink")]
+    AlreadyHolding,
+    #[msg("That brainrot isn't reserved for you")]
+    NotYours,
+    #[msg("Only at your own Home")]
+    NotAtHome,
+    #[msg("You can't climb there (one level per step; floors only in a base, level 4 only on a green candle)")]
+    BadLevel,
 }

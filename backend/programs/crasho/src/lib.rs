@@ -24,6 +24,7 @@ use solana_sha256_hasher::hashv;
 
 pub mod catalog;
 pub mod error;
+pub mod game;
 pub mod logic;
 pub mod price;
 pub mod state;
@@ -50,8 +51,6 @@ pub const END_GRACE_SECS: i64 = 15;
 pub const SETTLE_ACTION_CU: u32 = 200_000;
 /// Send It needs a price published within this many seconds.
 pub const SEND_IT_MAX_AGE: i64 = 10;
-/// A coin whose feed hasn't moved for this long counts as "market closed" (mood x1).
-pub const MARKET_CLOSED_AFTER: i64 = 120;
 
 // ---------------------------------------------------------------- events (clients subscribe to rollup logs)
 
@@ -85,6 +84,12 @@ pub struct Liquidated { pub room: Pubkey, pub seat: u8, pub creature: u8, pub le
 pub struct SentIt { pub room: Pubkey, pub seat: u8, pub pad: u8, pub lev: u8, pub entry: u64 }
 #[event]
 pub struct Sold { pub room: Pubkey, pub seat: u8, pub creature: u8, pub value: u64 }
+#[event]
+pub struct YoinkAlert { pub room: Pubkey, pub thief: u8, pub victim: u8, pub pad: u8, pub hold_ms: u32, pub bounty: bool }
+#[event]
+pub struct YoinkBroken { pub room: Pubkey, pub thief: u8, pub victim: u8, pub pad: u8 }
+#[event]
+pub struct LockedUp { pub room: Pubkey, pub seat: u8, pub until: i64 }
 #[event]
 pub struct GameOver { pub room: Pubkey, pub winner: u8, pub worth: [u64; 8] }
 
@@ -290,19 +295,130 @@ pub mod crasho {
         Ok(())
     }
 
+    // ============================================================ Solana: Homes
+
+    /// Anyone (the matchmaker sponsors it) creates `owner`'s persistent Home: 3 floors of 4 spots (the ground floor
+    /// free), the bank, upgrades and long-game progress, and the 600 s new-player shield.
+    pub fn create_home(ctx: Context<CreateHome>, owner: Pubkey) -> Result<()> {
+        let mut h = ctx.accounts.home.load_init()?;
+        h.owner = owner;
+        h.shield_ms = PLAYER_SHIELD_MS;
+        h.last_settled = Clock::get()?.unix_timestamp;
+        h.bump = ctx.bumps.home;
+        Ok(())
+    }
+
+    /// Host, on Solana: seats a human's Home in a seeded room before it is delegated. A Home is in one room at a time.
+    pub fn join_home(ctx: Context<JoinHome>, _id: u64, seat: u8) -> Result<()> {
+        let s = seat as usize;
+        let room_key = ctx.accounts.room.key();
+        let home_key = ctx.accounts.home.key();
+        let mut r = ctx.accounts.room.load_mut()?;
+        require!(r.status == room_status::SEEDED, CrashoError::WrongStatus);
+        require!(s < SEATS && r.bots & (1 << s) == 0, CrashoError::BadSeats);
+        let mut h = ctx.accounts.home.load_mut()?;
+        require!(h.bot == 0 && h.owner == r.players[s], CrashoError::WrongHome);
+        let expected = Pubkey::create_program_address(&[HOME_SEED, h.owner.as_ref(), &[h.bump]], &crate::ID)
+            .map_err(|_| error!(CrashoError::WrongHome))?;
+        require_keys_eq!(home_key, expected, CrashoError::WrongHome);
+        require!(h.in_room == Pubkey::default(), CrashoError::HomeBusy);
+        h.in_room = room_key;
+        h.seat = seat;
+        h.robbed_by = 0;
+        for p in h.pads.iter_mut() {
+            p.claim = 0;
+            p.lifted = 0;
+        }
+        r.homes[s] = home_key;
+        Ok(())
+    }
+
+    /// Host, on Solana: a bot seat's throwaway Home, with three starter brainrots rolled from the room's VRF seed (bots
+    /// are established residents, so there is something to raid from the first minute).
+    pub fn open_bot_home(ctx: Context<OpenBotHome>, _id: u64, seat: u8) -> Result<()> {
+        let s = seat as usize;
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let mut r = ctx.accounts.room.load_mut()?;
+        require!(r.status == room_status::SEEDED, CrashoError::WrongStatus);
+        require!(s < SEATS && r.bots & (1 << s) != 0, CrashoError::BadSeats);
+        let mut h = ctx.accounts.home.load_init()?;
+        h.owner = ctx.accounts.host.key();
+        h.in_room = room_key;
+        h.seat = seat;
+        h.bot = 1;
+        h.last_settled = now;
+        h.bump = ctx.bumps.home;
+        for (p, slot) in [(0usize, 0usize), (1, 3), (2, 6)] {
+            let rand = game::spawn_rand(&mut r, slot);
+            game::set_pad(&mut h, p, roll_creature(&rand, slot, false, false), now - FRESH_SAFE);
+        }
+        r.homes[s] = ctx.accounts.home.key();
+        Ok(())
+    }
+
+    /// Host: delegates a joined human Home to the rollup with its room (before the room itself).
+    pub fn delegate_home(ctx: Context<DelegateHome>, _id: u64, owner: Pubkey) -> Result<()> {
+        let validator = pinned(&ctx.accounts.config)?;
+        home_is_in(&ctx.accounts.home, &ctx.accounts.room.key())?;
+        ctx.accounts.delegate_home(
+            &ctx.accounts.host,
+            &[HOME_SEED, owner.as_ref()],
+            DelegateConfig { validator: Some(validator), ..Default::default() },
+        )?;
+        Ok(())
+    }
+
+    /// Host: delegates a bot seat's Home.
+    pub fn delegate_bot_home(ctx: Context<DelegateBotHome>, _id: u64, seat: u8) -> Result<()> {
+        let validator = pinned(&ctx.accounts.config)?;
+        let room = ctx.accounts.room.key();
+        home_is_in(&ctx.accounts.home, &room)?;
+        ctx.accounts.delegate_home(
+            &ctx.accounts.host,
+            &[BOT_HOME_SEED, room.as_ref(), &[seat]],
+            DelegateConfig { validator: Some(validator), ..Default::default() },
+        )?;
+        Ok(())
+    }
+
+    /// The owner or the host, on Solana: frees a Home that joined a room which never started, or came back without
+    /// being cleared (after RECOVER_AFTER), so a dead matchmaking run can't lock anyone's base.
+    pub fn unjoin_home(ctx: Context<UnjoinHome>) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let signer = ctx.accounts.signer.key();
+        let mut h = ctx.accounts.home.load_mut()?;
+        require!(signer == h.owner || signer == ctx.accounts.config.host, CrashoError::Unauthorized);
+        require_keys_eq!(ctx.accounts.room.key(), h.in_room, CrashoError::WrongHome);
+        if let Some((status, created, ends_at)) = room_clock(&ctx.accounts.room.to_account_info()) {
+            let since = if status <= room_status::SEEDED { created } else { ends_at };
+            require!(game::can_release(status, since, now), CrashoError::NotOver);
+        }
+        h.in_room = Pubkey::default();
+        h.last_settled = now;
+        Ok(())
+    }
+
     // ============================================================ Rollup: the match
 
     /// Starts a seeded room and schedules its MagicBlock crank (tick every 500 ms until the bell, plus a grace).
+    /// `remaining_accounts`: the 8 avatars, then the 8 Homes, in seat order.
     pub fn start_room<'info>(ctx: Context<'_, '_, 'info, 'info, StartRoom<'info>>) -> Result<()> {
         let now = Clock::get()?.unix_timestamp;
         let c = &ctx.accounts.config;
         require_keys_eq!(ctx.accounts.host.key(), c.host, CrashoError::NotHost);
         require_keys_eq!(ctx.accounts.sol_feed.key(), c.sol_feed, CrashoError::FeedMismatch);
         let room_key = ctx.accounts.room.key();
-        check_avatars(ctx.remaining_accounts, &room_key)?;
+        require!(ctx.remaining_accounts.len() == 2 * SEATS, CrashoError::WrongAvatar);
+        check_avatars(&ctx.remaining_accounts[..SEATS], &room_key)?;
         let sol = price::read(&ctx.accounts.sol_feed.to_account_info(), &c.sol_feed)?;
         let mut r = ctx.accounts.room.load_mut()?;
         require!(r.status == room_status::SEEDED, CrashoError::WrongStatus);
+        for (i, info) in ctx.remaining_accounts[SEATS..].iter().enumerate() {
+            require_keys_eq!(info.key(), r.homes[i], CrashoError::WrongHome);
+            let h = AccountLoader::<Home>::try_from(info)?;
+            require_keys_eq!(h.load()?.in_room, room_key, CrashoError::WrongHome);
+        }
         r.status = room_status::LIVE;
         r.started = now;
         r.ends_at = now + c.match_secs as i64;
@@ -342,15 +458,15 @@ pub mod crasho {
             a.magic_program.to_account_info(),
             a.magic_context.to_account_info(),
         ];
-        for av in ctx.remaining_accounts.iter() {
-            metas.push(AccountMeta::new(av.key(), false));
-            infos.push(av.clone());
+        for acc in ctx.remaining_accounts.iter() {
+            metas.push(AccountMeta::new(acc.key(), false));
+            infos.push(acc.clone());
         }
         schedule_task(&a.keeper, a.magic_program.to_account_info(), room_key, metas, infos, iterations)
     }
 
-    /// Run only by the keeper's scheduled crank: income, listings, the Crash, rain, the vault door; at the bell, the
-    /// room goes home with the settle Magic Action.
+    /// Run only by the keeper's scheduled crank: income onto every Home, gates, holds, auto-tags, listings, the Crash,
+    /// rain, the vault door; at the bell, the room goes home with the settle Magic Action.
     pub fn tick<'info>(ctx: Context<'_, '_, 'info, 'info, Tick<'info>>) -> Result<()> {
         let room_key = ctx.accounts.room.key();
         let height = anchor_lang::solana_program::instruction::get_stack_height();
@@ -365,12 +481,9 @@ pub mod crasho {
         ctx.accounts.keeper.ticks += 1;
         let sol = price::read(&ctx.accounts.sol_feed.to_account_info(), &ctx.accounts.config.sol_feed).ok();
         let dev_hour = ctx.accounts.config.dev_hour;
-        let mut avatars = load_avatars(ctx.remaining_accounts, &room_key)?;
-        let over = {
-            let mut r = ctx.accounts.room.load_mut()?;
-            run_tick(&mut r, room_key, &mut avatars, sol, now, dev_hour)
-        };
-        store_avatars(ctx.remaining_accounts, &avatars)?;
+        let over = play_tick(&ctx.accounts.room, ctx.remaining_accounts, |r, avatars, homes| {
+            game::run_tick(r, room_key, avatars, homes, sol, now, dev_hour)
+        })?;
         if !over {
             return Ok(());
         }
@@ -383,8 +496,8 @@ pub mod crasho {
             ctx.accounts.magic_program.to_account_info(),
             &room_key,
         )?;
-        // only the room goes home here: the room and its 8 avatars in one commit need 82 account locks (limit 64);
-        // the host sends the avatars home afterwards with release_avatars
+        // only the room goes home here (a commit locks at most 64 accounts); the host sends the Homes and avatars home
+        // afterwards with release_homes / release_avatars, 4 at a time
         let home = vec![ctx.accounts.room.to_account_info()];
         let keeper = ctx.accounts.keeper.to_account_info();
         MagicIntentBundleBuilder::new(keeper, ctx.accounts.magic_context.to_account_info(), ctx.accounts.magic_program.to_account_info())
@@ -395,18 +508,21 @@ pub mod crasho {
         Ok(())
     }
 
-    /// The host ends a room whose crank never rang the bell (END_GRACE_SECS late).
+    /// The host ends a room whose crank never rang the bell (END_GRACE_SECS late). `remaining_accounts`: the 8
+    /// avatars, then the 8 Homes.
     pub fn end_room<'info>(ctx: Context<'_, '_, 'info, 'info, EndRoom<'info>>) -> Result<()> {
         require_keys_eq!(ctx.accounts.host.key(), ctx.accounts.config.host, CrashoError::NotHost);
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
-        check_avatars(ctx.remaining_accounts, &room_key)?;
         {
-            let mut r = ctx.accounts.room.load_mut()?;
+            let r = ctx.accounts.room.load()?;
             require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
             require!(now >= r.ends_at + END_GRACE_SECS, CrashoError::NotOver);
-            finish(&mut r, room_key);
         }
+        play_tick(&ctx.accounts.room, ctx.remaining_accounts, |r, avatars, homes| {
+            game::finish(r, room_key, avatars, homes, now);
+            true
+        })?;
         let action = { let r = ctx.accounts.room.load()?; settle_action(&r, room_key, ctx.accounts.host.to_account_info()) };
         let home = vec![ctx.accounts.room.to_account_info()];
         MagicIntentBundleBuilder::new(
@@ -427,12 +543,8 @@ pub mod crasho {
         let n = ctx.remaining_accounts.len();
         require!((1..=4).contains(&n), CrashoError::WrongAvatar);
         let room_key = ctx.accounts.room.key();
-        {
-            // while the room is still on the rollup, it must have rung its bell
-            let data = ctx.accounts.room.try_borrow_data()?;
-            if *ctx.accounts.room.owner == crate::ID && data.len() == ROOM_SPACE && data[..8] == *Room::DISCRIMINATOR {
-                require!(data[8 + core::mem::offset_of!(Room, status)] >= room_status::ENDED, CrashoError::NotOver);
-            }
+        if let Some((status, _, ends_at)) = room_clock(&ctx.accounts.room.to_account_info()) {
+            require!(game::can_release(status, ends_at, Clock::get()?.unix_timestamp), CrashoError::NotOver);
         }
         for info in ctx.remaining_accounts.iter() {
             require_keys_eq!(*info.owner, crate::ID, CrashoError::WrongAvatar);
@@ -446,6 +558,43 @@ pub mod crasho {
             ctx.accounts.magic_program.to_account_info(),
         )
         .commit_and_undelegate(&avatars)
+        .build_and_invoke()?;
+        Ok(())
+    }
+
+    /// Rollup, host only: sends up to 4 Homes (`remaining_accounts`) back to Solana after the bell, clearing their room
+    /// and any reservation. Also the recovery path for a room whose crank died: allowed RECOVER_AFTER past its bell.
+    pub fn release_homes<'info>(ctx: Context<'_, '_, 'info, 'info, ReleaseAvatars<'info>>) -> Result<()> {
+        require_keys_eq!(ctx.accounts.host.key(), ctx.accounts.config.host, CrashoError::NotHost);
+        let n = ctx.remaining_accounts.len();
+        require!((1..=4).contains(&n), CrashoError::WrongHome);
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        if let Some((status, created, ends_at)) = room_clock(&ctx.accounts.room.to_account_info()) {
+            let since = if status <= room_status::SEEDED { created } else { ends_at };
+            require!(game::can_release(status, since, now), CrashoError::NotOver);
+        }
+        for info in ctx.remaining_accounts.iter() {
+            let loader = AccountLoader::<Home>::try_from(info)?;
+            let mut h = loader.load_mut()?;
+            require_keys_eq!(h.in_room, room_key, CrashoError::WrongHome);
+            h.in_room = Pubkey::default();
+            h.last_settled = now;
+            for p in h.pads.iter_mut() {
+                p.claim = 0;
+                if p.lifted != 0 {
+                    p.lifted = 0;
+                    p.placed_at = now;
+                }
+            }
+        }
+        let homes: Vec<AccountInfo<'info>> = ctx.remaining_accounts.to_vec();
+        MagicIntentBundleBuilder::new(
+            ctx.accounts.host.to_account_info(),
+            ctx.accounts.magic_context.to_account_info(),
+            ctx.accounts.magic_program.to_account_info(),
+        )
+        .commit_and_undelegate(&homes)
         .build_and_invoke()?;
         Ok(())
     }
@@ -501,24 +650,32 @@ pub mod crasho {
         Ok(())
     }
 
-    /// Run: moves your avatar to (x, z), standing on high ground or not. Faster than you can run is refused.
-    pub fn step(ctx: Context<Act>, x: i32, z: i32, high: bool) -> Result<()> {
+    /// Run: moves your avatar to (x, z) at height `level` (0 street, 1-3 a floor of a home, 4 on a green candle).
+    /// Faster than you can run, two levels at once, a floor outside a base, a candle that isn't there, or walking
+    /// into a shut gate is refused.
+    pub fn step(ctx: Context<Act>, x: i32, z: i32, level: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let r = ctx.accounts.room.load()?;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
-        let slot = Clock::get()?.slot;
+        let clock = Clock::get()?;
         let slot_ms = ctx.accounts.config.slot_ms as i64;
         let a = &mut ctx.accounts.avatar;
         let seat = a.seat as usize;
-        let dt_ms = if a.last_slot == 0 { 2_000 } else { (slot.saturating_sub(a.last_slot) as i64) * slot_ms };
+        check_home(&r, seat, &ctx.accounts.home.key())?;
+        let speed = ctx.accounts.home.load()?.upgrades[0];
+        require!(level_ok((x, z), a.level, level), CrashoError::BadLevel);
+        if let Some(s) = base_at((x, z)) {
+            require!(clock.unix_timestamp >= r.gate_until[s] || base_at((a.x, a.z)) == Some(s), CrashoError::Locked);
+        }
+        let dt_ms = if a.last_slot == 0 { 2_000 } else { (clock.slot.saturating_sub(a.last_slot) as i64) * slot_ms };
         let loot = a.carry_from[..a.carrying as usize].iter().any(|&f| f != 0);
-        let left = spend_stride(a.stride as i64, (a.x, a.z), (x, z), dt_ms, r.bases[seat].upgrades[0], loot)
-            .ok_or(error!(CrashoError::TooFast))?;
+        let extra = if level != a.level { LEVEL_COST } else { 0 };
+        let left = spend_stride_up(a.stride as i64, (a.x, a.z), (x, z), dt_ms, speed, loot, extra).ok_or(error!(CrashoError::TooFast))?;
         a.stride = left as i32;
         a.x = x;
         a.z = z;
-        a.high = high && on_high_ground((x, z));
-        a.last_slot = slot;
+        a.level = level;
+        a.last_slot = clock.slot;
         a.steps += 1;
         Ok(())
     }
@@ -531,24 +688,29 @@ pub mod crasho {
         let mut r = ctx.accounts.room.load_mut()?;
         let a = &mut ctx.accounts.avatar;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
+        let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
         let s = slot as usize;
         require!(s < STREET_SLOTS, CrashoError::Empty);
         let id = r.street[s].creature;
         require!(id != 0, CrashoError::Empty);
-        require!(within((a.x, a.z), SLOTS[s], GRAB_RADIUS), CrashoError::TooFar);
+        require!(a.level == 0 && within((a.x, a.z), SLOTS[s], GRAB_RADIUS), CrashoError::TooFar);
         require!(s != VAULT_SLOT || now < r.vault_open_until, CrashoError::VaultShut);
-        require!((a.carrying as usize) < carry_cap(r.bases[a.seat as usize].upgrades[1]), CrashoError::HandsFull);
+        require!((a.carrying as usize) < carry_cap(carry_lvl), CrashoError::HandsFull);
         r.street[s] = Listing::default();
         let k = a.carrying as usize;
         a.carry[k] = id;
         a.carry_from[k] = 0;
+        a.carry_pad[k] = 0;
+        a.carry_flags[k] = 0;
         a.carrying += 1;
         emit!(Grabbed { room: room_key, seat: a.seat, creature: id, slot });
         Ok(())
     }
 
-    /// At your base: put the last brainrot you carry on a free pad. A yoinked one is now yours (YOU GOT RUGGED!).
-    pub fn place(ctx: Context<ActMut>, spot: u8) -> Result<()> {
+    /// At your Home, on the floor of the spot: put the last brainrot you carry on `spot` (255 = first free spot on this
+    /// floor). A yoinked one is now yours for good (YOU GOT RUGGED!): pass the victim's Home as `victim_home`.
+    pub fn place<'info>(ctx: Context<'_, '_, 'info, 'info, Place<'info>>, spot: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
@@ -556,156 +718,176 @@ pub mod crasho {
         let a = &mut ctx.accounts.avatar;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
         let seat = a.seat as usize;
+        check_home(&r, seat, &ctx.accounts.home.key())?;
         require!(a.carrying > 0, CrashoError::NothingCarried);
         require!(at_base((a.x, a.z), seat), CrashoError::TooFar);
-        let cap = pad_cap(r.bases[seat].upgrades[2]);
-        // `spot` picks the spot (spots 0-3 ground floor, 4-7 floor 2, 8-11 the top floor); 255 = the first free one
-        let pad = if spot == u8::MAX {
-            r.bases[seat].pads[..cap].iter().position(|p| p.creature == 0).ok_or(CrashoError::BaseFull)?
+        let mut h = ctx.accounts.home.load_mut()?;
+        let pad = game::pick_spot(&h, a.level, spot)?;
+        let last = a.carrying as usize - 1;
+        let (id, from, from_pad, flags) = game::take_carry(a, last);
+        if from == 0 {
+            game::set_pad(&mut h, pad, id, now);
         } else {
-            let p = spot as usize;
-            require!(p < cap, CrashoError::Maxed);
-            require!(r.bases[seat].pads[p].creature == 0, CrashoError::BaseFull);
-            p
-        };
-        let k = a.carrying as usize - 1;
-        let (id, from) = (a.carry[k], a.carry_from[k]);
-        a.carry[k] = 0;
-        a.carry_from[k] = 0;
-        a.carrying -= 1;
-        r.bases[seat].pads[pad] = Pad { creature: id, placed_at: now, ..Default::default() };
-        if from != 0 {
             let victim = from as usize - 1;
-            // revenge: you robbed the seat that robbed you, within the window
-            let b = &r.bases[seat];
-            let revenge = b.robbed_by == from && now - b.robbed_at <= REVENGE_WINDOW;
-            // bounty: the richest base pays +25%
-            let richest = (0..SEATS).max_by_key(|&i| r.bases[i].cash).unwrap_or(0) == victim;
-            let mut bonus = 0;
-            if revenge {
-                bonus += sell_value(id) * 2;
-            }
-            if richest {
-                bonus += sell_value(id) / 4;
-            }
-            r.bases[seat].cash += bonus;
-            r.bases[seat].earned += bonus;
-            r.bases[seat].yoinks += 1;
-            r.bases[victim].rugged += 1;
+            let vl = ctx.accounts.victim_home.as_ref().ok_or(error!(CrashoError::WrongHome))?;
+            check_home(&r, victim, &vl.key())?;
+            let mut v = vl.load_mut()?;
+            let bonus = game::deliver(&mut r, &mut h, seat, &mut v, victim, from_pad, id, flags, pad, now)?;
             emit!(Rugged { room: room_key, thief: seat as u8, victim: victim as u8, creature: id, bonus });
         }
         emit!(Placed { room: room_key, seat: seat as u8, creature: id, pad: pad as u8 });
         Ok(())
     }
 
-    /// Start lifting a brainrot off a rival's pad: stand in their base and hold (yoink_finish after 1.5 s).
-    pub fn yoink_start(ctx: Context<Act>, victim: u8, pad: u8) -> Result<()> {
+    /// Start lifting a brainrot off a rival's pad: stand in their base on that pad's floor and hold. The pad is
+    /// reserved for you and its owner is alerted; yoink_finish after 1.5 s (+0.75 s per floor up).
+    pub fn yoink_start(ctx: Context<Raid>, victim: u8, pad: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
-        let now = Clock::get()?.unix_timestamp;
+        let clock = Clock::get()?;
+        let room_key = ctx.accounts.room.key();
         let r = ctx.accounts.room.load()?;
-        let a = &mut ctx.accounts.avatar;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
-        check_yoinkable(&r, a, victim as usize, pad as usize, now)?;
-        a.yoink_seat = victim + 1;
-        a.yoink_pad = pad;
-        a.yoink_slot = Clock::get()?.slot;
+        let a = &mut ctx.accounts.avatar;
+        check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
+        check_home(&r, victim as usize, &ctx.accounts.victim_home.key())?;
+        let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
+        let mut v = ctx.accounts.victim_home.load_mut()?;
+        let bounty = game::start_hold(&r, a, carry_lvl, victim as usize, &mut v, pad as usize, clock.unix_timestamp, clock.slot)?;
+        emit!(YoinkAlert { room: room_key, thief: a.seat, victim, pad, hold_ms: yoink_hold_ms(pad as usize) as u32, bounty });
         Ok(())
     }
 
-    /// Finish the yoink: still there after holding 1.5 s (+0.75 s per floor up), the brainrot is on your head. Their base locks itself 20 s.
-    pub fn yoink_finish(ctx: Context<ActMut>) -> Result<()> {
+    /// Finish the yoink: still on that floor after the hold, the brainrot is on your head. Its pad stays reserved
+    /// until you get it home (or it flies back).
+    pub fn yoink_finish(ctx: Context<Raid>) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
-        let now = Clock::get()?.unix_timestamp;
-        let slot = Clock::get()?.slot;
+        let clock = Clock::get()?;
         let slot_ms = ctx.accounts.config.slot_ms as i64;
         let room_key = ctx.accounts.room.key();
-        let mut r = ctx.accounts.room.load_mut()?;
-        let a = &mut ctx.accounts.avatar;
+        let r = ctx.accounts.room.load()?;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        let a = &mut ctx.accounts.avatar;
         require!(a.yoink_seat != 0, CrashoError::NoYoink);
-        let (victim, pad) = (a.yoink_seat as usize - 1, a.yoink_pad as usize);
-        require!((slot.saturating_sub(a.yoink_slot) as i64) * slot_ms >= yoink_hold_ms(pad), CrashoError::HoldLonger);
-        check_yoinkable(&r, a, victim, pad, now)?;
-        let id = r.bases[victim].pads[pad].creature;
-        r.bases[victim].pads[pad] = Pad::default();
-        let vb = &mut r.bases[victim];
-        vb.lock_until = vb.lock_until.max(now + ROBBED_LOCK);
-        vb.robbed_by = a.seat + 1;
-        vb.robbed_at = now;
-        let k = a.carrying as usize;
-        a.carry[k] = id;
-        a.carry_from[k] = victim as u8 + 1;
-        a.carrying += 1;
-        a.yoink_seat = 0;
+        let victim = a.yoink_seat as usize - 1;
+        check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
+        check_home(&r, victim, &ctx.accounts.victim_home.key())?;
+        let held = (clock.slot.saturating_sub(a.yoink_slot) as i64) * slot_ms;
+        require!(held >= yoink_hold_ms(a.yoink_pad as usize), CrashoError::HoldLonger);
+        let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
+        let mut v = ctx.accounts.victim_home.load_mut()?;
+        let id = game::lift(a, carry_lvl, &mut v, clock.unix_timestamp)?;
         emit!(Yoinked { room: room_key, thief: a.seat, victim: victim as u8, creature: id });
         Ok(())
     }
 
-    /// Catch a thief carrying your brainrot before they get home: it flies back to your base.
+    /// Let go of a hold (the pad's reservation is freed).
+    pub fn yoink_cancel(ctx: Context<Raid>) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        let r = ctx.accounts.room.load()?;
+        let a = &mut ctx.accounts.avatar;
+        require!(a.yoink_seat != 0, CrashoError::NoYoink);
+        check_home(&r, a.yoink_seat as usize - 1, &ctx.accounts.victim_home.key())?;
+        let mut v = ctx.accounts.victim_home.load_mut()?;
+        game::drop_hold(a, &mut v);
+        Ok(())
+    }
+
+    /// Catch a thief carrying your brainrot before they get home: it flies back to its pad. (The crank also does this
+    /// by itself whenever you get within 3.5 m; this is the manual fallback.)
     pub fn tag(ctx: Context<Tag>, thief: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
-        let mut r = ctx.accounts.room.load_mut()?;
+        let r = ctx.accounts.room.load()?;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
         let me = &ctx.accounts.avatar;
+        check_home(&r, me.seat as usize, &ctx.accounts.home.key())?;
         let t = &mut ctx.accounts.thief;
         require!(t.room == room_key && t.seat == thief && thief != me.seat, CrashoError::WrongAvatar);
         require!(within((me.x, me.z), (t.x, t.z), TAG_RADIUS), CrashoError::TooFar);
         let mine = me.seat + 1;
         let k = t.carry_from[..t.carrying as usize].iter().position(|&f| f == mine).ok_or(CrashoError::NothingToTag)?;
-        let id = take_carry(t, k);
-        return_home(&mut r, me.seat as usize, id, now);
+        let (id, _, pad, _) = game::take_carry(t, k);
+        let mut h = ctx.accounts.home.load_mut()?;
+        game::give_back(&mut h, pad, thief, now);
         emit!(Tagged { room: room_key, owner: me.seat, thief, creature: id });
         Ok(())
     }
 
-    /// Diamond Lock: a laser gate over your base for 60 s (+15 s per Lock Time level), then a 120 s cooldown.
+    /// Diamond Lock (anywhere in town): 500 Wen from the bank buys laser bars over your base for 60 s (+15 s per Lock
+    /// Time level), then a 120 s cooldown. Never refreshes early; visitors inside are put outside by the crank.
     pub fn lock(ctx: Context<ActMut>) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let now = Clock::get()?.unix_timestamp;
-        let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
-        let b = &mut r.bases[ctx.accounts.avatar.seat as usize];
-        require!(now >= b.lock_ready, CrashoError::LockCooldown);
-        b.lock_until = b.lock_until.max(now + LOCK_SECS + LOCK_PER_LVL * b.upgrades[3] as i64);
-        b.lock_ready = b.lock_until + LOCK_COOLDOWN;
-        Ok(())
-    }
-
-    /// Pawn Shop: sell a brainrot off your base for 40x its base Wen/s.
-    pub fn sell(ctx: Context<ActMut>, pad: u8) -> Result<()> {
-        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
         let seat = ctx.accounts.avatar.seat as usize;
-        let p = r.bases[seat].pads.get(pad as usize).copied().ok_or(CrashoError::Empty)?;
-        require!(p.creature != 0, CrashoError::Empty);
+        check_home(&r, seat, &ctx.accounts.home.key())?;
+        let mut h = ctx.accounts.home.load_mut()?;
+        require!(now >= h.lock_ready, CrashoError::LockCooldown);
+        require!(h.cash >= LOCK_COST, CrashoError::Broke);
+        h.cash -= LOCK_COST;
+        h.lock_until = now + LOCK_SECS + LOCK_PER_LVL * h.upgrades[3] as i64;
+        h.lock_ready = h.lock_until + LOCK_COOLDOWN;
+        r.gate_until[seat] = game::gate_until(&h);
+        emit!(LockedUp { room: room_key, seat: seat as u8, until: h.lock_until });
+        Ok(())
+    }
+
+    /// Bank your pile: the income your brainrots dropped (from anywhere in town).
+    pub fn collect(ctx: Context<ActMut>) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        let r = ctx.accounts.room.load()?;
+        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        check_home(&r, ctx.accounts.avatar.seat as usize, &ctx.accounts.home.key())?;
+        let mut h = ctx.accounts.home.load_mut()?;
+        h.cash += h.pile;
+        h.pile = 0;
+        Ok(())
+    }
+
+    /// Pawn Shop: sell a brainrot off your Home for 40x its base Wen/s, straight to the bank. Not while it is being
+    /// held, carried away or sent.
+    pub fn sell(ctx: Context<ActMut>, pad: u8) -> Result<()> {
+        authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
+        let now = Clock::get()?.unix_timestamp;
+        let room_key = ctx.accounts.room.key();
+        let r = ctx.accounts.room.load()?;
+        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        let seat = ctx.accounts.avatar.seat as usize;
+        check_home(&r, seat, &ctx.accounts.home.key())?;
+        let mut h = ctx.accounts.home.load_mut()?;
+        let p = h.pads.get(pad as usize).copied().ok_or(CrashoError::Empty)?;
+        require!(p.creature != 0 && p.lifted == 0, CrashoError::Empty);
+        require!(p.claim == 0, CrashoError::Claimed);
+        require!(now >= p.lev_until, CrashoError::AlreadySent);
         let value = sell_value(p.creature);
-        r.bases[seat].pads[pad as usize] = Pad::default();
-        r.bases[seat].cash += value;
+        h.pads[pad as usize] = Pad::default();
+        h.cash += value;
         emit!(Sold { room: room_key, seat: seat as u8, creature: p.creature, value });
         Ok(())
     }
 
-    /// Send It: 2x / 5x / 10x income for 2 minutes, entered at the coin's live oracle price. If the real coin drops
-    /// 0.5% / 0.2% / 0.1% in that window, anyone can liquidate it.
+    /// Send It: 2x / 5x / 10x income for 2 minutes, entered at the coin's live oracle price; one contract per Home at
+    /// a time. If the real coin drops 0.5% / 0.2% / 0.1% in that window, anyone can liquidate it.
     pub fn send_it(ctx: Context<SendIt>, pad: u8, lev: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         require!(liq_threshold_bps(lev).is_some(), CrashoError::BadLeverage);
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
-        let mut r = ctx.accounts.room.load_mut()?;
+        let r = ctx.accounts.room.load()?;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
         let seat = ctx.accounts.avatar.seat as usize;
-        let p = r.bases[seat].pads.get(pad as usize).copied().ok_or(CrashoError::Empty)?;
-        require!(p.creature != 0, CrashoError::Empty);
-        require!(now >= p.lev_until, CrashoError::AlreadySent);
+        check_home(&r, seat, &ctx.accounts.home.key())?;
+        let mut h = ctx.accounts.home.load_mut()?;
+        let p = h.pads.get(pad as usize).copied().ok_or(CrashoError::Empty)?;
+        require!(p.creature != 0 && p.lifted == 0, CrashoError::Empty);
+        require!(h.pads.iter().all(|q| q.creature == 0 || now >= q.lev_until), CrashoError::AlreadySent);
         let c = coin(p.creature) as usize;
         let (px, ts) = price::read(&ctx.accounts.feed.to_account_info(), &FEEDS[c])?;
         require!(now - ts <= SEND_IT_MAX_AGE, CrashoError::NoPrice);
-        let slot = &mut r.bases[seat].pads[pad as usize];
+        let slot = &mut h.pads[pad as usize];
         slot.lev = lev;
         slot.lev_until = now + 120;
         slot.lev_entry = px;
@@ -713,46 +895,45 @@ pub mod crasho {
         Ok(())
     }
 
-    /// Anyone: a sent brainrot whose real coin fell past its threshold is LIQUIDATED: it jumps off the base and runs
+    /// Anyone: a sent brainrot whose real coin fell past its threshold is LIQUIDATED: it jumps off its Home and runs
     /// down the street, where anyone can grab it.
     pub fn liquidate(ctx: Context<Liquidate>, seat: u8, pad: u8) -> Result<()> {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
-        let p = r.bases.get(seat as usize).and_then(|b| b.pads.get(pad as usize)).copied().ok_or(CrashoError::Empty)?;
-        require!(p.creature != 0 && p.lev != 0 && now < p.lev_until, CrashoError::NotLiquidated);
+        check_home(&r, seat as usize, &ctx.accounts.home.key())?;
+        let mut h = ctx.accounts.home.load_mut()?;
+        let p = h.pads.get(pad as usize).copied().ok_or(CrashoError::Empty)?;
+        require!(p.creature != 0 && p.lifted == 0 && p.lev != 0 && now < p.lev_until, CrashoError::NotLiquidated);
         let c = coin(p.creature) as usize;
         let (px, ts) = price::read(&ctx.accounts.feed.to_account_info(), &FEEDS[c])?;
         require!(now - ts <= SEND_IT_MAX_AGE, CrashoError::NoPrice);
         require!(liquidated(p.lev_entry, px, p.lev), CrashoError::NotLiquidated);
-        r.bases[seat as usize].pads[pad as usize] = Pad::default();
-        r.bases[seat as usize].liquidated += 1;
-        // it runs down to a free listing pad of its own tier, or the lowest free one
-        let t = tier(p.creature);
-        let free = (0..STREET_SLOTS - 1)
-            .find(|&s| SLOT_TIER[s] == t && r.street[s].creature == 0)
-            .or_else(|| (0..STREET_SLOTS - 1).rev().find(|&s| r.street[s].creature == 0));
-        if let Some(s) = free {
-            r.street[s] = Listing { creature: p.creature, listed_at: now, ..Default::default() };
-        }
+        h.pads[pad as usize] = Pad::default();
+        r.liquidated[seat as usize] += 1;
+        game::relist(&mut r, p.creature, now);
         emit!(Liquidated { room: room_key, seat, creature: p.creature, lev: p.lev, entry: p.lev_entry, price: px });
         Ok(())
     }
 
-    /// Upgrades with Wen (price x1.6 per level): 0 Run Speed, 1 Carry, 2 Base Pads, 3 Lock Time.
+    /// At your Home only, with Wen from the bank (price x1.6 per level): 0 Run Speed, 1 Carry, 2 next floor (floors 2
+    /// and 3), 3 Lock Time.
     pub fn upgrade(ctx: Context<ActMut>, kind: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let k = kind as usize;
         require!(k < 4, CrashoError::Maxed);
-        let mut r = ctx.accounts.room.load_mut()?;
+        let r = ctx.accounts.room.load()?;
         require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
-        let b = &mut r.bases[ctx.accounts.avatar.seat as usize];
-        require!(b.upgrades[k] < UPGRADE_MAX[k], CrashoError::Maxed);
-        let cost = upgrade_cost(k, b.upgrades[k]);
-        require!(b.cash >= cost, CrashoError::Broke);
-        b.cash -= cost;
-        b.upgrades[k] += 1;
+        let a = &ctx.accounts.avatar;
+        check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
+        require!(at_base((a.x, a.z), a.seat as usize), CrashoError::NotAtHome);
+        let mut h = ctx.accounts.home.load_mut()?;
+        require!(h.upgrades[k] < UPGRADE_MAX[k], CrashoError::Maxed);
+        let cost = upgrade_cost(k, h.upgrades[k]);
+        require!(h.cash >= cost, CrashoError::Broke);
+        h.cash -= cost;
+        h.upgrades[k] += 1;
         Ok(())
     }
 
@@ -769,205 +950,113 @@ pub mod crasho {
             let expected = Pubkey::create_program_address(&[PROFILE_SEED, r.players[i].as_ref(), &[p.bump]], &crate::ID)
                 .map_err(|_| error!(CrashoError::WrongProfile))?;
             require!(info.key() == expected && p.owner == r.players[i], CrashoError::WrongProfile);
-            let b = &r.bases[i];
-            let worth = net_worth(b.cash, &b.pads.map(|p| p.creature));
+            let score = r.score[i];
             p.games += 1;
             if r.winner as usize == i {
                 p.wins += 1;
             }
-            p.best_worth = p.best_worth.max(worth);
-            p.total_worth += worth;
-            p.yoinks += b.yoinks as u32;
-            p.rugged += b.rugged as u32;
-            p.liquidated += b.liquidated as u32;
+            p.best_worth = p.best_worth.max(score);
+            p.total_worth += score;
+            p.yoinks += r.yoinks[i] as u32;
+            p.rugged += r.rugged[i] as u32;
+            p.liquidated += r.liquidated[i] as u32;
             p.exit(&crate::ID)?;
         }
         r.status = room_status::SETTLED;
         Ok(())
     }
 
-    /// The host reclaims a settled room's rent (room + 8 avatars).
-    pub fn close_room(ctx: Context<CloseRoom>, _id: u64) -> Result<()> {
-        require!(ctx.accounts.room.load()?.status == room_status::SETTLED, CrashoError::WrongStatus);
+    /// The host reclaims a settled room's rent: the room, its 8 avatars and its bot Homes (`remaining_accounts`, in
+    /// seat order, already back on Solana).
+    pub fn close_room<'info>(ctx: Context<'_, '_, 'info, 'info, CloseRoom<'info>>, _id: u64) -> Result<()> {
+        let r = ctx.accounts.room.load()?;
+        require!(r.status == room_status::SETTLED, CrashoError::WrongStatus);
+        let bot_seats: Vec<usize> = (0..SEATS).filter(|&i| r.bots & (1 << i) != 0).collect();
+        require!(ctx.remaining_accounts.len() == bot_seats.len(), CrashoError::WrongHome);
+        let host = ctx.accounts.host.to_account_info();
+        for (info, &seat) in ctx.remaining_accounts.iter().zip(&bot_seats) {
+            require_keys_eq!(info.key(), r.homes[seat], CrashoError::WrongHome);
+            require_keys_eq!(*info.owner, crate::ID, CrashoError::WrongHome);
+            {
+                let h = AccountLoader::<Home>::try_from(info)?;
+                require!(h.load()?.bot == 1, CrashoError::WrongHome);
+            }
+            close_account(info, &host)?;
+        }
         Ok(())
     }
 }
 
-// ================================================================ the tick, as plain functions
+// ================================================================ helpers
 
-/// One crank tick on a live room. Returns true when the bell rang (the room is finished).
-pub fn run_tick(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], sol: Option<(u64, i64)>, now: i64, dev_hour: bool) -> bool {
-    r.ticks += 1;
-    // live SOL: latest, ~1 minute and ~5 minutes ago
-    if let Some(new) = sol {
-        let (l, r1) = price::roll(r.sol.t(), r.sol_1m.t(), new, 60);
-        let (_, r5) = price::roll(r.sol.t(), r.sol_5m.t(), new, 300);
-        r.sol = l.into();
-        r.sol_1m = r1.into();
-        r.sol_5m = r5.into();
-        r.coin_price[0] = l.0;
-        r.coin_ts[0] = l.1;
-        r.coin_ref[0] = r1.0;
-        r.coin_ref_ts[0] = r1.1;
-    }
-    let move_1m = price::move_bps(r.sol.price, r.sol_1m.price);
-    let move_5m = price::move_bps(r.sol.price, r.sol_5m.price);
-
-    // income, with each coin's mood and any live Send It
-    let dt = now - r.last_income;
-    if dt > 0 {
-        let rain = now < r.rain_until;
-        for i in 0..SEATS {
-            let mut add = 0u64;
-            for p in r.bases[i].pads.iter() {
-                if p.creature == 0 {
-                    continue;
-                }
-                let c = coin(p.creature) as usize;
-                let mood = if now - r.coin_ts[c] <= MARKET_CLOSED_AFTER {
-                    mood_bps(r.coin_price[c], r.coin_ref[c])
-                } else {
-                    10_000
-                };
-                add += pad_income(p.creature, dt, mood, p.lev, now < p.lev_until);
-            }
-            if rain {
-                add *= 2;
-            }
-            r.bases[i].cash += add;
-            r.bases[i].earned += add;
-        }
-        r.last_income = now;
-    }
-
-    // Green Candle Rain: SOL up > 1% in ~5 minutes doubles income for 20 s (at most every 5 minutes)
-    if move_5m >= 100 && now - r.last_rain >= 300 {
-        r.rain_until = now + 20;
-        r.last_rain = now;
-        emit!(GreenCandleRain { room, until: r.rain_until, sol_move_bps: move_5m });
-    }
-
-    // the Crash: siren, surge, sweep; a Mega Crash (SOL down > 1% in ~5 minutes) reaches higher and lists a Whale
-    if now >= r.crash_at && r.crash_top == 0 {
-        let mega = move_5m <= -100;
-        r.mega = mega as u8;
-        r.crash_top = wave_top(move_1m, mega);
-        r.crashes += 1;
-        if mega {
-            let rand = spawn_rand(r, VAULT_SLOT);
-            r.street[VAULT_SLOT] = Listing { creature: roll_creature(&rand, VAULT_SLOT, true, dev_hour), listed_at: now, ..Default::default() };
-        }
-        emit!(CrashSiren { room, at: r.crash_at, top: r.crash_top, mega, sol_move_bps: move_1m });
-    }
-    if r.crash_top != 0 {
-        if let Some(front) = wave_front(r.crash_at, now, r.crash_top) {
-            for a in avatars.iter_mut() {
-                if swept((a.x, a.z), a.high, front) {
-                    sweep(r, a, room, now);
-                }
-            }
-        } else if now > r.crash_at + CRASH_WARN + CRASH_RISE + CRASH_HOLD {
-            r.crash_at += CRASH_EVERY;
-            r.crash_top = 0;
-            r.mega = 0;
-        }
-    }
-
-    // the Rug Vault door opens while anyone stands on its plate
-    if avatars.iter().any(|a| within((a.x, a.z), (VAULT_PLATE.0, VAULT_PLATE.1), VAULT_PLATE.2)) {
-        r.vault_open_until = now + VAULT_OPEN_SECS;
-    }
-
-    // listings: every minute, empty and stale pads get a fresh brainrot
-    if now >= r.next_listing {
-        for s in 0..STREET_SLOTS {
-            let l = r.street[s];
-            if l.creature == 0 || now - l.listed_at >= LISTING_EVERY {
-                let rand = spawn_rand(r, s);
-                r.street[s] = Listing { creature: roll_creature(&rand, s, r.mega != 0, dev_hour), listed_at: now, ..Default::default() };
-            }
-        }
-        r.next_listing = now + LISTING_EVERY;
-        emit!(Listed { room, creatures: r.street.map(|l| l.creature) });
-    }
-
-    if now >= r.ends_at {
-        finish(r, room);
-        return true;
-    }
-    false
-}
-
-/// Spawn randomness: the VRF seed, a counter and the live SOL price (so nobody can precompute the next listing).
-fn spawn_rand(r: &mut Room, slot: usize) -> [u8; 32] {
-    r.nonce += 1;
-    hashv(&[&r.seed, &r.nonce.to_le_bytes(), &[slot as u8], &r.sol.price.to_le_bytes(), &r.sol.ts.to_le_bytes()]).to_bytes()
-}
-
-/// Caught by the wave: everything carried is dropped (yoinked brainrots fly back to their owners) and you wash home.
-fn sweep(r: &mut Room, a: &mut Avatar, room: Pubkey, now: i64) {
-    let lost = a.carrying;
-    while a.carrying > 0 {
-        let k = a.carrying as usize - 1;
-        let from = a.carry_from[k];
-        let id = take_carry(a, k);
-        if from != 0 {
-            return_home(r, from as usize - 1, id, now);
-        }
-    }
-    let seat = a.seat as usize;
-    a.x = BASES[seat].0;
-    a.z = BASES[seat].1;
-    a.high = false;
-    a.yoink_seat = 0;
-    a.respawns += 1;
-    r.bases[seat].swept += 1;
-    emit!(Swept { room, seat: a.seat, lost });
-}
-
-fn take_carry(a: &mut Avatar, k: usize) -> u8 {
-    let id = a.carry[k];
-    let n = a.carrying as usize;
-    for j in k..n - 1 {
-        a.carry[j] = a.carry[j + 1];
-        a.carry_from[j] = a.carry_from[j + 1];
-    }
-    a.carry[n - 1] = 0;
-    a.carry_from[n - 1] = 0;
-    a.carrying -= 1;
-    id
-}
-
-/// Puts a brainrot back on its owner's first free pad (lost if the base is full).
-fn return_home(r: &mut Room, seat: usize, id: u8, now: i64) {
-    let cap = pad_cap(r.bases[seat].upgrades[2]);
-    if let Some(p) = r.bases[seat].pads[..cap].iter().position(|p| p.creature == 0) {
-        r.bases[seat].pads[p] = Pad { creature: id, placed_at: now, ..Default::default() };
-    }
-}
-
-fn finish(r: &mut Room, room: Pubkey) {
-    let worth: [u64; 8] = core::array::from_fn(|i| net_worth(r.bases[i].cash, &r.bases[i].pads.map(|p| p.creature)));
-    r.winner = (0..SEATS).max_by_key(|&i| (worth[i], core::cmp::Reverse(i))).unwrap_or(0) as u8;
-    r.status = room_status::ENDED;
-    emit!(GameOver { room, winner: r.winner, worth });
-}
-
-fn check_yoinkable(r: &Room, a: &Avatar, victim: usize, pad: usize, now: i64) -> Result<()> {
-    require!(victim < SEATS && pad < MAX_PADS, CrashoError::Empty);
-    require!(victim != a.seat as usize, CrashoError::SelfRob);
-    require!(now >= r.started + NEWBIE_SHIELD, CrashoError::Shielded);
-    require!(at_base((a.x, a.z), victim), CrashoError::TooFar);
-    let b = &r.bases[victim];
-    require!(now >= b.lock_until, CrashoError::Locked);
-    let p = b.pads[pad];
-    require!(p.creature != 0, CrashoError::Empty);
-    require!(now >= p.placed_at + FRESH_SAFE, CrashoError::Shielded);
-    require!((a.carrying as usize) < carry_cap(r.bases[a.seat as usize].upgrades[1]), CrashoError::HandsFull);
+/// The Home passed for `seat` must be the one the room seated there.
+fn check_home(r: &Room, seat: usize, key: &Pubkey) -> Result<()> {
+    require!(seat < SEATS && r.homes[seat] == *key, CrashoError::WrongHome);
     Ok(())
 }
 
-// ================================================================ helpers
+/// Loads a live room's 8 avatars and 8 Homes (`rem`: avatars, then Homes, in seat order), runs `f` over them and
+/// writes the avatars back (the Homes are zero-copy: written in place).
+fn play_tick<'info, F>(room: &AccountLoader<'info, Room>, rem: &'info [AccountInfo<'info>], f: F) -> Result<bool>
+where
+    F: FnOnce(&mut Room, &mut [Avatar], &mut [&mut Home]) -> bool,
+{
+    require!(rem.len() == 2 * SEATS, CrashoError::WrongAvatar);
+    let room_key = room.key();
+    let mut avatars = load_avatars(&rem[..SEATS], &room_key)?;
+    let loaders = rem[SEATS..].iter().map(AccountLoader::<Home>::try_from).collect::<Result<Vec<_>>>()?;
+    let over = {
+        let mut r = room.load_mut()?;
+        for (i, l) in loaders.iter().enumerate() {
+            require_keys_eq!(l.key(), r.homes[i], CrashoError::WrongHome);
+        }
+        let mut refs = loaders.iter().map(|l| l.load_mut()).collect::<Result<Vec<_>>>()?;
+        let mut homes: Vec<&mut Home> = refs.iter_mut().map(|h| &mut **h).collect();
+        f(&mut r, &mut avatars, &mut homes)
+    };
+    store_avatars(&rem[..SEATS], &avatars)?;
+    Ok(over)
+}
+
+fn read_i64(data: &[u8], at: usize) -> i64 {
+    i64::from_le_bytes(data[at..at + 8].try_into().unwrap())
+}
+
+/// (status, created, ends_at) of a room account this program still owns here, or None (already gone home / closed).
+fn room_clock(info: &AccountInfo) -> Option<(u8, i64, i64)> {
+    if *info.owner != crate::ID {
+        return None;
+    }
+    let data = info.try_borrow_data().ok()?;
+    if data.len() != ROOM_SPACE || data[..8] != *Room::DISCRIMINATOR {
+        return None;
+    }
+    Some((
+        data[8 + core::mem::offset_of!(Room, status)],
+        read_i64(&data, 8 + core::mem::offset_of!(Room, created)),
+        read_i64(&data, 8 + core::mem::offset_of!(Room, ends_at)),
+    ))
+}
+
+/// A Home account (by raw data, before delegation) that has joined `room`.
+fn home_is_in(info: &AccountInfo, room: &Pubkey) -> Result<()> {
+    require_keys_eq!(*info.owner, crate::ID, CrashoError::WrongHome);
+    let data = info.try_borrow_data()?;
+    require!(data.len() == HOME_SPACE && data[..8] == *Home::DISCRIMINATOR, CrashoError::WrongHome);
+    let at = 8 + core::mem::offset_of!(Home, in_room);
+    require!(data[at..at + 32] == room.to_bytes(), CrashoError::WrongHome);
+    Ok(())
+}
+
+/// Closes a program-owned account into `to` (rent back).
+fn close_account(info: &AccountInfo, to: &AccountInfo) -> Result<()> {
+    let lamports = info.lamports();
+    **to.try_borrow_mut_lamports()? += lamports;
+    **info.try_borrow_mut_lamports()? = 0;
+    info.assign(&anchor_lang::system_program::ID);
+    info.resize(0)?;
+    Ok(())
+}
 
 fn pinned(c: &Config) -> Result<Pubkey> {
     require!(c.er_validator != Pubkey::default(), CrashoError::NoValidator);
@@ -1135,6 +1224,83 @@ fn fee_vault_of(c: &Config) -> Pubkey {
 // ================================================================ accounts
 
 #[derive(Accounts)]
+#[instruction(owner: Pubkey)]
+pub struct CreateHome<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(init, payer = payer, space = HOME_SPACE, seeds = [HOME_SEED, owner.as_ref()], bump)]
+    pub home: AccountLoader<'info, Home>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+#[instruction(id: u64)]
+pub struct JoinHome<'info> {
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = host @ CrashoError::NotHost)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut, seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
+}
+
+#[derive(Accounts)]
+#[instruction(id: u64, seat: u8)]
+pub struct OpenBotHome<'info> {
+    #[account(mut)]
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = host @ CrashoError::NotHost)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut, seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(init, payer = host, space = HOME_SPACE, seeds = [BOT_HOME_SEED, room.key().as_ref(), &[seat]], bump)]
+    pub home: AccountLoader<'info, Home>,
+    pub system_program: Program<'info, System>,
+}
+
+#[delegate]
+#[derive(Accounts)]
+#[instruction(id: u64, owner: Pubkey)]
+pub struct DelegateHome<'info> {
+    #[account(mut)]
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = host @ CrashoError::NotHost)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(seeds = [ROOM_SEED, &id.to_le_bytes()], bump, constraint = room.load()?.status == room_status::SEEDED @ CrashoError::WrongStatus)]
+    pub room: AccountLoader<'info, Room>,
+    /// CHECK: the human's Home PDA, by seeds; must have joined this room.
+    #[account(mut, del, seeds = [HOME_SEED, owner.as_ref()], bump)]
+    pub home: AccountInfo<'info>,
+}
+
+#[delegate]
+#[derive(Accounts)]
+#[instruction(id: u64, seat: u8)]
+pub struct DelegateBotHome<'info> {
+    #[account(mut)]
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = host @ CrashoError::NotHost)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(seeds = [ROOM_SEED, &id.to_le_bytes()], bump, constraint = room.load()?.status == room_status::SEEDED @ CrashoError::WrongStatus)]
+    pub room: AccountLoader<'info, Room>,
+    /// CHECK: the bot seat's Home PDA, by seeds.
+    #[account(mut, del, seeds = [BOT_HOME_SEED, room.key().as_ref(), &[seat]], bump)]
+    pub home: AccountInfo<'info>,
+}
+
+#[derive(Accounts)]
+pub struct UnjoinHome<'info> {
+    pub signer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    /// CHECK: the room the Home joined (may already be closed); checked against home.in_room.
+    pub room: UncheckedAccount<'info>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
+}
+
+#[derive(Accounts)]
 pub struct Initialize<'info> {
     #[account(mut)]
     pub admin: Signer<'info>,
@@ -1284,7 +1450,7 @@ pub struct DelegateAvatar<'info> {
     pub avatar: AccountInfo<'info>,
 }
 
-/// Rollup: start a room; `remaining_accounts` are its 8 avatars in seat order.
+/// Rollup: start a room; `remaining_accounts` are its 8 avatars, then its 8 Homes, in seat order.
 #[derive(Accounts)]
 pub struct StartRoom<'info> {
     pub host: Signer<'info>,
@@ -1310,7 +1476,7 @@ pub struct StartRoom<'info> {
     pub instructions: UncheckedAccount<'info>,
 }
 
-/// The crank's tick. Account order is the order start_room schedules; the 8 avatars follow as remaining accounts.
+/// The crank's tick. Account order is the order start_room schedules; the 8 avatars and 8 Homes follow.
 #[commit]
 #[derive(Accounts)]
 pub struct Tick<'info> {
@@ -1358,7 +1524,7 @@ pub struct RefreshPrices<'info> {
     pub room: AccountLoader<'info, Room>,
 }
 
-/// A player action that only writes the avatar.
+/// A move: writes only the avatar (its Home is read for Run Speed).
 #[derive(Accounts)]
 pub struct Act<'info> {
     pub signer: Signer<'info>,
@@ -1367,10 +1533,12 @@ pub struct Act<'info> {
     pub room: AccountLoader<'info, Room>,
     #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[avatar.seat]], bump = avatar.bump)]
     pub avatar: Box<Account<'info, Avatar>>,
+    /// The avatar's Home (checked against room.homes).
+    pub home: AccountLoader<'info, Home>,
     pub session_token: Option<Account<'info, SessionTokenV2>>,
 }
 
-/// A player action that writes the room too.
+/// A player action on the room and their own Home.
 #[derive(Accounts)]
 pub struct ActMut<'info> {
     pub signer: Signer<'info>,
@@ -1380,28 +1548,65 @@ pub struct ActMut<'info> {
     pub room: AccountLoader<'info, Room>,
     #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[avatar.seat]], bump = avatar.bump)]
     pub avatar: Box<Account<'info, Avatar>>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
+    pub session_token: Option<Account<'info, SessionTokenV2>>,
+}
+
+/// Placing: your Home, plus the victim's Home when you deliver a yoinked brainrot.
+#[derive(Accounts)]
+pub struct Place<'info> {
+    pub signer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[avatar.seat]], bump = avatar.bump)]
+    pub avatar: Box<Account<'info, Avatar>>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
+    #[account(mut)]
+    pub victim_home: Option<AccountLoader<'info, Home>>,
+    pub session_token: Option<Account<'info, SessionTokenV2>>,
+}
+
+/// A raid on another seat's Home: start, finish or cancel a hold.
+#[derive(Accounts)]
+pub struct Raid<'info> {
+    pub signer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    pub room: AccountLoader<'info, Room>,
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[avatar.seat]], bump = avatar.bump)]
+    pub avatar: Box<Account<'info, Avatar>>,
+    /// The raider's own Home (read for Carry).
+    pub home: AccountLoader<'info, Home>,
+    #[account(mut)]
+    pub victim_home: AccountLoader<'info, Home>,
     pub session_token: Option<Account<'info, SessionTokenV2>>,
 }
 
 #[derive(Accounts)]
 pub struct Tag<'info> {
     pub signer: Signer<'info>,
-    #[account(mut)]
     pub room: AccountLoader<'info, Room>,
     #[account(seeds = [AVATAR_SEED, room.key().as_ref(), &[avatar.seat]], bump = avatar.bump)]
     pub avatar: Box<Account<'info, Avatar>>,
     #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[thief.seat]], bump = thief.bump)]
     pub thief: Box<Account<'info, Avatar>>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
     pub session_token: Option<Account<'info, SessionTokenV2>>,
 }
 
 #[derive(Accounts)]
 pub struct SendIt<'info> {
     pub signer: Signer<'info>,
-    #[account(mut)]
     pub room: AccountLoader<'info, Room>,
     #[account(seeds = [AVATAR_SEED, room.key().as_ref(), &[avatar.seat]], bump = avatar.bump)]
     pub avatar: Box<Account<'info, Avatar>>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
     /// CHECK: the brainrot's coin feed, checked by price::read against the catalog.
     pub feed: UncheckedAccount<'info>,
     pub session_token: Option<Account<'info, SessionTokenV2>>,
@@ -1411,6 +1616,8 @@ pub struct SendIt<'info> {
 pub struct Liquidate<'info> {
     #[account(mut)]
     pub room: AccountLoader<'info, Room>,
+    #[account(mut)]
+    pub home: AccountLoader<'info, Home>,
     /// CHECK: the brainrot's coin feed, checked by price::read against the catalog.
     pub feed: UncheckedAccount<'info>,
 }
