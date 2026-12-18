@@ -1,0 +1,209 @@
+{
+  "at": "2026-12-18T13:45:07.116Z",
+  "program": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+  "baseUrl": "https://rpc.magicblock.app/devnet",
+  "erUrl": "https://devnet-tee.magicblock.app",
+  "results": [
+    {
+      "name": "alice",
+      "wallet": "JCaL15Wb5QQVHkgP5HArcruj1H46HhUDjQWBGHAvLy4x",
+      "mode": "pvp",
+      "steps": 291,
+      "rejectedSteps": 0,
+      "resyncs": 1,
+      "grabs": 12,
+      "places": 11,
+      "airdrops": 1,
+      "collects": 5,
+      "errors": [
+        "rollup rejected the transaction: Simulation failed. ",
+        "rollup rejected the transaction: Simulation failed. ",
+        "transaction AVms6B6Rid9Aa53pkHkQwRaiE5mYFmjoXrX9T5TMMnk8gD4ofCSWUatCpYRxRshiWpmhNr1Y8pxNT1d8hxiDunt failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction AVms6B6Rid9Aa53pkHkQwRaiE5mYFmjoXrX9T5TMMnk8gD4ofCSWUatCpYRxRshiWpmhNr1Y8pxNT1d8hxiDunt failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction AVms6B6Rid9Aa53pkHkQwRaiE5mYFmjoXrX9T5TMMnk8gD4ofCSWUatCpYRxRshiWpmhNr1Y8pxNT1d8hxiDunt failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction AVms6B6Rid9Aa53pkHkQwRaiE5mYFmjoXrX9T5TMMnk8gD4ofCSWUatCpYRxRshiWpmhNr1Y8pxNT1d8hxiDunt failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction AVms6B6Rid9Aa53pkHkQwRaiE5mYFmjoXrX9T5TMMnk8gD4ofCSWUatCpYRxRshiWpmhNr1Y8pxNT1d8hxiDunt failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction AVms6B6Rid9Aa53pkHkQwRaiE5mYFmjoXrX9T5TMMnk8gD4ofCSWUatCpYRxRshiWpmhNr1Y8pxNT1d8hxiDunt failed {\"InstructionError\":[0,{\"Custom\":6009}]}"
+      ],
+      "matchedInMs": 18494,
+      "roomId": 31,
+      "room": "GiW4cQoAxZb2CAoNYYn1zeeUBWaA72ZAaaNvWHgj8DhP",
+      "seat": 0,
+      "sessionSig": "created",
+      "over": {
+        "type": "over",
+        "roomId": 31,
+        "settledBy": "magic action"
+      },
+      "profile": {
+        "games": 1,
+        "wins": 0,
+        "bestWorth": "7303",
+        "totalWorth": "7303",
+        "yoinks": 0
+      },
+      "home": {
+        "inRoom": "11111111111111111111111111111111",
+        "cash": 2853,
+        "seasonPoints": 1095,
+        "airdrops": 1,
+        "discovered": 8,
+        "pads": 4,
+        "bench": 8
+      },
+      "weekPoints": 1095
+    },
+    {
+      "name": "bob",
+      "wallet": "3apJE63ZrWL99WZxMVZmSyHXNjjAY1hsfsH9GwyafvWh",
+      "mode": "pvp",
+      "steps": 556,
+      "rejectedSteps": 0,
+      "resyncs": 1,
+      "grabs": 12,
+      "places": 11,
+      "airdrops": 1,
+      "collects": 5,
+      "errors": [
+        "rollup rejected the transaction: Simulation failed. ",
+        "rollup rejected the transaction: Simulation failed. ",
+        "rollup rejected the transaction: Simulation failed. ",
+        "rollup rejected the transaction: Simulation failed. ",
+        "transaction 2rmfgrXYwRQdxk2r75wjKudqUsSZ8jJbqebuKkzwFuagvbU4Dqbiooz9WKTjwow676SszzfwLYbVrwz3Auham27R failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction 2rmfgrXYwRQdxk2r75wjKudqUsSZ8jJbqebuKkzwFuagvbU4Dqbiooz9WKTjwow676SszzfwLYbVrwz3Auham27R failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "rollup rejected the transaction: Simulation failed. ",
+        "transaction 5hP4vBQXT3yJt2JyMPKGNSqdD2RTfrPmSVHtBmsv6PdatsMLhvEWjGHm4NAHrpLW9ohzfesxaCEGGGnL8uxNQVnP failed {\"InstructionError\":[0,{\"Custom\":6009}]}"
+      ],
+      "matchedInMs": 18497,
+      "roomId": 31,
+      "room": "GiW4cQoAxZb2CAoNYYn1zeeUBWaA72ZAaaNvWHgj8DhP",
+      "seat": 1,
+      "sessionSig": "created",
+      "over": {
+        "type": "over",
+        "roomId": 31,
+        "settledBy": "magic action"
+      },
+      "profile": {
+        "games": 1,
+        "wins": 0,
+        "bestWorth": "8010",
+        "totalWorth": "8010",
+        "yoinks": 0
+      },
+      "home": {
+        "inRoom": "11111111111111111111111111111111",
+        "cash": 5826,
+        "seasonPoints": 1196,
+        "airdrops": 1,
+        "discovered": 9,
+        "pads": 4,
+        "bench": 8
+      },
+      "weekPoints": 1196
+    },
+    {
+      "name": "carol",
+      "wallet": "E8kWNmGHdetwwRT7UvvtzYNArXnvafbcVvgdbfDcyMHD",
+      "mode": "bots",
+      "steps": 248,
+      "rejectedSteps": 0,
+      "resyncs": 0,
+      "grabs": 12,
+      "places": 11,
+      "airdrops": 1,
+      "collects": 5,
+      "errors": [
+        "rollup rejected the transaction: Simulation failed. ",
+        "transaction 34hWo4Hmzi9nSeEQ1kouNnr6yVstcdgaFzWQdfT1QfmMtuGZVbQNAzsaPsHWuiKfonkKujtGdKXAkfg1sbdpGCQ3 failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction 34hWo4Hmzi9nSeEQ1kouNnr6yVstcdgaFzWQdfT1QfmMtuGZVbQNAzsaPsHWuiKfonkKujtGdKXAkfg1sbdpGCQ3 failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction 34hWo4Hmzi9nSeEQ1kouNnr6yVstcdgaFzWQdfT1QfmMtuGZVbQNAzsaPsHWuiKfonkKujtGdKXAkfg1sbdpGCQ3 failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction 34hWo4Hmzi9nSeEQ1kouNnr6yVstcdgaFzWQdfT1QfmMtuGZVbQNAzsaPsHWuiKfonkKujtGdKXAkfg1sbdpGCQ3 failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "rollup rejected the transaction: Simulation failed. ",
+        "transaction mbzfGKz2zwZGM4anpgh4qKKzrgpapvWkBgavXj46TkEzEhJe6DgasxybrSjBBJmyQJaNSVEcF5WK5Gk7q2fc1Gi failed {\"InstructionError\":[0,{\"Custom\":6009}]}",
+        "transaction mbzfGKz2zwZGM4anpgh4qKKzrgpapvWkBgavXj46TkEzEhJe6DgasxybrSjBBJmyQJaNSVEcF5WK5Gk7q2fc1Gi failed {\"InstructionError\":[0,{\"Custom\":6009}]}"
+      ],
+      "matchedInMs": 13864,
+      "roomId": 30,
+      "room": "7d4vDvZExqffC1vh6cD4tLFKkx15SEZQETtk5bLPH7dx",
+      "seat": 0,
+      "sessionSig": "created",
+      "over": {
+        "type": "over",
+        "roomId": 30,
+        "settledBy": "magic action"
+      },
+      "profile": {
+        "games": 1,
+        "wins": 0,
+        "bestWorth": "7285",
+        "totalWorth": "7285",
+        "yoinks": 0
+      },
+      "home": {
+        "inRoom": "11111111111111111111111111111111",
+        "cash": 2860,
+        "seasonPoints": 1195,
+        "airdrops": 1,
+        "discovered": 9,
+        "pads": 4,
+        "bench": 8
+      },
+      "weekPoints": 1195
+    }
+  ],
+  "rooms": {
+    "live": [],
+    "recent": [
+      {
+        "id": 31,
+        "room": "GiW4cQoAxZb2CAoNYYn1zeeUBWaA72ZAaaNvWHgj8DhP",
+        "mode": "pvp",
+        "players": [
+          "JCaL15Wb5QQVHkgP5HArcruj1H46HhUDjQWBGHAvLy4x",
+          "3apJE63ZrWL99WZxMVZmSyHXNjjAY1hsfsH9GwyafvWh"
+        ],
+        "status": "closed",
+        "startedAt": 1797601198,
+        "endsAt": 1797601498,
+        "vrf": {
+          "seedMs": 15236,
+          "reseeds": 0,
+          "reseedErrors": []
+        },
+        "settledBy": "magic action"
+      },
+      {
+        "id": 30,
+        "room": "7d4vDvZExqffC1vh6cD4tLFKkx15SEZQETtk5bLPH7dx",
+        "mode": "bots",
+        "players": [
+          "E8kWNmGHdetwwRT7UvvtzYNArXnvafbcVvgdbfDcyMHD"
+        ],
+        "status": "closed",
+        "startedAt": 1797601194,
+        "endsAt": 1797601494,
+        "vrf": {
+          "seedMs": 13618,
+          "reseeds": 0,
+          "reseedErrors": []
+        },
+        "settledBy": "magic action"
+      }
+    ]
+  },
+  "closed": [
+    {
+      "room": "GiW4cQoAxZb2CAoNYYn1zeeUBWaA72ZAaaNvWHgj8DhP",
+      "onSolana": false
+    },
+    {
+      "room": "GiW4cQoAxZb2CAoNYYn1zeeUBWaA72ZAaaNvWHgj8DhP",
+      "onSolana": false
+    },
+    {
+      "room": "7d4vDvZExqffC1vh6cD4tLFKkx15SEZQETtk5bLPH7dx",
+      "onSolana": false
+    }
+  ]
+}
