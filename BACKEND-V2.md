@@ -101,3 +101,16 @@ Profile, Week, and clears `home.in_room`. A Home stuck in a dead room can be for
 leaving, place on an unbuilt floor, liquidation never destroys, return to a full home never destroys, reward roll
 without VRF refused), `npm run build:program` with 0 stack warnings, `npx tsc -p .` clean, README + DECISIONS.md
 updated, and a list of exactly what the lead must run on devnet.
+
+## 6. MagicBlock facts already learned (do not relearn them the hard way)
+- At most 10 sponsored commits per delegated account: never commit Homes/avatars/room on a timer; commit once at
+  the bell with commit_and_undelegate (a delegated payer can use the magic fee vault).
+- SDK 0.18 `#[vrf_callback]` bug: declare `vrf_program_identity` with `address = VRF_IDENTITY` where
+  `const VRF_IDENTITY: Pubkey = ...scoped_vrf_identity_const(&crate::ID).0` (the current callbacks already work on
+  devnet: keep their pattern).
+- Crank: ScheduleCrankCpi signed by the delegated keeper PDA; scheduled ix accounts must match the `#[commit]` order
+  (magic_program BEFORE magic_context); delegated PDA payer needs `.magic_fee_vault`.
+- Delegate an account's dependents BEFORE the account they read (avatars before the room), and the bell commit of
+  room + 8 avatars needed 82 locks (limit 64): that is why release_avatars exists.
+- Rollup moves land bunched (jitter): movement uses the stride credit; keep it.
+- Anchor `.rpc()` hangs on the rollup: send raw transactions and poll signature statuses.
