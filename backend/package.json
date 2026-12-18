@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build:program": "anchor build && cp .keys/crasho-program.json target/deploy/crasho-keypair.json",
+    "build:program": "anchor build && scripts/build-v3.sh",
     "test:unit": "cargo test --manifest-path programs/crasho/Cargo.toml --lib",
     "test": "tsx --test tests/*.test.ts",
     "server": "tsx server/src/index.ts",
@@ -18,6 +18,7 @@
     "@magicblock-labs/ephemeral-rollups-sdk": "0.18.0",
     "@solana/web3.js": "1.98.4",
     "bs58": "6.0.0",
+    "buffer": "^6.0.3",
     "tweetnacl": "1.0.3",
     "ws": "8.18.3"
   },

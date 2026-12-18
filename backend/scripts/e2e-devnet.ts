@@ -23,13 +23,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Result = {
   name: string; wallet: string; mode: string; roomId?: number; room?: string; seat?: number; matchedInMs?: number;
-  sessionSig?: string; steps: number; rejectedSteps: number; grabs: number; places: number; errors: string[];
+  sessionSig?: string; steps: number; rejectedSteps: number; resyncs: number; grabs: number; places: number; errors: string[];
   over?: unknown; profile?: unknown;
 };
 
 async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
   const kp = Keypair.generate();
-  const res: Result = { name, wallet: kp.publicKey.toBase58(), mode, steps: 0, rejectedSteps: 0, grabs: 0, places: 0, errors: [] };
+  const res: Result = { name, wallet: kp.publicKey.toBase58(), mode, steps: 0, rejectedSteps: 0, resyncs: 0, grabs: 0, places: 0, errors: [] };
   const ws = new WebSocket(`ws://127.0.0.1:${PORT}/mm`);
   await new Promise((r, j) => { ws.once('open', r); ws.once('error', j); });
   const t0 = Date.now();
@@ -58,6 +58,15 @@ async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
   const avatars: (AvatarState | null)[] = Array(8).fill(null);
   (await c.avatars(room)).forEach((a) => (avatars[a.seat] = a));
   const stop = c.watch(room, (u) => { if (u.room) r = u.room; if (u.avatar) avatars[u.avatar.seat] = u.avatar; });
+  // also poll once a second: the chain is the truth (sweeps teleport us home; a refused step leaves us behind)
+  const poll = setInterval(async () => {
+    const [nr, me] = await Promise.all([c.room(room).catch(() => null), c.avatar(room, seat).catch(() => null)]);
+    if (nr) r = nr;
+    if (me) {
+      avatars[seat] = me;
+      if (me.respawns !== respawns || Math.hypot(me.x - pos[0], me.z - pos[1]) > 80) { respawns = me.respawns; pos = [me.x, me.z]; res.resyncs++; }
+    }
+  }, 1000);
   let pos: [number, number] = [...MAP.bases[seat]] as [number, number];
   let respawns = avatars[seat]!.respawns;
 
@@ -73,7 +82,12 @@ async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
     const k = Math.min(1, max / d);
     pos = [Math.round(pos[0] + (to[0] - pos[0]) * k), Math.round(pos[1] + (to[1] - pos[1]) * k)];
     res.steps++;
-    await c.step(room, seat, pos[0], pos[1], false, s).catch((e) => { res.rejectedSteps++; if (res.errors.length < 8) res.errors.push(`step: ${(e as Error).message.split('\n')[0]}`); });
+    await c.step(room, seat, pos[0], pos[1], false, s).catch(async (e) => {
+      res.rejectedSteps++;
+      if (res.errors.length < 8) res.errors.push(`step: ${(e as Error).message.split('\n')[0]}`);
+      const a = await c.avatar(room, seat).catch(() => null);
+      if (a) { avatars[seat] = a; pos = [a.x, a.z]; respawns = a.respawns; }
+    });
     return k >= 1;
   };
   while (r && r.status === 'live') {
@@ -99,8 +113,9 @@ async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
     }
     await sleep(Math.max(0, 250 - (Date.now() - t)));
   }
+  clearInterval(poll);
   await stop();
-  log(`[${name}] bell: steps ${res.steps} (rejected ${res.rejectedSteps}), grabs ${res.grabs}, places ${res.places}`);
+  log(`[${name}] bell: steps ${res.steps} (resyncs ${res.resyncs}), grabs ${res.grabs}, places ${res.places}`);
   res.over = await overP;
   ws.close();
   const prof = await c.profile(kp.publicKey);

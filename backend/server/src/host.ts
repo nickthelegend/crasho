@@ -74,16 +74,16 @@ export class Host {
     log(`room ${id} opened on Solana, VRF requested`);
     await until('the VRF seed', 45_000, async () => (await this.c.room(room, 'base'))?.status === 'seeded');
     log(`room ${id} seeded by MagicBlock VRF in ${Date.now() - t0} ms`);
-    const ixs: TransactionInstruction[] = [
-      await this.m.delegateRoom(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room }).instruction(),
-    ];
+    // avatars first (delegate_avatar reads the room, which must still be ours), the room last
+    const ixs: TransactionInstruction[] = [];
     for (let s = 0; s < SEATS; s++) {
       ixs.push(await this.m.delegateAvatar(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, avatar: av[s] }).instruction());
     }
-    // a delegation needs ~9 accounts; three per transaction fit
     const batches: Transaction[] = [];
     for (let i = 0; i < ixs.length; i += 3) batches.push(new Transaction().add(...ixs.slice(i, i + 3)));
     await Promise.all(batches.map((tx) => this.c.sendBase(tx, [this.host])));
+    const delRoom = await this.m.delegateRoom(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room }).instruction();
+    await this.c.sendBase(new Transaction().add(delRoom), [this.host]);
     await until('the rollup to see the room and avatars', 30_000, async () => {
       const infos = await this.c.er.getMultipleAccountsInfo([room, ...av], 'confirmed');
       return infos.every((i) => i && i.owner.equals(this.c.program.programId));
@@ -139,6 +139,17 @@ export class Host {
       await this.c.sendBase(new Transaction().add(ix), [this.host]);
     }
     const av = P.avatars(room);
+    // the avatars come home in two commits of four (all nine accounts at once is over the 64-lock limit)
+    for (const group of [av.slice(0, 4), av.slice(4)]) {
+      const ix = await this.em.releaseAvatars().accountsPartial({
+        host: this.host.publicKey, config: P.config, room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
+      }).remainingAccounts(group.map((pubkey) => ({ pubkey, isSigner: false, isWritable: true }))).instruction();
+      await this.c.sendEr(new Transaction().add(ix), [this.host]);
+    }
+    await until('the avatars back on Solana', 90_000, async () => {
+      const infos = await this.c.base.getMultipleAccountsInfo(av, 'confirmed');
+      return infos.every((i) => i?.owner.equals(this.c.program.programId));
+    }, 1000);
     const close = await this.m.closeRoom(new BN(id)).accountsPartial({
       host: this.host.publicKey, config: P.config, room,
       a0: av[0], a1: av[1], a2: av[2], a3: av[3], a4: av[4], a5: av[5], a6: av[6], a7: av[7],

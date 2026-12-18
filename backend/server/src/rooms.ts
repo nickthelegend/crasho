@@ -53,7 +53,7 @@ export class RoomRunner {
       if (name === 'crashSiren') this.onSiren(room);
       if (name === 'gameOver') log(`room ${this.info.id} GAME OVER, winner seat ${data.winner}`);
     });
-    this.timers.push(setInterval(() => this.refresh(room).catch((e) => log(`prices: ${(e as Error).message.split('\n')[0]}`)), 3_000));
+    this.timers.push(setInterval(() => this.refresh(room).catch((e) => log(`prices: ${(e as Error).message.split('\n').slice(0, 3).join(' | ')}`)), 3_000));
     this.timers.push(setInterval(() => this.liquidations(room).catch(() => {}), 1_000));
 
     // the crank rings the bell; the host steps in only if it is 15 s late

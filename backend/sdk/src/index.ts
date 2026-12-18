@@ -18,7 +18,7 @@ import {
   TransactionInstruction,
   SYSVAR_INSTRUCTIONS_PUBKEY,
 } from '@solana/web3.js';
-import { createHash } from 'node:crypto';
+import { Buffer } from 'buffer';
 import idl from './idl/crasho.json' with { type: 'json' };
 import { CATALOG } from './catalog.ts';
 
@@ -124,7 +124,7 @@ export function decodeRoom(program: Program, key: PublicKey, data: Buffer): Room
     street: r.street.map((l: any) => ({ creature: l.creature, listedAt: num(l.listedAt) })),
     nextListing: num(r.nextListing), vaultOpenUntil: num(r.vaultOpenUntil), crashAt: num(r.crashAt), crashTop: r.crashTop,
     mega: r.mega !== 0, crashes: r.crashes, rainUntil: num(r.rainUntil),
-    sol: pair(r.sol), sol1m: pair(r.sol1m), sol5m: pair(r.sol5m),
+    sol: pair(r.sol), sol1m: pair(r.sol1M), sol5m: pair(r.sol5M),
     coinPrice: r.coinPrice.map(big), coinTs: r.coinTs.map(num), coinRef: r.coinRef.map(big), ticks: r.ticks, winner: r.winner,
   };
 }
@@ -205,6 +205,13 @@ export class CrashoClient {
     });
   }
 
+  async avatar(room: PublicKey, seat: number, on: 'er' | 'base' = 'er'): Promise<AvatarState> {
+    const key = P.avatar(room, seat);
+    const info = await (on === 'er' ? this.er : this.base).getAccountInfo(key, 'confirmed');
+    if (!info) throw new Error(`avatar ${seat} of room ${room.toBase58()} not found`);
+    return decodeAvatar(this.program, key, info.data);
+  }
+
   async profile(owner: PublicKey) {
     return (this.program.account as any).profile.fetchNullable(P.profile(owner));
   }
@@ -247,6 +254,28 @@ export class CrashoClient {
     const tx = new Transaction().add(createSessionIx(token, signer.publicKey, payer.publicKey, owner.publicKey, secs));
     await this.sendBase(tx, [payer, signer, owner]);
     return { signer, token, owner: owner.publicKey };
+  }
+
+  /**
+   * Browser flow: the game server pays the session token's rent (POST {server}/session), the player's wallet signs once.
+   * `signOwner` is the wallet adapter's signTransaction. Returns the session; then connect a CrashoClient as
+   * `session.signer` to play gasless on the rollup.
+   */
+  static async sponsoredSession(server: string, baseUrl: string, owner: PublicKey, signOwner: (tx: Transaction) => Promise<Transaction>, secs = 3600): Promise<Session> {
+    const signer = Keypair.generate();
+    const r = await fetch(`${server.replace(/\/$/, '')}/session`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ owner: owner.toBase58(), signer: signer.publicKey.toBase58(), secs }),
+    });
+    const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+    if (!r.ok) throw new Error(`session sponsor refused: ${j.error ?? r.status}`);
+    const tx = Transaction.from(Buffer.from(j.tx, 'base64'));
+    tx.partialSign(signer);
+    const signed = await signOwner(tx);
+    const base = new Connection(baseUrl, 'confirmed');
+    const sig = await base.sendRawTransaction(signed.serialize());
+    await confirm(base, sig, 60_000);
+    return { signer, token: P.sessionToken(signer.publicKey, owner), owner };
   }
 
   // ------------------------------------------------------------ actions (rollup)
@@ -314,7 +343,7 @@ export class CrashoClient {
   // ------------------------------------------------------------ sending
 
   private async erBlockhash() {
-    if (!this.blockhash || Date.now() - this.blockhash.at > 20_000) {
+    if (!this.blockhash || Date.now() - this.blockhash.at > 2_000) {
       this.blockhash = { hash: (await this.er.getLatestBlockhash('confirmed')).blockhash, at: Date.now() };
     }
     return this.blockhash.hash;
@@ -371,7 +400,8 @@ export async function confirm(conn: Connection, sig: string, timeoutMs = 30_000)
 
 /** gpl_session create_session_v2 (top_up None, valid_until Some, lamports None). */
 export function createSessionIx(token: PublicKey, signer: PublicKey, payer: PublicKey, owner: PublicKey, secs: number) {
-  const disc = createHash('sha256').update('global:create_session_v2').digest().subarray(0, 8);
+  // sha256("global:create_session_v2")[..8], precomputed so the SDK runs in the browser too
+  const disc = Buffer.from([223, 233, 108, 7, 65, 194, 235, 38]);
   const validUntil = Buffer.alloc(8);
   validUntil.writeBigInt64LE(BigInt(Math.floor(Date.now() / 1000) + secs));
   return new TransactionInstruction({

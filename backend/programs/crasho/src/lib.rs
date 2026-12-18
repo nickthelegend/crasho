@@ -383,8 +383,9 @@ pub mod crasho {
             ctx.accounts.magic_program.to_account_info(),
             &room_key,
         )?;
-        let mut home = vec![ctx.accounts.room.to_account_info()];
-        home.extend(ctx.remaining_accounts.iter().cloned());
+        // only the room goes home here: the room and its 8 avatars in one commit need 82 account locks (limit 64);
+        // the host sends the avatars home afterwards with release_avatars
+        let home = vec![ctx.accounts.room.to_account_info()];
         let keeper = ctx.accounts.keeper.to_account_info();
         MagicIntentBundleBuilder::new(keeper, ctx.accounts.magic_context.to_account_info(), ctx.accounts.magic_program.to_account_info())
             .magic_fee_vault(ctx.accounts.magic_fee_vault.to_account_info())
@@ -407,8 +408,7 @@ pub mod crasho {
             finish(&mut r, room_key);
         }
         let action = { let r = ctx.accounts.room.load()?; settle_action(&r, room_key, ctx.accounts.host.to_account_info()) };
-        let mut home = vec![ctx.accounts.room.to_account_info()];
-        home.extend(ctx.remaining_accounts.iter().cloned());
+        let home = vec![ctx.accounts.room.to_account_info()];
         MagicIntentBundleBuilder::new(
             ctx.accounts.host.to_account_info(),
             ctx.accounts.magic_context.to_account_info(),
@@ -416,6 +416,36 @@ pub mod crasho {
         )
         .commit_and_undelegate(&home)
         .add_post_undelegate_actions([action])
+        .build_and_invoke()?;
+        Ok(())
+    }
+
+    /// Rollup, host only: after the bell, sends up to 4 of a finished room's avatars (`remaining_accounts`) home to
+    /// Solana, so close_room can reclaim their rent.
+    pub fn release_avatars<'info>(ctx: Context<'_, '_, 'info, 'info, ReleaseAvatars<'info>>) -> Result<()> {
+        require_keys_eq!(ctx.accounts.host.key(), ctx.accounts.config.host, CrashoError::NotHost);
+        let n = ctx.remaining_accounts.len();
+        require!((1..=4).contains(&n), CrashoError::WrongAvatar);
+        let room_key = ctx.accounts.room.key();
+        {
+            // while the room is still on the rollup, it must have rung its bell
+            let data = ctx.accounts.room.try_borrow_data()?;
+            if *ctx.accounts.room.owner == crate::ID && data.len() == ROOM_SPACE && data[..8] == *Room::DISCRIMINATOR {
+                require!(data[8 + core::mem::offset_of!(Room, status)] >= room_status::ENDED, CrashoError::NotOver);
+            }
+        }
+        for info in ctx.remaining_accounts.iter() {
+            require_keys_eq!(*info.owner, crate::ID, CrashoError::WrongAvatar);
+            let a = Avatar::try_deserialize(&mut &info.try_borrow_data()?[..])?;
+            require_keys_eq!(a.room, room_key, CrashoError::WrongAvatar);
+        }
+        let avatars: Vec<AccountInfo<'info>> = ctx.remaining_accounts.to_vec();
+        MagicIntentBundleBuilder::new(
+            ctx.accounts.host.to_account_info(),
+            ctx.accounts.magic_context.to_account_info(),
+            ctx.accounts.magic_program.to_account_info(),
+        )
+        .commit_and_undelegate(&avatars)
         .build_and_invoke()?;
         Ok(())
     }
@@ -1299,6 +1329,17 @@ pub struct EndRoom<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(mut)]
     pub room: AccountLoader<'info, Room>,
+}
+
+#[commit]
+#[derive(Accounts)]
+pub struct ReleaseAvatars<'info> {
+    #[account(mut)]
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    /// CHECK: the finished room (on the rollup, or already home on Solana); the avatars must belong to it.
+    pub room: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]

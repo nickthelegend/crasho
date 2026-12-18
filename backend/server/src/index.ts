@@ -2,6 +2,7 @@
  * CRASHO game server: real-time matchmaking (WebSocket), the bots, and a small read API.
  *
  *   ws  /mm        {type:'queue', mode:'pvp'|'bots', wallet, name?}  ->  queued ... match {room, seat, erUrl, baseUrl}
+ *   POST /session {owner, signer, secs?} -> {tx}: a create-session transaction the host already paid for; the wallet signs
  *   GET /health    /rooms    /rooms/:id    /profile/:wallet    /leaderboard
  *
  * PvP: the queue waits up to CRASHO_PVP_WAIT_MS for more humans once two are in (up to 8), and a lone player gets bots
@@ -13,7 +14,8 @@ import { Keypair, PublicKey } from '@solana/web3.js';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { CrashoClient, P } from '../../sdk/src/index.ts';
+import { Transaction } from '@solana/web3.js';
+import { CrashoClient, P, createSessionIx } from '../../sdk/src/index.ts';
 import { Host, log } from './host.ts';
 import { RoomRunner, type RoomInfo } from './rooms.ts';
 
@@ -95,9 +97,35 @@ const json = (res: import('node:http').ServerResponse, code: number, body: unkno
   res.end(JSON.stringify(body, (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
 };
 
+const readBody = (req: import('node:http').IncomingMessage) => new Promise<any>((resolve, reject) => {
+  let b = '';
+  req.on('data', (d) => { b += d; if (b.length > 4096) reject(new Error('body too large')); });
+  req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { reject(new Error('bad JSON')); } });
+});
+/** Session sponsorship: one per wallet per 10 minutes (the host pays ~0.002 SOL of devnet rent per token). */
+const sponsored = new Map<string, number>();
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'content-type' });
+    return res.end();
+  }
   try {
+    if (url.pathname === '/session' && req.method === 'POST') {
+      const b = await readBody(req);
+      let owner: PublicKey, signer: PublicKey;
+      try { owner = new PublicKey(b.owner); signer = new PublicKey(b.signer); } catch { return json(res, 400, { error: 'owner and signer must be base58 public keys' }); }
+      const last = sponsored.get(owner.toBase58()) ?? 0;
+      if (Date.now() - last < 600_000) return json(res, 429, { error: 'one sponsored session per wallet per 10 minutes' });
+      sponsored.set(owner.toBase58(), Date.now());
+      const secs = Math.min(Math.max(Number(b.secs) || 3600, 300), 4 * 3600);
+      const tx = new Transaction().add(createSessionIx(P.sessionToken(signer, owner), signer, hostKp.publicKey, owner, secs));
+      tx.feePayer = hostKp.publicKey;
+      tx.recentBlockhash = (await c.base.getLatestBlockhash('confirmed')).blockhash;
+      tx.partialSign(hostKp);
+      return json(res, 200, { tx: tx.serialize({ requireAllSignatures: false }).toString('base64') });
+    }
     if (url.pathname === '/health') return json(res, 200, { ok: true, host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
     if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history });
     const m = url.pathname.match(/^\/rooms\/(\d+)$/);

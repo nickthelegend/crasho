@@ -31,6 +31,7 @@ export class BotSquad {
   room: RoomState | null = null;
   avatars: (AvatarState | null)[] = Array(8).fill(null);
   private timer: NodeJS.Timeout | null = null;
+  private poll: NodeJS.Timeout | null = null;
   private stop: (() => Promise<void>) | null = null;
 
   constructor(readonly c: CrashoClient, readonly host: Keypair, readonly key: PublicKey, seats: number[]) {
@@ -51,10 +52,17 @@ export class BotSquad {
       if (s.avatar) this.avatars[s.avatar.seat] = s.avatar;
     });
     this.timer = setInterval(() => this.bots.forEach((b) => this.think(b).catch(() => {})), 200);
+    // the chain is the truth: poll the room and avatars each second too (in case the rollup websocket is quiet)
+    this.poll = setInterval(async () => {
+      const [room, avs] = await Promise.all([this.c.room(this.key).catch(() => null), this.c.avatars(this.key).catch(() => null)]);
+      if (room) this.room = room;
+      avs?.forEach((a) => (this.avatars[a.seat] = a));
+    }, 1000);
   }
 
   async halt() {
     if (this.timer) clearInterval(this.timer);
+    if (this.poll) clearInterval(this.poll);
     await this.stop?.();
   }
 
@@ -90,7 +98,12 @@ export class BotSquad {
     b.pos = next;
     b.lastStep = Date.now();
     b.stats.steps++;
-    await this.c.step(this.key, b.seat, next[0], next[1], high && rules.onHighGround(next)).catch(() => b.stats.rejected++);
+    await this.c.step(this.key, b.seat, next[0], next[1], high && rules.onHighGround(next)).catch(async () => {
+      // the chain refused (too fast, or we were swept home): take the chain's position as the truth
+      b.stats.rejected++;
+      const a = await this.c.avatar(this.key, b.seat).catch(() => null);
+      if (a) { this.avatars[b.seat] = a; b.pos = [a.x, a.z]; b.respawns = a.respawns; }
+    });
     return k >= 1;
   }
 
@@ -100,7 +113,7 @@ export class BotSquad {
     if (!r || !me || r.status !== 'live' || Date.now() < b.busyUntil) return;
     const now = this.chainNow();
     // the chain is the truth: resync after a sweep home or when we drift
-    if (me.respawns !== b.respawns || Math.hypot(me.x - b.pos[0], me.z - b.pos[1]) > 60) {
+    if (me.respawns !== b.respawns || Math.hypot(me.x - b.pos[0], me.z - b.pos[1]) > 80) {
       b.respawns = me.respawns;
       b.pos = [me.x, me.z];
     }
