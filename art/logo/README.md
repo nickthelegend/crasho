@@ -1,6 +1,6 @@
 # CRASHO · Logo portraits
 
-[01–16](sheet-1.jpg) · [17–32](sheet-2.jpg) · [33–48](sheet-3.jpg) · [49–64](sheet-4.jpg) · [Generation prompts](prompts.md)
+Original contact sheets · [01–16](sheet-1.jpg) · [17–32](sheet-2.jpg) · [33–48](sheet-3.jpg) · [49–64](sheet-4.jpg) · [Generation prompts](prompts.md)
 
 All 64 portraits follow [the roster](../../ROSTER.md) and use a 1024 × 1024 transparent canvas. Each has a blank enamel disc for the game to fill. The logo files live in [assets/logos](../../assets/logos/) under the lowercase coin ticker, including the new [gold](../../assets/logos/xau.png) and [silver](../../assets/logos/xag.png) ingots.
 
@@ -15,61 +15,61 @@ Each entry gives the location, centre `(x, y)` and usable radius `r` as fraction
 | 01 | [Sir Bonkalot](creature-01-sir-bonkalot.png) | BONK | Helmet brow · (0.6279, 0.2959) · 0.0820 | No |
 | 02 | [Hat Wif No Dog](creature-02-hat-wif-no-dog.png) | WIF | Beanie, above the cuff · (0.4883, 0.3359) · 0.0742 | No |
 | 03 | [Tooty Liquidation](creature-03-tooty-liquidation.png) | FARTCOIN | Lower cushion seam panel · (0.4922, 0.7695) · 0.0928 | No |
-| 04 | [Hop the Dip](creature-04-hop-the-dip.png) | PEPE | Jacket zipper · (0.5400, 0.5928) · 0.0742 | No |
+| 04 | [Ultra Rare Pepper](creature-04-ultra-rare-pepper.png) | PEPE | Lower slab seal · (0.5000, 0.8154) · 0.0889 | Yes |
 | 05 | [Sir Uselessalot](creature-05-sir-uselessalot.png) | USELESS | Handle tip · (0.4961, 0.8350) · 0.0889 | No |
 | 06 | [Outage Otter](creature-06-outage-otter.png) | SOL | Flight vest · (0.5605, 0.6250) · 0.0645 | No |
-| 07 | [Army Ant](creature-07-army-ant.png) | XRP | Crossed uniform straps · (0.5225, 0.5977) · 0.0537 | Yes |
+| 07 | [Not A Security Ant](creature-07-not-a-security-ant.png) | XRP | Suit lapel · (0.4932, 0.7354) · 0.0381 | Yes |
 | 08 | [Roadmap Snail](creature-08-roadmap-snail.png) | ADA | Backpack pocket, viewer’s left · (0.2148, 0.6299) · 0.0850 | No |
 | 09 | [Near Miss Mouse](creature-09-near-miss-mouse.png) | NEAR | Harness buckle · (0.4795, 0.6670) · 0.0713 | No |
-| 10 | [Bone Appetit](creature-10-bone-appetit.png) | SHIB | Cape clasp · (0.2881, 0.6611) · 0.0713 | No |
-| 11 | [Privacy Panda](creature-11-privacy-panda.png) | ZEC | Paper shield · (0.4873, 0.5977) · 0.0820 | No |
-| 12 | [Synthetic Sock](creature-12-synthetic-sock.png) | ENA | Ribbed sock cuff · (0.4805, 0.8057) · 0.0566 | Yes |
-| 13 | [Silver Spoonling](creature-13-silver-spoonling.png) | LTC | Silver handle above bend · (0.6475, 0.7559) · 0.0820 | No |
-| 14 | [Apple Core Runner](creature-14-apple-core-runner.png) | AAPL | Apple core below the mouth · (0.6436, 0.5781) · 0.0713 | No |
-| 15 | [Wenny Lambo](creature-15-wenny-lambo.png) | SOL | Tomato belly · (0.5059, 0.5674) · 0.0781 | No |
+| 10 | [Burn Burn Toast](creature-10-burn-burn-toast.png) | SHIB | Toast below the grin · (0.5059, 0.6094) · 0.0820 | Yes |
+| 11 | [Transparent Address Panda](creature-11-transparent-address-panda.png) | ZEC | Gold shield · (0.5088, 0.7148) · 0.0703 | Yes |
+| 12 | [Not A Stablecoin Sock](creature-12-not-a-stablecoin-sock.png) | ENA | Lower sock · (0.4268, 0.8037) · 0.0596 | Yes |
+| 13 | [Diet Bitcoin Soda](creature-13-diet-bitcoin-soda.png) | LTC | Silver can below the frown · (0.2148, 0.8066) · 0.0576 | Yes |
+| 14 | [Apple Pro Max Ultra](creature-14-apple-pro-max-ultra.png) | AAPL | Price tag · (0.8457, 0.5127) · 0.0830 | Yes |
+| 15 | [Priority Fee Plum](creature-15-priority-fee-plum.png) | SOL | Plum below the grin · (0.4043, 0.5127) · 0.0752 | Yes |
 | 16 | [Brain Freeze Huddle](creature-16-brain-freeze-huddle.png) | PENGU | Heart between flippers · (0.5244, 0.5322) · 0.0850 | No |
-| 17 | [Cheesy Bagholder](creature-17-cheesy-bagholder.png) | DOGE | Coin sack, viewer’s left · (0.2988, 0.7070) · 0.0957 | No |
+| 17 | [Waiting For A Tweet Cheese](creature-17-waiting-for-a-tweet-cheese.png) | DOGE | Cheese below the phone · (0.5156, 0.7598) · 0.0840 | Yes |
 | 18 | [Gas Fee Goat](creature-18-gas-fee-goat.png) | ETH | Crystal breastplate · (0.4551, 0.5996) · 0.0781 | No |
-| 19 | [Avalanche Alpaca](creature-19-avalanche-alpaca.png) | AVAX | Scarf clasp · (0.4502, 0.6279) · 0.0605 | No |
-| 20 | [Waterfall Walrus](creature-20-waterfall-walrus.png) | SUI | Inner tube · (0.4609, 0.5889) · 0.0850 | No |
-| 21 | [Oracle Owl](creature-21-oracle-owl.png) | LINK | Hexagonal hood, above the eyes · (0.5000, 0.1660) · 0.0928 | No |
+| 19 | [Subnet Snowman](creature-19-subnet-snowman.png) | AVAX | Main snowman’s scarf knot · (0.5068, 0.5977) · 0.0615 | Yes |
+| 20 | [Unlock Day Walrus](creature-20-unlock-day-walrus.png) | SUI | Open padlock face · (0.6240, 0.5430) · 0.0879 | Yes |
+| 21 | [Sideways Owl](creature-21-sideways-owl.png) | LINK | White belly · (0.5010, 0.5586) · 0.0830 | Yes |
 | 22 | [Ghost Loan](creature-22-ghost-loan.png) | AAVE | Belly over coin stacks · (0.5000, 0.5693) · 0.1035 | Yes |
-| 23 | [Treasury Turtle](creature-23-treasury-turtle.png) | ONDO | Shell spiral, viewer’s left · (0.3164, 0.5254) · 0.0850 | No |
-| 24 | [GPU Gecko](creature-24-gpu-gecko.png) | RENDER | Neck below jaw · (0.6074, 0.6338) · 0.0674 | No |
-| 25 | [Subnet Squirrel](creature-25-subnet-squirrel.png) | TAO | Belly between acorns · (0.4307, 0.7480) · 0.0713 | No |
-| 26 | [Gold Bar Bear](creature-26-gold-bar-bear.png) | XAU | Belly plate · (0.5029, 0.6738) · 0.1104 | No |
-| 27 | [Noodle Fees](creature-27-noodle-fees.png) | ETH | Fuel can front · (0.4971, 0.8184) · 0.0820 | No |
+| 23 | [Boring Yield Turtle](creature-23-boring-yield-turtle.png) | ONDO | Ribbon around the bonds · (0.5107, 0.7441) · 0.1035 | Yes |
+| 24 | [Still Rendering Gecko](creature-24-still-rendering-gecko.png) | RENDER | White throat bib · (0.1836, 0.5371) · 0.0518 | Yes |
+| 25 | [Hallucinating Squirrel](creature-25-hallucinating-squirrel.png) | TAO | White belly · (0.4961, 0.6162) · 0.0889 | Yes |
+| 26 | [Shiny Rock Boomer](creature-26-shiny-rock-boomer.png) | XAU | Cardigan clasp · (0.4707, 0.5664) · 0.0547 | Yes |
+| 27 | [Foundation Sold Noodles](creature-27-foundation-sold-noodles.png) | ETH | Jacket below the tie · (0.5605, 0.5303) · 0.0488 | Yes |
 | 28 | [Octo Leverage](creature-28-octo-leverage.png) | HYPE | Apron bib · (0.4922, 0.6729) · 0.0781 | No |
-| 29 | [Pastry of Wen](creature-29-pastry-of-wen.png) | JUP | Front cream ring · (0.4805, 0.7803) · 0.0742 | No |
-| 30 | [Swap Unicorn](creature-30-swap-unicorn.png) | UNI | White collar · (0.6270, 0.5557) · 0.0537 | No |
-| 31 | [Pancake Crab](creature-31-pancake-crab.png) | BNB | Front pancake stack · (0.4971, 0.3193) · 0.1064 | No |
-| 32 | [Electric Eel Racer](creature-32-electric-eel-racer.png) | TSLA | Car grille · (0.5781, 0.7334) · 0.0820 | Yes |
-| 33 | [Chip Cheetah](creature-33-chip-cheetah.png) | NVDA | Chest harness · (0.6689, 0.5791) · 0.0850 | No |
-| 34 | [Shielded Shark](creature-34-shielded-shark.png) | ZEC | Pendant inside bubble · (0.3916, 0.7842) · 0.1035 | No |
-| 35 | [Lawsuit Lobster](creature-35-lawsuit-lobster.png) | XRP | Suit button · (0.4648, 0.7148) · 0.0654 | No |
-| 36 | [Academic Antelope](creature-36-academic-antelope.png) | ADA | Academic gown clasp · (0.5957, 0.6133) · 0.0605 | No |
-| 37 | [Huddle Hugger](creature-37-huddle-hugger.png) | PENGU | Vanilla belly · (0.4932, 0.7012) · 0.0889 | No |
-| 38 | [Diamond Meatballs](creature-38-diamond-meatballs.png) | BTC | Shield boss, viewer’s right · (0.7373, 0.6025) · 0.1064 | No |
+| 29 | [Jupuary Jellyroll](creature-29-jupuary-jellyroll.png) | JUP | Front of the cream ring · (0.4883, 0.7568) · 0.0859 | Yes |
+| 30 | [Fee Switch Unicorn](creature-30-fee-switch-unicorn.png) | UNI | White collar pendant · (0.6094, 0.6680) · 0.0654 | Yes |
+| 31 | [SAFU Crab](creature-31-safu-crab.png) | BNB | Shell below the grin · (0.4688, 0.7041) · 0.0918 | Yes |
+| 32 | [Next Year Self-Driving Eel](creature-32-next-year-self-driving-eel.png) | TSLA | Battery car grille · (0.5850, 0.6660) · 0.0996 | Yes |
+| 33 | [Buy More Save More Cheetah](creature-33-buy-more-save-more-cheetah.png) | NVDA | Shopping cart front · (0.5898, 0.7256) · 0.0820 | Yes |
+| 34 | [Back From The Dead Shark](creature-34-back-from-the-dead-shark.png) | ZEC | Front of the bubble below the chin · (0.4854, 0.7119) · 0.0898 | Yes |
+| 35 | [Banks Are Coming Lobster](creature-35-banks-are-coming-lobster.png) | XRP | Helmet brow · (0.5527, 0.1689) · 0.0762 | Yes |
+| 36 | [Soon Soon Antelope](creature-36-soon-soon-antelope.png) | ADA | Treadmill base · (0.5234, 0.8555) · 0.0820 | Yes |
+| 37 | [Sold The Airdrop Penguin](creature-37-sold-the-airdrop-penguin.png) | PENGU | Waffle cup front · (0.4580, 0.7842) · 0.1035 | Yes |
+| 38 | [Laser Eyes Meatballs](creature-38-laser-eyes-meatballs.png) | BTC | Front of the meatball pile · (0.4639, 0.7979) · 0.1191 | Yes |
 | 39 | [Lasagna Lambo](creature-39-lasagna-lambo.png) | SOL | Front bumper, viewer’s right · (0.8350, 0.6572) · 0.0645 | Yes |
-| 40 | [Whale of the Dip](creature-40-whale-of-the-dip.png) | BTC | Pinstripe suit, over belly · (0.4424, 0.7344) · 0.1104 | No |
-| 41 | [Silverback Spoonfeeder](creature-41-silverback-spoonfeeder.png) | XAG | Chest between fork tines · (0.5742, 0.4961) · 0.0781 | No |
-| 42 | [Ramen Rocket](creature-42-ramen-rocket.png) | SOL | Lower bowl · (0.4697, 0.6387) · 0.0674 | No |
+| 40 | [Still Early Whale](creature-40-still-early-whale.png) | BTC | Baby bib · (0.4277, 0.7422) · 0.0791 | Yes |
+| 41 | [Silver Squeeze Gorilla](creature-41-silver-squeeze-gorilla.png) | XAG | Chest above the tube · (0.4990, 0.3809) · 0.0645 | Yes |
+| 42 | [Instant Ramen Validator](creature-42-instant-ramen-validator.png) | SOL | Cup below the grin · (0.4951, 0.6367) · 0.0723 | Yes |
 | 43 | [Liquidation Llama](creature-43-liquidation-llama.png) | HYPE | Saddle front · (0.5332, 0.4473) · 0.0498 | No |
-| 44 | [Brainstorm Burrito](creature-44-brainstorm-burrito.png) | TAO | Wrapper below face · (0.4775, 0.7998) · 0.0889 | No |
-| 45 | [Graphics Gorilla](creature-45-graphics-gorilla.png) | NVDA | Graphite breastplate · (0.5049, 0.6729) · 0.0674 | Yes |
-| 46 | [Big Bakery Bonker](creature-46-big-bakery-bonker.png) | BONK | Apron bib · (0.5166, 0.6943) · 0.0781 | Yes |
+| 44 | [Subnet Inside A Burrito](creature-44-subnet-inside-a-burrito.png) | TAO | Outer foil, viewer’s right · (0.6602, 0.8223) · 0.0762 | Yes |
+| 45 | [Sold Out Gorilla](creature-45-sold-out-gorilla.png) | NVDA | Chest above folded arms · (0.3838, 0.3486) · 0.0527 | Yes |
+| 46 | [Airdrop Bonker](creature-46-airdrop-bonker.png) | BONK | Apron below the arms · (0.3857, 0.7236) · 0.0605 | Yes |
 | 47 | [Rugzilla](creature-47-rugzilla.png) | SOL | Carpet below grin · (0.4395, 0.4492) · 0.0850 | No |
 | 48 | [Candle King of Crash](creature-48-candle-king-of-crash.png) | ETH | Royal mantle clasp · (0.5049, 0.5859) · 0.0566 | No |
-| 49 | [Moon Cheese Rocket](creature-49-moon-cheese-rocket.png) | DOGE | Rocket hull · (0.5586, 0.6543) · 0.0996 | No |
+| 49 | [Such Moon Cheese](creature-49-such-moon-cheese.png) | DOGE | Rocket hull below the cockpit · (0.5908, 0.5869) · 0.0986 | Yes |
 | 50 | [Settlement Kraken](creature-50-settlement-kraken.png) | XRP | Judge’s collar · (0.4961, 0.6846) · 0.0537 | Yes |
 | 51 | [Zero Knowledge Dumpling](creature-51-zero-knowledge-dumpling.png) | ZEC | Scarf knot · (0.4375, 0.6074) · 0.0850 | No |
 | 52 | [Flash Loan Phantom](creature-52-flash-loan-phantom.png) | AAVE | Cloak clasp · (0.5234, 0.4736) · 0.0645 | Yes |
-| 53 | [Tsunami Sushi](creature-53-tsunami-sushi.png) | SUI | Nori band · (0.5625, 0.6758) · 0.0605 | No |
+| 53 | [Sui Sui Sushi](creature-53-sui-sui-sushi.png) | SUI | Nori below the grin · (0.5137, 0.6279) · 0.0645 | Yes |
 | 54 | [Grandpa Gold Vault](creature-54-grandpa-gold-vault.png) | XAU | Vault door hub · (0.4814, 0.5430) · 0.0850 | No |
 | 55 | [Halving Hamburger](creature-55-halving-hamburger.png) | BTC | Gold bun half, viewer’s right · (0.7822, 0.3359) · 0.0957 | No |
 | 56 | [Ultrasound Noodle Dragon](creature-56-ultrasound-noodle-dragon.png) | ETH | Chest below whiskers · (0.3496, 0.5098) · 0.0645 | No |
 | 57 | [Solana Summer Sun](creature-57-solana-summer-sun.png) | SOL | Lower pizza crust · (0.5000, 0.7617) · 0.0742 | No |
-| 58 | [Treasury Titan](creature-58-treasury-titan.png) | ONDO | Folded chest plate · (0.4727, 0.4160) · 0.0674 | No |
+| 58 | [TradFi In A Hoodie](creature-58-tradfi-in-a-hoodie.png) | ONDO | Chain pendant on the hoodie · (0.5039, 0.6006) · 0.0664 | Yes |
 | 59 | [Dev Is Doing Something](creature-59-dev-is-doing-something.png) | USELESS | Toaster front · (0.5059, 0.7578) · 0.0850 | No |
 | 60 | [Insider Wallet Weasel](creature-60-insider-wallet-weasel.png) | BNB | Trench coat belt · (0.5059, 0.5830) · 0.0566 | No |
 | 61 | [Exit Liquidity Lad](creature-61-exit-liquidity-lad.png) | SHIB | White shopping bag, viewer’s left · (0.2744, 0.6602) · 0.0645 | Yes |

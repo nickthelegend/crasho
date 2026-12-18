@@ -780,3 +780,385 @@ Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY
 
 Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
 
+
+# Roster v7 humour pass
+
+## creature-04-ultra-rare-pepper.png
+
+One absurdly smug shiny red bell pepper in chunky lowered black sunglasses, eyebrow cocked, lopsided dazzling grin, green stem. It is SEALED INSIDE a rigid thick clear acrylic graded trading card slab with rounded beveled corners, vivid grass-green foil card backing, blank grading strip with three little gold stars and a dramatic diagonal rainbow holographic flash. The plump pepper fills the case. Tilt slab slightly for depth. No limbs, no animals. Show the entire slab as the toy.
+
+One conspicuous glossy round medallion in grass green on the lower front of the trading card slab. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-07-not-a-security-ant.png
+
+An adorable terrified jet black ant with two antennae in a ridiculously tiny black lawyer suit, white shirt and tie, sweating huge blue droplets with clenched teeth. Clutches an oversized perfectly BLANK white rectangular protest placard on a stick beside its face. Behind it a chunky mahogany judge's bench with an enormous judge's gavel looming over the ant, about to strike. Keep it compact, just a short section of bench and gavel as a toy prop, no judge. Black and ivory dominate.
+
+One conspicuous glossy round medallion in piano black with a bright silver rim on the front of the ant's jacket. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-10-burn-burn-toast.png
+
+A single square golden slice of toast with a thick amber crust is cheering wildly as it proudly sets JUST ONE tiny upper corner of itself on fire with a little red pocket lighter in its raised hand. Show one bright orange-yellow flame touching a charred corner, a single flying burnt crumb, the other fist punching the air. Ridiculously jubilant open-mouthed face, eyes looking up at that tiny fire. Stubby legs with scarlet sneakers. Bright toasted orange, scarlet and white. No animals.
+
+One conspicuous glossy round medallion in scarlet on the bread below the mouth. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-11-transparent-address-panda.png
+
+An acutely embarrassed see-through crystal glass panda, black translucent glass ears, paws and eye patches, clear round glass body so we can see right through to the far paw. Bright pink blushing cheeks, eyes darting sideways, shoulders hunched, toes turned inward. Desperately trying to hide its enormous transparent belly behind a ridiculously undersized golden yellow pointed privacy shield clutched low in both paws. Shield only a quarter the panda's width. Refracted glass edges, black, clear white and sunflower yellow.
+
+One conspicuous glossy round medallion in golden yellow with a black rim on the tiny shield. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-12-not-a-stablecoin-sock.png
+
+One chubby anthropomorphic ivory athletic sock with black stripes, knitted heel and toe, stretched and bent painfully over a huge wobbling gold dollar-sign sculpture. Show the unmistakable wavy gold currency shape sticking out through the sock cuff at an unstable angle. Panicked crossed eyes, gritted teeth, fat blue sweat drops flying. A prominent little semicircular pressure gauge with green-to-red arc and needle buried in red, no digits, strapped on its ankle. Black and ivory, accents of gold. No other writing.
+
+One conspicuous glossy round medallion in glossy black on the white toe below the face. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-13-diet-bitcoin-soda.png
+
+An absurd size comparison. A tiny dejected silver aluminium soda can slumps in the foreground on the left, shoulders drooping, quivering pout and watery eyes looking way up at a monstrously large buff gleaming yellow gold soda can flexing next to it on the right. The silver can is the star, half as tall with a huge sad face, open pull tab spurting a feeble little fountain of fizzy white bubbles. Both cans are completely unlabelled with silver pull tabs. Cool blue-silver versus rich gold.
+
+One conspicuous glossy round medallion in steel grey on the tiny silver can below its mouth. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-14-apple-pro-max-ultra.png
+
+One plump whole unbitten red apple with a leaf and short stem and an insufferably smug salesman's grin. A broad black notch dips into its forehead. Three enormous protruding glass camera lenses with chunky silver metal barrels grow directly from its back, jutting out to one side like a grotesque backpack, visible as three giant blue-black glass circles. An absurdly big blank white price tag dangles by a string from the stem on the opposite side. Piano black, pearl silver, red. ONLY fruit, no phone, computer, branded shape or recognizable product.
+
+One conspicuous glossy round medallion in piano black on the dangling white price tag. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-15-priority-fee-plum.png
+
+A round glossy deep purple plum with a green leaf, a devious wink and a huge grin is already stepping OVER a plush violet velvet queue rope with gold stanchions, waving a clear tip jar spilling gold coins at a deadpan muscular black-suited eggplant bouncer in black shades who lifts the rope. Two tiny disgruntled plums wait behind the rope. Hero plum large in front wearing mint sneakers, tip jar held high and prominent. Electric teal, mint, violet and black.
+
+One conspicuous glossy round medallion in bright turquoise on the leading plum's belly. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-17-waiting-for-a-tweet-cheese.png
+
+A single thick triangular wedge of holey golden Swiss cheese, with floppy caramel puppy-ear accessories attached to a headband, hunched over a toy smartphone. NO animal, no muzzle, no fur or dog nose. Enormous bloodshot sleep-deprived eyes bulge at the screen, trembling hopeful smile, thumb frantically tapping. Screen angled to viewer shows just one large white circular refresh arrow on sky blue, no writing. Warm yellow, old gold, ivory. Tiny stubby legs.
+
+One conspicuous glossy round medallion in old gold on the lower face of the cheese wedge clear of the phone. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-19-subnet-snowman.png
+
+A delighted snowman with a carrot nose, bright scarlet knitted beanie and matching red scarf, twig arms spread in mock shock as four IDENTICAL progressively smaller snowmen with same beanies, scarves and carrot noses pop out around it like multiplying clones. Two tiny copies launching out of the big snowman's hands with puffs of snow and two even tinier ones at its sides below. White and vivid scarlet. One big face dominates the compact cluster.
+
+One conspicuous glossy round medallion in scarlet at the big snowman's scarf knot. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-20-unlock-day-walrus.png
+
+A huge round sky-blue walrus with prominent white tusks and a droopy whiskered muzzle, flippers up in guilty panic. A short chunky silver chain from its cuff leads to a gigantic bright blue padlock in front of it. The silver U shackle has sprung wide OPEN and a torrent of shiny unmarked gold coins pours from a split at the bottom of the lock. Frantic eyes follow the coins, sweat flicks. Saturated water blue, clear cyan, white.
+
+One conspicuous glossy round medallion in water blue with silver trim on the broad front of the padlock. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-21-sideways-owl.png
+
+A plump cobalt-blue owl with white face and huge side-eye glare. Feathers are interlocking shiny blue steel oval chain links. Its upper body faces straight forward but below it SIX short bent crab legs scuttle emphatically sideways, left wing points straight left and right wing straight right. A single bold white horizontal double-headed arrow with blue bevel just underneath the feet makes the side-to-side-only motion obvious. No vertical arrows. Sapphire, royal blue, white.
+
+One conspicuous glossy round medallion in royal blue on the white belly between the wings. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-23-boring-yield-turtle.png
+
+A sleepy teal-grey turtle completely passed out belly down on a fat stack of ivory treasury bond certificates tied neatly in dark navy ribbon. Sheets have decorative engraved border lines and embossed gold rosettes but blank centres. Head flops over the edge like a pillow, eyes closed, one large clear snot bubble inflating from its nose, limp legs. A tiny white pennant on its shell carries a miniature pie chart with one very thin teal slice, no writing. Blue black, ivory, subtle teal.
+
+One conspicuous glossy round medallion in piano black on the ribbon across the front of the stack. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-24-still-rendering-gecko.png
+
+A frustrated bright scarlet gecko with spread sticky toe pads, curled tail and TWO luminous cooling fans on its back. Its entire long torso IS a thick, horizontal white-framed loading progress bar with seven bright red glowing rectangular blocks filled and one last empty dark slot. Show bar in full across the body. Head at left turned towards us with one twitching eye, gritted teeth and a bead of sweat, staring angrily at that last unfilled segment. Scarlet, black and bright white.
+
+One conspicuous glossy round medallion in glossy scarlet on a white throat bib below its cheek, away from the bar. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-25-hallucinating-squirrel.png
+
+An absurdly confident black and white squirrel with a huge curled tail, luminous robotic brain visible under a glass skull dome and a smug toothy grin. It extends one pointing finger emphatically down at a big metal hex nut with a hole in it, marked as wrong with a vivid red cross floating over the nut. A perfect real brown acorn with oak cap lies ignored by the other foot. The two choices, pointing gesture and red cross must be large and obvious. Black, white, icy cyan glow.
+
+One conspicuous glossy round medallion in piano black on the white belly. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-26-shiny-rock-boomer.png
+
+An elderly teddy bear made from big beveled shiny gold bullion bars, squared gold block cheeks and limbs, bushy angry white eyebrows and tiny spectacles slipping down nose. Wearing a chunky brown knitted grandpa cardigan. Holding a smartphone at arm's length BACKWARDS and roaring furiously into it, mouth gaping, spittle flying, other fist shaking in the air. Plain black slab of phone with a camera dot. Honey-gold, cream, warm cocoa.
+
+One conspicuous glossy round medallion in yellow gold at the cardigan fastening below the chin. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-27-foundation-sold-noodles.png
+
+A smug grinning ramen bowl in a tailored navy business suit and lilac tie, with a nest of steaming lavender noodles on its head. Perched right on the peak of a thick green zigzag market arrow that plunges scarlet on the other side. One hand uses chopsticks to lift a big bunch of noodles from its own head for sale, the other pockets a stack of gold coins. A red sale tag with a white check pictogram hangs from the chopsticks. Silver, lavender, midnight blue, obvious peak and red drop. Compact and simple.
+
+One conspicuous glossy round medallion in pale violet on the front of the suit below the tie. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-29-jupuary-jellyroll.png
+
+An impatient jelly-roll cake planet with a huge visible raspberry jam spiral in golden sponge, turquoise and lime icing and a Saturn-like cream ring. A miniature astronaut with a reflective dark visor sits on top staring at a prominent ring-bound calendar propped next to it. Calendar shows a blue snowflake above a blank grid with the very FIRST square circled red, loose pages curling. Planet rolls its enormous eyes upward in bored exasperation. Teal, green, yellow-cream and berry pink.
+
+One conspicuous glossy round medallion in turquoise on the front of the cream orbit ring. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-30-fee-switch-unicorn.png
+
+A glossy bubblegum-pink prancing unicorn, hot pink swooping gel mane, white hooves, crossing its eyes upward in frustration. Instead of a normal horn a huge clearly recognizable white wall light switch sprouts straight from its forehead, toggle lever tilted down, physically CHAINED in the off position with a small shiny padlock. Make the imprisoned switch huge and obvious above the eyes. Pink, fuchsia, white and chrome.
+
+One conspicuous glossy round medallion in fuchsia on a white collar beneath its chin. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-31-safu-crab.png
+
+A broad bright golden yellow crab, orange articulated legs, two stalk eyes looking shiftily sideways and a giant nervous grin. Its domed shell is cracked open like a treasure chest revealing a secret hoard of stacked gold coins. One big claw is hurriedly stuffing coins back under the lid, the other forms an unmistakable enormous reassuring cartoon thumbs-up. Keep face and coin stash both clearly visible. Golden yellow, amber and black accents.
+
+One conspicuous glossy round medallion in golden yellow with a dark rim on the front lower shell below its grin. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-32-next-year-self-driving-eel.png
+
+One long bright red electric eel asleep at the steering wheel of a tiny absurd toy battery car. Eyelids shut in bliss, cheek squashed on the wheel, clear sleep bubble on its nostril, curved tail curling upward behind. The car is a short red cylindrical battery on four chunky black wheels, white lightning pictogram, a silver terminal. Its nose is already crunching into a bent orange and white striped traffic cone, little yellow impact marks. Red, white, charcoal. No real car design, no branding.
+
+One conspicuous glossy round medallion in vivid scarlet with silver rim upright on the front grille, clear of cone. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-32-next-year-self-driving-eel.png
+
+One long bright red electric eel asleep at the steering wheel of a tiny absurd toy battery car. Show the eel asleep ONLY through its blissful face with both eyelids fully closed, cheek squashed on steering wheel, limp head and clear snot bubble inflating from nostril. Curved tail curling up behind. Absolutely clear empty space above sleeper, no floating characters of any kind, NO sleep lettering or Zs, no symbols in air. The car is a short red cylindrical battery on four chunky black wheels, white lightning pictogram, a silver terminal. Its nose is already crunching into a bent orange and white striped traffic cone, cone folding around bumper. Red, white, charcoal. No real car design, no branding.
+
+One conspicuous glossy round medallion in vivid scarlet with silver rim upright on the front grille, clear of cone. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-33-buy-more-save-more-cheetah.png
+
+An ecstatic acid-green cheetah with black square microchip spots and one curved tail, bulging eyes and a crazed bargain-hunter grin, running as it pushes a tiny wire shopping cart buckling under a mountain of ridiculously oversized graphite graphics cards. Bold lime accents, chunky fan blades and gold connector teeth, simplified fantasy electronics with no recognizable product designs. Several cards toppling from the cart. Bright green, charcoal, white.
+
+One conspicuous glossy round medallion in lime green with a dark rim on the front of the shopping cart. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-34-back-from-the-dead-shark.png
+
+An exuberant undead golden yellow shark bursting upward inside a single perfectly clear spherical glass privacy bubble, both fins raised triumphantly in a victory pose. Crooked black sunglasses, white mummy bandages around head and body, neat cartoon stitch scars and a tiny fishbone tail tip, huge toothy comeback grin. One fin making a V sign. No gore. Bright gold, black and white with subtle mint zombie patches. Thin reflective edges of a fully closed transparent bubble, no additional bubbles.
+
+One conspicuous glossy round medallion in golden yellow with a black rim clipped on the front of the bubble below the shark's chin. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-35-banks-are-coming-lobster.png
+
+A dejected glossy black lobster in a tiny blank black army helmet with white trim. Huge exhausted eyes and a quivering lip. One big claw holds a sad bouquet of obviously wilted pink roses with drooping heads and falling petals. Behind him a small section of closed bank entrance, a round steel vault door with spoke wheel under a white triangular classical pediment and two short columns. Just a compact toy prop. All black and pearl white with silver accents except the wilted roses.
+
+One conspicuous glossy round medallion in piano black with a bright silver rim centred on the helmet brow. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-36-soon-soon-antelope.png
+
+An exhausted cobalt-blue antelope in a square graduation cap with gold tassel and two slim ridged horns, sweating with tongue flopping as it sprints frantically in place on a miniature treadmill. The moving belt is entirely made from a continuous loop of overlapping white academic papers with turning corners wrapping around two blue rollers. Loose pages flying off behind, all pages blank. Dynamic running pose, tiny hooves, blue and white scholar collar, cobalt, ivory and gold.
+
+One conspicuous glossy round medallion in cobalt blue on the near side of the white treadmill base. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-37-sold-the-airdrop-penguin.png
+
+One completely melted sky-blue and vanilla scoop of gelato in a waffle cup, bawling huge streaming ice-cream tears into the drips spilling over the rim. Tiny blue mitten hands hold up ONE pitifully small copper penny, staring at it in enormous regret. A small collapsed white parachute with strings trails from the penny to the side to suggest an airdrop. Periwinkle, icy sky blue and soft white. Face is on the scoop, open wailing mouth. Pure dessert, NO animal, absolutely no beak, flippers, bird features or feet.
+
+One conspicuous glossy round medallion in cornflower blue on the front of the waffle cup. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-37-sold-the-airdrop-penguin.png
+
+One completely melted sky-blue and vanilla scoop of gelato in a waffle cup, bawling huge streaming ice-cream tears into the drips spilling over the rim. Tiny blue mitten hands hold up ONE pitifully small shiny round copper token with a smooth totally BLANK copper surface and a raised edge, completely free from any stamping, heads, faces, portraits, people, marks, imagery or symbols, staring at it in enormous regret. A small collapsed white parachute with strings trails from the tiny copper token to the side to suggest an airdrop. Periwinkle, icy sky blue and soft white. Face is on the scoop, open wailing mouth. Pure dessert, NO animal, absolutely no beak, flippers, bird features or feet.
+
+One conspicuous glossy round medallion in cornflower blue on the front of the waffle cup. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-38-laser-eyes-meatballs.png
+
+A compact pyramid of three separate golden-brown Italian meatballs wearing a little glossy tomato sauce and grated cheese. Each meatball has a hilariously stern frowning face and menacingly furrowed eyebrows. All three shooting pairs of brilliant ruby red parallel LASER BEAMS from their eyes diagonally towards the right, with bright hot white cores and red starbursts at their eyes. Beams end within the canvas, no haze. Rich orange-gold and fiery red. No limbs.
+
+One conspicuous glossy round medallion in vivid orange at the bottom front of the pile below the faces. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-40-still-early-whale.png
+
+A truly gigantic round bright orange whale, huge white grooved chin, majestic tail flukes up behind. It wears an absurdly undersized frilly white baby bib, sucks a baby pacifier and proudly waves a toy baby rattle with one flipper. Big innocent joyful eyes and blushing cheeks. A teeny little toy ocean liner balanced on the whale's head for comic scale makes it look monstrous. Tangerine orange, warm golden yellow and clean ivory white.
+
+One conspicuous glossy round medallion in vivid orange centred on the white baby bib. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-41-silver-squeeze-gorilla.png
+
+A furious musclebound silverback gorilla built of polished silver cutlery with layered spoon bowls for muscles and fork tines on shoulders. Both huge metal fists squeeze the middle of an enormous perfectly straight silver toothpaste tube, crimped flat end at left and open threaded nozzle at right. The tube will NOT dent and absolutely nothing comes out. Straining face, clenched teeth, sweat droplets, bulging biceps, arched brows. Chrome silver, cool blue reflections and charcoal contrast.
+
+One conspicuous glossy round medallion in bright silver with dark rim on the upper chest above the tube. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-42-instant-ramen-validator.png
+
+A cocky steaming instant ramen cup blasting off like a rocket. Two tall chopsticks attached as rocket boosters with purple and mint jets out the bottom, foil lid peeled back, squiggly golden noodles flying. An oversized silver stopwatch with a prominent push button and plain white dial, a single red needle and tick marks only, sits on top of the noodles like a hat. Face on the black cup with a lightning-fast grin, checkmark pictogram and bold mint-to-violet speed bands. Black, violet, electric turquoise.
+
+One conspicuous glossy round medallion in bright mint on the front of the cup under its grin. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-44-subnet-inside-a-burrito.png
+
+A recursive nesting doll made of THREE burritos. One big grinning upright burrito peeled open in front to reveal a smaller identical smiling burrito inside its wrapper, which is itself peeled open to reveal a tiny third surprised burrito inside. Like Russian dolls, faces stacked vertically, each with a distinct little glowing pearly cartoon brain poking out of its open top beside lettuce. Toasted flour tortillas, silver foil, graphic black and white bands and icy brain glow. No limbs, make all three faces clear.
+
+One conspicuous glossy round medallion in glossy black with silver rim low on the outer wrapper to one side of the smallest burrito. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-45-sold-out-gorilla.png
+
+A stern, bulky gorilla bouncer built from fantasy graphics cards, broad black cooling fans on shoulders, neon green heatsink fins and gold contact strips. Arms crossed defiantly. Guarding a very conspicuous COMPLETELY EMPTY two-tier metal retail shelf right beside it, with a hanging red sign showing only a white shopping cart pictogram crossed out by a diagonal slash. No merchandise anywhere. Gorilla and shelf equally clear. Charcoal black, electric lime green. Generic stylized components only, no real product design.
+
+One conspicuous glossy round medallion in lime green high on the graphite chest above the crossed arms. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-46-airdrop-bonker.png
+
+A gleefully unhinged golden-brown bear baker with white chef's hat and yellow apron parachuting down, feet dangling. Big puffy open orange and white parachute arcing overhead with taut cords connected to his shoulders. Swinging a huge T-shaped hammer made of a horizontal crusty baguette on a breadstick handle down towards two tiny panicked fleeing bread rolls below. Keep bear and baguette dominant with clear space around hammer. Tangerine, sunny yellow, white, toasted caramel. Bear only, no dogs.
+
+One conspicuous glossy round medallion in tangerine on the apron bib. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-49-such-moon-cheese.png
+
+A whole thick round wheel of holey golden Swiss cheese fitted with rocket fins and fiery twin orange jets, blasting diagonally toward a small crescent moon. Three excited little triangular cheese wedges with goofy expressive faces in three individual round glass space helmets pilot it together from an open cockpit. One salutes, one shrieks with joy and one looks terrified. Make all three pilots unmistakable cheese pieces, NO animals, ears, fur, muzzles or dogs. Butter yellow, old gold, warm amber, ivory.
+
+One conspicuous glossy round medallion in old gold with a white rim on the cheese rocket hull below the cockpit. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-53-sui-sui-sushi.png
+
+A single drenched cylindrical maki sushi roll with salmon, avocado and white rice on top, dark nori wrapper. It carves a surfing turn on a little sky blue surfboard riding its very own towering curling wave of glossy dark amber-brown SOY SAUCE. Big proud chin-up grin, arms stretched wide, water dripping from its face. A tipped miniature soy sauce bottle pouring into the crest makes the joke clear. Translucent sky blue spray and shiny brown splashes, white rice. Compact clean curling silhouette.
+
+One conspicuous glossy round medallion in bright sky blue on the nori below the face. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
+
+## creature-58-tradfi-in-a-hoodie.png
+
+A huge broad-shouldered blocky robot built of carefully folded and stacked ivory treasury bond certificates, ornamental embossed navy borders and little gold seals, no writing. Pleated paper fists, thick layered folded paper jaw and legs. Trying hilariously hard to be hip in an oversized midnight navy streetwear hoodie with long white drawstrings and a ridiculously tiny BACKWARDS teal baseball cap perched on top. Cocky half-lidded glowing cyan eyes, crooked grin, chunky sneakers and crossed paper arms. Navy, ivory, muted teal and black.
+
+One conspicuous glossy round medallion in piano black with silver rim hanging on a big silver chain over the front of the hoodie, clear of arms. This is an EMPTY smooth enamel disc with a thin raised bevel, perfectly circular, facing directly toward camera, about 16% of the picture width, fully visible for a later decal. No decoration on its face.
+
+Square 1024x1024 transparent PNG. Single isolated collectible, centred FULL BODY including every prop and extremity, clean transparent alpha all around, 8% empty padding on all four sides. No ground, no shadow on the background, no plinth, no frame, no checkerboard or scenery. Strong readable mostly frontal three-quarter view with almost orthographic product camera. Large ivory eyes with glossy near-black pupils and paired white catchlights, expressive sculpted eyebrows. Limit to the specified anatomy. One clear visual joke readable at thumbnail size.
+
+Surreal glossy 3D toy render for an original arcade game. Soft studio lighting with warm afternoon sunlight from upper left, cool sky bounce and a thin warm rim. Rich saturated colours within the specified palette. Chunky rounded proportions, playful and absurd. Cohesive designer vinyl toys with smooth bevels, controlled softbox highlights, subtle tactile detail, clean silhouettes, polished high-end 3D game art. Absolutely no text, letters, numerals, signatures, watermarks, logos, real people or existing meme characters.
