@@ -68,7 +68,7 @@ Each entry gives the location, centre `(x, y)` and usable radius `r` as fraction
 | 54 | [Gold Goose Reserve](creature-54-gold-goose-reserve.png) | XAU | Gold on front of peaked cap · (0.2480, 0.1025) · 0.0693 | Yes |
 | 55 | [BTC Halving Hamburger](creature-55-btc-halving-hamburger.png) | BTC | Gold bun half, viewer’s right · (0.7822, 0.3359) · 0.0957 | No |
 | 56 | [ETH Ultrasound Baby](creature-56-eth-ultrasound-baby.png) | ETH | Lavender on lower bezel · (0.6338, 0.7354) · 0.0996 | Yes |
-| 57 | [MagicBlock Poof Cube](creature-57-magicblock-poof-cube.png) | SOL | Mint disc under wizard grin · (0.4863, 0.6855) · 0.0771 | Yes |
+| 57 | [MagicBlock Poof Cube](creature-57-magicblock-poof-cube.png) | SOL | Lilac disc below the pill eyes · (0.5244, 0.6660) · 0.0547 | Yes |
 | 58 | [Ondo Bull In A Hoodie](creature-58-ondo-bull-in-a-hoodie.png) | ONDO | Navy on hoodie pocket · (0.5107, 0.7471) · 0.0771 | Yes |
 | 59 | [Useless Dev Cooking](creature-59-useless-dev-cooking.png) | USELESS | Toaster front · (0.5059, 0.7578) · 0.0850 | No |
 | 60 | [BNB Wallet Weasel](creature-60-bnb-wallet-weasel.png) | BNB | Gold hanging on chest from red ribbon, this is the winner's medal · (0.6016, 0.6670) · 0.0869 | Yes |

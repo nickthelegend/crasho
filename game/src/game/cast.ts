@@ -625,7 +625,7 @@ export const cast = [
     look: "MagicBlock's own mascot as a toy: a soft white block in a wide-brim white wizard hat with a black sparkle band and two black pill eyes. Translucent copies pop out, orbit, then poof back in with a sparkle",
     line: "Now you see it. Now it's committed.",
     art: 'magicblock-poof-cube',
-    medal: [0.4863, 0.6855, 0.0771],
+    medal: [0.5244, 0.6660, 0.0547],
     mark: 0,
   },
   {
