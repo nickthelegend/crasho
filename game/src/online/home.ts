@@ -8,6 +8,14 @@ import { canRestore, sources, settled, xy, fresh, canSend, line, income } from '
 import { formatPrice } from '../market/oracle'
 import type { Game } from './match'
 const n = (a: number) => a.toLocaleString('en-US')
+/** weekOf() counts Monday-00:00-UTC weeks since the epoch; show the Monday's date, not the raw counter. */
+export const weekLabel = (w: number) =>
+  'Week of ' +
+  new Date((w * 604800 + 4 * 86400) * 1000).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
 export function season(w: WeekState) {
   const wars = w.coinWen
     .map((value, i) => ({ value, s: CATALOG.coins[i].symbol }))
@@ -15,7 +23,7 @@ export function season(w: WeekState) {
     .sort((a, b) => b.value - a.value)
   return (
     '<h3>' +
-    address(w.key, 'Week ' + w.n) +
+    address(w.key, weekLabel(w.n)) +
     '</h3>' +
     [...w.top]
       .sort((a, b) => b.points - a.points)
