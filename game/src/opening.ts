@@ -21,11 +21,13 @@ import {
   short,
   type Identity,
 } from './online/network'
+import { brand } from './brand'
 import { marquee } from './render/marquee'
 const root = document.querySelector('#ui')!,
   state = restore(),
   pref = store.prefs
-const reduced = () => pref.reduce || matchMedia('(prefers-reduced-motion: reduce)').matches
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+const reduced = () => pref.reduce || motion.matches
 const audio = new Sound()
 let identity: Identity | undefined,
   leaving = 0
@@ -42,10 +44,7 @@ const link = (key: string, label: string, symbol: Parameters<typeof icon>[0]) =>
 const ui = () =>
   (root.innerHTML = `<div id="opening">
 <header><div class="dev"><i></i> SOLANA DEVNET</div><div>${ico('sound', 'Toggle sound', pref.mute ? 'VolumeX' : 'Volume2')}${btn('wallet', icon('Wallet', 19) + '<span id="identity">' + (owner ? escape(short(owner)) : 'Guest') + '</span>' + icon('ChevronRight', 16))}</div></header>
-<section id="hero"><div class="landing"><div class="mark">
-<img class="letters" src="./brand/wordmark.webp" alt="CRASHO" draggable="false">
-<div class="breaker"><div class="rider"><img src="./brand/surfer.webp" alt="Crash Bear" draggable="false"><i></i><b></b></div></div>
-<span class="call">MARGIN CALL!</span></div></div>
+<section id="hero">${brand()}
 <div class="motto">Steal brainrots. <em>Dodge the lava.</em></div>
 <nav>${mode('pvp', 'Play online (PvP)', 'Users')}${mode('bots', 'Solo vs 7 bots', 'Rocket')}${mode('practice', 'Practice', 'Play')}</nav>
 <div class="shortcuts">${link('base', 'My Base', 'House')}${link('leaders', 'Leaderboard', 'Trophy')}${link('settings', 'Settings', 'Settings')}</div>
@@ -231,18 +230,15 @@ export async function openTitle() {
   const loader = byId('loading')
   const loadingStart = performance.now()
   loader.style.setProperty('--p', '42%')
-  const layers = ['wordmark', 'surfer'].map((name) => {
-    const img = new Image()
-    img.src = './brand/' + name + '.webp'
-    return img.decode()
-  })
+  const letters = new Image()
+  letters.src = './brand/wordmark.webp'
   await Promise.all([
     document.fonts.load('32px "Lilita One"'),
     document.fonts.load('16px Nunito'),
     (document.querySelector('#loading img') as HTMLImageElement).decode(),
   ])
   loader.style.setProperty('--p', '74%')
-  await Promise.all(layers)
+  await letters.decode()
   const draw = marquee()
   draw(0, 0)
   if (!reduced())
@@ -250,19 +246,35 @@ export async function openTitle() {
   loader.style.setProperty('--p', '100%')
   await new Promise((r) => setTimeout(r, reduced() ? 100 : 340))
   ui()
+  const mark = document.querySelector('.lockup')!
+  await Promise.all(Array.from(mark.querySelectorAll('img'), (img) => img.decode()))
   controls()
   loader.remove()
+  byId('opening').classList.add('ready')
+  // The visual cue works before the first tap. Audio stays gesture-gated.
+  const buzz = () => {
+    if (reduced() || leaving || document.hidden || audio.ctx?.state !== 'running') return
+    audio.tone(112, 81, 0.19, 0.11, 'triangle')
+  }
+  const phone = mark.querySelector('.buzz')!
+  phone.addEventListener('animationstart', buzz)
+  phone.addEventListener('animationiteration', buzz)
   const start = performance.now()
   watchLobby()
   setInterval(() => {
     if (audio.ctx && audio.ctx.state === 'running') audio.schedule()
   }, 45)
-  let lastW = 0,
-    lastH = 0,
-    warning = false
+  let lastW = innerWidth,
+    lastH = innerHeight,
+    warning = false,
+    wasStill = reduced()
   const frame = (now: number) => {
-    const t = reduced() ? 0 : (now - start) / 1000
-    const dive = leaving && !reduced() ? Math.min(1, (now - leaving) / 810) ** 2 : 0
+    const still = reduced()
+    // Keep the first full-resolution town frame behind the composited slam.
+    // Start the 3D animation on the grip, or immediately on a camera dive.
+    const t = still ? 0 : Math.max(0, (now - start) / 1000 - 1.4)
+    if (still !== wasStill) document.body.classList.toggle('still', still)
+    const dive = leaving && !still ? Math.min(1, (now - leaving) / 810) ** 2 : 0
     const call = t % 12 >= 7.1 && t % 12 < 11.15
     if (call !== warning) {
       warning = call
@@ -271,8 +283,9 @@ export async function openTitle() {
     }
     if (
       !document.hidden &&
-      (!reduced() || now - start < 1200 || innerWidth !== lastW || innerHeight !== lastH)
+      (t > 0 || dive > 0 || still !== wasStill || innerWidth !== lastW || innerHeight !== lastH)
     ) {
+      wasStill = still
       lastW = innerWidth
       lastH = innerHeight
       draw(t, dive)

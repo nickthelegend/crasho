@@ -299,7 +299,7 @@ export function createView() {
         cam.position.x = clamp(cam.position.x, -10.25, 10.25)
         cam.position.y = Math.max(cam.position.y, sy + 4.6)
       }
-      // Keep the rider in frame above the approaching candles, fading the
+      // Keep the crest of the approaching candles in frame, fading the
       // extra headroom when looking away or once the wave has passed.
       const gap = front(s) - p.d
       const lift =

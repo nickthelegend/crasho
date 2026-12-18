@@ -96,7 +96,7 @@ export function marquee() {
   }
   stamp(scene, tree(), trees)
   scene.add(bake(blocks, solid), bake(lanterns, neon))
-  const lava = bearWave(scene, 19, true)
+  const lava = bearWave(scene, 19)
   const skyGlow = new T.PointLight(0xff4500, 330, 28)
   skyGlow.position.set(0, 4, -29)
   scene.add(skyGlow)
@@ -108,7 +108,7 @@ export function marquee() {
     cyl(g, 0x784ed3, 0, 0.46, 0, 1.93, 0.17, 2.02, 48)
     ring(g, i % 2 ? 0x58ffb6 : 0xffc629, 0, 0.52, 0, 1.82, 0.088, 48).rotation.x = Math.PI / 2
     base.add(bake(g))
-    const a = toy(id),
+    const a = toy(id, false, i < 2),
       mesh = new T.InstancedMesh(a.geometry, a.material, 1)
     animate(mesh).setXYZ(0, rigId(id), i * 0.8, 0)
     mesh.setMatrixAt(0, new T.Matrix4())
@@ -124,18 +124,38 @@ export function marquee() {
     scene.add(m)
     return m
   })
+  let sampleTime = 0,
+    frames = 0,
+    scale = 1
   let w = 0,
     h = 0
   return (t: number, dive: number) => {
     const phone = innerWidth < 750
+    // Keep UI and lettering at native resolution even if the 3D backdrop
+    // exceeds its frame budget on integrated GPUs or software WebGL.
+    const pixelRatio = Math.min(devicePixelRatio, phone ? 1.16 : 1)
     if (w !== innerWidth || h !== innerHeight) {
       w = innerWidth
       h = innerHeight
-      renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.16 : 1))
+      scale = 1
+      sampleTime = t
+      frames = 0
+      renderer.setPixelRatio(pixelRatio)
       renderer.setSize(w, h)
       camera.aspect = w / h
       camera.fov = phone ? 60 : 46
       camera.updateProjectionMatrix()
+    } else {
+      frames++
+      const elapsed = t - sampleTime
+      if (elapsed >= 0.8 || elapsed < 0) {
+        if (elapsed >= 0.8 && elapsed < 1.5 && frames / elapsed < 42 && scale > 0.7) {
+          scale = Math.max(0.7, scale * Math.sqrt(frames / elapsed / 54))
+          renderer.setPixelRatio(pixelRatio * scale)
+        }
+        sampleTime = t
+        frames = 0
+      }
     }
     const q = t % 12,
       phase = Math.max(0, Math.min(1, (q - 7.1) / 2.04))
@@ -177,7 +197,7 @@ export function marquee() {
       m.position.set(
         (i % 2 ? 1 : -1) * (3.96 + Math.sin(i * 4) * 1.67),
         1.7 + (i % 5) + 0.25 * Math.cos(t * 2 + i),
-        -6 + (i % 4) * 2.38,
+        -6.5 + (i % 4) * 1.85,
       )
       m.rotation.set(0.25, t * 1.65 + i * 2.9, 0.45)
     })

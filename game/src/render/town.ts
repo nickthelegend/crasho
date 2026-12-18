@@ -24,7 +24,6 @@ import { home, pad, side, decks, cast, groups, type State } from '../game/state'
 import { coins } from '../market/accounts'
 import { change } from '../market/oracle'
 import { district } from './district'
-import { crashBear } from './crashBear'
 const {
   red,
   orange,
@@ -409,7 +408,6 @@ export function town(world: T.Scene) {
     box(arch, red, 0, 8.978, z, 32, 0.353, 1.87)
   }
   rise.add(bake(arch, solid))
-  put(rise, crashBear(), -9.5, 9.44, -207).rotation.z = 0.1
   box(deco, plum, 0, 7.65, -265, 34, 15.3, 2)
   for (const j of [-1, 1]) {
     box(deco, violet, 8.5 * j, 4.8, -240, 11, 9.6, 0.53)

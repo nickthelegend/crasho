@@ -27,18 +27,6 @@
         width: 100%;
         display: block;
       }
-      /* Fill the illustrated curl itself, following the contour up from the board. */
-      #loading .curl {
-        position: absolute;
-        inset: 1.014% auto auto 20.3125%;
-        width: 50.78125%;
-        clip-path: polygon(0 0, 35% 0, 35% 32%, 39% 43%, 27% 54%, 23% 69%, 34% 84%, 29% 100%, 0 100%);
-      }
-      #loading .curl img {
-        filter: grayscale(1) brightness(0.62) sepia(0.5);
-        clip-path: inset(0 0 var(--p) 0);
-        transition: clip-path 0.3s ease-out;
-      }
       #loading .track {
         display: block;
         position: relative;
@@ -60,32 +48,23 @@
         border-radius: inherit;
         transition: width 0.3s ease-out;
       }
-      #loading .fill::after {
-        content: '';
-        position: absolute;
-        right: -15px;
-        bottom: -2px;
-        height: 225%;
-        aspect-ratio: 1.75;
-        background: url(/brand/surfer.webp) left bottom/100% auto no-repeat;
-        clip-path: polygon(0 0, 37% 0, 38% 47%, 26% 69%, 36% 100%, 0 100%);
-      }
       @media (prefers-reduced-motion: reduce) {
-        #loading .fill,
-        #loading .curl img {
+        #loading .fill {
           transition: none;
         }
       }
     </style>
     <title>CRASHO · Degen Street</title>
-    <link rel="icon" href="./brand/favicon-32.png" />
-    <link rel="preload" as="image" href="./brand/logo.webp" />
+    <link rel="icon" sizes="16x16" href="./brand/favicon-16.png" />
+    <link rel="icon" sizes="32x32" href="./brand/favicon-32.png" />
+    <link rel="icon" sizes="48x48" href="./brand/favicon-48.png" />
+    <link rel="icon" sizes="64x64" href="./brand/favicon-64.png" />
+    <link rel="preload" as="image" href="./brand/logo.webp" fetchpriority="high" />
   </head>
   <body>
     <div id="loading" role="status">
       <div>
         <img src="./brand/logo.webp" alt="Loading CRASHO" />
-        <span class="curl"><img src="./brand/surfer.webp" alt="" /></span>
         <span class="track"><span class="fill"></span></span>
       </div>
     </div>

@@ -16,6 +16,7 @@ body.dusk {
   background:
     linear-gradient(transparent 65%, #140c3c8a 93%, #140b32ba),
     radial-gradient(ellipse 74% 75% at center, transparent 50%, #21094473);
+  overflow: clip;
   transition: opacity 0.32s;
 }
 #opening.depart {
@@ -82,45 +83,14 @@ body.dusk {
   pointer-events: auto;
 }
 .landing {
-  width: min(78vw, 74vh, 800px);
-  aspect-ratio: 2048/1184;
+  width: min(82vw, 76vh, 800px);
+  position: relative;
+  flex: none;
+  aspect-ratio: 1536/850;
   transform-origin: 50% 95%;
   transition:
     translate 0.67s ease-in-out,
     scale 0.67s ease-in-out;
-}
-.mark {
-  position: relative;
-  height: 100%;
-  animation: float 4s 1s ease-in-out infinite;
-  filter: drop-shadow(0 9px 0 #2a0c418c) drop-shadow(0 11px 16px #2903326e);
-}
-.mark img {
-  display: block;
-  width: 100%;
-}
-.mark i,
-.mark b {
-  position: absolute;
-  pointer-events: none;
-}
-.mark i {
-  top: 37%;
-  left: 62%;
-  height: 10%;
-  aspect-ratio: 1;
-  background: white;
-  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 61%, 50% 100%, 39% 60%, 0 50%, 39% 39%);
-  animation: glint 2.45s 0.8s both infinite;
-}
-.mark b {
-  top: 52%;
-  left: 76%;
-  width: 2.1%;
-  height: 6%;
-  background: linear-gradient(90deg, #f32400, #ff852a, #fa3015);
-  border-radius: 100%;
-  animation: drip 3.4s 1.25s both infinite;
 }
 .motto {
   font: clamp(18px, 2.55vh, 28px) var(--heavy);
@@ -131,7 +101,7 @@ body.dusk {
   background: #2e134a;
   border-radius: 12px;
   padding: 6px 22px 8px;
-  margin: -1.5vh 0 2.5vh;
+  margin: 0.7vh 0 2.5vh;
   box-shadow: 0 4px #160b30;
   z-index: 1;
 }
@@ -189,6 +159,7 @@ body.dusk {
   gap: 10px;
   justify-content: center;
   margin: 3vh 0 1.4vh;
+  transform: none;
 }
 #hero .shortcuts button {
   font-size: 15px;
@@ -232,68 +203,6 @@ body.dusk {
   width: 20px;
   height: 20px;
   border-radius: 100%;
-}
-@keyframes drop {
-  0% {
-    transform: translateY(-115%) scale(0.89, 1.17);
-  }
-  48% {
-    transform: scale(1.09, 0.79);
-  }
-  68% {
-    transform: translateY(-8%) scale(0.94, 1.08);
-  }
-  84% {
-    transform: scale(1.03, 0.96);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes float {
-  50% {
-    transform: translateY(-1.4vh) rotate(-1deg);
-    filter: drop-shadow(0 11px 0 #2a0c4190) drop-shadow(0 13px 16px #ff47177d);
-  }
-}
-@keyframes glint {
-  0%,
-  39%,
-  100% {
-    transform: scale(0) rotate(0);
-  }
-  20% {
-    transform: scale(1.4) rotate(90deg);
-  }
-}
-@keyframes drip {
-  0% {
-    transform: scale(0.3);
-  }
-  30% {
-    transform: scale(0.88, 1.35);
-  }
-  45%,
-  100% {
-    transform: translateY(430%) scale(0.3);
-    opacity: 0;
-  }
-}
-.still #opening * {
-  animation: none;
-  transition: none;
-}
-.still .mark i,
-.still .mark b {
-  display: none;
-}
-.still #opening .landing {
-  animation: fade-brand 0.5s ease-out;
-}
-@keyframes fade-brand {
-  from {
-    opacity: 0;
-  }
 }
 @media (max-width: 750px) {
   #opening header {
@@ -370,6 +279,7 @@ body.dusk {
     display: none;
   }
   #hero nav {
+    width: min(86vw, 280px);
     gap: 8px;
   }
   #hero .choice {
@@ -393,33 +303,10 @@ body.dusk {
     font-size: 10px;
   }
 }
-.letters {
+.margin-call {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  transform-origin: 50% 90%;
-  animation: drop 0.77s 0.33s backwards;
-}
-.breaker {
-  position: absolute;
-  left: 20.3125%;
-  top: 1.014%;
-  width: 50.78125%;
-  transform-origin: 60% 90%;
-  animation: surf-in 0.89s backwards;
-  transition:
-    opacity 0.34s 0.35s,
-    transform 0.64s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-.rider {
-  position: relative;
-  animation: carving 2.65s 0.92s ease-in-out infinite;
-  transform-origin: 57% 93%;
-}
-.call {
-  position: absolute;
-  left: 50%;
-  top: 27%;
+  left: 29%;
+  top: 29%;
   border: 3px solid #250e36;
   background: #fff3c1;
   color: #d21d38;
@@ -432,20 +319,13 @@ body.dusk {
   opacity: 0;
   transition: opacity 0.15s;
 }
-.shout .call {
+.shout .margin-call {
   opacity: 1;
   transition-delay: 0.55s;
 }
 .shout .landing {
-  translate: 0 -25vh;
+  translate: 0 -20vh;
   scale: 0.53;
-}
-.shout .breaker {
-  opacity: 0;
-  transform: translate(8%, 145%) scale(0.12) rotate(-19deg);
-  transition:
-    opacity 0.19s 0.37s,
-    transform 0.61s ease-in;
 }
 .motto {
   transition: opacity 0.24s;
@@ -453,35 +333,12 @@ body.dusk {
 .shout .motto {
   opacity: 0;
 }
-@keyframes surf-in {
-  0% {
-    transform: translate(-65vw, 30%) rotate(13deg);
-  }
-  47% {
-    transform: translate(3%, -5%) rotate(-8deg);
-  }
-  68% {
-    transform: translate(6%, 3%) rotate(3deg);
-  }
-  85% {
-    transform: translate(-1%, -2%) rotate(-1deg);
-  }
-}
-@keyframes carving {
-  0%,
-  100% {
-    transform: translate(-1%, 1%) rotate(-1.3deg);
-  }
-  50% {
-    transform: translate(1%, -1%) rotate(1.2deg);
-  }
-}
 @media (max-width: 750px) {
   .shout .landing {
     translate: 0 -10vh;
     scale: 0.68;
   }
-  .call {
+  .margin-call {
     font-size: 5.8vw;
     padding: 4px 13px;
   }
@@ -505,7 +362,7 @@ body.dusk {
     margin-bottom: 3.8vh;
   }
 }
-@media (max-height: 670px) and (max-width: 750px) {
+@media (max-height: 735px) and (max-width: 750px) {
   #hero {
     padding-bottom: 3vh;
   }
@@ -515,4 +372,256 @@ body.dusk {
   .dusk * {
     transition: none !important;
   }
+}
+
+/* Everything inside the lockup uses the original 3:2 artboard coordinates. */
+.lockup {
+  position: absolute;
+  inset: 50% 0 auto;
+  aspect-ratio: 3/2;
+  translate: 0 -50%;
+  transform-origin: 50% 84%;
+}
+/* Cache the shadow with the master, outside the six moving letter layers. */
+.master {
+  filter: drop-shadow(0 6px 0 #2608388a) drop-shadow(0 10px 10px #28052844);
+}
+.lockup :is(img, svg, div) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.lockup .type-line {
+  top: 14.1%;
+}
+/* Keep the holes as dark as the final master. Round out the O's shared
+   edge while it is detached from the H. */
+.glyph:first-child::before,
+.glyph:last-child::before {
+  content: '';
+  position: absolute;
+  background: black;
+  border-radius: 50%;
+  left: 11%;
+  top: 45%;
+  width: 11%;
+  height: 13%;
+}
+.glyph:last-child::before {
+  left: 82%;
+  top: 45%;
+  width: 8%;
+  height: 13%;
+}
+.ready .o-rim {
+  animation: clear-stage 0.08s 0.8s both;
+}
+.lockup .peek-window {
+  clip-path: inset(0 0 54% 0);
+}
+.peek {
+  clip-path: polygon(
+    46.6% 11%,
+    80.1% 11%,
+    80.1% 46%,
+    78% 46%,
+    78% 44%,
+    72% 44%,
+    69% 43%,
+    65% 44%,
+    62% 44%,
+    55% 42.6%,
+    52% 45%,
+    46.6% 46%
+  );
+  transform-origin: 64% 45%;
+}
+.lockup .splash {
+  left: 88%;
+  top: 83%;
+  width: 1.6%;
+  height: 4.6%;
+}
+.splash i {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff3520 15%, #ffde60 50%, #ff370e 85%);
+  border: clamp(1px, 0.17vw, 3px) solid #64102b;
+  border-radius: 90% 90% 64% 64%;
+  transform-origin: center bottom;
+}
+.lockup .lids {
+  transform-origin: 64% 27.38%;
+}
+.buzz {
+  transform-origin: 52% 40%;
+}
+.buzz img {
+  clip-path: polygon(47.6% 28%, 54% 28%, 55% 39%, 54% 39%, 52% 38.5%, 51% 36%, 48% 37%);
+}
+.ready .lockup {
+  animation: breathe 3.8s 1.6s ease-in-out infinite;
+}
+.ready .glyph {
+  animation: candle-up 0.48s both;
+}
+.ready .slam {
+  animation-name: red-drop;
+  animation-duration: 0.46s;
+}
+.ready .splash i {
+  animation: fleck 0.42s ease-out both;
+}
+.ready .peek {
+  animation: peek 0.49s 0.96s both;
+}
+.ready .entrance {
+  animation: clear-stage 0.09s 1.37s both;
+}
+.ready .grip {
+  transform-origin: 64% 79%;
+  animation: grip 0.26s 1.33s both;
+}
+.ready .lids {
+  animation: blink 5.17s 1.69s ease-in-out infinite both;
+}
+.ready .buzz {
+  animation: vibrate 8.43s 2.23s linear infinite both;
+}
+@keyframes candle-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8%) scale(0.86, 0.02);
+  }
+  16% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(-2%) scale(0.97, 1.1);
+  }
+  77% {
+    transform: scale(1.02, 0.96);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes red-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-76%) rotate(9deg) scale(0.94, 1.1);
+    animation-timing-function: ease-in;
+  }
+  28% {
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  56% {
+    transform: scale(1.03, 0.86);
+  }
+  78% {
+    transform: translateY(-1%) scale(0.99, 1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes fleck {
+  0% {
+    transform: rotate(var(--angle)) scale(0);
+  }
+  50% {
+    transform: rotate(var(--angle)) translateY(calc(-85% * var(--arc))) scale(1);
+  }
+  100% {
+    transform: translateY(245%) rotate(var(--angle)) translateY(calc(-112% * var(--arc))) scale(0);
+  }
+}
+@keyframes peek {
+  0% {
+    transform: translateY(37%);
+  }
+  28% {
+    transform: translateY(19%);
+  }
+  70% {
+    transform: translateY(-1%) scale(1, 1.065);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes clear-stage {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes grip {
+  0% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+    transform: scale(1.004, 0.985);
+  }
+  62% {
+    transform: scale(0.998, 1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-0.67%) scale(1.003, 1.014);
+  }
+}
+@keyframes blink {
+  0%,
+  8%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  1%,
+  7% {
+    opacity: 1;
+  }
+  3%,
+  4.4% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes vibrate {
+  0%,
+  3.6%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  .4%,
+  1.6%,
+  2.8% {
+    opacity: 1;
+    transform: rotate(-5deg);
+  }
+  1%,
+  2.2% {
+    opacity: 1;
+    transform: rotate(4deg);
+  }
+}
+/* Use the single, unaltered approved logo for both forms of reduced motion. */
+.still #opening * {
+  animation: none;
+  transition: none;
+}
+.still .lockup :is(.entrance, .lids, .buzz) {
+  display: none;
 }

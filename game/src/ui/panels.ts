@@ -273,7 +273,7 @@ export function panels(
         const steps = [
           [
             'Grab and climb',
-            'Move with WASD or arrows. Drag to look. Press E near a creature. When the Crash Bear calls, get up the nearest striped stairs and stay until the tail clears.',
+            'Move with WASD or arrows. Drag to look. Press E near a creature. When the siren sounds, get up the nearest striped stairs and stay until the tail clears.',
             1,
           ],
           [

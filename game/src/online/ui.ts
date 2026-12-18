@@ -290,7 +290,7 @@ export function hud(g: Game) {
           : !sec
             ? 'Waiting for the final crank…'
             : alarm
-              ? '<img class="siren-bear" src="./brand/favicon-64.png" alt="Crash Bear"><span>' +
+              ? '<img class="siren-face" src="./brand/favicon-64.png" alt="Mertpooh"><span>' +
                 (t < r.crashAt + MAP.crash.warn ? 'MARGIN CALL!<br>' : '') +
                 (r.crashMega ? 'MEGA CRASH · ' : '') +
                 WAVE.names[r.crashKind].toUpperCase() +
