@@ -262,12 +262,14 @@ export class Host {
     const onEr = await this.c.room(p.room, 'er');
     const now = Math.floor(Date.now() / 1000);
     if (onEr && (onEr.status === 'open' || onEr.status === 'seeded')) {
-      // never started: the program frees its Homes RECOVER_AFTER (600 s) after the room was created
-      const at = onEr.created + 605;
-      if (now < at) log(`room ${id} never started; its Homes can be released at ${new Date(at * 1000).toISOString()}`);
-      await new Promise((r) => setTimeout(r, Math.max(0, at - now) * 1000));
+      // never started: abort_room marks it settled (no profile touched) and sends it home; then everything else follows
+      const ix = await this.em.abortRoom().accountsPartial({
+        host: this.host.publicKey, config: P.config, room: p.room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
+      }).instruction();
+      await this.er([ix]);
+      log(`room ${id} never started: aborted on the rollup`);
       await this.release(p);
-      log(`room ${id} never started: Homes, avatars and secret released`);
+      await this.closeOut(p);
       return 'never started' as const;
     }
     if (onEr?.status === 'live') {
@@ -309,8 +311,16 @@ export class Host {
       await this.base([ix]);
     }
     await this.release(p);
+    await this.closeOut(p);
+    log(`room ${id} settled (${by}) and closed; Homes home, rent back to the host`);
+    return by;
+  }
+
+  /** Solana: once the room, Homes, avatars and secret are all home, closes the room and the bot Homes. */
+  private async closeOut(p: Prepared) {
+    const { room, id } = p;
     const av = P.avatars(room);
-    const back = [...av, ...p.homes, P.secret(room)];
+    const back = [room, ...av, ...p.homes, P.secret(room)];
     await until('the Homes, avatars and secret back on Solana', 120_000, async () => {
       const infos = await this.c.base.getMultipleAccountsInfo(back, 'confirmed');
       return infos.every((i) => i?.owner.equals(this.c.program.programId));
@@ -320,29 +330,34 @@ export class Host {
       a0: av[0], a1: av[1], a2: av[2], a3: av[3], a4: av[4], a5: av[5], a6: av[6], a7: av[7],
     }).remainingAccounts(metas(p.botSeats.map((s) => p.homes[s]))).instruction();
     await this.base([close]);
-    log(`room ${id} settled (${by}) and closed; Homes home, rent back to the host`);
-    return by;
   }
 
   /** Rollup: sends the Homes (season points, bank, long-game progress), avatars and secret home, 4 per commit. */
   async release(p: Prepared) {
     const { room } = p;
-    for (const group of [p.homes.slice(0, 4), p.homes.slice(4)]) {
+    // only what is still on the rollup (a recovery may run after a partial release)
+    const onBase = async (keys: PublicKey[]) => (await this.c.base.getMultipleAccountsInfo(keys, 'confirmed')).map((i) => !!i?.owner.equals(this.c.program.programId));
+    const away = async (keys: PublicKey[]) => { const b = await onBase(keys); return keys.filter((_, i) => !b[i]); };
+    const homes = await away(p.homes);
+    for (const group of [homes.slice(0, 4), homes.slice(4)].filter((g) => g.length)) {
       const ix = await this.em.releaseHomes().accountsPartial({
         host: this.host.publicKey, config: P.config, room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       }).remainingAccounts(metas(group)).instruction();
       await this.er([ix]);
     }
-    const av = P.avatars(room);
-    for (const group of [av.slice(0, 4), av.slice(4)]) {
+    const av = await away(P.avatars(room));
+    for (const group of [av.slice(0, 4), av.slice(4)].filter((g) => g.length)) {
       const ix = await this.em.releaseAvatars().accountsPartial({
         host: this.host.publicKey, config: P.config, room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       }).remainingAccounts(metas(group)).instruction();
       await this.er([ix]);
     }
-    const rs = await this.em.releaseSecret().accountsPartial({
-      host: this.host.publicKey, config: P.config, room, secret: P.secret(room), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
-    }).instruction();
-    await this.er([rs]);
+    if ((await away([P.secret(room)])).length) {
+      const rs = await this.em.releaseSecret().accountsPartial({
+        host: this.host.publicKey, config: P.config, room, secret: P.secret(room), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
+      }).instruction();
+      await this.er([rs]);
+    }
   }
+
 }

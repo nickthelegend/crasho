@@ -716,6 +716,27 @@ pub mod crasho {
         Ok(())
     }
 
+    /// Rollup, host only: a room that never started (its start failed after delegation) is marked settled without
+    /// touching any profile (nothing was played) and sent home to Solana, so close_room can reclaim it. Its Homes,
+    /// avatars and secret come home through the release instructions.
+    pub fn abort_room(ctx: Context<EndRoom>) -> Result<()> {
+        require_keys_eq!(ctx.accounts.host.key(), ctx.accounts.config.host, CrashoError::NotHost);
+        {
+            let mut r = ctx.accounts.room.load_mut()?;
+            require!(r.status == room_status::OPEN || r.status == room_status::SEEDED, CrashoError::WrongStatus);
+            r.status = room_status::SETTLED;
+        }
+        let home = vec![ctx.accounts.room.to_account_info()];
+        MagicIntentBundleBuilder::new(
+            ctx.accounts.host.to_account_info(),
+            ctx.accounts.magic_context.to_account_info(),
+            ctx.accounts.magic_program.to_account_info(),
+        )
+        .commit_and_undelegate(&home)
+        .build_and_invoke()?;
+        Ok(())
+    }
+
     /// Rollup, host only: after the bell, sends up to 4 of a finished room's avatars (`remaining_accounts`) home to
     /// Solana, so close_room can reclaim their rent.
     pub fn release_avatars<'info>(ctx: Context<'_, '_, 'info, 'info, ReleaseAvatars<'info>>) -> Result<()> {
@@ -1382,7 +1403,9 @@ pub mod crasho {
         require!(r.status == room_status::ENDED, CrashoError::WrongStatus);
         let humans = r.humans as usize;
         let rem = ctx.remaining_accounts;
-        require!(rem.len() == humans || rem.len() == humans + 1, CrashoError::WrongProfile);
+        // [profiles x humans, week?]; a Magic Action also appends its own accounts (the destination program, the
+        // escrow authority and the escrow), which are ignored
+        require!(rem.len() >= humans, CrashoError::WrongProfile);
         // the week's season table, if it was opened: session points per human and Coin Wars totals
         if let Some(info) = rem.get(humans) {
             let n = week_of(r.ends_at);
