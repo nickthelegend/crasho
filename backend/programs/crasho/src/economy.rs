@@ -388,7 +388,7 @@ mod tests {
         let costs: Vec<String> = (0..4).map(|k| format!("{:?}", (0..UPGRADE_MAX[k]).map(|l| upgrade_cost(k, l)).collect::<Vec<_>>())).collect();
         let arrivals: Vec<String> = [540, 300, 0, -500, -1000]
             .iter()
-            .flat_map(|&z| [0u16, 5_000, 10_000].map(|v| format!("[{z},{v},{}]", arrival_ms(z, v).unwrap())))
+            .flat_map(|&z| [0u8, 1, 2].map(|k| format!("[{z},{k},{}]", arrival_ms(z, k).unwrap())))
             .collect();
         let json = format!(
             "{{\"sockets\":[{}],\"refuges\":[{}],\"costs\":[{}],\"arrivals\":[{}],\"vault_plate\":{:?},\"grab\":{},\"tag\":{},\"premium15\":{},\"fee_123\":{},\"lock\":{:?},\"speed\":{:?}}}",

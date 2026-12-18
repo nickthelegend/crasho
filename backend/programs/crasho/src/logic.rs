@@ -387,7 +387,7 @@ pub fn yoink_hold_ms(pad: usize) -> i64 {
 // ---------------------------------------------------------------- the Crash
 
 /// GD §4: Crash n launches at 45 + 48(n - 1) s; its siren sounds 5 s before. A wall of red wax runs from the far end of
-/// Degen Street (d = 264 m, here z = STREET_END_Z) to home (d = 0, z = STREET_TOP_Z) at S = 14 (1 + v/2) m/s; every
+/// Degen Street (d = 264 m, here z = STREET_END_Z) to home (d = 0, z = STREET_TOP_Z) at 9.1, 14 or 21 m/s; every
 /// point it passes is dangerous for 2.5 s. Height H = 2.10 (1 + v) m (x2 in a Mega) is shown to players; every refuge
 /// deck stands above it, so on chain "safe" means standing on a green candle (level 4).
 pub const FIRST_LAUNCH: i64 = 45;
@@ -401,9 +401,37 @@ pub const GD_STREET_MM: i64 = 264_000;
 /// A Mega detected while a Crash runs waits this long after it clears.
 pub const MEGA_GAP: i64 = 3;
 
-/// Wave speed in GD millimetres per second for v (basis points of the 0.6% cap).
-pub fn wave_speed_mmps(v_bp: u16) -> i64 {
-    14_000 * (20_000 + v_bp as i64) / 20_000
+/// The bear wave comes in three speeds. SOL's realised volatility sets the odds (calm: mostly Slow; hot: mostly
+/// Fast); the private secret stream rolls the kind at the siren, which announces it. A Mega Crash is always Fast.
+pub mod wave_kind {
+    pub const SLOW: u8 = 0;
+    pub const MEDIUM: u8 = 1;
+    pub const FAST: u8 = 2;
+}
+/// Speed of each kind as a percentage of GD's 14 m/s.
+pub const WAVE_PCT: [i64; 3] = [65, 100, 150];
+/// Odds (out of 100) of Slow / Medium / Fast in a calm, normal and hot market (v below 1/3, 2/3, or above).
+pub const WAVE_ODDS: [[u64; 3]; 3] = [[60, 30, 10], [25, 50, 25], [10, 30, 60]];
+
+/// The wave's kind for this siren: `roll` is uniform in 0..100 from the secret stream.
+pub fn wave_kind_for(v_bp: u16, mega: bool, roll: u64) -> u8 {
+    if mega {
+        return wave_kind::FAST;
+    }
+    let band = (v_bp as usize * 3 / 10_001).min(2);
+    let odds = WAVE_ODDS[band];
+    if roll < odds[0] {
+        wave_kind::SLOW
+    } else if roll < odds[0] + odds[1] {
+        wave_kind::MEDIUM
+    } else {
+        wave_kind::FAST
+    }
+}
+
+/// Wave speed in GD millimetres per second for a wave kind.
+pub fn wave_speed_mmps(kind: u8) -> i64 {
+    14_000 * WAVE_PCT[(kind as usize).min(2)] / 100
 }
 
 /// Wave height in centimetres (shown to players; Mega doubles it).
@@ -412,23 +440,23 @@ pub fn wave_height_cm(v_bp: u16, mega: bool) -> i64 {
 }
 
 /// Milliseconds after launch the front reaches street position z (None above the street: homes and the plaza).
-pub fn arrival_ms(z: i32, v_bp: u16) -> Option<i64> {
+pub fn arrival_ms(z: i32, kind: u8) -> Option<i64> {
     if z > STREET_TOP_Z {
         return None;
     }
     let z = z.max(STREET_END_Z);
     let gd_mm = (z - STREET_END_Z) as i64 * GD_STREET_MM / (STREET_TOP_Z - STREET_END_Z) as i64;
-    Some(gd_mm * 1_000 / wave_speed_mmps(v_bp))
+    Some(gd_mm * 1_000 / wave_speed_mmps(kind))
 }
 
 /// How long after launch the whole Crash has cleared (the tail passed home).
-pub fn crash_len_ms(v_bp: u16) -> i64 {
-    GD_STREET_MM * 1_000 / wave_speed_mmps(v_bp) + CRASH_TAIL_MS
+pub fn crash_len_ms(kind: u8) -> i64 {
+    GD_STREET_MM * 1_000 / wave_speed_mmps(kind) + CRASH_TAIL_MS
 }
 
 /// Whether street position z is inside the danger band `t_ms` after launch.
-pub fn in_band(z: i32, v_bp: u16, t_ms: i64) -> bool {
-    arrival_ms(z, v_bp).is_some_and(|a| t_ms >= a && t_ms < a + CRASH_TAIL_MS)
+pub fn in_band(z: i32, kind: u8, t_ms: i64) -> bool {
+    arrival_ms(z, kind).is_some_and(|a| t_ms >= a && t_ms < a + CRASH_TAIL_MS)
 }
 
 /// Whether a runner at `p` and height `level` is safe from a band passing over them: only on a green candle.
@@ -600,16 +628,34 @@ mod tests {
     #[test]
     fn the_wave_follows_gd() {
         // v = 0: 14 m/s, reaches home after 18.86 s; v = 1: 21 m/s, 12.57 s (GD table)
-        assert_eq!(crash_len_ms(0) - CRASH_TAIL_MS, 18_857);
-        assert_eq!(crash_len_ms(10_000) - CRASH_TAIL_MS, 12_571);
+        assert_eq!(crash_len_ms(wave_kind::MEDIUM) - CRASH_TAIL_MS, 18_857);
+        assert_eq!(crash_len_ms(wave_kind::FAST) - CRASH_TAIL_MS, 12_571);
+        assert_eq!(crash_len_ms(wave_kind::SLOW) - CRASH_TAIL_MS, 29_010);
         assert_eq!(wave_height_cm(0, false), 210);
         assert_eq!(wave_height_cm(5_000, false), 315);
         assert_eq!(wave_height_cm(10_000, true), 840);
         // the far end is hit at launch, home never
-        assert!(in_band(STREET_END_Z, 0, 0) && !in_band(STREET_END_Z, 0, CRASH_TAIL_MS));
-        assert!(!in_band(700, 0, 10_000));
-        let mid = arrival_ms(0, 0).unwrap();
-        assert!(!in_band(0, 0, mid - 1) && in_band(0, 0, mid) && !in_band(0, 0, mid + CRASH_TAIL_MS));
+        let m = wave_kind::MEDIUM;
+        assert!(in_band(STREET_END_Z, m, 0) && !in_band(STREET_END_Z, m, CRASH_TAIL_MS));
+        assert!(!in_band(700, m, 10_000));
+        let mid = arrival_ms(0, m).unwrap();
+        assert!(!in_band(0, m, mid - 1) && in_band(0, m, mid) && !in_band(0, m, mid + CRASH_TAIL_MS));
+        assert!(arrival_ms(0, wave_kind::FAST).unwrap() < mid && mid < arrival_ms(0, wave_kind::SLOW).unwrap());
+    }
+
+    #[test]
+    fn the_market_sets_the_odds_of_each_wave() {
+        let count = |v: u16| {
+            let mut c = [0; 3];
+            for roll in 0..100 {
+                c[wave_kind_for(v, false, roll) as usize] += 1;
+            }
+            c
+        };
+        assert_eq!(count(0), [60, 30, 10], "calm market: mostly Slow");
+        assert_eq!(count(5_000), [25, 50, 25]);
+        assert_eq!(count(10_000), [10, 30, 60], "hot market: mostly Fast");
+        assert!((0..100).all(|roll| wave_kind_for(0, true, roll) == wave_kind::FAST), "a Mega is always Fast");
         // a green candle keeps you dry; claiming one off the roof doesn't
         let roof = refuge_point(3, 1);
         assert!(sheltered(roof, 4) && !sheltered(roof, 0) && !sheltered((0, roof.1), 4));

@@ -105,7 +105,8 @@ pub struct Tagged { pub room: Pubkey, pub owner: u8, pub thief: u8, pub creature
 #[event]
 pub struct Swept { pub room: Pubkey, pub seat: u8, pub lost: u8 }
 #[event]
-pub struct CrashSiren { pub room: Pubkey, pub n: u16, pub launch: i64, pub v_bp: u16, pub height_cm: u32, pub speed_mmps: u32, pub mega: bool }
+pub struct CrashSiren { pub room: Pubkey, pub n: u16, pub launch: i64, pub v_bp: u16, pub height_cm: u32, pub speed_mmps: u32, pub mega: bool, /// 0 Slow, 1 Medium, 2 Fast
+    pub kind: u8 }
 #[event]
 pub struct CrashClear { pub room: Pubkey, pub n: u16, pub saved: u8 }
 #[event]

@@ -48,7 +48,12 @@ async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
   res.roomId = match.roomId;
   res.room = match.room;
   res.seat = match.seat;
-  const overP = new Promise((resolve) => ws.on('message', (raw) => { const m = JSON.parse(String(raw)); if (m.type === 'over' || m.type === 'error') resolve(m); }));
+  let failed: string | null = null;
+  const overP = new Promise((resolve) => ws.on('message', (raw) => {
+    const m = JSON.parse(String(raw));
+    if (m.type === 'error') failed = m.message;
+    if (m.type === 'over' || m.type === 'error') resolve(m);
+  }));
 
   const c = await CrashoClient.connect({ baseUrl: BASE_URL, erUrl: ER_URL, wallet: kp });
   // one wallet signature: a MagicBlock session key for this match (the matchmaker's host pays the token's rent)
@@ -76,7 +81,11 @@ async function player(name: string, mode: 'pvp' | 'bots'): Promise<Result> {
   let level = avatars[seat]!.level;
 
   // wait for the host to start the match
-  while (r?.status !== 'live') { await sleep(300); r = await c.room(room); }
+  while (r?.status !== 'live') {
+    if (failed) { clearInterval(poll); stop(); throw new Error(failed); }
+    await sleep(300);
+    r = await c.room(room).catch(() => r);
+  }
   log(`[${name}] live in room ${match.roomId} seat ${seat}`);
   // first join: an Airdrop is due (MagicBlock rollup VRF rolls it, the callback places it)
   await c.claimAirdrop(me).then(() => res.airdrops++).catch((e) => res.errors.push(`airdrop: ${(e as Error).message.split('\n')[0]}`));

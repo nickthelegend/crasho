@@ -6494,6 +6494,13 @@
           {
             "name": "mega",
             "type": "bool"
+          },
+          {
+            "name": "kind",
+            "docs": [
+              "0 Slow, 1 Medium, 2 Fast"
+            ],
+            "type": "u8"
           }
         ]
       }
@@ -7815,6 +7822,22 @@
               "\"Dev is doing something\" hour was on at the last listing refresh."
             ],
             "type": "u8"
+          },
+          {
+            "name": "crash_kind",
+            "docs": [
+              "The live or last Crash's wave: 0 Slow, 1 Medium, 2 Fast (rolled at its siren)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "_tail",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
           }
         ]
       }

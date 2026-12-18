@@ -31,7 +31,7 @@ test('GD upgrade curves match the program', () => {
 });
 
 test('the wave reaches the street when the program says', () => {
-  for (const [z, v, ms] of fx.arrivals) assert.equal(rules.arrivalMs(z, v), ms, `z ${z} v ${v}`);
+  for (const [z, k, ms] of fx.arrivals) assert.equal(rules.arrivalMs(z, k), ms, `z ${z} kind ${k}`);
   assert.equal(rules.arrivalMs(MAP.streetTop + 1, 0), null, 'homes and the plaza stay dry');
 });
 

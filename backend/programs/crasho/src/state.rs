@@ -294,6 +294,9 @@ pub struct Room {
     pub vault_stocked: u8,
     /// "Dev is doing something" hour was on at the last listing refresh.
     pub dev_hour: u8,
+    /// The live or last Crash's wave: 0 Slow, 1 Medium, 2 Fast (rolled at its siren).
+    pub crash_kind: u8,
+    pub _tail: [u8; 7],
 }
 
 /// A room's hidden state on MagicBlock's TEE rollup: delegated with the room and made private by an access-control

@@ -76,6 +76,9 @@ export const MAP = {
   mToDm,
 };
 
+/** The bear wave's three speeds (a Room's `crashKind`, a CrashSiren's `kind`). */
+export const WAVE = { slow: 0, medium: 1, fast: 2, names: ['Slow', 'Medium', 'Fast'] as const } as const;
+
 export const ROOM_STATUS = ['open', 'seeded', 'live', 'ended', 'settled'] as const;
 
 const le64 = (n: number | bigint) => new BN(n.toString()).toArrayLike(Buffer, 'le', 8);
@@ -156,7 +159,7 @@ export type RoomState = {
   prod: number[]; coinWen: number[]; gateUntil: number[]; runaways: { start: number; x: number; z: number; id: number; creature: number; from: number }[];
   street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
   points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
-  deliveries: number[]; reseeds: number; crashes: number; crashV: number; vrfPending: number; crashMega: number;
+  deliveries: number[]; reseeds: number; crashes: number; crashV: number; crashKind: number; vrfPending: number; crashMega: number;
   winner: number; vaultStocked: number; devHour: number; rainTaken: number[];
 };
 export type AvatarState = {
@@ -251,13 +254,13 @@ export const rules = {
     if (loot) speed = Math.floor((speed * 75) / 100);
     return Math.floor((speed * dt) / 1000) + 25;
   },
-  /** Wave speed in GD mm/s for v (basis points of the 0.6% volatility cap). */
-  waveSpeed: (vBp: number) => Math.trunc((14_000 * (20_000 + vBp)) / 20_000),
+  /** Wave speed in GD mm/s for a wave kind (WAVE.slow / medium / fast; the siren announces it as `room.crashKind`). */
+  waveSpeed: (kind: number) => Math.trunc((14_000 * [65, 100, 150][Math.min(kind, 2)]) / 100),
   /** ms after launch the wave front reaches street z (null above the street: homes and the plaza are dry). */
-  arrivalMs: (z: number, vBp: number) => {
+  arrivalMs: (z: number, kind: number) => {
     if (z > MAP.streetTop) return null;
     const gdMm = Math.trunc(((Math.max(z, MAP.streetEnd) - MAP.streetEnd) * MAP.crash.streetMm) / (MAP.streetTop - MAP.streetEnd));
-    return Math.trunc((gdMm * 1000) / rules.waveSpeed(vBp));
+    return Math.trunc((gdMm * 1000) / rules.waveSpeed(kind));
   },
   netWorth: (h: HomeState) => h.cash + h.pile + h.pads.reduce((s, p) => s + rules.sellValue(p.creature), 0),
 };

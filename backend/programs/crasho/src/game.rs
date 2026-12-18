@@ -669,10 +669,12 @@ pub fn run_tick(
         let v = market::sol_v_bp(m, now).unwrap_or(0);
         let mega = r.mega_pending != 0;
         r.mega_pending = 0;
+        let kind = wave_kind_for(v, mega, SecretRng::new(s).below(100));
         r.crash_v = v;
+        r.crash_kind = kind;
         r.crash_mega = mega as u8;
         r.crashes += 1;
-        r.crash_end = r.crash_at + CRASH_WARN + (crash_len_ms(v) + 999) / 1_000;
+        r.crash_end = r.crash_at + CRASH_WARN + (crash_len_ms(kind) + 999) / 1_000;
         if mega {
             stock_whale(r, s);
         }
@@ -682,16 +684,17 @@ pub fn run_tick(
             launch: r.crash_at + CRASH_WARN,
             v_bp: v,
             height_cm: wave_height_cm(v, mega) as u32,
-            speed_mmps: wave_speed_mmps(v) as u32,
+            speed_mmps: wave_speed_mmps(kind) as u32,
+            kind,
             mega,
         });
     }
     if r.crash_end != 0 {
         let t_ms = (now - r.crash_at - CRASH_WARN) * 1_000;
         if t_ms >= 0 {
-            let (n, v) = (r.crashes, r.crash_v);
+            let (n, kind) = (r.crashes, r.crash_kind);
             for a in avatars.iter_mut() {
-                if !in_band(a.z, v, t_ms) {
+                if !in_band(a.z, kind, t_ms) {
                     continue;
                 }
                 if sheltered((a.x, a.z), a.level) {
@@ -708,7 +711,7 @@ pub fn run_tick(
             }
             for i in 0..r.runaways.len() {
                 let rw = r.runaways[i];
-                if rw.creature != 0 && in_band(runaway_pos((rw.x, rw.z), now - rw.start).0 .1, v, t_ms) {
+                if rw.creature != 0 && in_band(runaway_pos((rw.x, rw.z), now - rw.start).0 .1, kind, t_ms) {
                     r.runaways[i] = Runaway::default();
                 }
             }

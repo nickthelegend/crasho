@@ -168,7 +168,7 @@ export class BotSquad {
       if (b.level === MAP.levelCandle) return;
       const spots = MAP.refugeZ.flatMap((_, i) => [rules.refugePoint(i, -1), rules.refugePoint(i, 1)]);
       const best = spots.map((p) => ({ p, d: Math.hypot(p[0] - b.pos[0], p[1] - b.pos[1]) })).sort((x, y) => x.d - y.d)[0];
-      const arrive = rules.arrivalMs(b.pos[1], r.crashV);
+      const arrive = rules.arrivalMs(b.pos[1], r.crashKind);
       const secsLeft = arrive === null ? 99 : launch + arrive / 1000 - Date.now() / 1000;
       const homeD = MAP.streetTop + 30 - b.pos[1];
       // run uphill out of the street if we beat the wave there; else climb the nearest candle
