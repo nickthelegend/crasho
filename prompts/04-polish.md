@@ -1,7 +1,10 @@
 NOTE FROM THE TEAM (do these first, then the polish pass below):
 1. The roster is now 64 brainrots in 8 tiers (ROSTER.md, which wins over CHARACTERS.md on tiers and $/s) on 33 live
-   feeds (FEEDS.md). Generate the 48 new portraits with your image tool in exactly the same style as the first 16
-   (art/concept/creature-NN-name.png, transparent 1024x1024), make a contact sheet, regenerate any that are off-style.
+   feeds (FEEDS.md). A parallel job has redrawn ALL 64 in the new "logo kinda" style in art/logo/ (wait for
+   art/logo/README.md if it isn't there yet). Use art/logo/ portraits everywhere instead of art/concept/. Paste the real
+   coin logo (assets/logos/<coin>.png, cropped to a circle) onto each medallion using the placement in art/logo/README.md,
+   both in 2D portraits and as a decal on the 3D models. Every coin chip, ticker and price label in the UI shows the real
+   logo cropped to a circle (never a lettered disc). Restyle each 3D model to the logo palette and shape of its portrait.
 2. Add all 64 to the game: tiers, spawn rules (Whale only in Mega Crash or by Moonswap, Insider at secret spots with
    "???" silhouettes, Genesis only in "Dev is doing something" hour or a +/-5% real SOL day), Collection book with 8
    tier tabs, all 33 feeds with "market closed" tags for stocks and metals. Build the 3D models from a reusable
