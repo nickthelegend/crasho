@@ -2302,6 +2302,8 @@ pub struct Raid<'info> {
 #[derive(Accounts)]
 pub struct Tag<'info> {
     pub signer: Signer<'info>,
+    /// Mutable: a tag awards points to the room's scoreboard.
+    #[account(mut)]
     pub room: AccountLoader<'info, Room>,
     #[account(seeds = [AVATAR_SEED, room.key().as_ref(), &[avatar.seat]], bump = avatar.bump)]
     pub avatar: Box<Account<'info, Avatar>>,

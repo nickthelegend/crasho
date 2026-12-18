@@ -27,7 +27,7 @@ type Bot = {
   /** When the last step was sent: once moves have settled, the chain's position is the truth. */
   stepAt: number;
   /** The last action sent and when: the same action isn't re-sent until the chain state has caught up. */
-  last: { key: string; at: number };
+  last: { key: string; at: number; ok: boolean };
   yoinkAt: number;
   respawns: number;
   stats: { steps: number; rejected: number; actions: Record<string, number>; failed: Record<string, number> };
@@ -46,7 +46,7 @@ export class BotSquad {
     seats.forEach((seat, i) => {
       this.bots.push({
         me: { room: key, seat, home: homeKeys[seat] }, persona: PERSONAS[i % PERSONAS.length], name: BOT_NAMES[i % BOT_NAMES.length],
-        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, stepAt: 0, last: { key: '', at: 0 }, yoinkAt: 0, respawns: 0,
+        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, stepAt: 0, last: { key: '', at: 0, ok: false }, yoinkAt: 0, respawns: 0,
         stats: { steps: 0, rejected: 0, actions: {}, failed: {} },
       });
     });
@@ -86,14 +86,17 @@ export class BotSquad {
   }
 
   private async act(b: Bot, name: string, f: () => Promise<unknown>, key = name) {
-    if (b.last.key === key && Date.now() - b.last.at < 4_000) return false;
+    // the same action again: 4 s after a failure; 15 s after a success, since our Home subscription can lag the chain
+    // and resending identical bytes on an unchanged rollup blockhash is just "already processed"
+    if (b.last.key === key && Date.now() - b.last.at < (b.last.ok ? 15_000 : 4_000)) return false;
     // reach is checked on chain: act only once the chain agrees where we stand (Airdrops and Send It need no spot)
     const me = this.avatars[b.me.seat];
     if (name !== 'claimAirdrop' && name !== 'sendIt' && me && (Math.hypot(me.x - b.pos[0], me.z - b.pos[1]) > 8 || me.level !== b.level)) return false;
-    b.last = { key, at: Date.now() };
+    b.last = { key, at: Date.now(), ok: false };
     b.busyUntil = Date.now() + 400;
     try {
       await f();
+      b.last.ok = true;
       b.stats.actions[name] = (b.stats.actions[name] ?? 0) + 1;
       return true;
     } catch (e) {

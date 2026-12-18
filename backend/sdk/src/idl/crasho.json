@@ -4669,7 +4669,11 @@
           "signer": true
         },
         {
-          "name": "room"
+          "name": "room",
+          "docs": [
+            "Mutable: a tag awards points to the room's scoreboard."
+          ],
+          "writable": true
         },
         {
           "name": "avatar"
