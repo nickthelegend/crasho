@@ -1,3 +1,5 @@
+// Recent Solana transactions touching an account, with their program logs (reads v1 transactions such as
+// Magic Action settlements):   npx tsx scripts/dev/tx-logs.ts <address> [...]
 const RPC = 'https://rpc.magicblock.app/devnet';
 const call = async (method: string, params: unknown[]) => (await (await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json()).result;
 for (const a of process.argv.slice(2)) {
