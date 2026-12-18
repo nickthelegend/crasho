@@ -1,9 +1,13 @@
 import { fileURLToPath } from 'node:url'
+import { realpathSync } from 'node:fs'
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 export default {
   server: {
     watch: { usePolling: true, interval: 400 },
-    fs: { allow: [local('.'), local('../backend/sdk/src')] },
+    // Vite resolves font URLs through the shared node_modules symlink in worktrees.
+    fs: {
+      allow: [local('.'), local('../backend/sdk/src'), realpathSync(local('node_modules/@fontsource'))],
+    },
   },
   base: './',
   define: { 'process.env.ANCHOR_BROWSER': 'true', global: 'globalThis' },

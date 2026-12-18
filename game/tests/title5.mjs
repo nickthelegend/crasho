@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs'
 const dir = '../qa/round5/',
   url = process.env.GAME_URL || 'http://127.0.0.1:4183/'
 const quick = process.argv.includes('quick'),
+  brand = process.argv.includes('brand'),
   reports = []
 for (const width of [1440, 390, 375]) {
   const b = await launch()
@@ -29,10 +30,17 @@ for (const width of [1440, 390, 375]) {
       await p.screenshot({ path: dir + n + '-' + width + '.png' })
       console.log(n, width)
     }
-    await p.goto(url, { waitUntil: 'domcontentloaded' })
-    if (!quick) await shot('loading')
+    await p.goto(url, { waitUntil: 'commit' })
+    if (!quick) {
+      await p.waitForFunction(() => document.querySelector('#loading img')?.naturalWidth)
+      if (width !== 375) await p.waitForTimeout(160)
+      await shot('loading')
+    }
     await p.waitForSelector('#opening', { timeout: 12000 })
-    if (!quick) await shot('landing')
+    if (!quick) {
+      await p.waitForTimeout(370)
+      await shot('landing')
+    }
     await p.evaluate(() => {
       let start = performance.now(),
         frames = 0
@@ -43,7 +51,10 @@ for (const width of [1440, 390, 375]) {
       count()
       window.fps = () => (1000 * frames) / (performance.now() - start)
     })
-    await p.waitForTimeout(1400)
+    await p.waitForTimeout(2550)
+    await p.waitForFunction(() =>
+      [...document.querySelectorAll('.mark img')].every((i) => i.naturalWidth > 0),
+    )
     await shot('title')
     if ((await p.locator('#identity').textContent()) !== 'Guest') throw Error('Guest chip failed')
     report.extents = await p.evaluate(() => [
@@ -56,15 +67,19 @@ for (const width of [1440, 390, 375]) {
     if (!quick && width !== 375) {
       await p.mouse.click(12, 106)
       await p.waitForSelector('.shout', { timeout: 15000 })
+      await p.waitForTimeout(850)
       await shot('warning')
-      await p.waitForTimeout(1650)
+      await p.waitForTimeout(1370)
       await shot('attract')
       await p.waitForSelector('.shout', { state: 'detached' })
       await p.waitForTimeout(450)
       await shot('drain')
     }
     report.fps = await p.evaluate(() => window.fps())
-    if (!quick) {
+    if (report.extents[0] !== width) throw Error('Title overflows the viewport')
+    if (width === 375 && (await p.locator('.rider').evaluate((el) => el.getAnimations().length)))
+      throw Error('Reduced motion should keep the rider still')
+    if (!quick && !brand) {
       for (const menu of ['settings', 'leaders', 'wallet']) {
         await p.click('[data-go=' + menu + ']')
         await p.waitForTimeout(700)
@@ -78,6 +93,10 @@ for (const width of [1440, 390, 375]) {
     }
   } finally {
     await b.close()
-    writeFileSync(dir + 'title' + (quick ? '-quick' : '') + '.json', JSON.stringify(reports, null, 2))
+    writeFileSync(
+      dir + (brand ? 'bear' : quick ? 'title-quick' : 'title') + '.json',
+      JSON.stringify(reports, null, 2),
+    )
   }
 }
+if (reports.some((r) => r.errors.length)) process.exitCode = 1
