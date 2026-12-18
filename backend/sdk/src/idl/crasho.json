@@ -3099,6 +3099,13 @@
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "stride",
+            "docs": [
+              "Banked running credit in decimetres (see logic::spend_stride)."
+            ],
+            "type": "i32"
           }
         ]
       }

@@ -210,4 +210,6 @@ pub struct Avatar {
     pub yoink_slot: u64,
     pub steps: u32,
     pub bump: u8,
+    /// Banked running credit in decimetres (see logic::spend_stride).
+    pub stride: i32,
 }

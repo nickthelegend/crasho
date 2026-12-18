@@ -512,7 +512,9 @@ pub mod crasho {
         let seat = a.seat as usize;
         let dt_ms = if a.last_slot == 0 { 2_000 } else { (slot.saturating_sub(a.last_slot) as i64) * slot_ms };
         let loot = a.carry_from[..a.carrying as usize].iter().any(|&f| f != 0);
-        require!(step_ok((a.x, a.z), (x, z), dt_ms, r.bases[seat].upgrades[0], loot), CrashoError::TooFast);
+        let left = spend_stride(a.stride as i64, (a.x, a.z), (x, z), dt_ms, r.bases[seat].upgrades[0], loot)
+            .ok_or(error!(CrashoError::TooFast))?;
+        a.stride = left as i32;
         a.x = x;
         a.z = z;
         a.high = high && on_high_ground((x, z));

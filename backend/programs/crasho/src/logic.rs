@@ -94,6 +94,42 @@ pub fn max_step(dt_ms: i64, speed_lvl: u8, carrying_loot: bool) -> i64 {
     speed * dt / 1000 + MOVE_SLACK
 }
 
+/// Run speed in dm/s for a speed level, slowed while carrying a yoinked brainrot.
+pub fn run_speed(speed_lvl: u8, carrying_loot: bool) -> i64 {
+    let speed = RUN_SPEED * (100 + 12 * speed_lvl as i64) / 100;
+    if carrying_loot { speed * 75 / 100 } else { speed }
+}
+
+/// The most running credit an avatar can bank: 1.5 s of running plus slack. Credit refills at run speed and each step
+/// spends its length, so the average speed is capped while moves that land bunched together (network jitter) pass.
+pub const STRIDE_BANK_MS: i64 = 1_500;
+
+pub fn isqrt(n: i64) -> i64 {
+    if n <= 0 {
+        return 0;
+    }
+    let mut x = n;
+    let mut y = (x + 1) / 2;
+    while y < x {
+        x = y;
+        y = (x + n / x) / 2;
+    }
+    x
+}
+
+/// Spends running credit on a step from `from` to `to`, `dt_ms` after the last one. Returns the credit left, or None
+/// when the step is out of bounds or longer than the credit (too fast).
+pub fn spend_stride(credit: i64, from: (i32, i32), to: (i32, i32), dt_ms: i64, speed_lvl: u8, carrying_loot: bool) -> Option<i64> {
+    if !in_bounds(to) {
+        return None;
+    }
+    let speed = run_speed(speed_lvl, carrying_loot);
+    let cap = speed * STRIDE_BANK_MS / 1000 + MOVE_SLACK;
+    let available = (credit.max(0) + speed * dt_ms.clamp(0, 10_000) / 1000).min(cap);
+    let len = isqrt(dist2(from, to));
+    if len > available { None } else { Some(available - len) }
+}
+
 pub fn step_ok(from: (i32, i32), to: (i32, i32), dt_ms: i64, speed_lvl: u8, carrying_loot: bool) -> bool {
     let m = max_step(dt_ms, speed_lvl, carrying_loot);
     in_bounds(to) && dist2(from, to) <= m * m
@@ -293,6 +329,32 @@ pub fn roll_creature(rand: &[u8; 32], slot: usize, mega: bool, dev_hour: bool) -
 /// A seat's net worth at the bell: its Wen plus what its base would fetch at the Pawn Shop.
 pub fn net_worth(cash: u64, pads: &[u8]) -> u64 {
     cash + pads.iter().map(|&id| sell_value(id)).sum::<u64>()
+}
+
+#[cfg(test)]
+mod stride_tests {
+    use super::*;
+
+    #[test]
+    fn bunched_steps_pass_but_teleports_fail() {
+        // two 16 dm steps landing 20 ms apart after a quiet second: fine (jitter)
+        let c = spend_stride(0, (0, 0), (16, 0), 1_000, 0, false).unwrap();
+        assert!(spend_stride(c, (16, 0), (32, 0), 20, 0, false).is_some());
+        // a 3 s jump in one go is refused even after a long rest (the bank holds 1.5 s)
+        assert!(spend_stride(0, (0, 0), (240, 0), 10_000, 0, false).is_none());
+        // sustained: 10 steps of 20 dm every 200 ms at 80 dm/s run speed would be 100 dm/s: refused before the end
+        let mut credit = 0;
+        let mut ok = 0;
+        for i in 0..20 {
+            match spend_stride(credit, (i * 20, 0), (i * 20 + 20, 0), 200, 0, false) {
+                Some(c) => { credit = c; ok += 1; }
+                None => break,
+            }
+        }
+        assert!(ok < 20);
+        assert_eq!(isqrt(10_000), 100);
+        assert!(spend_stride(1_000, (0, 0), (0, 2_000), 0, 0, false).is_none(), "out of bounds");
+    }
 }
 
 #[cfg(test)]

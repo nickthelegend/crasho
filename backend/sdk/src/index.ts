@@ -153,6 +153,17 @@ export const rules = {
     if (loot) speed = Math.floor((speed * 75) / 100);
     return Math.floor((speed * dt) / 1000) + 25;
   },
+  /**
+   * Mirror of the program's running credit: refills at run speed, banks at most 1.5 s of running (+25 dm), each step
+   * spends its length. Returns the credit left after stepping `len` dm `dtMs` after the last step, or null if refused.
+   */
+  spendStride: (credit: number, len: number, dtMs: number, speedLvl: number, loot: boolean) => {
+    let speed = Math.floor((MAP.runSpeed * (100 + 12 * speedLvl)) / 100);
+    if (loot) speed = Math.floor((speed * 75) / 100);
+    const cap = Math.floor((speed * 1500) / 1000) + 25;
+    const available = Math.min(Math.max(credit, 0) + Math.floor((speed * Math.min(Math.max(dtMs, 0), 10_000)) / 1000), cap);
+    return len > available ? null : available - len;
+  },
   /** Wave front at `now` for a Crash whose siren started at `crashAt` (null when no water is on the street). */
   waveFront: (crashAt: number, crashTop: number, now: number) => {
     const t = now - crashAt - MAP.crash.warn;
@@ -231,6 +242,7 @@ export class CrashoClient {
       const parser = new anchor.EventParser(PROGRAM_ID, this.program.coder);
       const roomStr = room.toBase58();
       logSub = this.er.onLogs(PROGRAM_ID, (l) => {
+        if (l.err) return; // a refused transaction's events never happened
         for (const ev of parser.parseLogs(l.logs)) {
           if (ev.data?.room?.toBase58?.() === roomStr) onEvent(ev.name, ev.data);
         }
