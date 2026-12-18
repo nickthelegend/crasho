@@ -2354,3 +2354,140 @@ body:has(.storm) #toast {
     margin-top: 10px;
   }
 }
+.spot-picker {
+  pointer-events: auto;
+  position: absolute;
+  bottom: 135px;
+  right: 20px;
+  padding: 12px 15px;
+  color: white;
+  background: #25143def;
+  border: 2px solid #fff9;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 5px 0 #32163e66;
+  font: 18px var(--heavy);
+  z-index: 3;
+}
+.spot-picker:empty {
+  display: none;
+}
+.spot-picker > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+.spot-picker button {
+  min-height: 38px;
+  width: 40px;
+  padding: 3px;
+  font: 18px var(--heavy);
+}
+.spot-picker small {
+  font: 900 13px Nunito;
+  color: #c6ff4b;
+}
+.crash-chart {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 100px #ff1c0caa;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 22vh;
+  gap: 4px;
+}
+.surge .crash-chart {
+  display: flex;
+}
+.wave-moving .crash-chart i {
+  display: none;
+}
+.crash-chart i {
+  width: min(2vw, 16px);
+  height: 17px;
+  background: #fa0a30;
+  box-shadow: 0 0 4px #ffd59c;
+  border: 1px solid #a00;
+  position: relative;
+  top: var(--drop);
+  animation: candleFall 0.35s both;
+  animation-delay: calc(var(--n) * 0.062s);
+}
+.crash-chart i:before {
+  content: '';
+  position: absolute;
+  left: 42%;
+  width: 2px;
+  height: 31px;
+  top: -7px;
+  background: #ed0922;
+}
+@keyframes candleFall {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+}
+@media (max-width: 767px) {
+  .spot-picker {
+    bottom: 258px;
+    right: 8px;
+    padding: 7px;
+    font-size: 14px;
+  }
+  .spot-picker button {
+    min-height: 34px;
+    width: 34px;
+    font-size: 15px;
+  }
+  .spot-picker small {
+    font-size: 11px;
+  }
+  .crash-chart {
+    padding-top: 29vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crash-chart i {
+    animation: none;
+  }
+}
+#hud .house-view {
+  position: absolute;
+  pointer-events: auto;
+  left: 16px;
+  top: 43%;
+  padding: 7px 12px;
+  min-height: 37px;
+  font: 16px var(--heavy);
+}
+#hud .house-view[hidden] {
+  display: none;
+}
+@media (max-width: 767px) {
+  #hud .house-view {
+    top: 35%;
+    left: 8px;
+    font-size: 12px;
+    min-height: 31px;
+  }
+}
+
+body:has(#hud.overview) #toast {
+  top: 80%;
+}
+#hud.overview #goal {
+  display: none;
+}
+@media (max-width: 767px) {
+  body:has(#hud.overview) #toast {
+    top: 29%;
+  }
+  #hud.overview .house-view {
+    top: 65%;
+  }
+}

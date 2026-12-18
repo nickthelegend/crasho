@@ -1,0 +1,496 @@
+{
+  "mode": "bots",
+  "errors": [],
+  "people": [
+    {
+      "steps": [
+        {
+          "name": "Step",
+          "sig": "gEXv9xZRsdSwPEg8SuJXYSSNCS5MFGrtZpY5qdrrqvQhQyDgQ8z1Je7Aoz8sh7pxLvFWUCwzVt4PCxPAmdHJSyo"
+        },
+        {
+          "name": "Step",
+          "sig": "3xTZoV4u4B66bTZmdWbkzwZTmp4THABQeHQD6AJHCj15ouRBS8oc2eK9nWGfcR5bGJSWH8yVm2zeqGfTbzSaLdcg"
+        },
+        {
+          "name": "Step",
+          "sig": "2gCsRa37pM5Rh7jpZ35EoxNNynJp7LmvS4hw7WsT1wiBKTGWjWSPoGxeY3wujPpZJ4t3ZtRAoR3dPRhHrUwqwTJW"
+        },
+        {
+          "name": "Step",
+          "sig": "5PnPtQes1zdx2a8zxSSrSoEtumKNR1KzbNjDivtBEm3CSWrg5o3xeRTvy8kq2tZdjVQSm5JRt4aWrgh8qoT4rYmQ"
+        },
+        {
+          "name": "Step",
+          "sig": "bixdqmVJaWE5P5Uym3UqaJsDueBbR44sfokZ1avjcUGNSpHdz14ZRQxFZfpAEmsGS5JieWFKgguvEpxgJnmw3ji"
+        },
+        {
+          "name": "Step",
+          "sig": "3QiFiySc77vS2Y7FUTafkpDvXMMSrSaqQeQYJu1WLKc3LDxMLZ9sh5UVsPT7nycD2sGyq1HHh7tKMwnk5ojH3iYr"
+        },
+        {
+          "name": "Step",
+          "sig": "3CwNta9heMpKcnqmqdLCHRKBqUd4Jk7PMnV1FUszobTYdV4BarvrUPjYCke7V3pKZB6GjgJ4kKGxbofKv5q7baYk"
+        },
+        {
+          "name": "Step",
+          "sig": "38tRyvJ144cTvPJWUujxShmA6QgcXTQJ4yVop3bmBXxJwTPwEVnjunaMfuvTT2EPJmPWZwgKcR5wCM3JBQvGCScB"
+        },
+        {
+          "name": "Step",
+          "sig": "4zKAMQebBtJWpYEkJHo2E1hN49FXVkkAwdm788EGT8UKg2AmHSsDLvaDSF98HJxCRu2dqfWGLUNHLi5oCMMTxTvY"
+        },
+        {
+          "name": "Step",
+          "sig": "267o29SAELPuUQdug2c2SxcUfirxE3jNdjLY9R8qXCJuQd9Uz48xJtXHRKW2pgPGBrU2KZgT93jGyi93CQiCA85o"
+        },
+        {
+          "name": "Step",
+          "sig": "2KZdhByNCHAxU6VsEeKLMUi8zdFs3q14ouopdv1G5rJmXffWaHSYCBdoFMArh7hKfRym7BTy5XQUuWNe89ZVqHvB"
+        },
+        {
+          "name": "Step",
+          "sig": "5hTPP2WcfDf1nQg9iHcGdiriY1KnaCMLeLJLYUHqv18k6UJUagZUXbJXzPXCHTiqcymmx8hptk9JKqo8cmvp6mRD"
+        },
+        {
+          "name": "Step",
+          "sig": "5dUP5piCnzXAipsjBhnBbKpGRwGzda342xoxpiATjxiaxiZPxDHxSCqmhH3ZzMFFB34oDezxtVbokigyHJrLb51N"
+        },
+        {
+          "name": "Step",
+          "sig": "bWhPwKAYWFiuV89akTS9KvRWxSbd1bAV6zj2KwVauNWXdLGJscViSqAhsdxuiPFj4Y3npFuZBXw1NhaQp7Jh4ro"
+        },
+        {
+          "name": "Step",
+          "sig": "2pxwFUYrGgRBvrQa5Y1oseqjxdaXRFaggqe1o3DcN4ruR4HQ9T5SdPmzvaoRYP2u1biSKaxcf8mYYmJ2KZVujmxQ"
+        },
+        {
+          "name": "Step",
+          "sig": "csS9446cvFCcXe6cveLkzQ74e12Q2Y18i19fadVic8x7ShLfM2LUTDFuKovDLS6jpGrj7X3CSsggYJtcej73t1r"
+        },
+        {
+          "name": "Step",
+          "sig": "4JjbPCjxgkXe1jfknb5NkBmHJ64v4JN854ZGb3DLXNXmHEoYVtXykAJqk4WmG8kh3gWkMh4sQD4rF9gTbz5MzRfZ"
+        },
+        {
+          "name": "Step",
+          "sig": "5qvHDtfzChVy42YkHUyYKJ1ZP71C1vwwbajgtC1wPXXX56ZvAksBsN1s8iMdMtCnmJygjrS1kjjYV35K5A6Eku4b"
+        },
+        {
+          "name": "Step",
+          "sig": "4EMCjGy2hTj6nNYGbT2P17n6umYcLV5k599ix7Zb941bMYpb2YfYwwAGTrDvAD8jg73gDPhvMK9wykKf6umerWcB"
+        },
+        {
+          "name": "Step",
+          "sig": "5iqsZSGW1uPaD5yeEZo7dahrANiZBSvra15awcKoD9QcZHs2shjf7V4YvFhzjps1DEbm1f8AkiP3AxVejy8y9Z2v"
+        },
+        {
+          "name": "Step",
+          "sig": "589crcezoKpSc4A4zeFAL1Ma1dpLGKnzqUeSG3cV7qcywoxthCtfqACFwmoAyaj1hRyadbUYxmCRoV9dPDk2Vgrh"
+        },
+        {
+          "name": "Step",
+          "sig": "3FtPcttoAWECjgTnAZsFqcANUncEvRuTprHDGYXLqzzC8aPw3ie2tw2QVUqzhZar6DQKeDsAxF4G7zfsh2vvGD2W"
+        },
+        {
+          "name": "Step",
+          "sig": "3T7MqjjBf9QtprxWQnspsZQ3xSbhFVjtzAhJnAktZiSsougBffH3XS2pm2NNVmYwurZNrxJSBcPDbGA5b3jgcbxa"
+        },
+        {
+          "name": "Step",
+          "sig": "crtLcyycLbXbDxuutmTYAZtDERrpH6dwNFcUWVMbvHBx5DwHFJczG6V1C381gkVYnPVGeVcQofMRwBvBBJxRLPJ"
+        },
+        {
+          "name": "Step",
+          "sig": "2EJQ5TzwXttHqmvrkGJH8XeY7RskxKEp5Zsx2xeG7oAmiydAWqpVs6GqeXvq7uz9NZBrDnWD33NyvrDxipTKGe95"
+        },
+        {
+          "name": "Step",
+          "sig": "2qWpYtto8C6keYBG6xMo7EfhtCi2SK9etWKBhJtEc5491nF4w6fuyoBpghe8Cc9WVSTqFmcMFTspZYKvQZsHTisc"
+        },
+        {
+          "name": "Step",
+          "sig": "2yZ4B5vTq6W9rakZ6PKF187cSfMowFyNRoHyQrGMHuEn3HE4NLkTaNYjZSmMGEA4KaeH61fsybauhiUogqsWbUdx"
+        },
+        {
+          "name": "Step",
+          "sig": "35ZTDR12cMpbBKxaG44mfrMQmFeAGCqQqGzoRrZ5VRojYsGnNcYuSn3nZUaUvc69z2unsdfWZQQq8UwGDPLBkSNE"
+        },
+        {
+          "name": "Step",
+          "sig": "2iFXXNBgagfWkHw3s3QE2YGFB4YgQZNGKX2TG1wa4psfU6HMpj43LjjHui51YxTxixmc8cPLdqtE4cpJNUHM37sC"
+        },
+        {
+          "name": "Step",
+          "sig": "369LEYQcUY9YNGrDwg6zPEfdwGDdNwL5Cy6aRifnZp2UtL4eeNraiX5B2JBPECy83ys3yRBtJuJKhDr3DF9n2YQ3"
+        },
+        {
+          "name": "Step",
+          "sig": "365VJXXcBP7HN7CVamTqz936Pp4VihnTsW54g8wBW93Qs887p8emjRjdxibYXaVHSvGhDn9cBuaE7KpDZHFjRPpf"
+        },
+        {
+          "name": "Step",
+          "sig": "oSLgiCrRzV93WdeojQPN9U5aQ3oFJ1fxgrvqvaAf9HU6zEgebZSne1YAkYuKqxyGWpgi65EkAbyVKSXMXnaZfP6"
+        },
+        {
+          "name": "Step",
+          "sig": "4qBCAMpbD7sYRjgoZtqRHFD9N8GkiFAkek79eBNZA1bGGXoGAr81xJUn11JiTeDEuDf7UJo1BDktmSs52c8xWapk"
+        },
+        {
+          "name": "Step",
+          "sig": "5qodbhHXJXQmq4XGYxgwHSGee8v7GAwC7aKNwjExFmdvwr5iasnK6RW3uqjW1UEcdvGXGiqXyvgmYqbLapAi4jFE"
+        },
+        {
+          "name": "Step",
+          "sig": "uAsjAEtYCL6HmZfNDyssVSz3eRGrDMz6g4NJfqjDtAeAvu6yonB6MA73VB1pQQs7T1UE8qrZZHBmFeiwn3AJkFY"
+        },
+        {
+          "name": "Step",
+          "sig": "J4fPqW2ToCFRe4AEwj8RVWJcUKoLNymhq1PmUiNkf4ycstUcAVWGi4f3JYW9EKbXdDJ5qGeuDUpBWbDYzFyCo4b"
+        },
+        {
+          "name": "Step",
+          "sig": "3vGcnbxabxNyWyPtBHZZJ5Kx6QTFBNa39DV3MvypWfmDZHq5vw7ZZtGbordYhbXXHfVot519yzdpbBxcGrfeKnh4"
+        },
+        {
+          "name": "Step",
+          "sig": "3nvEjnrjWRc8eRReUHvBqzec8HYASgQrJk6JEnwR6V1Nic4hpb5dZ8h6ed2kCjnVxH5Rhm3KnYnEGqzKk5iqLxPz"
+        },
+        {
+          "name": "Step",
+          "sig": "2AZGqVs6AQtT6GShFY2sjeRerRnBtat1zJ6TZwZXGFYHQsMA8xF5djj9cvvxPGASyqj1dK1y6adv1ogiu4TYWFog"
+        },
+        {
+          "name": "Step",
+          "sig": "2c6XiP6qLH2WU1zgeebXcEb9qCfPtN6xEvEiruUeyXSunrC2JPpBWDi6KHP7tqL4J2Zu4S1QVnmbneorZFuXEAgB"
+        },
+        {
+          "name": "Step",
+          "sig": "3WaR7GeBzNiegGmqCfsbkvxz9ea55eQFiXrDxm111efC2QWtGrmLqGy6dHtKpp8q1Qw3awojVuHWczoSvU7przZp"
+        },
+        {
+          "name": "Step",
+          "sig": "3gT3m5B5pQB9ST5vaKaxFuRG8zkskqxy7HTayQYWmf2pL8vJFtDLe4Nj1HPNp5cmNpKSUfTvfWHznFsESaXTbGio"
+        },
+        {
+          "name": "Step",
+          "sig": "2Dsn7iWS8c3kY64ghnydpFUALDcABu7oyNai6GDd3k774UB1hss93Whe97HQhJar25x6kUtbhLaqu3ufd1CFBw5u"
+        },
+        {
+          "name": "Step",
+          "sig": "2B3d9VQFmQEiAzSqYGheV1izuKbSDug9k6rftyrqWNoLBhEmwcfi6xnHHjBKbj9yDWJsesh6RXP8qjyjJiyyPT44"
+        },
+        {
+          "name": "Step",
+          "sig": "5y1MDSyrrbDbhMtMsZTU8CWZE95ijgRZmzvBpUUzhv9zugfZEgdz3PHq4jZehSx5Je1u9CmggYXiy8JuTAqnVQLC"
+        },
+        {
+          "name": "Step",
+          "sig": "2MPxdo8DFYGrpFpgjPiz624nYQ4ArhFqpegA5kpGWz2QujLTAGecV37Hb3zFe9ydLbShCTEeVFFVEXnwndixiweU"
+        },
+        {
+          "name": "Step",
+          "sig": "3XNUZtVEy6hQoG8ee7DzKTcHnhDdBJ6DWnbqn4rLG3KX8GYSx2jEUaamqo7jcxgdWq9CB43TBH6ZLbLfe2jw4cwG"
+        },
+        {
+          "name": "Step",
+          "sig": "bdZBvWnsbftJ6dUMXCCNsYvRdcLqqg8gDxy74PmW5THVSujVhrQVokasmkrt1W4HzbKreuiXW3PWSxQphgQCbFH"
+        },
+        {
+          "name": "Step",
+          "sig": "5tPm6dEQ4fqKtNw2f712tzkUUXb8ei8DTzVPSzQZPQndjMV94Vr11VqRr9qnkQMY3JwgxPBRvBuEMpjT9voYiYdi"
+        },
+        {
+          "name": "Step",
+          "sig": "4GzCxa8YnRLyZWVorBpreNyCaLDhqyWYEwWvdxiPSY69hApNQ2akCnYKCW6zahMdDdKxQqvtWqtoD5xmEpdMYS8V"
+        },
+        {
+          "name": "Step",
+          "sig": "3axXuyrTK4TJ7jrZXQt1BNebDAZTwp4MWdrZEaLS87aesNUpKUtX6RfwQH6tQZJLTLFjqCxet3A9x4acTdGxdbHk"
+        },
+        {
+          "name": "Step",
+          "sig": "ucEUSYgGyXiwg2StDynnrAsTypzKiy4XE4MYKMGvibGtwtJo3kcAZXdr8LvxET9VFPgCFTZUYDMSYWW6TqZwV3u"
+        },
+        {
+          "name": "Step",
+          "sig": "2hD4eCQhPhad6CCXUb2arhiBLMAbiaAFycpw8yzCMahzHjuoYjKH8UxPL2785tEJ9hnQy1hVrhkD5goUHZW8ukUj"
+        },
+        {
+          "name": "Step",
+          "sig": "36hDvzFzEFYD74fQ2nwoMVdon5gXWcUqvepmiSYPj5eY4yFHeB3yqNhghBUVHApLsM9gcM9EWt7r4fidxqK4dxh"
+        },
+        {
+          "name": "Step",
+          "sig": "3hkmQoyXypFMu3nLwPBdnE5ahuJAKdzQPx3qUKRgH31KquHnrwq1mfWTgxb7M3qtdSeB7i7XvTXQyNPExda3nQVr"
+        },
+        {
+          "name": "Step",
+          "sig": "vQQeS5KrFWmUsUWXRgjMkQErZYBjzERMnGMmZ36GV6YyVemupKVbqBHzVNEEvCFeF7S7w2iZZHNsvDR8pdDhPhb"
+        },
+        {
+          "name": "Step",
+          "sig": "eXwjTN3TkJw9YyvQXA8gLZoFTnjHSDFfELCmZX1CaYXBGNyMrGMcU7aDG8zRrEgaxDV4Sjme7gRzVj8nuoQ1G1z"
+        },
+        {
+          "name": "Step",
+          "sig": "4Eo5zkKm5MBHthF2CtpRr4kssbQtumfs9JbZfUSFDJ1wb5mHmtaBej6VA7oahemvQHXCyzBxnpWsiemacVZP2tkM"
+        },
+        {
+          "name": "Step",
+          "sig": "65W187yvXqCMU1hD9WvG84k4xkvRnzFDKABrE67SvrAKoYdhFL8JjxGYxK5NuzfUdhzyv3X8b1x9qPDED1S9NDDu"
+        },
+        {
+          "name": "Step",
+          "sig": "4r3pCioTvxvFSJ5aZRcQxUzRK65SZZ4GkmtmKzWg1UTX3afetT8SUF2BiAWVMRxKXt3Ddsj62ESQeWnRSU74Rqs9"
+        },
+        {
+          "name": "Step",
+          "sig": "2MEaWaqp6XFeKDbXGPUTSsC2MySgFkLY4anJctMqu6nUX44H9ZbZ2uDR2BZCMGtZZR8JW1QHgj7dBj6dLFhJhwzz"
+        },
+        {
+          "name": "Step",
+          "sig": "3c3Bdond8B82aiXxApAvRhfur9yNWo8etoAVhJQey4cBYUSGfxwhjtCRxWi5KpoyHvBEBkcwBwyhksfm6dz5EvYc"
+        },
+        {
+          "name": "Step",
+          "sig": "asqYHZ8zm8CehcVE4SS7R2RsSWKgCce3LyRhcwFvkyjQguBepfhR9SGoJA9gCLAVtqMzEK3Jyvi7PRmQCfSTbp1"
+        },
+        {
+          "name": "Step",
+          "sig": "2CkcvFwba2TDG9tHmvzXrhaJMecLhMeUhwK6yVtr3bbZGgctS9nwdPgHNjAa9Nm7euwgDHSfLyzwRck65PyttJgn"
+        },
+        {
+          "name": "Step",
+          "sig": "3Da9b9Riv7LuovCnHRyqTQ1oC4uwzLj6FYoCq8cyvpMHWsogGm4HbQt5dzLdBfKNZvyK9i2FjwPXqM9UrEcksFNs"
+        },
+        {
+          "name": "Step",
+          "sig": "gSbmmqS3jJzAWossS2r21NXv9kFFbB88DpqTHHDapBKjyVZ6Q9r3A6X8w1aFqTYX6zKV6AsNFSBmXpc798fuVUM"
+        },
+        {
+          "name": "Step",
+          "sig": "4Qyh7CgU6sb27hkpgguf67pXtGG9wNCzsVpoGQwobKcyuHXQRCYKHaAYkcJUG8hpyyXio1buu9UVq9go7Lopanqx"
+        },
+        {
+          "name": "Step",
+          "sig": "4YHwqWCEC6BRTzeGNhP7QCMcFUkNwTEPBqsv8BNb8ZrCSkCuwvkCkuK8b1KyhYnUK7oUWUTHLTWCdGK6bpQLFakk"
+        },
+        {
+          "name": "Step",
+          "sig": "2SBGkyKMYzbgd4ZXZ5xuJTzBvMiytEnsBRk5fQxfiB3EaYh81Bo8Drct5H2bp4DH3GFxUJV2RcdqJhRTwpgRqn7x"
+        },
+        {
+          "name": "Step",
+          "sig": "3q2MPMMHq92cmtQmHzqG2mw8twX5yE5CCohmFYCS8A9zZ2PB6rjRXvKwWd17cZc79zJ8hGF3tqck7zFAu1PTQKGc"
+        },
+        {
+          "name": "Step",
+          "sig": "3tRCbGM5fbCcgC9ps7828xtnL4NWMj7VEHggQKTKdYhigDsjzeeSwcmbLzEVDDRRnnsV9nvtX6TRbXT1uX4CaR31"
+        },
+        {
+          "name": "Step",
+          "sig": "gHUGJCAYDZJici3ZfB3HSrhTJwShPQxY7dLSgsdxfmWj1jaYUHus5B99ZndRMN1NaL6LDrSqFaaanPcjeFx2B5U"
+        },
+        {
+          "name": "Step",
+          "sig": "5WC7NPV4QSMe7prnAZ75xzUyf7mkdEuNt5XESxWGFMmy664sAxiMu9YqMSggbpNASJKztBd33THkSQG4iurUHXRG"
+        },
+        {
+          "name": "Step",
+          "sig": "2wm5fAdZB9CnGamHHPDj4rhoT4JHTZGyzCPeuKXY9SJs2DwuK24KCVFXHe8ReXem1AjoFnh33fbDQJrYx6UmHNrN"
+        },
+        {
+          "name": "Step",
+          "sig": "5QYov1gZwbmNKTqCi1kKgacbKdqgHexPfRpPgK2pRyqsf2BrsMeCAmm1PSE39jdBw2ejzwmdxdNnWvZRYDvt58WF"
+        },
+        {
+          "name": "Step",
+          "sig": "V9KaHzcRZ7yf56VvXD95bkm8bgEfQ5WKr3fCCEmgyVhkywkP53BwbiyLDtMJdYyhg7NS77VT9Yv96vgekz1VvZQ"
+        },
+        {
+          "name": "Step",
+          "sig": "2tMN7j4TgaNCmxD4T2giCBAd4t4HtRJ99Ks8ZAgr9D4cqFMdLs3kQ4ykgH167EzAUZdvbdjbMsvhQvWP1Xx2VpU3"
+        },
+        {
+          "name": "Step",
+          "sig": "5zaDHsyQWPa8rRuq86abfdas1CT1HRWWaCM2oYsRUAFbGns5htcVZtjGBSgyfFN4kvu5jB3Tpm82nMQXyyop2CfD"
+        },
+        {
+          "name": "Step",
+          "sig": "2Q9zuZArEN2FTD3GA2wN4T55mypgPBzMh3xkND74cvETASmhAwNQfe2WKJxEUa5Kc2Pt96ATbhN7WkwGthmrV22s"
+        },
+        {
+          "name": "Step",
+          "sig": "3o1ERj7sqthUuU7BJgW95YPXSiz4JjBtC9QGfwrDXCEntFUeN3HpwqTfVuMkfaGNLXfByWn2MtgP84pDin7FEbNU"
+        },
+        {
+          "name": "Step",
+          "sig": "3xFvULUDhWZUn7SFYzyt2sCH4uCtMf18MP3kZwJfM5RvSKFFhrcZEvMeSq7tVHMt4QukwQe3gbvMFvNb463F8t52"
+        },
+        {
+          "name": "Step",
+          "sig": "5TCNBfdqKTzrX45zw1aw8Ck1dCiZQCCDXvkQSUsP8LBo4iwow7KmKTn4irnqVrZ8pCtTHSz4Gwzp5a11MUYsBDLy"
+        },
+        {
+          "name": "Step",
+          "sig": "4trHFxiF4dvnGnvkhmc13CrBHak9aBS4Zxo7ffYYDZvcfeBp3Ufkymw9TmtMQxqr18fBmNkSWRAMBt5GrqSE4gr4"
+        },
+        {
+          "name": "Step",
+          "sig": "63zQdJHCJmzPC72fDcmmtLVQSxkimv1Wt5frrMTr1w1a7TdVaCTX9AGxvcAGQk72SxMxuNSsHgvXvRSpUHPehZWn"
+        }
+      ],
+      "actions": [],
+      "toasts": [
+        "Listed! Fresh bags on the street.",
+        "Nana · MARGIN CALL!"
+      ],
+      "room": "6JcEP8zrU4sS1PXCwNYwen9RKkrP8W95LcyMvb5KE3ry",
+      "id": 14,
+      "seat": 0,
+      "owner": "7Rmf75oxikBeyYLukG8SALECD181xPVFRskt9ZuojS7q",
+      "sponsor": "2kccj6ekc2o5AMHb7JtKZUBGxhNNFhBVczCJWzxuzH8DdExv1XD7Ng76Pd2r5kUJFKtMqdA5dsKCygwaNa9LEGc1",
+      "serverError": "Room failed: timed out after 90000 ms waiting for the room back on Solana"
+    }
+  ],
+  "started": 1797586772,
+  "endsAt": 1797586832,
+  "sizes": [
+    115,
+    115,
+    115,
+    115,
+    115,
+    115,
+    115,
+    115
+  ],
+  "rawAvatar": {
+    "room": 14,
+    "seat": 0,
+    "address": "GfEdmAKoMjkhWyD2jSXmLF9YgUQasvS6k34wknbhjioy",
+    "data": "la3G+hKl4UFOzSTVwr+iL8PG/TcNq03s5gdMXtOv5Fi+3mftz+7kQgBffo4GYm0G2vbGqvx4jMf8NqVbBot38Vv/hp9+GXgnAAAAAAAAgAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/g=="
+  },
+  "sol": {
+    "first": {
+      "raw": "5525974305",
+      "conf": "0",
+      "exp": 8,
+      "time": 1797586773,
+      "price": 55.25974305
+    },
+    "roomRaw": "5525974305",
+    "second": {
+      "raw": "5525974305",
+      "conf": "0",
+      "exp": 8,
+      "time": 1797586773,
+      "price": 55.25974305
+    }
+  },
+  "roof": {
+    "x": 0,
+    "z": 41,
+    "high": true
+  },
+  "end": {
+    "steps": [
+      84,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "high": true,
+    "respawns": 0,
+    "base": {
+      "cash": "0",
+      "earned": "0",
+      "pads": [
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        }
+      ],
+      "lockUntil": 0,
+      "lockReady": 0,
+      "robbedBy": 0,
+      "robbedAt": 0,
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "yoinks": 0,
+      "rugged": 0,
+      "liquidated": 0,
+      "swept": 0
+    },
+    "ticks": 119,
+    "crashes": 1
+  },
+  "fps": {
+    "frames": 3316,
+    "seconds": 60.83089999999999,
+    "avg": 54.49533049815144
+  },
+  "final": "GAME OVER · ROOM 14\nTied at the bell\nSettlement timed out. The room has not returned to Solana.\nNet worth\n You ↗\n0 Wen\n#2 100x Larry ↗\n0 Wen\n#3 Stable Sid ↗\n0 Wen\n#4 Forever Bag Benny ↗\n0 Wen\n#5 Copy Cat Carl ↗\n0 Wen\n#6 Diamond Dan ↗\n0 Wen\n#7 Airdrop Andy ↗\n0 Wen\n#8 Short Sally ↗\n0 Wen\nYour profile ↗\n0 games · 0 wins · 0 yoinks\nBest worth 0 Wen\nDevnet leaderboard\n#1 82ad…xKwB ↗\n0 W · 0\n#2 AKeB…qUH8 ↗\n0 W · 0\n#3 7Rmf…jS7q ↗\n0 W · 0\n#4 HZUq…XniF ↗\n0 W · 0\n#5 EwN6…BC41 ↗\n0 W · 0\n#6 6PuB…1qEU ↗\n0 W · 0\nPlay again\nTitle",
+  "failure": "No over message received from matchmaker"
+}

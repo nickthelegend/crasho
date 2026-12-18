@@ -1,3 +1,6 @@
+import { formatPrice } from '../market/oracle'
+import { rules } from '@crasho/sdk'
+import { floorTitle } from './floors'
 import {
   active,
   amt,
@@ -280,7 +283,7 @@ export function panels(
           ],
           [
             'Hold to Yoink',
-            'Inside a rival garage, hold E for 1.5 seconds near an exposed pad. Sprint back to your stripe before the owner tags you.',
+            'Climb to a rival spot. Hold E for 1.5, 2.25 or 3 seconds from ground to top. Sprint back to your stripe before the owner tags you.',
             10,
           ],
           [
@@ -408,7 +411,7 @@ export function panels(
             .join('')
         )
       case 'home': {
-        const open = 4 + p.up[2]
+        const open = rules.padCap(p.up[2])
         return (
           away +
           row(
@@ -418,7 +421,7 @@ export function panels(
               (s.t < 36000 ? ' · Shield ' + time(36000 - s.t) : '') +
               (s.crown === 0 ? ' · Bounty +25%' : ''),
           ) +
-          '<p class="ownHint">Hold a pad to own it. Owned = practice. Real ownership comes later.</p><h3>Printing · ' +
+          '<p class="ownHint">Top floor = 3.0 s to steal. Hold a spot to own it. Owned = practice. Real ownership comes later.</p><h3>Printing · ' +
           short(income(s, p)) +
           ' Wen/s</h3><small>Tap a creature for Send It, insurance or Cold Wallet. ★ marks a Cycle ingredient.</small><div class="grid pads">' +
           Array.from({ length: 12 }, (_, j) => {
@@ -468,14 +471,14 @@ export function panels(
                   [
                     (7 + n * 0.7).toFixed(1) + ' m/s',
                     1 + n + ' riders',
-                    4 + n + ' slots',
+                    rules.padCap(n) + ' spots',
                     60 + n * 15 + 's',
                     radius[n] + ' m',
                   ][j]
               return row(
                 icon((['Footprints', 'Layers', 'House', 'LockKeyhole', 'Target'] as const)[j]) +
                   ' ' +
-                  name +
+                  (j === 2 ? floorTitle(rank) : name) +
                   ' · ' +
                   rank +
                   '/' +
@@ -549,9 +552,9 @@ export function panels(
             ' Wen/s. It can leave. It has legs.</p><div class="tip">' +
             coinOf(a.k) +
             'Entry USD ' +
-            (last?.price ?? '—') +
+            (last ? formatPrice(last.price) : '—') +
             '<br>LIQUIDATED at or below USD ' +
-            (last ? +(last.price * (1 - 0.01 / level)).toPrecision(13) : '—') +
+            (last ? formatPrice(last.price * (1 - 0.01 / level)) : '—') +
             ' (−' +
             1 / level +
             '%). Anyone can catch it.</div><div class="actions">' +
@@ -589,11 +592,11 @@ export function panels(
             's<br>' +
             coinOf(a.k) +
             'Entry USD ' +
-            order.entry.price +
+            formatPrice(order.entry.price) +
             '<br>Now USD ' +
-            (last?.price ?? '—') +
+            (last ? formatPrice(last.price) : '—') +
             ' · Liquidation USD ' +
-            line.toPrecision(12) +
+            formatPrice(line) +
             '<br>' +
             (q?.length >= 61
               ? ((last!.price / line - 1) * 100).toFixed(3) + '% above line'
@@ -612,7 +615,7 @@ export function panels(
                     ? 'One active contract at a time'
                     : p.sendReady > s.t
                       ? 'Cooldown ' + time(p.sendReady - s.t)
-                      : coinOf(a.k) + 'USD ' + last.price + ' · earn more or run for it') +
+                      : coinOf(a.k) + 'USD ' + formatPrice(last.price) + ' · earn more or run for it') +
             '</small><div class="actions">' +
             [2, 5, 10]
               .map((n) => btn('leverage:' + n, n + '× · −' + 1 / n + '%', 'yellow', !eligible))
@@ -1078,7 +1081,7 @@ export function panels(
                       ' · ' +
                       Math.max(0, Math.floor(Date.now() / 1000) - v.time) +
                       's · USD ' +
-                      v.price
+                      formatPrice(v.price)
                     : 'Market closed · ×1',
               )
             })

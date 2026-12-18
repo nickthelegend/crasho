@@ -1,0 +1,129 @@
+{
+  "id": 14,
+  "room": "6JcEP8zrU4sS1PXCwNYwen9RKkrP8W95LcyMvb5KE3ry",
+  "sponsor": {
+    "sig": "2kccj6ekc2o5AMHb7JtKZUBGxhNNFhBVczCJWzxuzH8DdExv1XD7Ng76Pd2r5kUJFKtMqdA5dsKCygwaNa9LEGc1",
+    "status": {
+      "confirmationStatus": "finalized",
+      "confirmations": null,
+      "err": null,
+      "slot": 534377892,
+      "status": {
+        "Ok": null
+      }
+    }
+  },
+  "rollup": [
+    {
+      "name": "Step",
+      "sig": "gEXv9xZRsdSwPEg8SuJXYSSNCS5MFGrtZpY5qdrrqvQhQyDgQ8z1Je7Aoz8sh7pxLvFWUCwzVt4PCxPAmdHJSyo",
+      "status": {
+        "slot": 1082871299,
+        "confirmations": null,
+        "status": {
+          "Ok": null
+        },
+        "err": null,
+        "confirmationStatus": "finalized"
+      }
+    },
+    {
+      "name": "Step",
+      "sig": "63zQdJHCJmzPC72fDcmmtLVQSxkimv1Wt5frrMTr1w1a7TdVaCTX9AGxvcAGQk72SxMxuNSsHgvXvRSpUHPehZWn",
+      "status": {
+        "slot": 1082872551,
+        "confirmations": null,
+        "status": {
+          "Ok": null
+        },
+        "err": null,
+        "confirmationStatus": "finalized"
+      }
+    }
+  ],
+  "er": {
+    "status": "live",
+    "ticks": 119,
+    "base": {
+      "cash": "0",
+      "earned": "0",
+      "pads": [
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        },
+        {
+          "creature": 0,
+          "placedAt": 0,
+          "lev": 0,
+          "levUntil": 0,
+          "levEntry": "0"
+        }
+      ],
+      "lockUntil": 0,
+      "lockReady": 0,
+      "robbedBy": 0,
+      "robbedAt": 0,
+      "upgrades": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "yoinks": 0,
+      "rugged": 0,
+      "liquidated": 0,
+      "swept": 0
+    },
+    "crashes": 1
+  },
+  "l1": {
+    "status": "seeded",
+    "ticks": 0
+  }
+}

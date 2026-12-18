@@ -27,6 +27,7 @@ let waiting = false,
   fly = false,
   titleAt = performance.now(),
   slow = 0
+let overview = false
 let yaw = p.yaw,
   pitch = ((innerWidth < 768 ? 28 : 22) * Math.PI) / 180,
   center = 0,
@@ -89,7 +90,7 @@ function layout() {
   ].join(' ')
   document.documentElement.style.setProperty('--s', String(pf.scale / 100))
   $('ui').innerHTML = running ? hud(s) : title(s, fly)
-  if (running) updateHud(s, yaw)
+  if (running) updateHud(s, yaw, overview)
   sound.mix()
 }
 function play() {
@@ -149,6 +150,15 @@ function autoOff() {
 }
 function event(raw: string) {
   if (!raw) return
+  if (raw === 'houseView') {
+    overview = !overview
+    return
+  }
+  if (raw.startsWith('spot:')) {
+    input.spot = Number(raw.split(':')[1])
+    input.press = true
+    return
+  }
   if (raw === 'mute') {
     pf.mute = !pf.mute
     save(s)
@@ -425,12 +435,14 @@ window.addEventListener('gamepaddisconnected', suspend)
 function step(utc: number) {
   const x = +keys.has(3) - +keys.has(2) + axis.x + padAxis.x,
     d = +keys.has(0) - +keys.has(1) + axis.d + padAxis.d
+  if (x || d || s.auto) overview = false
   input.x = x * Math.cos(yaw) + d * Math.sin(yaw)
   input.d = d * Math.cos(yaw) - x * Math.sin(yaw)
   if (ui.page) input = empty()
   tick(s, input, feed, utc)
   feed = undefined
   input.jump = input.press = input.collect = input.lock = false
+  input.spot = -1
   if (nav.pawn && dist(p, shop) < 2.2) nav.pawn = false
   if (nav.base >= 0 && dist(p, home(nav.base)) < 2) nav.base = -1
   if (nav.pin && p.bag.some((a) => a.k === nav.pin)) nav.pin = 0
@@ -441,6 +453,11 @@ function effects() {
     if (a.i) {
       if (a.kind === 'rug' && a.i !== p.i && p.bag.some((o) => o.from === a.i)) sound.shout('rug')
       continue
+    }
+    if (a.kind === 'upgrade' && a.msg.startsWith('Home floors') && !a.i) {
+      sound.fanfare()
+      overview = true
+      ui.close()
     }
     if (a.kind === 'open') {
       ui.open(
@@ -498,11 +515,12 @@ function draw(t: number) {
       reduce: pf.reduce,
       low: pf.quality === 'Low' || (pf.quality === 'Auto' && t < lowUntil),
       shake: pf.shake,
+      overview,
     },
     !running,
   )
   if (running) {
-    updateHud(s, yaw)
+    updateHud(s, yaw, overview)
     ui.update(t)
   }
 }
@@ -546,7 +564,7 @@ function loop(t: number) {
   }
   effects()
   if (t - lastUi > 80) {
-    updateHud(s, yaw)
+    updateHud(s, yaw, overview)
     ui.update(t)
     lastUi = t
   }
@@ -555,6 +573,7 @@ function loop(t: number) {
     low: pf.quality === 'Low' || (pf.quality === 'Auto' && t < lowUntil),
     reduce: pf.reduce,
     shake: pf.shake,
+    overview,
   })
 }
 setInterval(() => {

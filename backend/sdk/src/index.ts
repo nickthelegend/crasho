@@ -108,8 +108,28 @@ export type AvatarState = {
 const num = (v: unknown) => (BN.isBN(v) ? Number((v as BN).toString()) : Number(v));
 const big = (v: unknown) => BigInt((v as BN).toString());
 
+// The old zero-copy layout has exactly eight pads per base. Parse it
+// with its actual array width: padding the buffer would shift later seats,
+// listings, prices and the bell. Never invent an unlocked floor.
+let previousRooms: anchor.BorshAccountsCoder | undefined;
+function roomCoder(program: Program, bytes: number) {
+  if (bytes !== 4256) return program.coder.accounts;
+  if (!previousRooms) {
+    const schema = structuredClone(program.idl);
+    const base = schema.types?.find((t) => t.name === 'base')?.type;
+    if (base?.kind !== 'struct') throw new Error('Unknown base layout');
+    const pads = base.fields?.find((f) => typeof f === 'object' && 'name' in f && f.name === 'pads');
+    if (!pads || typeof pads !== 'object' || !('name' in pads) || typeof pads.type !== 'object' || !('array' in pads.type))
+      throw new Error('Unknown pad layout');
+    pads.type.array[1] = 8;
+    previousRooms = new anchor.BorshAccountsCoder(schema);
+    if (previousRooms.size('room') !== bytes) throw new Error('Unknown previous room size');
+  }
+  return previousRooms;
+}
+
 export function decodeRoom(program: Program, key: PublicKey, data: Buffer): RoomState {
-  const r = program.coder.accounts.decode('room', data);
+  const r = roomCoder(program, data.length).decode('room', data);
   const pair = (p: { price: BN; ts: BN }) => ({ price: big(p.price), ts: num(p.ts) });
   return {
     key, id: big(r.id), status: ROOM_STATUS[r.status], mode: r.mode === 1 ? 'bots' : 'pvp', humans: r.humans,

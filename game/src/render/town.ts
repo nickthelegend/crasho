@@ -1,3 +1,5 @@
+import { makeHouse } from './homes'
+import { formatPrice } from '../market/oracle'
 import * as T from 'three'
 import {
   C,
@@ -198,41 +200,8 @@ function base(i: number, color: number) {
     cyl(p, ink, sg * 15.13, 1.358, z + j * 2, 0.208, 2.108, 0.208)
     cyl(p, lime, sg * 15.13, 1.358, z + j * 2, 0.222, 1.82, 0.222)
     ball(p, gold, sg * 15.13, 2.785, z + j * 2, 0.54)
-    for (const x of [19.8, 30]) cyl(p, cream, sg * x, 2.02, z + j * 4.62, 0.244, 4.04)
   }
-  box(p, color, sg * 30.93, 1.866, z, 0.34, 3.74, 9.8)
-  for (let l = 0; l < 11; l++) {
-    const a = (l - 5) * 0.231
-    const roof = box(
-      p,
-      color,
-      sg * 25,
-      3.433 + Math.cos(a) * 2.27,
-      z + Math.sin(a) * 5,
-      12,
-      0.216,
-      1.242,
-    )
-    roof.rotation.x = 0.49 * a
-  }
-  for (const x of [18.96, 30.98])
-    tube(
-      p,
-      white,
-      0.186,
-      Array.from({ length: 17 }, (_, j) => [
-        sg * x,
-        3.433 + Math.cos((j - 8) * 0.155) * 2.27,
-        z + Math.sin((j - 8) * 0.155) * 5,
-      ]),
-      16,
-    )
   box(p, sky, sg * 14.5, 0.031, z, 1, 0.044, 4)
-  for (let j = 0; j < 12; j++) {
-    const a = pad(i, j)
-    cyl(p, ink, a.x, 0.063, -a.d, 1, 0.11, 1)
-    cyl(p, silver, a.x, 0.126, -a.d, 0.903, 0.044)
-  }
   return bake(p, solid)
 }
 function stairs() {
@@ -240,7 +209,7 @@ function stairs() {
   for (let j = 0; j < 16; j++) {
     const y = ((j + 1) * 4.6) / 16,
       x = 4 + (j + 0.5) * 0.375
-    box(p, j % 2 ? 0x00afa5 : 0x00c8bc, x, y / 2, 0, 0.376, y, 5.96)
+    box(p, j % 2 ? 0x00aa46 : 0x00df51, x, y / 2, 0, 0.376, y, 5.96)
     box(p, white, x - 0.13, y + 0.011, 0, 0.114, 0.026, 5.975)
   }
   for (const j of [-1, 1]) {
@@ -258,8 +227,13 @@ function stairs() {
     a.rotation.y = -PI / 2
     arrow(a, 0, 0, 0, 1.69)
   }
-  box(p, cream, 12, 4.35, 0, 4, 0.5, 6)
-  box(p, 0x28b5ba, 12, 4.617, 0, 3.755, 0.044, 5.75)
+  box(p, 0x009848, 12, 2.29, 0, 4, 4.58, 6)
+  for (const j of [-1, 1]) {
+    cyl(p, 0x004626, 13.48, 5.37, j * 2.47, 0.109, 1.52)
+    cyl(p, 0xd3ff41, 13.48, 6.14, j * 2.47, 0.18, 0.21)
+  }
+
+  box(p, 0x65ff26, 12, 4.617, 0, 3.755, 0.044, 5.75)
   for (const j of [-1, 1]) {
     box(p, white, 12, 4.642, j * 2.72, 4, 0.035, 0.207)
     cyl(p, cream, 13.6, 2, j * 2.49, 0.276, 4)
@@ -473,6 +447,11 @@ export function town(world: T.Scene) {
       1.2 + (j % 3),
     ]),
   )
+  const houses = roofs.map((c, i) => {
+    const house = makeHouse(world, side(i) * 23, -home(i).d, i ? c : sky, (-side(i) * PI) / 2)
+    house.root.scale.x = 0.77
+    return house
+  })
   const bases = roofs.map((c, i) => {
     const b = base(i, c)
     world.add(b)
@@ -511,7 +490,18 @@ export function town(world: T.Scene) {
     return { i, ctx, map }
   })
   let lastFeed: State['feed'] | null = null
-  return (s: State, cam: T.Camera) => {
+  return (s: State, cam: T.Camera, preview = false, reduce = false) => {
+    for (const [i, h] of houses.entries()) {
+      const p = s.ps[0]
+      h.root.visible = Math.abs(p.d - home(i).d) < 66
+      h.update(
+        s.ps[i].up[2],
+        s.t / 60,
+        !preview && side(i) * p.x > 18 && Math.abs(p.d - home(i).d) < 5 ? Math.floor(p.floor + 0.02) : 2,
+        cam,
+        reduce,
+      )
+    }
     skyDome.position.copy(cam.position)
     const hero = s.ps[0]
     // Cut away only the stair instance between the lens and the player.
@@ -546,7 +536,7 @@ export function town(world: T.Scene) {
         cam.position.x * side(i) > 15 && hero.x * side(i) < 15 && Math.abs(hero.d - home(i).d) < 3
       ;(a.material as T.MeshBasicMaterial).opacity = blocked ? 0.2 : 0.84
     })
-    if (lastFeed === s.feed) return
+    if (lastFeed === s.feed) return houses
     lastFeed = s.feed
     for (const { i, ctx, map } of bills) {
       const index = (i + Math.floor(s.t / 600)) % coins.length,
@@ -561,11 +551,7 @@ export function town(world: T.Scene) {
       if (avatars[index].naturalWidth) ctx.drawImage(avatars[index], 16, 10, 56, 56)
       ctx.fillText(coin, 85, 57, 226)
       ctx.font = 'bold 38px Nunito'
-      ctx.fillText(
-        price ? 'USD ' + price.toLocaleString('en-US', { maximumSignificantDigits: 7 }) : 'USD —',
-        24,
-        109,
-      )
+      ctx.fillText(price ? 'USD ' + formatPrice(price) : 'USD —', 24, 109)
       ctx.fillStyle = delta === null ? '#ffc537' : delta >= 0 ? '#84ff59' : '#ff565d'
       ctx.fillText(
         q.at(-1)?.closed
@@ -590,5 +576,6 @@ export function town(world: T.Scene) {
       }
       map.needsUpdate = true
     }
+    return houses
   }
 }

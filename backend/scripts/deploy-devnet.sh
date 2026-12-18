@@ -12,7 +12,7 @@ L=$(mktemp); trap 'rm -f "$L"' EXIT
   "$S" program close "$BUF" --keypair "$KEY" --url https://rpc.magicblock.app/devnet >/dev/null 2>&1
 ok=0
 for i in 1 2 3 4 5 6; do
-  for u in https://api.devnet.solana.com https://rpc.magicblock.app/devnet; do
+  for u in https://rpc.magicblock.app/devnet https://api.devnet.solana.com; do
     if "$S" program write-buffer target/deploy/crasho.so --buffer "$BUF_KEY" --keypair "$KEY" --url $u --use-rpc --max-sign-attempts 50 > "$L" 2>&1; then
       echo "buffer written (try $i via $u)"; ok=1; break 2
     fi

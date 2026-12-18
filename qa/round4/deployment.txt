@@ -1,0 +1,27 @@
+program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN deploy slot 534361803 current 534379261 expected room size 5280 count 15
+10 FY3eYkycFHe8ggEVVm2eRK2KyCfm6fAgXHEv5iLyZ7Z4 [
+  4256, 115, 115,
+   115, 115, 115,
+   115, 115, 115
+]
+11 5wuofzfJ9zjWAAhwRxSwqoNYWomxbeFCLPQrK6zrArJd [
+  4256, 115, 115,
+   115, 115, 115,
+   115, 115, 115
+]
+12 A13duymcL5XzUf18EJuPmfvSZc3Vrv8vtBC1k4caeeqS [
+  4256, 115, 115,
+   115, 115, 115,
+   115, 115, 115
+]
+13 FLBiE6zaKeQM5WzGcnkXbeT1wMVSCVip16YEjLngnB8t [
+  4256, 115, 115,
+   115, 115, 115,
+   115, 115, 115
+]
+14 6JcEP8zrU4sS1PXCwNYwen9RKkrP8W95LcyMvb5KE3ry [
+  4256, 115, 115,
+   115, 115, 115,
+   115, 115, 115
+]
+seeded 8 10n C4KpC2FVQxsDaXT1eXpvZBr9UK3wmCJYUGosEkjTYbJ1
