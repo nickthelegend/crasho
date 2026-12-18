@@ -1,0 +1,149 @@
+/**
+ * CRASHO game server: real-time matchmaking (WebSocket), the bots, and a small read API.
+ *
+ *   ws  /mm        {type:'queue', mode:'pvp'|'bots', wallet, name?}  ->  queued ... match {room, seat, erUrl, baseUrl}
+ *   GET /health    /rooms    /rooms/:id    /profile/:wallet    /leaderboard
+ *
+ * PvP: the queue waits up to CRASHO_PVP_WAIT_MS for more humans once two are in (up to 8), and a lone player gets bots
+ * after CRASHO_LONE_WAIT_MS. Solo: one human and seven bots, at once. Every room runs on MagicBlock: VRF seed on
+ * Solana, the match on an Ephemeral Rollup ticked by a MagicBlock crank, prices from MagicBlock's oracle, settlement by
+ * a Magic Action.
+ */
+import { Keypair, PublicKey } from '@solana/web3.js';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { WebSocketServer, type WebSocket } from 'ws';
+import { CrashoClient, P } from '../../sdk/src/index.ts';
+import { Host, log } from './host.ts';
+import { RoomRunner, type RoomInfo } from './rooms.ts';
+
+const env = (k: string, d?: string) => {
+  const v = process.env[k] ?? d;
+  if (v === undefined) throw new Error(`Setup required: set ${k}`);
+  return v;
+};
+const BASE_URL = env('CRASHO_BASE_URL', 'https://rpc.magicblock.app/devnet');
+const ER_URL = env('CRASHO_ER_URL', 'https://devnet-tee.magicblock.app');
+const HOST_KEY = env('CRASHO_HOST_KEY', '.keys/devnet-host.json');
+const PORT = Number(env('PORT', '8787'));
+const PVP_WAIT_MS = Number(env('CRASHO_PVP_WAIT_MS', '8000'));
+const LONE_WAIT_MS = Number(env('CRASHO_LONE_WAIT_MS', '25000'));
+const MAX_ROOMS = Number(env('CRASHO_MAX_ROOMS', '4'));
+
+const hostKp = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(HOST_KEY, 'utf8'))));
+const c = await CrashoClient.connect({ baseUrl: BASE_URL, erUrl: ER_URL, wallet: hostKp });
+const cfg = await c.config().catch(() => null);
+if (!cfg) throw new Error(`Setup required: CRASHO is not initialised on ${BASE_URL} (run scripts/setup.ts)`);
+if (!cfg.host.equals(hostKp.publicKey)) throw new Error(`Setup required: ${HOST_KEY} is not the configured host ${cfg.host.toBase58()}`);
+const host = new Host(c, hostKp);
+
+type Ticket = { ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
+const queue: Ticket[] = [];
+const rooms = new Map<number, RoomRunner>();
+const history: RoomInfo[] = [];
+let starting = 0;
+
+const send = (ws: WebSocket, m: unknown) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
+
+async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
+  starting++;
+  const players = tickets.map((t) => t.wallet);
+  tickets.forEach((t) => send(t.ws, { type: 'matched', players: players.map((p) => p.toBase58()), bots: 8 - players.length, status: 'opening room on Solana + VRF seed' }));
+  const runner = new RoomRunner(host, c, players, mode);
+  try {
+    const { id, room } = await runner.prepare();
+    rooms.set(id, runner);
+    tickets.forEach((t, seat) => send(t.ws, { type: 'match', roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58() }));
+    starting--;
+    const info = await runner.play();
+    tickets.forEach((t) => send(t.ws, { type: 'over', roomId: id, winner: info.winner, settledBy: info.settledBy }));
+    history.unshift(info);
+    history.splice(50);
+  } catch (e) {
+    const msg = (e as Error).message;
+    log(`room failed: ${msg}`);
+    runner.info.error = msg;
+    history.unshift(runner.info);
+    tickets.forEach((t) => send(t.ws, { type: 'error', message: `Room failed: ${msg.split('\n')[0]}` }));
+    if (runner.info.id < 0) starting--;
+  } finally {
+    if (runner.info.id >= 0) rooms.delete(runner.info.id);
+  }
+}
+
+function matchmake() {
+  if (rooms.size + starting >= MAX_ROOMS) return;
+  const now = Date.now();
+  const solo = queue.findIndex((t) => t.mode === 'bots');
+  if (solo >= 0) return void launch(queue.splice(solo, 1), 'bots');
+  const pvp = queue.filter((t) => t.mode === 'pvp');
+  if (pvp.length === 0) return;
+  const oldest = pvp[0].at;
+  const full = pvp.length >= 8;
+  const ready = pvp.length >= 2 && now - pvp[1].at >= PVP_WAIT_MS;
+  const lone = pvp.length === 1 && now - oldest >= LONE_WAIT_MS;
+  if (full || ready || lone) {
+    const take = pvp.slice(0, 8);
+    take.forEach((t) => queue.splice(queue.indexOf(t), 1));
+    void launch(take, 'pvp');
+  }
+}
+setInterval(matchmake, 500);
+
+const json = (res: import('node:http').ServerResponse, code: number, body: unknown) => {
+  res.writeHead(code, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
+  res.end(JSON.stringify(body, (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
+};
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', 'http://x');
+  try {
+    if (url.pathname === '/health') return json(res, 200, { ok: true, host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
+    if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history });
+    const m = url.pathname.match(/^\/rooms\/(\d+)$/);
+    if (m) {
+      const r = rooms.get(Number(m[1]));
+      if (!r) return json(res, 404, { error: 'no such live room' });
+      return json(res, 200, { info: r.info, room: r.room, avatars: r.squad?.avatars, bots: r.squad?.summary(), events: r.events.slice(-50) });
+    }
+    const pm = url.pathname.match(/^\/profile\/(\w{32,44})$/);
+    if (pm) {
+      const p = await c.profile(new PublicKey(pm[1]));
+      return p ? json(res, 200, p) : json(res, 404, { error: 'no profile yet' });
+    }
+    if (url.pathname === '/leaderboard') {
+      const all = await (c.program.account as any).profile.all();
+      const rows = all.map((a: any) => ({ owner: a.account.owner.toBase58(), name: Buffer.from(a.account.name).toString().replace(/\0+$/, ''), wins: a.account.wins, games: a.account.games, best: a.account.bestWorth.toString(), yoinks: a.account.yoinks }));
+      rows.sort((a: any, b: any) => b.wins - a.wins || Number(BigInt(b.best) - BigInt(a.best)));
+      return json(res, 200, rows.slice(0, 50));
+    }
+    json(res, 404, { error: 'not found' });
+  } catch (e) {
+    json(res, 500, { error: (e as Error).message });
+  }
+});
+
+const wss = new WebSocketServer({ server, path: '/mm' });
+wss.on('connection', (ws) => {
+  ws.on('message', (raw) => {
+    let m: any;
+    try { m = JSON.parse(String(raw)); } catch { return send(ws, { type: 'error', message: 'bad JSON' }); }
+    if (m.type === 'queue') {
+      let wallet: PublicKey;
+      try { wallet = new PublicKey(m.wallet); } catch { return send(ws, { type: 'error', message: 'wallet must be a base58 public key' }); }
+      if (m.mode !== 'pvp' && m.mode !== 'bots') return send(ws, { type: 'error', message: "mode must be 'pvp' or 'bots'" });
+      if (queue.some((t) => t.wallet.equals(wallet))) return send(ws, { type: 'error', message: 'already queued' });
+      queue.push({ ws, wallet, name: String(m.name ?? 'degen').slice(0, 16), mode: m.mode, at: Date.now() });
+      send(ws, { type: 'queued', mode: m.mode, position: queue.filter((t) => t.mode === m.mode).length });
+    } else if (m.type === 'leave') {
+      const i = queue.findIndex((t) => t.ws === ws);
+      if (i >= 0) queue.splice(i, 1);
+    }
+  });
+  ws.on('close', () => {
+    const i = queue.findIndex((t) => t.ws === ws);
+    if (i >= 0) queue.splice(i, 1);
+  });
+});
+
+server.listen(PORT, () => log(`CRASHO server on :${PORT} · host ${hostKp.publicKey.toBase58()} · rollup ${ER_URL.split('?')[0]}`));

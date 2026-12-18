@@ -1,0 +1,32 @@
+[package]
+name = "crasho"
+version = "0.1.0"
+description = "CRASHO: real-time brainrot heists on MagicBlock Ephemeral Rollups, live oracle prices and VRF"
+edition = "2021"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "crasho"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
+anchor-lang = { version = "0.32.1", features = ["init-if-needed"] }
+# 0.18.0: last release with anchor-compat (Anchor 0.32); runs on validator 1.x (devnet TEE) and 2.0.
+ephemeral-rollups-sdk = { version = "=0.18.0", features = ["anchor-compat", "vrf", "crank"] }
+session-keys = { version = "=3.1.1", features = ["no-entrypoint"] }
+solana-sha256-hasher = "3.1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

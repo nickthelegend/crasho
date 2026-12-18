@@ -1,0 +1,19 @@
+[toolchain]
+anchor_version = "0.32.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+crasho = "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+
+[programs.devnet]
+crasho = "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+
+[provider]
+cluster = "devnet"
+wallet = ".keys/devnet-host.json"
+
+[scripts]
+test = "npx tsx --test tests/*.test.ts"

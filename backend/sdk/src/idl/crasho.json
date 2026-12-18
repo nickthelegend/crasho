@@ -1,0 +1,4038 @@
+{
+  "address": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+  "metadata": {
+    "name": "crasho",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "CRASHO: real-time brainrot heists on MagicBlock Ephemeral Rollups, live oracle prices and VRF"
+  },
+  "instructions": [
+    {
+      "name": "close_room",
+      "docs": [
+        "The host reclaims a settled room's rent (room + 8 avatars)."
+      ],
+      "discriminator": [
+        152,
+        197,
+        88,
+        192,
+        98,
+        197,
+        51,
+        211
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  111,
+                  109
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "a0",
+          "writable": true
+        },
+        {
+          "name": "a1",
+          "writable": true
+        },
+        {
+          "name": "a2",
+          "writable": true
+        },
+        {
+          "name": "a3",
+          "writable": true
+        },
+        {
+          "name": "a4",
+          "writable": true
+        },
+        {
+          "name": "a5",
+          "writable": true
+        },
+        {
+          "name": "a6",
+          "writable": true
+        },
+        {
+          "name": "a7",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "_id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "create_profile",
+      "docs": [
+        "Anyone (the matchmaker sponsors it) creates `owner`'s profile; only the owner can rename it later."
+      ],
+      "discriminator": [
+        225,
+        205,
+        234,
+        143,
+        17,
+        186,
+        50,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  102,
+                  105,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "owner",
+          "type": "pubkey"
+        },
+        {
+          "name": "name",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "delegate_avatar",
+      "discriminator": [
+        70,
+        202,
+        48,
+        125,
+        11,
+        203,
+        199,
+        110
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  111,
+                  109
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buffer_avatar",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "avatar"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                167,
+                12,
+                107,
+                143,
+                26,
+                18,
+                44,
+                48,
+                127,
+                109,
+                192,
+                189,
+                163,
+                39,
+                101,
+                128,
+                194,
+                133,
+                245,
+                130,
+                239,
+                13,
+                46,
+                0,
+                69,
+                95,
+                228,
+                37,
+                97,
+                64,
+                136,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_avatar",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "avatar"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_avatar",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "avatar"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "owner_program",
+          "address": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+        },
+        {
+          "name": "delegation_program",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "_id",
+          "type": "u64"
+        },
+        {
+          "name": "seat",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "delegate_keeper",
+      "discriminator": [
+        208,
+        215,
+        134,
+        240,
+        255,
+        250,
+        119,
+        185
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "buffer_keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "keeper"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                167,
+                12,
+                107,
+                143,
+                26,
+                18,
+                44,
+                48,
+                127,
+                109,
+                192,
+                189,
+                163,
+                39,
+                101,
+                128,
+                194,
+                133,
+                245,
+                130,
+                239,
+                13,
+                46,
+                0,
+                69,
+                95,
+                228,
+                37,
+                97,
+                64,
+                136,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "keeper"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "keeper"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  107,
+                  101,
+                  101,
+                  112,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner_program",
+          "address": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+        },
+        {
+          "name": "delegation_program",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "delegate_room",
+      "discriminator": [
+        39,
+        6,
+        122,
+        70,
+        65,
+        76,
+        166,
+        26
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "buffer_room",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "room"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                167,
+                12,
+                107,
+                143,
+                26,
+                18,
+                44,
+                48,
+                127,
+                109,
+                192,
+                189,
+                163,
+                39,
+                101,
+                128,
+                194,
+                133,
+                245,
+                130,
+                239,
+                13,
+                46,
+                0,
+                69,
+                95,
+                228,
+                37,
+                97,
+                64,
+                136,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_room",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "room"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_room",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "room"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "room",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  111,
+                  109
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner_program",
+          "address": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+        },
+        {
+          "name": "delegation_program",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "end_room",
+      "docs": [
+        "The host ends a room whose crank never rang the bell (END_GRACE_SECS late)."
+      ],
+      "discriminator": [
+        102,
+        106,
+        181,
+        155,
+        61,
+        17,
+        40,
+        78
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "grab",
+      "docs": [
+        "Grab a listed brainrot from a street pad (the Rug Vault only while its door is open)."
+      ],
+      "discriminator": [
+        166,
+        108,
+        246,
+        251,
+        19,
+        39,
+        76,
+        111
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "slot",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "init_keeper",
+      "docs": [
+        "Creates the keeper (it signs and pays for room cranks on the rollup) with `lamports` for commit fees."
+      ],
+      "discriminator": [
+        157,
+        247,
+        141,
+        221,
+        166,
+        211,
+        227,
+        101
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  107,
+                  101,
+                  101,
+                  112,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "host",
+          "type": "pubkey"
+        },
+        {
+          "name": "er_validator",
+          "type": "pubkey"
+        },
+        {
+          "name": "vrf_queue",
+          "type": "pubkey"
+        },
+        {
+          "name": "er_vrf_queue",
+          "type": "pubkey"
+        },
+        {
+          "name": "match_secs",
+          "type": "u32"
+        },
+        {
+          "name": "slot_ms",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "liquidate",
+      "docs": [
+        "Anyone: a sent brainrot whose real coin fell past its threshold is LIQUIDATED: it jumps off the base and runs",
+        "down the street, where anyone can grab it."
+      ],
+      "discriminator": [
+        223,
+        179,
+        226,
+        125,
+        48,
+        46,
+        39,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "feed"
+        }
+      ],
+      "args": [
+        {
+          "name": "seat",
+          "type": "u8"
+        },
+        {
+          "name": "pad",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "lock",
+      "docs": [
+        "Diamond Lock: a laser gate over your base for 60 s (+15 s per Lock Time level), then a 120 s cooldown."
+      ],
+      "discriminator": [
+        21,
+        19,
+        208,
+        43,
+        237,
+        62,
+        255,
+        87
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "open_room",
+      "docs": [
+        "The matchmaker seats `players` (1-8 humans); bots, run by the host, fill the other seats."
+      ],
+      "discriminator": [
+        228,
+        251,
+        218,
+        86,
+        195,
+        221,
+        138,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  111,
+                  109
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "a0",
+          "writable": true
+        },
+        {
+          "name": "a1",
+          "writable": true
+        },
+        {
+          "name": "a2",
+          "writable": true
+        },
+        {
+          "name": "a3",
+          "writable": true
+        },
+        {
+          "name": "a4",
+          "writable": true
+        },
+        {
+          "name": "a5",
+          "writable": true
+        },
+        {
+          "name": "a6",
+          "writable": true
+        },
+        {
+          "name": "a7",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        },
+        {
+          "name": "mode",
+          "type": "u8"
+        },
+        {
+          "name": "players",
+          "type": {
+            "vec": "pubkey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "place",
+      "docs": [
+        "At your base: put the last brainrot you carry on a free pad. A yoinked one is now yours (YOU GOT RUGGED!)."
+      ],
+      "discriminator": [
+        143,
+        53,
+        56,
+        40,
+        41,
+        16,
+        5,
+        75
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "process_undelegation",
+      "discriminator": [
+        196,
+        28,
+        41,
+        206,
+        48,
+        37,
+        51,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "base_account",
+          "writable": true
+        },
+        {
+          "name": "buffer",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  110,
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101,
+                  45,
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "base_account"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                181,
+                183,
+                0,
+                225,
+                242,
+                87,
+                58,
+                192,
+                204,
+                6,
+                34,
+                1,
+                52,
+                74,
+                207,
+                151,
+                184,
+                53,
+                6,
+                235,
+                140,
+                229,
+                25,
+                152,
+                204,
+                98,
+                126,
+                24,
+                147,
+                128,
+                167,
+                62
+              ]
+            }
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "account_seeds",
+          "type": {
+            "vec": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refresh_prices",
+      "docs": [
+        "Anyone: copies live MagicBlock oracle prices (the feeds in `remaining_accounts`) into the room for mood."
+      ],
+      "discriminator": [
+        26,
+        136,
+        132,
+        143,
+        236,
+        52,
+        178,
+        12
+      ],
+      "accounts": [
+        {
+          "name": "room",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "rename",
+      "discriminator": [
+        98,
+        63,
+        129,
+        146,
+        24,
+        170,
+        185,
+        45
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "profile"
+          ]
+        },
+        {
+          "name": "profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  102,
+                  105,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "request_reseed",
+      "docs": [
+        "Re-rolls the room's seed with MagicBlock VRF on the rollup (the host asks at every Crash siren)."
+      ],
+      "discriminator": [
+        149,
+        48,
+        30,
+        185,
+        233,
+        215,
+        28,
+        218
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "oracle_queue",
+          "writable": true
+        },
+        {
+          "name": "program_identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vrf_program",
+          "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "caller_seed",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "request_seed",
+      "docs": [
+        "Asks MagicBlock VRF (Solana queue) for the room's seed."
+      ],
+      "discriminator": [
+        162,
+        96,
+        174,
+        50,
+        178,
+        77,
+        115,
+        152
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "oracle_queue",
+          "writable": true
+        },
+        {
+          "name": "program_identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vrf_program",
+          "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "caller_seed",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reseed_callback",
+      "discriminator": [
+        230,
+        234,
+        208,
+        251,
+        241,
+        132,
+        247,
+        190
+      ],
+      "accounts": [
+        {
+          "name": "vrf_program_identity",
+          "docs": [
+            "MagicBlock VRF's scoped identity for this program: only the VRF program can sign as it."
+          ],
+          "signer": true,
+          "address": "9n8oKwRik84mbQA3N7TNYPAF6bQ5bK3YYY3pm9GPBasz"
+        },
+        {
+          "name": "room",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "randomness",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed_callback",
+      "docs": [
+        "VRF callback (only MagicBlock's VRF program can sign as VRF_IDENTITY)."
+      ],
+      "discriminator": [
+        232,
+        222,
+        68,
+        43,
+        128,
+        141,
+        0,
+        65
+      ],
+      "accounts": [
+        {
+          "name": "vrf_program_identity",
+          "docs": [
+            "MagicBlock VRF's scoped identity for this program: only the VRF program can sign as it."
+          ],
+          "signer": true,
+          "address": "9n8oKwRik84mbQA3N7TNYPAF6bQ5bK3YYY3pm9GPBasz"
+        },
+        {
+          "name": "room",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "randomness",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sell",
+      "docs": [
+        "Pawn Shop: sell a brainrot off your base for 40x its base Wen/s."
+      ],
+      "discriminator": [
+        51,
+        230,
+        133,
+        164,
+        1,
+        127,
+        131,
+        173
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "pad",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "send_it",
+      "docs": [
+        "Send It: 2x / 5x / 10x income for 2 minutes, entered at the coin's live oracle price. If the real coin drops",
+        "0.5% / 0.2% / 0.1% in that window, anyone can liquidate it."
+      ],
+      "discriminator": [
+        61,
+        183,
+        128,
+        148,
+        104,
+        187,
+        150,
+        9
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "avatar"
+        },
+        {
+          "name": "feed"
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "pad",
+          "type": "u8"
+        },
+        {
+          "name": "lev",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "settle_room",
+      "docs": [
+        "Magic Action after the room is undelegated (anyone may also send it): every human seat's Profile records the",
+        "match. All human profiles must be passed, in seat order."
+      ],
+      "discriminator": [
+        179,
+        107,
+        121,
+        5,
+        100,
+        162,
+        27,
+        104
+      ],
+      "accounts": [
+        {
+          "name": "room",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "start_room",
+      "docs": [
+        "Starts a seeded room and schedules its MagicBlock crank (tick every 500 ms until the bell, plus a grace)."
+      ],
+      "discriminator": [
+        1,
+        255,
+        77,
+        194,
+        171,
+        170,
+        62,
+        248
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        },
+        {
+          "name": "keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  107,
+                  101,
+                  101,
+                  112,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "magic_fee_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  103,
+                  105,
+                  99,
+                  45,
+                  102,
+                  101,
+                  101,
+                  45,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.er_validator",
+                "account": "Config"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                181,
+                183,
+                0,
+                225,
+                242,
+                87,
+                58,
+                192,
+                204,
+                6,
+                34,
+                1,
+                52,
+                74,
+                207,
+                151,
+                184,
+                53,
+                6,
+                235,
+                140,
+                229,
+                25,
+                152,
+                204,
+                98,
+                126,
+                24,
+                147,
+                128,
+                167,
+                62
+              ]
+            }
+          }
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "step",
+      "docs": [
+        "Run: moves your avatar to (x, z), standing on high ground or not. Faster than you can run is refused."
+      ],
+      "discriminator": [
+        22,
+        56,
+        254,
+        29,
+        77,
+        32,
+        191,
+        37
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room"
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "x",
+          "type": "i32"
+        },
+        {
+          "name": "z",
+          "type": "i32"
+        },
+        {
+          "name": "high",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "tag",
+      "docs": [
+        "Catch a thief carrying your brainrot before they get home: it flies back to your base."
+      ],
+      "discriminator": [
+        62,
+        126,
+        95,
+        189,
+        228,
+        237,
+        42,
+        150
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "avatar"
+        },
+        {
+          "name": "thief",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "thief",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "tick",
+      "docs": [
+        "Run only by the keeper's scheduled crank: income, listings, the Crash, rain, the vault door; at the bell, the",
+        "room goes home with the settle Magic Action."
+      ],
+      "discriminator": [
+        92,
+        79,
+        44,
+        8,
+        101,
+        80,
+        63,
+        15
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  107,
+                  101,
+                  101,
+                  112,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        },
+        {
+          "name": "magic_fee_vault",
+          "writable": true
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update_config",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "host",
+          "type": "pubkey"
+        },
+        {
+          "name": "er_validator",
+          "type": "pubkey"
+        },
+        {
+          "name": "vrf_queue",
+          "type": "pubkey"
+        },
+        {
+          "name": "er_vrf_queue",
+          "type": "pubkey"
+        },
+        {
+          "name": "match_secs",
+          "type": "u32"
+        },
+        {
+          "name": "slot_ms",
+          "type": "u16"
+        },
+        {
+          "name": "dev_hour",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "upgrade",
+      "docs": [
+        "Upgrades with Wen (price x1.6 per level): 0 Run Speed, 1 Carry, 2 Base Pads, 3 Lock Time."
+      ],
+      "discriminator": [
+        239,
+        238,
+        57,
+        74,
+        205,
+        87,
+        165,
+        26
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "kind",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "yoink_finish",
+      "docs": [
+        "Finish the yoink: still there after holding 1.5 s, the brainrot is on your head. Their base locks itself 20 s."
+      ],
+      "discriminator": [
+        93,
+        179,
+        14,
+        163,
+        39,
+        77,
+        241,
+        251
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "yoink_start",
+      "docs": [
+        "Start lifting a brainrot off a rival's pad: stand in their base and hold (yoink_finish after 1.5 s)."
+      ],
+      "discriminator": [
+        225,
+        235,
+        147,
+        36,
+        163,
+        224,
+        1,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room"
+        },
+        {
+          "name": "avatar",
+          "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "victim",
+          "type": "u8"
+        },
+        {
+          "name": "pad",
+          "type": "u8"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Avatar",
+      "discriminator": [
+        149,
+        173,
+        198,
+        250,
+        18,
+        165,
+        225,
+        65
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Keeper",
+      "discriminator": [
+        127,
+        221,
+        194,
+        46,
+        120,
+        73,
+        144,
+        77
+      ]
+    },
+    {
+      "name": "Profile",
+      "discriminator": [
+        184,
+        101,
+        165,
+        188,
+        95,
+        63,
+        127,
+        188
+      ]
+    },
+    {
+      "name": "Room",
+      "discriminator": [
+        156,
+        199,
+        67,
+        27,
+        222,
+        23,
+        185,
+        94
+      ]
+    },
+    {
+      "name": "SessionTokenV2",
+      "discriminator": [
+        178,
+        3,
+        85,
+        254,
+        13,
+        116,
+        128,
+        41
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CrashSiren",
+      "discriminator": [
+        15,
+        235,
+        68,
+        156,
+        119,
+        41,
+        143,
+        104
+      ]
+    },
+    {
+      "name": "GameOver",
+      "discriminator": [
+        122,
+        28,
+        20,
+        209,
+        123,
+        166,
+        111,
+        64
+      ]
+    },
+    {
+      "name": "Grabbed",
+      "discriminator": [
+        113,
+        253,
+        184,
+        58,
+        60,
+        27,
+        39,
+        196
+      ]
+    },
+    {
+      "name": "GreenCandleRain",
+      "discriminator": [
+        149,
+        16,
+        132,
+        129,
+        236,
+        107,
+        253,
+        143
+      ]
+    },
+    {
+      "name": "Liquidated",
+      "discriminator": [
+        231,
+        57,
+        55,
+        75,
+        0,
+        170,
+        246,
+        68
+      ]
+    },
+    {
+      "name": "Listed",
+      "discriminator": [
+        243,
+        173,
+        136,
+        195,
+        125,
+        241,
+        12,
+        99
+      ]
+    },
+    {
+      "name": "Placed",
+      "discriminator": [
+        182,
+        12,
+        15,
+        19,
+        155,
+        29,
+        175,
+        156
+      ]
+    },
+    {
+      "name": "RoomOpened",
+      "discriminator": [
+        173,
+        193,
+        208,
+        40,
+        169,
+        21,
+        164,
+        226
+      ]
+    },
+    {
+      "name": "RoomSeeded",
+      "discriminator": [
+        124,
+        226,
+        56,
+        72,
+        13,
+        176,
+        83,
+        69
+      ]
+    },
+    {
+      "name": "RoomStarted",
+      "discriminator": [
+        65,
+        89,
+        16,
+        28,
+        127,
+        207,
+        36,
+        236
+      ]
+    },
+    {
+      "name": "Rugged",
+      "discriminator": [
+        151,
+        45,
+        72,
+        39,
+        35,
+        239,
+        238,
+        233
+      ]
+    },
+    {
+      "name": "SentIt",
+      "discriminator": [
+        16,
+        225,
+        112,
+        136,
+        115,
+        24,
+        140,
+        217
+      ]
+    },
+    {
+      "name": "Sold",
+      "discriminator": [
+        205,
+        203,
+        210,
+        202,
+        96,
+        11,
+        192,
+        10
+      ]
+    },
+    {
+      "name": "Swept",
+      "discriminator": [
+        254,
+        138,
+        9,
+        198,
+        192,
+        61,
+        165,
+        135
+      ]
+    },
+    {
+      "name": "Tagged",
+      "discriminator": [
+        12,
+        187,
+        100,
+        107,
+        121,
+        207,
+        110,
+        51
+      ]
+    },
+    {
+      "name": "Yoinked",
+      "discriminator": [
+        74,
+        25,
+        181,
+        192,
+        149,
+        230,
+        112,
+        0
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Only the admin can do this"
+    },
+    {
+      "code": 6001,
+      "name": "NotHost",
+      "msg": "Only the matchmaker host can do this"
+    },
+    {
+      "code": 6002,
+      "name": "WrongStatus",
+      "msg": "The room is not in the right state for this"
+    },
+    {
+      "code": 6003,
+      "name": "BadSeats",
+      "msg": "A room seats 1 to 8 humans"
+    },
+    {
+      "code": 6004,
+      "name": "NotYourSeat",
+      "msg": "This signer can't act for this seat (wallet or a valid session key)"
+    },
+    {
+      "code": 6005,
+      "name": "TooFast",
+      "msg": "Too far: that move is faster than you can run"
+    },
+    {
+      "code": 6006,
+      "name": "TooFar",
+      "msg": "You are too far away"
+    },
+    {
+      "code": 6007,
+      "name": "HandsFull",
+      "msg": "Your hands are full"
+    },
+    {
+      "code": 6008,
+      "name": "NothingCarried",
+      "msg": "You are not carrying anything"
+    },
+    {
+      "code": 6009,
+      "name": "BaseFull",
+      "msg": "Your base has no free pad"
+    },
+    {
+      "code": 6010,
+      "name": "Empty",
+      "msg": "That pad or listing is empty"
+    },
+    {
+      "code": 6011,
+      "name": "VaultShut",
+      "msg": "The Rug Vault door is shut: someone has to stand on the plate"
+    },
+    {
+      "code": 6012,
+      "name": "Locked",
+      "msg": "That base is locked"
+    },
+    {
+      "code": 6013,
+      "name": "Shielded",
+      "msg": "Too early: shields are up"
+    },
+    {
+      "code": 6014,
+      "name": "HoldLonger",
+      "msg": "Hold the yoink a bit longer"
+    },
+    {
+      "code": 6015,
+      "name": "NoYoink",
+      "msg": "No yoink in progress"
+    },
+    {
+      "code": 6016,
+      "name": "SelfRob",
+      "msg": "You can't rob yourself"
+    },
+    {
+      "code": 6017,
+      "name": "LockCooldown",
+      "msg": "Diamond Lock is cooling down"
+    },
+    {
+      "code": 6018,
+      "name": "Broke",
+      "msg": "Not enough Wen"
+    },
+    {
+      "code": 6019,
+      "name": "Maxed",
+      "msg": "Already maxed out"
+    },
+    {
+      "code": 6020,
+      "name": "BadLeverage",
+      "msg": "Send It takes 2, 5 or 10"
+    },
+    {
+      "code": 6021,
+      "name": "AlreadySent",
+      "msg": "That brainrot is already sent"
+    },
+    {
+      "code": 6022,
+      "name": "NoPrice",
+      "msg": "No fresh live price for that coin (market closed?)"
+    },
+    {
+      "code": 6023,
+      "name": "NotLiquidated",
+      "msg": "Not liquidated"
+    },
+    {
+      "code": 6024,
+      "name": "FeedMismatch",
+      "msg": "The price account is not the right MagicBlock oracle feed"
+    },
+    {
+      "code": 6025,
+      "name": "FeedInvalid",
+      "msg": "The price account can't be read"
+    },
+    {
+      "code": 6026,
+      "name": "VrfInflight",
+      "msg": "A VRF request is already in flight"
+    },
+    {
+      "code": 6027,
+      "name": "InvalidQueue",
+      "msg": "Wrong VRF queue"
+    },
+    {
+      "code": 6028,
+      "name": "NotScheduler",
+      "msg": "Only the keeper's scheduled crank can tick a room"
+    },
+    {
+      "code": 6029,
+      "name": "WrongAvatar",
+      "msg": "Wrong avatar account"
+    },
+    {
+      "code": 6030,
+      "name": "NoValidator",
+      "msg": "No rollup validator pinned"
+    },
+    {
+      "code": 6031,
+      "name": "NotOver",
+      "msg": "The match hasn't reached its bell yet"
+    },
+    {
+      "code": 6032,
+      "name": "NothingToTag",
+      "msg": "That player doesn't carry anything of yours"
+    },
+    {
+      "code": 6033,
+      "name": "WrongProfile",
+      "msg": "Wrong profile account"
+    }
+  ],
+  "types": [
+    {
+      "name": "Avatar",
+      "docs": [
+        "One seat's runner, delegated with its room. Moves only write here, so eight players move in parallel on the rollup."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "bot",
+            "type": "bool"
+          },
+          {
+            "name": "x",
+            "type": "i32"
+          },
+          {
+            "name": "z",
+            "type": "i32"
+          },
+          {
+            "name": "high",
+            "type": "bool"
+          },
+          {
+            "name": "last_slot",
+            "type": "u64"
+          },
+          {
+            "name": "respawns",
+            "docs": [
+              "Bumps every time the avatar is teleported (swept home by a Crash), so clients snap instead of lerping."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "carry",
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          },
+          {
+            "name": "carry_from",
+            "docs": [
+              "Seat + 1 of the base each carried brainrot was yoinked from (0 = picked up on the street)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          },
+          {
+            "name": "carrying",
+            "type": "u8"
+          },
+          {
+            "name": "yoink_seat",
+            "docs": [
+              "A yoink in progress: the victim's seat + 1, the pad and when the hold started."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "yoink_pad",
+            "type": "u8"
+          },
+          {
+            "name": "yoink_slot",
+            "type": "u64"
+          },
+          {
+            "name": "steps",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Base",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cash",
+            "type": "u64"
+          },
+          {
+            "name": "earned",
+            "docs": [
+              "Wen earned this match (score), never spent."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "lock_until",
+            "type": "i64"
+          },
+          {
+            "name": "lock_ready",
+            "type": "i64"
+          },
+          {
+            "name": "robbed_at",
+            "type": "i64"
+          },
+          {
+            "name": "pads",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Pad"
+                  }
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "yoinks",
+            "type": "u16"
+          },
+          {
+            "name": "rugged",
+            "type": "u16"
+          },
+          {
+            "name": "liquidated",
+            "type": "u16"
+          },
+          {
+            "name": "swept",
+            "type": "u16"
+          },
+          {
+            "name": "upgrades",
+            "docs": [
+              "Run Speed, Carry, Base Pads, Lock Time."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
+          },
+          {
+            "name": "robbed_by",
+            "docs": [
+              "Who robbed this base last (seat + 1), for the revenge bonus."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "_pad",
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "host",
+            "docs": [
+              "The matchmaker: opens rooms, seeds them, runs the bots' seats."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "er_validator",
+            "docs": [
+              "Every room is delegated to this rollup validator."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "vrf_queue",
+            "docs": [
+              "MagicBlock VRF queue on Solana (room seeds) and on the rollup (reseeds at every Crash)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "er_vrf_queue",
+            "type": "pubkey"
+          },
+          {
+            "name": "match_secs",
+            "type": "u32"
+          },
+          {
+            "name": "slot_ms",
+            "docs": [
+              "Rollup slot length used to time movement (devnet TEE: 50 ms)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "dev_hour",
+            "docs": [
+              "\"Dev is doing something\" hour: double rare odds, Genesis spawns."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "sol_feed",
+            "docs": [
+              "The SOL feed the Crash reads (MagicBlock oracle, PriceUpdateV2)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "max_price_age",
+            "type": "i64"
+          },
+          {
+            "name": "rooms",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrashSiren",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "at",
+            "type": "i64"
+          },
+          {
+            "name": "top",
+            "type": "i32"
+          },
+          {
+            "name": "mega",
+            "type": "bool"
+          },
+          {
+            "name": "sol_move_bps",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GameOver",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "winner",
+            "type": "u8"
+          },
+          {
+            "name": "worth",
+            "type": {
+              "array": [
+                "u64",
+                8
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Grabbed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "creature",
+            "type": "u8"
+          },
+          {
+            "name": "slot",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GreenCandleRain",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "until",
+            "type": "i64"
+          },
+          {
+            "name": "sol_move_bps",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Keeper",
+      "docs": [
+        "Signs and pays for the rollup crank that ticks every live room (delegated to the rollup once)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "ticks",
+            "type": "u64"
+          },
+          {
+            "name": "finished",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Liquidated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "creature",
+            "type": "u8"
+          },
+          {
+            "name": "lev",
+            "type": "u8"
+          },
+          {
+            "name": "entry",
+            "type": "u64"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Listed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "creatures",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Listing",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "listed_at",
+            "type": "i64"
+          },
+          {
+            "name": "creature",
+            "type": "u8"
+          },
+          {
+            "name": "_pad",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pad",
+      "docs": [
+        "A base pad (zero-copy: explicit padding, no implicit gaps; the TS coder reads it as plain borsh)."
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "placed_at",
+            "type": "i64"
+          },
+          {
+            "name": "lev_until",
+            "docs": [
+              "Send It: its window end and the coin's price when it started."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "lev_entry",
+            "type": "u64"
+          },
+          {
+            "name": "creature",
+            "docs": [
+              "Creature id (1..=64), 0 = empty."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "lev",
+            "docs": [
+              "Send It leverage (2, 5, 10; 0 = none)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "_pad",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Placed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "creature",
+            "type": "u8"
+          },
+          {
+            "name": "pad",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Profile",
+      "docs": [
+        "A player's lifetime record on Solana, updated by the settle Magic Action after every match."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "games",
+            "type": "u32"
+          },
+          {
+            "name": "wins",
+            "type": "u32"
+          },
+          {
+            "name": "best_worth",
+            "type": "u64"
+          },
+          {
+            "name": "total_worth",
+            "type": "u64"
+          },
+          {
+            "name": "yoinks",
+            "type": "u32"
+          },
+          {
+            "name": "rugged",
+            "type": "u32"
+          },
+          {
+            "name": "liquidated",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Px",
+      "docs": [
+        "A price and its publish time."
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Room",
+      "docs": [
+        "A match. Zero-copy (about 4.2 KB): borsh-deserialising it overflowed the 4 KB SBF stack."
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "created",
+            "type": "i64"
+          },
+          {
+            "name": "started",
+            "type": "i64"
+          },
+          {
+            "name": "ends_at",
+            "type": "i64"
+          },
+          {
+            "name": "next_listing",
+            "type": "i64"
+          },
+          {
+            "name": "vault_open_until",
+            "type": "i64"
+          },
+          {
+            "name": "crash_at",
+            "docs": [
+              "The current or next Crash: its siren time (its reach is crash_top, Mega if mega != 0)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "rain_until",
+            "type": "i64"
+          },
+          {
+            "name": "last_rain",
+            "type": "i64"
+          },
+          {
+            "name": "last_income",
+            "type": "i64"
+          },
+          {
+            "name": "sol",
+            "docs": [
+              "SOL: latest, ~1 minute ago, ~5 minutes ago."
+            ],
+            "type": {
+              "defined": {
+                "name": "Px"
+              }
+            }
+          },
+          {
+            "name": "sol_1m",
+            "type": {
+              "defined": {
+                "name": "Px"
+              }
+            }
+          },
+          {
+            "name": "sol_5m",
+            "type": {
+              "defined": {
+                "name": "Px"
+              }
+            }
+          },
+          {
+            "name": "coin_price",
+            "docs": [
+              "Every coin's latest price and the one ~1 minute before (for mood and Send It), with publish times."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                33
+              ]
+            }
+          },
+          {
+            "name": "coin_ts",
+            "type": {
+              "array": [
+                "i64",
+                33
+              ]
+            }
+          },
+          {
+            "name": "coin_ref",
+            "type": {
+              "array": [
+                "u64",
+                33
+              ]
+            }
+          },
+          {
+            "name": "coin_ref_ts",
+            "type": {
+              "array": [
+                "i64",
+                33
+              ]
+            }
+          },
+          {
+            "name": "bases",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Base"
+                  }
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "street",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Listing"
+                  }
+                },
+                16
+              ]
+            }
+          },
+          {
+            "name": "players",
+            "docs": [
+              "Seat owners (wallets); bots' seats are the host's."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                8
+              ]
+            }
+          },
+          {
+            "name": "seed",
+            "docs": [
+              "MagicBlock VRF seed (Solana at open, re-rolled on the rollup at every Crash); every spawn hashes it with a counter",
+              "and the live SOL price."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "crash_top",
+            "type": "i32"
+          },
+          {
+            "name": "nonce",
+            "type": "u32"
+          },
+          {
+            "name": "ticks",
+            "type": "u32"
+          },
+          {
+            "name": "reseeds",
+            "type": "u16"
+          },
+          {
+            "name": "crashes",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "mode",
+            "docs": [
+              "0 = PvP (humans, bots fill the empty seats), 1 = solo vs bots."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "humans",
+            "type": "u8"
+          },
+          {
+            "name": "bots",
+            "type": "u8"
+          },
+          {
+            "name": "vrf_pending",
+            "type": "u8"
+          },
+          {
+            "name": "mega",
+            "type": "u8"
+          },
+          {
+            "name": "winner",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoomOpened",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "mode",
+            "type": "u8"
+          },
+          {
+            "name": "humans",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoomSeeded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "on_rollup",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoomStarted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "ends_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rugged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "thief",
+            "type": "u8"
+          },
+          {
+            "name": "victim",
+            "type": "u8"
+          },
+          {
+            "name": "creature",
+            "type": "u8"
+          },
+          {
+            "name": "bonus",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SentIt",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "pad",
+            "type": "u8"
+          },
+          {
+            "name": "lev",
+            "type": "u8"
+          },
+          {
+            "name": "entry",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SessionTokenV2",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "target_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "session_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "valid_until",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sold",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "creature",
+            "type": "u8"
+          },
+          {
+            "name": "value",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Swept",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "lost",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Tagged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "u8"
+          },
+          {
+            "name": "thief",
+            "type": "u8"
+          },
+          {
+            "name": "creature",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Yoinked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "thief",
+            "type": "u8"
+          },
+          {
+            "name": "victim",
+            "type": "u8"
+          },
+          {
+            "name": "creature",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

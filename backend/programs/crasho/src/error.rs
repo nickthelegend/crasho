@@ -1,0 +1,73 @@
+use anchor_lang::prelude::*;
+
+#[error_code]
+pub enum CrashoError {
+    #[msg("Only the admin can do this")]
+    Unauthorized,
+    #[msg("Only the matchmaker host can do this")]
+    NotHost,
+    #[msg("The room is not in the right state for this")]
+    WrongStatus,
+    #[msg("A room seats 1 to 8 humans")]
+    BadSeats,
+    #[msg("This signer can't act for this seat (wallet or a valid session key)")]
+    NotYourSeat,
+    #[msg("Too far: that move is faster than you can run")]
+    TooFast,
+    #[msg("You are too far away")]
+    TooFar,
+    #[msg("Your hands are full")]
+    HandsFull,
+    #[msg("You are not carrying anything")]
+    NothingCarried,
+    #[msg("Your base has no free pad")]
+    BaseFull,
+    #[msg("That pad or listing is empty")]
+    Empty,
+    #[msg("The Rug Vault door is shut: someone has to stand on the plate")]
+    VaultShut,
+    #[msg("That base is locked")]
+    Locked,
+    #[msg("Too early: shields are up")]
+    Shielded,
+    #[msg("Hold the yoink a bit longer")]
+    HoldLonger,
+    #[msg("No yoink in progress")]
+    NoYoink,
+    #[msg("You can't rob yourself")]
+    SelfRob,
+    #[msg("Diamond Lock is cooling down")]
+    LockCooldown,
+    #[msg("Not enough Wen")]
+    Broke,
+    #[msg("Already maxed out")]
+    Maxed,
+    #[msg("Send It takes 2, 5 or 10")]
+    BadLeverage,
+    #[msg("That brainrot is already sent")]
+    AlreadySent,
+    #[msg("No fresh live price for that coin (market closed?)")]
+    NoPrice,
+    #[msg("Not liquidated")]
+    NotLiquidated,
+    #[msg("The price account is not the right MagicBlock oracle feed")]
+    FeedMismatch,
+    #[msg("The price account can't be read")]
+    FeedInvalid,
+    #[msg("A VRF request is already in flight")]
+    VrfInflight,
+    #[msg("Wrong VRF queue")]
+    InvalidQueue,
+    #[msg("Only the keeper's scheduled crank can tick a room")]
+    NotScheduler,
+    #[msg("Wrong avatar account")]
+    WrongAvatar,
+    #[msg("No rollup validator pinned")]
+    NoValidator,
+    #[msg("The match hasn't reached its bell yet")]
+    NotOver,
+    #[msg("That player doesn't carry anything of yours")]
+    NothingToTag,
+    #[msg("Wrong profile account")]
+    WrongProfile,
+}
