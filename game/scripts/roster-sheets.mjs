@@ -1,17 +1,8 @@
 import sharp from 'sharp'
-import { readFileSync, readdirSync } from 'node:fs'
-const rows = readFileSync('../judge/FINAL-ROSTER.md', 'utf8')
-  .split('\n')
-  .filter((s) => /^\| \d+ /.test(s))
-  .map((s) =>
-    s
-      .split('|')
-      .slice(1, -1)
-      .map((s) => s.trim()),
-  )
+import { cast } from '../src/game/cast.ts'
+const tiers = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Whale', 'Insider', 'Genesis']
 const pair = process.argv.includes('pairs')
-const source = '../art/logo-composited/'
-const list = readdirSync(source)
+const prefix = process.argv[3] || (pair ? 'r8-3d-sheet' : 'v8-sheet')
 const w = pair ? 524 : 318,
   h = pair ? 305 : 365
 const label = (s, x, y, size, c, weight = 700) =>
@@ -33,15 +24,13 @@ for (let k = 0; k < 4; k++) {
   const layers = []
   let svg = ''
   for (let j = 0; j < 16; j++) {
-    const [n, tier, coin, , , , name] = rows[k * 16 + j]
-    const nn = n.padStart(2, '0')
+    const id = k * 16 + j + 1
+    const { name, tier, art, coin } = cast[id]
+    const nn = String(id).padStart(2, '0')
     const x = (j % 4) * w,
       y = Math.floor(j / 4) * h
-    const file = source + list.find((f) => f.startsWith('creature-' + nn + '-'))
-    const accent =
-      colors[
-        ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Whale', 'Insider', 'Genesis'].indexOf(tier)
-      ]
+    const file = 'public/art/creature-' + nn + '-' + art + '.webp'
+    const accent = colors[tier]
     svg +=
       '<rect x="' +
       (x + 4) +
@@ -53,7 +42,7 @@ for (let k = 0; k < 4; k++) {
       (h - 8) +
       '" fill="#28243f"/>'
     svg += label(nn + '   ' + name, x + 16, y + h - 39, 18, '#fff')
-    svg += label(coin + '    /    ' + tier, x + 16, y + h - 15, 15, accent)
+    svg += label(coin + '    /    ' + tiers[tier], x + 16, y + h - 15, 15, accent)
     if (pair) svg += label('PORTRAIT    /    3D', x + w - 155, y + h - 16, 13, '#a69fca')
     const items = pair ? [file, '../judge/turntables/' + nn + '.png'] : [file]
     for (const [idx, src] of items.entries()) {
@@ -79,5 +68,5 @@ for (let k = 0; k < 4; k++) {
   await sharp(background)
     .composite(layers)
     .jpeg({ quality: 94, chromaSubsampling: '4:4:4' })
-    .toFile('../judge/' + (pair ? 'v8-3d-' : 'v8-sheet-') + (k + 1) + '.jpg')
+    .toFile('../judge/' + prefix + '-' + (k + 1) + '.jpg')
 }

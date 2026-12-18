@@ -88,6 +88,22 @@ function sculpt(kit: Parts, id: number, close: boolean) {
     fan,
     dog,
   } = kit
+  // Put the iris and catchlight below the lid. The whole eye blinks as a unit.
+  function heavyLids(x: number, y: number, z: number, skin: number, brow: number, tilt: number) {
+    for (const j of sides) {
+      const cx = x + 0.087 * j
+      act(Q.Blink, 0, 0, 0, () => b(white, cx, y, z, 0.149, 0.115, 0.083, 6))
+      // Reserve only 16 triangles at distance. Full protected spheres would starve the torso.
+      act(Q.Lens, 0, 0, 0, () => {
+        if (close) b(eye, cx - j * 0.008, y + 0.005, z + 0.034, 0.071, 0.083, 0.036)
+        else gem(eye, cx - j * 0.008, y + 0.005, z + 0.041, 0.043).scale.set(1, 1.1, 0.44)
+        if (close) b(white, cx - 0.016, y + 0.001, z + 0.052, 0.016)
+      })
+      b(skin, cx, y + 0.048, z + 0.011, 0.17, 0.081, 0.087)
+      b(brow, cx, y + 0.016, z + 0.051, 0.15, 0.013, 0.012)
+      b(brow, cx, y + 0.084, z, 0.153, 0.037, 0.057).rotation.z = tilt * j
+    }
+  }
   switch (id) {
     // Commons
     // BONKcussion
@@ -294,8 +310,9 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       o(blue, -0.18, 0.531, 0.236, 0.274, 0.047)
       b(0xa0dcff, 0.275, 0.475, 0.052, 0.377, 0.674, 0.319)
       b(0x86caff, 0.276, 0.823, 0.056, 0.542, 0.486, 0.433)
-      face(0.275, 0.85, 0.268, 0.794, 'smug')
-      act(Q.Tilt, 0, 0.035, 0.055, () => glasses(0.275, 0.723, 0.383, 0.644, honey))
+      face(0.275, 0.872, 0.268, 0.82, 'eyes')
+      pipe(eye, 0.012, [0.223, 0.681, 0.252], [0.275, 0.664, 0.251], [0.327, 0.681, 0.252])
+      act(Q.Tilt, 0, 0.015, 0.055, () => glasses(0.275, 0.775, 0.316, 0.548, honey))
       for (const j of sides) {
         pipe(blue, 0.021, [0.275 + 0.094 * j, 0.948, 0.068], [0.28 + 0.198 * j, 1.128, 0.083])
         b(blue, 0.28 + 0.198 * j, 1.128, 0.083, 0.075)
@@ -533,7 +550,7 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       badge(0.355, 0.193, 0.107, 0.131, red)
       break
     // Rare
-    // Mertpoh · a six-channel reply bot
+    // Mertpooh
     case 15: {
       // Mertpooh: Mert's bald, bearded, deadpan head on a chubby honey-bear body in a too-small red crop tee.
       const fur = 0xf5b53c,
@@ -545,8 +562,8 @@ function sculpt(kit: Parts, id: number, close: boolean) {
         b(fur, 0.125 * j, 0.15, 0.01, 0.2, 0.28, 0.22)
         b(fur, 0.135 * j, 0.045, 0.06, 0.22, 0.1, 0.29)
       }
-      b(fur, 0, 0.42, 0.01, 0.62, 0.52, 0.5)
-      b(fur, 0, 0.39, 0.1, 0.48, 0.38, 0.38)
+      b(fur, 0, 0.42, 0.01, 0.68, 0.56, 0.5)
+      b(fur, 0, 0.39, 0.1, 0.54, 0.4, 0.36)
       b(0xffcf6a, -0.06, 0.45, 0.24, 0.12, 0.08, 0.05)
       p(red, 0, 0.625, 0, 0.6, 0.21, 0.48, 0.1)
       p(0xb51d2a, 0, 0.525, 0.005, 0.6, 0.035, 0.48, 0.017)
@@ -555,31 +572,28 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       b(skin, 0, 0.925, 0.02, 0.5, 0.52, 0.46)
       b(0xfff0dc, -0.08, 1.1, 0.13, 0.12, 0.06, 0.06)
       b(beard, 0, 0.745, 0.06, 0.5, 0.29, 0.41)
-      b(beard, 0, 0.67, 0.12, 0.3, 0.17, 0.26)
+      b(beard, 0, 0.71, 0.1, 0.38, 0.158, 0.254)
       b(0xd9956c, 0, 0.88, 0.25, 0.09, 0.08, 0.07)
-      face(0, 0.95, 0.215, 0.6, 'eyes')
+      heavyLids(0, 0.943, 0.232, skin, beard, 0.15)
       for (const j of sides) {
         b(skin, 0.25 * j, 0.91, 0.01, 0.08, 0.13, 0.08)
-        // Heavy lids + flat brows = the deadpan stare.
-        p(skin, 0.08 * j, 0.977, 0.25, 0.17, 0.062, 0.06, 0.02)
-        p(ink, 0.08 * j, 0.947, 0.275, 0.165, 0.014, 0.02, 0.006)
-        p(beard, 0.085 * j, 1.03, 0.24, 0.13, 0.032, 0.03, 0.01).rotation.z = 0.12 * j
         p(beard, 0.06 * j, 0.835, 0.255, 0.13, 0.045, 0.04, 0.02).rotation.z = -0.2 * j
       }
       p(lip, 0, 0.8, 0.27, 0.085, 0.02, 0.02, 0.008)
       // Phone paw (viewer left, as in the portrait): honey-sticky, thumbing a reply.
-      pipe(fur, 0.062, [-0.28, 0.63, 0], [-0.34, 0.5, 0.1], [-0.21, 0.53, 0.25])
-      b(fur, -0.19, 0.54, 0.27, 0.11)
-      act(Q.Type, 0.01, 0.012, 0.08, () => kit.phone(-0.12, 0.6, 0.31, cyan, 0.78, 0.3))
-      act(Q.Spill, 0, -0.06, 0.05, () => b(violet, -0.205, 0.49, 0.3, 0.04, 0.08, 0.04))
+      pipe(fur, 0.062, [-0.28, 0.63, 0], [-0.39, 0.5, 0.1], [-0.329, 0.55, 0.227])
+      b(fur, -0.327, 0.554, 0.241, 0.164)
+      act(Q.Type, 0.01, 0.012, 0.08, () => kit.phone(-0.303, 0.639, 0.3, steel, 0.94, 0.18))
+      act(Q.Spill, 0, -0.06, 0.05, () => b(violet, -0.345, 0.498, 0.3, 0.04, 0.08, 0.04))
       // Other arm hugs a clay pot of glowing SOL honey.
-      pipe(fur, 0.062, [0.28, 0.63, 0], [0.4, 0.5, 0.04], [0.33, 0.38, 0.17])
-      b(clay, 0.39, 0.33, 0.06, 0.27, 0.25, 0.27)
-      o(0xa85f2a, 0.39, 0.45, 0.06, 0.095, 0.026).rotation.x = half
-      b(violet, 0.39, 0.46, 0.06, 0.18, 0.06, 0.18)
-      act(Q.Flash, 0, 0, 0, () => b(mint, 0.34, 0.49, 0.1, 0.08, 0.05, 0.08))
-      act(Q.Spill, 0, -0.1, 0.05, () => b(mint, 0.3, 0.38, 0.17, 0.045, 0.13, 0.045))
-      b(fur, 0.32, 0.37, 0.18, 0.11)
+      pipe(fur, 0.068, [0.28, 0.63, 0], [0.45, 0.56, 0.084], [0.468, 0.47, 0.235])
+      b(clay, 0.357, 0.456, 0.217, 0.271, 0.261, 0.249)
+      o(0xa85f2a, 0.357, 0.555, 0.217, 0.118, 0.022).rotation.x = half
+      d(violet, 0.357, 0.56, 0.217, 0.115, 0.025)
+      b(mint, 0.349, 0.576, 0.238, 0.186, 0.041, 0.177)
+      pipe(mint, 0.018, [0.33, 0.578, 0.288], [0.336, 0.56, 0.35], [0.336, 0.49, 0.354])
+      act(Q.Spill, 0, -0.095, 0, () => b(mint, 0.336, 0.49, 0.354, 0.043, 0.061, 0.043))
+      b(fur, 0.469, 0.458, 0.273, 0.135)
       act(Q.Reply, -0.018, 0.088, -0.071, () => {
         b(orange, -0.36, 0.98, 0.06, 0.2, 0.125, 0.075)
         slab(
@@ -597,7 +611,7 @@ function sculpt(kit: Parts, id: number, close: boolean) {
         )
         for (let i = -1; i <= 1; i++) b(white, -0.36 + 0.04 * i, 0.985, 0.1, 0.022)
       })
-      badge(0, 0.625, 0.25, 0.085, orange)
+      badge(0, 0.589, 0.253, 0.082, mint)
       break
     }
     // PENGU Slush Fund
@@ -1593,7 +1607,7 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       act(Q.Spill, 0.104, -0.085, 0.15, () => b(mint, 0.375, 0.247, 0.071, 0.208, 0.066, 0.157))
       badge(-0.126, 0.258, close ? 0.242 : 0.211, 0.109, silver)
       break
-    // Anatoly Toyakovenko · fibre-optic relay bot
+    // Toly Bot
     case 42: {
       // Toly Bot: Anatoly's bald, bearded, tired head on a retro tin robot, power-walking the fibre.
       const aqua = 0x11edc6,
@@ -1637,8 +1651,8 @@ function sculpt(kit: Parts, id: number, close: boolean) {
         const xc = 0.14 * j
         act(
           Q.Run,
-          -0.317 * j,
-          0.124 * j,
+          -0.19 * j,
+          0.059 * j,
           0,
           () => {
             pipe(
@@ -1646,10 +1660,11 @@ function sculpt(kit: Parts, id: number, close: boolean) {
               0.06,
               [0.07 * j, 0.45, 0],
               [j * 0.1, 0.37, j * 0.08],
-              [xc, 0.31 - j * 0.05, j * 0.14],
+              [xc, 0.218 - j * 0.031, j * 0.119],
             )
             o(bolt, j * 0.09, 0.39, j * 0.06, 0.065, 0.016).rotation.x = half
-            p(bolt, xc, 0.275 - j * 0.06, 0.146 * j + 0.03, 0.17, 0.08, 0.22, 0.03).rotation.x = j * 0.3
+            p(bolt, xc, 0.18 - j * 0.035, 0.119 * j + 0.03, 0.195, 0.098, 0.23, 0.03).rotation.x =
+              j * 0.3
           },
           0.054 * j,
           [0, 0.474, 0],
@@ -1662,22 +1677,13 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       if (close)
         for (const j of sides)
           for (const y of [0.45, 0.7]) b(bolt, 0.2 * j, y, 0.162, 0.022, 0.022, 0.012)
-      act(
-        Q.Spin,
-        0,
-        0,
-        1,
-        () => {
-          d(gold, 0, 0.6, -0.2, 0.022, 0.1).rotation.x = half
-          p(gold, 0, 0.6, -0.26, 0.18, 0.09, 0.03, 0.04)
-        },
-        0,
-        [0, 0.6, -0.2],
-      )
-      p(glass, 0, 0.69, 0.16, 0.17, 0.08, 0.02, 0.012)
+      // Key stem runs out past the shoulder so both loops show in silhouette.
+      pipe(gold, 0.023, [-0.1, 0.602, -0.12], [-0.311, 0.795, -0.179])
+      for (const j of sides) o(gold, -0.344 + j * 0.045, 0.826 + j * 0.042, -0.179, 0.057, 0.019)
+      p(glass, -0.022, 0.647, 0.17, 0.22, 0.094, 0.025, 0.012)
       for (let i = 0; i < 4; i++)
-        act(Q.Pulse, 0, 0.004 * i, 0, () =>
-          p(lime, -0.056 + i * 0.037, 0.68 + 0.006 * i, 0.172, 0.022, 0.02 + 0.012 * i, 0.01, 0),
+        act(Q.Pulse, 0, 0, 0.12, () =>
+          p(lime, -0.089 + i * 0.044, 0.632 + 0.006 * i, 0.189, 0.025, 0.02 + 0.012 * i, 0.01, 0),
         )
       // Swinging accordion arm with a claw hand.
       act(
@@ -1717,23 +1723,20 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       const skin = 0xeeb48e,
         beard = 0x6f6a66,
         grey = 0xb9b4ae
-      b(skin, 0.041, 0.906, 0, 0.5, 0.5, 0.45)
-      b(0xffe2c8, -0.02, 1.06, 0.12, 0.13, 0.06, 0.06)
-      b(beard, 0.045, 0.765, 0.07, 0.44, 0.24, 0.34)
-      b(grey, 0.045, 0.7, 0.15, 0.2, 0.11, 0.16)
-      b(0xd9956c, 0.045, 0.88, 0.235, 0.085, 0.075, 0.065)
-      face(0.045, 0.94, 0.205, 0.6, 'eyes')
+      b(skin, 0.028, 0.965, 0, 0.47, 0.483, 0.449)
+      b(0xffe2c8, -0.047, 1.136, 0.144, 0.085, 0.039, 0.041)
+      b(beard, 0.028, 0.838, 0.043, 0.417, 0.247, 0.354)
+      b(grey, 0.028, 0.767, 0.136, 0.201, 0.108, 0.161)
+      heavyLids(0.028, 0.961, 0.208, skin, beard, -0.16)
+      b(0xda9269, 0.028, 0.91, 0.231, 0.083, 0.076, 0.068)
       for (const j of sides) {
-        b(skin, 0.041 + j * 0.25, 0.89, -0.01, 0.09, 0.14, 0.08)
-        p(skin, 0.045 + 0.08 * j, 0.967, 0.24, 0.17, 0.062, 0.06, 0.02)
-        p(ink, 0.045 + 0.08 * j, 0.937, 0.265, 0.165, 0.014, 0.02, 0.006)
-        p(grey, 0.05 + j * 0.09, 1.02, 0.225, 0.12, 0.03, 0.03, 0.01).rotation.z = -0.1 * j
-        p(beard, 0.045 + 0.06 * j, 0.835, 0.25, 0.12, 0.04, 0.04, 0.02).rotation.z = -0.2 * j
+        b(skin, 0.028 + j * 0.232, 0.934, 0, 0.085, 0.135, 0.085)
+        b(steel, 0.028 + 0.059 * j, 0.864, 0.218, 0.147, 0.045, 0.057).rotation.z = -0.23 * j
       }
-      p(0x8a4a3a, 0.045, 0.8, 0.262, 0.08, 0.02, 0.02, 0.008)
-      d(bolt, 0.041, 1.2, 0, 0.012, 0.12)
-      act(Q.Flash, 0, 0, 0, () => b(red, 0.041, 1.28, 0, 0.065))
-      badge(0, 0.555, 0.166, 0.085, mint)
+      b(eye, 0.028, 0.831, 0.22, 0.092, 0.021, 0.022)
+      d(bolt, 0.028, 1.25, 0, 0.014, 0.11)
+      b(red, 0.028, 1.313, 0, 0.102)
+      badge(0, 0.503, 0.17, 0.079, mint)
       break
     }
     // Hyperliquidation Llama
@@ -1812,7 +1815,7 @@ function sculpt(kit: Parts, id: number, close: boolean) {
     // Nvidia Chipmunk
     case 45:
       paws(tan, 0.253)
-      b(tan, 0, 0.331, 0, 0.519, 0.447, 0.381)
+      b(tan, 0, 0.361, 0, 0.519, 0.505, 0.381)
       ears(tan, 0.209, 0.979, 0, 0.191)
       b(tan, 0, 0.797, 0, 0.568, 0.525, 0.421)
       face(0, 0.801, 0.21, 0.86, 'shock')
@@ -1822,7 +1825,7 @@ function sculpt(kit: Parts, id: number, close: boolean) {
         p(ink, j * 0.394, 0.688, 0.068, 0.271, 0.226, 0.157)
         p(lime, j * 0.387, 0.694, 0.147, 0.189, 0.162, 0.022, 0)
         fan(j * 0.386, 0.699, 0.169, 0.091)
-        b(tan, 0.23 * j, 0.386, 0.179, 0.238, 0.112, 0.161).rotation.z = -j * 0.39
+        b(tan, 0.206 * j, 0.386, 0.151, 0.264, 0.112, 0.161).rotation.z = -j * 0.39
       }
       pipe(tan, 0.079, [-0.126, 0.212, 0], [-0.422, 0.28, 0], [-0.437, 0.436, 0], [-0.298, 0.389, 0])
       act(Q.Tilt, 0, 0.022, 0.14, () => {
@@ -1963,6 +1966,8 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       if (close)
         for (const j of sides)
           for (const k of sides) b(0xd88427, 0.246 * j, 0.343, 0.101 * k, 0.113, 0.271, 0.113)
+      p(steel, 0, 0.276, 0, 0.51, 0.074, 0.267, 0.016)
+      for (const j of sides) d(silver, j * 0.245, 0.213, 0, 0.048, 0.41, 0.048, 8).rotation.x = half
       for (const j of sides) wheel(0.245 * j, 0.185, 0.149, 0.123)
       wheel(0.27, 0.191, -0.212, 0.124)
       act(Q.Tilt, -0.013, 0.078, 0.178, () => wheel(-0.37, 0.457, 0.083, 0.106))
@@ -2073,7 +2078,7 @@ function sculpt(kit: Parts, id: number, close: boolean) {
       for (let i = 0; i < 4; i++)
         b(white, 0.031 + 0.038 * i, 0.414 + i * 0.046, 0.247, 0.359, 0.094, 0.094).rotation.z = 0.319
       for (const j of sides) {
-        b(orange, j * 0.218, 0.165, 0, 0.079, 0.212, 0.083)
+        b(orange, j * 0.201, 0.21, 0, 0.084, 0.312, 0.083)
         b(orange, 0.233 * j, 0.063, 0.056, 0.18, 0.073, 0.198)
       }
       for (let i = 0; i < 3; i++)
@@ -2166,8 +2171,10 @@ function sculpt(kit: Parts, id: number, close: boolean) {
               )
             b(white, j * 0.103, 0.702, 0.435, 0.179, 0.188, 0.087)
             b(eye, j * 0.093, 0.701, 0.482, 0.092, 0.112, 0.043)
-            b(eye, 0.055 * j, 0.556, 0.48, 0.117, 0.117, 0.038)
-            b(red, 0.043 * j, 0.548, 0.501, 0.082, 0.034, 0.02)
+            // Each half carries one corner of the smile as the burger splits.
+            pipe(eye, 0.018, [0, 0.547, 0.49], [0.079 * j, 0.561, 0.483], [0.139 * j, 0.597, 0.455])
+            b(white, j * 0.08, 0.722, 0.502, 0.025)
+            b(cocoa, j * 0.118, 0.812, 0.353, 0.137, 0.035, 0.04).rotation.z = -0.16 * j
             if (j === 1) badge(0.291, 0.681, 0.488, 0.11, orange)
           })
         })
@@ -2214,14 +2221,26 @@ function sculpt(kit: Parts, id: number, close: boolean) {
         band = 0x17141f
       function block(c: number, eyes: boolean) {
         p(c, 0, 0.47, 0, 0.62, 0.6, 0.56, 0.11)
-        d(c, -0.02, 0.8, 0, 0.5, 0.045, 0.5, 20).rotation.z = 0.12
-        d(band, -0.03, 0.855, 0, 0.195, 0.06, 0.2)
-        sub(-0.04, 0.88, 0, 1, () => d(c, 0, 0.19, 0, 0.004, 0.38, 0.19), 0.32)
-        star(c, -0.1, 0.855, 0.18, 0.05)
-        if (eyes)
-          act(Q.Blink, 0, 0, 0, () => {
-            for (const j of sides) b(band, 0.075 * j, 0.57, 0.28, 0.075, 0.17, 0.05)
-          })
+        // Use a common tilt for the brim, ribbon and cone so their rims stay joined.
+        sub(
+          -0.01,
+          0.774,
+          0,
+          1,
+          () => {
+            d(c, 0, 0, 0, 0.51, 0.05, 0.51, 24)
+            d(band, 0, 0.055, 0, 0.193, 0.077, 0.227)
+            d(c, 0, 0.266, 0, 0.005, 0.36, 0.199)
+            star(c, -0.11, 0.055, 0.188, 0.044)
+          },
+          0.16,
+        )
+        const pills = () => {
+          for (const j of sides) b(band, 0.079 * j, 0.559, 0.28, 0.075, 0.177, 0.051)
+        }
+        // Nested cues override the orbit, leaving eyes behind when a copy vanishes.
+        if (eyes) act(Q.Lens, 0, 0, 0, pills)
+        else pills()
       }
       block(snow, true)
       for (const j of sides) {
@@ -2239,7 +2258,7 @@ function sculpt(kit: Parts, id: number, close: boolean) {
                 0.542 + dy,
                 0,
                 0.36,
-                () => sub(0, -0.512, 0, 1, () => block(lilac, true)),
+                () => sub(0, -0.512, 0, 1, () => block(lilac, false)),
                 -0.28 * j,
               )
             }),
@@ -2483,94 +2502,118 @@ function sculpt(kit: Parts, id: number, close: boolean) {
             depth,
             0.01,
           )
-      // Navy plinth: the three Solana bars stacked on a round foot.
-      d(navy, 0, 0.03, 0, 0.27, 0.06)
-      bar(navy, 0.105, 0, 0.58, 0.085, 0.06, 0.26)
-      bar(navy, 0.2, 0, 0.58, 0.085, -0.06, 0.26)
-      bar(navy, 0.295, 0, 0.58, 0.085, 0.06, 0.26)
-      badge(0, 0.295, 0.145, 0.062, gold)
-      // Faceted gold statuette of Toly, feet together.
-      for (const j of sides) p(gold, 0.045 * j, 0.365, 0.02, 0.08, 0.05, 0.13, 0)
-      p(gold, 0, 0.52, 0, 0.18, 0.28, 0.12, 0)
-      p(bronze, 0, 0.52, 0.061, 0.012, 0.24, 0.005, 0)
-      p(gold, 0, 0.76, 0, 0.25, 0.24, 0.15, 0)
+      // The recessed core joins all three slabs behind the bevels.
+      d(navy, 0, 0.026, 0, 0.284, 0.052)
+      p(navy, 0, 0.178, 0, 0.4, 0.287, 0.198, 0)
+      for (let i = 0; i < 3; i++)
+        bar(i === 1 ? 0x353d68 : navy, 0.091 + i * 0.095, 0, 0.58, 0.067, i === 1 ? -0.052 : 0.052, 0.29)
+      badge(0, 0.268, 0.16, 0.072, gold)
+      function facet(c: number, x: number, y: number, z: number, w: number, h: number, depth: number) {
+        const m = kit.custom(c, new T.DodecahedronGeometry(0.54))
+        m.position.set(x, y, z)
+        m.scale.set(w, h, depth)
+        return m
+      }
+      const light = 0xffdc6a
       for (const j of sides) {
-        p(gold, 0.07 * j, 0.81, 0.06, 0.11, 0.1, 0.05, 0).rotation.y = -0.35 * j
-        // Spiky folded wings from the shoulder blades flap on the speech beat.
+        facet(gold, 0.065 * j, 0.371, 0.025, 0.127, 0.106, 0.207)
+        d(gold, 0.067 * j, 0.497, 0, 0.071, 0.238, 0.054, 7)
+        d(bronze, 0.067 * j, 0.41, 0, 0.059, 0.022, 0.061, 7)
+      }
+      d(gold, 0, 0.692, 0, 0.168, 0.252, 0.123, 8)
+      d(bronze, 0, 0.825, 0, 0.075, 0.1, 0.092, 8)
+      for (const j of sides) {
         act(
           Q.Flutter,
           0,
-          0.01,
-          0.12 * j,
-          () =>
-            slab(
-              gold,
-              0.1 * j,
-              0.83,
-              -0.06,
-              [
-                [0, 0],
-                [0.14 * j, 0.03],
-                [0.2 * j, 0.1],
-                [0.25 * j, 0.03],
-                [0.32 * j, 0.06],
-                [0.3 * j, -0.04],
-                [0.24 * j, -0.02],
-                [0.22 * j, -0.1],
-                [0.12 * j, -0.05],
-                [0.04 * j, -0.07],
-              ],
-              0.03,
-              0.006,
-            ),
+          0.006,
+          0.095 * j,
+          () => {
+            for (let i = 0; i < 3; i++) {
+              const length = 0.257 - 0.033 * i
+              const lift = 0.127 - 0.083 * i
+              slab(
+                i === 1 ? bronze : gold,
+                0.122 * j,
+                0.75,
+                -0.093,
+                [
+                  [0, -0.067],
+                  [0.144 * j, lift - 0.079],
+                  [length * j, lift],
+                  [0.105 * j, lift * 0.54 + 0.019],
+                  [0, 0.042],
+                ],
+                0.049,
+                0.006,
+              )
+            }
+          },
           0,
-          [0.1 * j, 0.83, -0.05],
+          [0.122 * j, 0.75, -0.093],
         )
       }
-      // One arm hugs the Solana bars; the other waits to wave.
-      p(gold, 0.15, 0.74, 0.03, 0.065, 0.2, 0.07, 0).rotation.z = 0.15
-      p(gold, 0.03, 0.73, 0.1, 0.21, 0.055, 0.06, 0).rotation.z = -0.12
-      for (let i = 0; i < 3; i++)
-        bar(gold, 0.69 + i * 0.045, 0.1, 0.17, 0.034, i === 1 ? -0.025 : 0.025, 0.04)
+      // A dark bevel between the bars keeps the miniature award legible.
+      for (let i = 0; i < 3; i++) {
+        bar(bronze, 0.638 + i * 0.067, 0.168, 0.296, 0.046, i === 1 ? -0.031 : 0.031, 0.097)
+        bar(light, 0.642 + i * 0.067, 0.221, 0.285, 0.028, i === 1 ? -0.031 : 0.031, 0.012)
+      }
+      facet(gold, 0.169, 0.732, 0.028, 0.122, 0.207, 0.133).rotation.z = 0.29
+      facet(gold, 0.19, 0.663, 0.12, 0.107, 0.118, 0.227)
+      facet(gold, 0.149, 0.673, 0.228, 0.112, 0.117, 0.082)
+      facet(gold, -0.191, 0.747, 0.042, 0.211, 0.112, 0.13).rotation.z = 0.23
       act(
         Q.Swing,
         0,
         0,
-        -0.35,
+        -0.275,
         () => {
-          p(gold, -0.155, 0.84, 0.02, 0.06, 0.16, 0.07, 0).rotation.z = 0.5
-          p(gold, -0.21, 0.94, 0.04, 0.055, 0.11, 0.05, 0).rotation.z = -0.2
-          p(gold, -0.22, 1.01, 0.04, 0.06, 0.05, 0.03, 0)
+          facet(gold, -0.28, 0.798, 0.106, 0.09, 0.186, 0.105).rotation.z = 0.28
+          facet(light, -0.305, 0.887, 0.112, 0.111, 0.106, 0.067)
+          for (let i = -1; i <= 1; i++)
+            p(
+              gold,
+              -0.312 + i * 0.032,
+              0.943 - 0.012 * Math.abs(i),
+              0.114,
+              0.027,
+              0.075,
+              0.032,
+              0.003,
+            ).rotation.z = 0.22 - i * 0.16
+          facet(gold, -0.254, 0.889, 0.127, 0.043, 0.084, 0.047).rotation.z = -0.51
         },
         0,
-        [-0.13, 0.82, 0.02],
+        [-0.255, 0.737, 0.082],
       )
-      // Faceted head: bald dome, beard, serious brow, a tiny tear of joy.
-      gem(gold, 0, 1.0, 0, 0.11).scale.set(0.85, 1.15, 0.9)
-      gem(bronze, 0, 0.935, 0.035, 0.075).scale.set(1, 0.75, 0.7)
-      p(bronze, 0, 1.03, 0.075, 0.13, 0.022, 0.03, 0)
-      for (const j of sides) b(ink, 0.034 * j, 1.0, 0.085, 0.022, 0.012, 0.01)
-      act(Q.Spill, 0, -0.04, 0, () => b(sky, 0.045, 0.975, 0.09, 0.014, 0.022, 0.012))
-      // The winged crown hovers over his head.
+      // Broad faceted dome, beard, smile and tear of joy.
+      facet(gold, 0, 0.972, 0, 0.357, 0.352, 0.318).rotation.y = 0.55
+      facet(bronze, 0, 0.899, 0.038, 0.321, 0.169, 0.271)
+      for (const j of sides) {
+        facet(gold, 0.169 * j, 0.946, 0, 0.064, 0.095, 0.076)
+        b(cream, 0.064 * j, 0.987, 0.146, 0.088, 0.065, 0.035)
+        act(Q.Lens, 0, 0, 0, () => b(eye, 0.058 * j, 0.992, 0.164, 0.04, 0.051, 0.02, 6))
+        facet(bronze, 0.069 * j, 1.035, 0.136, 0.104, 0.028, 0.045).rotation.z = -j * 0.23
+      }
+      facet(light, 0, 0.958, 0.165, 0.048, 0.067, 0.06)
+      b(eye, 0, 0.905, 0.168, 0.126, 0.064, 0.03)
+      b(cream, 0, 0.918, 0.181, 0.098, 0.021, 0.012)
+      act(Q.Spill, 0, -0.066, 0, () => b(sky, 0.11, 0.968, 0.141, 0.028, 0.041, 0.026))
       act(Q.Bounce, 0, 0.035, 0, () => {
-        gem(gold, 0, 1.2, 0, 0.065).scale.set(1.3, 0.8, 1)
+        d(gold, 0, 1.271, 0, 0.085, 0.095, 0.149, 6)
+        d(bronze, 0, 1.23, 0, 0.149, 0.02, 0.15, 6)
+        gem(light, 0, 1.247, 0.135, 0.044)
         for (const j of sides)
-          slab(
-            gold,
-            0.05 * j,
-            1.2,
-            -0.015,
-            [
-              [0, 0],
-              [0.18 * j, 0.025],
-              [0.38 * j, -0.01],
-              [0.3 * j, -0.03],
-              [0.24 * j, -0.06],
-              [0.12 * j, -0.03],
-            ],
-            0.03,
-            0.005,
-          )
+          for (let i = 0; i < 3; i++)
+            facet(
+              i === 1 ? light : gold,
+              (0.223 - 0.013 * i) * j,
+              1.264 - 0.035 * i,
+              0,
+              0.25 - 0.038 * i,
+              0.055,
+              0.061,
+            ).rotation.z = (0.39 - 0.176 * i) * j
       })
       // Spotlight confetti.
       for (let i = 0; i < 4; i++)
