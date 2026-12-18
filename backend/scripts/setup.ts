@@ -6,6 +6,7 @@
  *
  *   CRASHO_HOST_KEY=.keys/devnet-host.json npx tsx scripts/setup.ts
  */
+import { createTopUpEscrowInstruction, escrowPdaFromEscrowAuthority } from '@magicblock-labs/ephemeral-rollups-sdk';
 import { BN } from '@coral-xyz/anchor';
 import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
 import { readFileSync } from 'node:fs';
@@ -62,6 +63,16 @@ while (Date.now() - t0 < 30_000) {
     break;
   }
   await new Promise((r) => setTimeout(r, 1000));
+}
+// Magic Action escrows: the settle action at the bell runs on Solana and is paid from the escrow of whoever schedules it
+// (the keeper's crank, or the host's end_by_host). Without a balance the action never runs and settlement falls back to
+// the server doing it by hand.
+for (const auth of [P.keeper, host.publicKey]) {
+  const escrow = escrowPdaFromEscrowAuthority(auth, 255);
+  if ((await c.base.getBalance(escrow)) < 0.02e9) {
+    const ix = createTopUpEscrowInstruction(escrow, auth, host.publicKey, 0.05e9, 255);
+    console.log(`top_up_escrow ${auth.toBase58().slice(0, 6)}`, await c.sendBase(new Transaction().add(ix), [host]));
+  }
 }
 const conf = await c.config();
 console.log({

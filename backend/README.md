@@ -102,6 +102,8 @@ Dev tools in `scripts/dev/`:
 - `market-crank.ts`: schedules or tops up the market crank.
 - `recover-room.ts <id>`: brings a room abandoned by a crashed server home (the server also runs this itself when a
   room fails). A room that never started frees its Homes 600 s after it was created.
+- `escrow.ts [--top-up SOL]`: the keeper's and host's Magic Action escrows (they pay for the settle action on
+  Solana; `setup.ts` funds them).
 - `peek-rooms.ts <from> [to]`: each room's status on Solana and on the rollup.
 - `er-logs.ts`, `feeds.ts`, `slot-rate.ts`.
 
