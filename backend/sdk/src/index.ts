@@ -283,13 +283,14 @@ export class CrashoClient {
   }
 
   static async connect(o: ClientOpts) {
-    const base = new Connection(o.baseUrl, { commitment: o.commitment ?? 'confirmed', fetch: timedFetch });
-    const er = new Connection(await rollupUrl(o.erUrl, o.wallet), { commitment: 'confirmed', wsEndpoint: undefined, fetch: timedFetch });
+    const fetch = await pooledFetch();
+    const base = new Connection(o.baseUrl, { commitment: o.commitment ?? 'confirmed', fetch });
+    const er = new Connection(await rollupUrl(o.erUrl, o.wallet), { commitment: 'confirmed', wsEndpoint: undefined, fetch });
     return new CrashoClient(base, er, o.wallet);
   }
 
   /**
-   * A second client for the same wallet with its own rollup auth token and connection pool: busy traffic (bots, a
+   * A second client for the same wallet with its own rollup auth token and (in Node) its own connection pool: busy traffic (bots, a
    * game client's movement) can't starve another client's requests.
    */
   async fork(): Promise<CrashoClient> {
@@ -560,6 +561,20 @@ const RPC_TIMEOUT_MS = 20_000;
 const timedFetch = ((input: any, init?: any) =>
   fetch(input, { ...init, signal: AbortSignal.timeout(RPC_TIMEOUT_MS) })) as unknown as typeof fetch;
 
+/**
+ * In Node every client gets its own HTTP/1.1 connection pool. Node's global fetch ran a process's requests to the
+ * rollup one at a time (~100 ms each), so in a server running bots a room's lifecycle transactions waited 20 s while
+ * a second process got 100 ms. Browsers keep the plain fetch (they manage their own connections).
+ */
+async function pooledFetch(): Promise<typeof fetch> {
+  if (typeof process === 'undefined' || !process.versions?.node) return timedFetch;
+  const name = 'undici';
+  const { Agent, fetch: ufetch } = await import(/* @vite-ignore */ name);
+  const dispatcher = new Agent({ connections: 48, allowH2: false, keepAliveTimeout: 30_000 });
+  return ((input: any, init?: any) =>
+    ufetch(input, { ...init, dispatcher, signal: AbortSignal.timeout(RPC_TIMEOUT_MS) })) as unknown as typeof fetch;
+}
+
 export async function confirm(conn: Connection, sig: string, timeoutMs = 30_000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeoutMs) {
@@ -571,7 +586,7 @@ export async function confirm(conn: Connection, sig: string, timeoutMs = 30_000)
       }
       return;
     }
-    await new Promise((r) => setTimeout(r, 250));
+    await new Promise((r) => setTimeout(r, Date.now() - t0 < 2_000 ? 250 : 750));
   }
   throw new Error(`transaction ${sig} not confirmed after ${timeoutMs} ms`);
 }
