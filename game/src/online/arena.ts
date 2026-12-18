@@ -4,7 +4,7 @@ import { spotXZ, storey } from '../game/home'
 import { rainPositions, band, income, loot, runaway, refuges, sockets, mood, type Market } from './rules'
 import * as T from 'three'
 import { MAP, rules, type RoomState, type HomeState, type AvatarState } from '@crasho/sdk'
-import { C, group, ball, cyl, box, ring, bake, solid, colors, stamp } from '../render/kit'
+import { C, group, ball, cyl, box, ring, bake, solid, colors, stamp, streetBatch } from '../render/kit'
 import { building, tree, market, tower, ground, arrow } from '../render/town'
 import { runner, coats } from '../render/runner'
 import { toy } from '../render/toys'
@@ -95,21 +95,19 @@ function buildTown(world: T.Scene) {
     world.add(mesh)
     lockGates.push(mesh)
   }
-  for (const [i, [x, z]] of sockets.entries()) {
-    const base = group(g, x / 10, 0, z / 10)
+  // One instance list per tier replaces 94 permanently submitted bases.
+  for (const [tier, start] of [0, 24, 48, 72, 92].entries()) {
+    const base = new T.Group()
     base.scale.set(0.57, 1, 0.57)
     cyl(base, ink, 0, 0.117, 0, 1.69, 0.207, 1.76, 28)
     cyl(base, 0x4e3d6b, 0, 0.228, 0, 1.565, 0.133, 1.61, 28)
-    ring(
-      base,
-      colors[i < 24 ? 0 : i < 48 ? 1 : i < 72 ? 2 : i < 92 ? 3 : 4],
-      0,
-      0.282,
-      0,
-      1.5,
-      0.11,
-      32,
-    ).rotation.x = pi / 2
+    ring(base, colors[tier], 0, 0.282, 0, 1.5, 0.11, 32).rotation.x = pi / 2
+    const end = tier === 3 ? 92 : start + 24
+    stamp(
+      world,
+      bake(base, solid),
+      sockets.slice(start, end).map(([x, z]) => [x / 10, 0, z / 10]),
+    )
   }
   for (const [px, pz, pr] of [MAP.vaultPlate, MAP.vaultPlateIn]) {
     cyl(g, gold, px / 10, 0.09, pz / 10, pr / 10, 0.15, pr / 10, 36)
@@ -129,12 +127,11 @@ function buildTown(world: T.Scene) {
     box(doorGroup, gold, 0, 3.4, 0.424, 0.23, 4.25, 0.22).rotation.z = (pi * k) / 6
   const door = bake(doorGroup, solid)
   world.add(door)
-  for (const [x, z] of refuges) {
-    const deck = group(g, x / 10, 0, z / 10),
-      side = Math.sign(x)
+  for (const side of [-1, 1]) {
+    const deck = new T.Group()
     const width = (MAP.refugeX[1] - MAP.refugeX[0]) / 10,
       depth = (2 * MAP.refugeHalf) / 10
-    deck.position.x = (side * (MAP.refugeX[1] + MAP.refugeX[0])) / 20
+    const centre = (side * (MAP.refugeX[1] + MAP.refugeX[0])) / 20
     box(deck, 0x00b760, 0, 1.95, 0, width, 3.9, depth, 0.16)
     for (const face of [-1, 1]) {
       box(deck, 0x17e46e, 0, 2, face * (depth / 2), width - 0.28, 3.44, 0.07, 0.03)
@@ -169,12 +166,17 @@ function buildTown(world: T.Scene) {
         2.35,
         0.08,
       )
+    stamp(
+      world,
+      bake(deck, solid),
+      MAP.refugeZ.map((z) => [centre, 0, z / 10]),
+    )
   }
   for (let i = -59; i < 60; i += 2) {
     box(g, ink, i, 0.04, -98.5, 1.98, 0.08, 3)
     box(g, gold, i, 0.13, -98.5, 0.34, 0.14, 3)
   }
-  world.add(bake(g, solid))
+  world.add(streetBatch(g))
   return { door, lockGates, homes }
 }
 export async function arena() {
@@ -236,6 +238,12 @@ export async function arena() {
   )
   pickups.frustumCulled = false
   world.add(pickups)
+  const frustum = new T.Frustum(),
+    clipMatrix = new T.Matrix4()
+  const bounds = new T.Sphere(new T.Vector3(), 1)
+  const proj = new T.Vector3(),
+    pickup = new T.Object3D(),
+    raindrop = new T.Object3D()
   let moodMap: Market
   const master = new Map<number, T.Mesh[]>(),
     pool: T.Mesh[] = []
@@ -251,6 +259,9 @@ export async function arena() {
     dist: number,
   ) {
     if (!k || dist > 36) return
+    bounds.center.set(x, y + size * 0.6, z)
+    bounds.radius = size * 1.3
+    if (!frustum.intersectsSphere(bounds)) return
     if (!master.has(k)) {
       const a = toy(k)
       const set = [a, ...levels(a)]
@@ -286,7 +297,7 @@ export async function arena() {
   let n = 0,
     last = 0
   function label(x: number, y: number, z: number, text: string, cls: string) {
-    const v = new T.Vector3(x, y, z).project(cam)
+    const v = proj.set(x, y, z).project(cam)
     const sx = ((1 + v.x) * innerWidth) / 2,
       sy = ((1 - v.y) * innerHeight) / 2
     const phone = innerWidth < 768
@@ -316,15 +327,19 @@ export async function arena() {
       item.innerHTML = text
       item.dataset.text = text
     }
-    delete item.dataset.seat
-    delete item.dataset.pos
-    item.className = 'net-label ' + cls
-    item.style.transform =
+    if (item.dataset.seat) {
+      delete item.dataset.seat
+      delete item.dataset.pos
+    }
+    const className = 'net-label ' + cls
+    if (item.className !== className) item.className = className
+    const transform =
       'translate(' +
       Math.round(((1 + v.x) * innerWidth) / 2) +
       'px,' +
       Math.round(((1 - v.y) * innerHeight) / 2) +
       'px) translate(-50%,-100%)'
+    if (item.style.transform !== transform) item.style.transform = transform
   }
   function height(p: XY) {
     if (rules.onHighGround(p)) return 4.12
@@ -409,6 +424,9 @@ export async function arena() {
       cam.lookAt(x + dx * 5, 2.45 + rise + lift * 2.9, z + dz * 5)
     }
     cam.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(
+      clipMatrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
+    )
     count = 0
     n = 0
     used.length = 0
@@ -514,7 +532,8 @@ export async function arena() {
         const { at } = runaway(o, sec)
         show(o.creature, at[0] / 10, 0.6, at[1] / 10, 1.3, t, -yaw, length(pos, at) / 10)
       }
-    for (const [i, o] of [...room.street, room.insider].entries()) {
+    for (let i = 0; i <= MAP.insiderSlot; i++) {
+      const o = i === MAP.insiderSlot ? room.insider : room.street[i]
       const pt: XY = i === MAP.insiderSlot ? [room.insiderX, room.insiderZ] : sockets[o.socket]
       const id = o.creature,
         d = id ? length(pos, pt) / 10 : 0
@@ -573,7 +592,7 @@ export async function arena() {
       }
       const taken = (room.rainBits ?? room.rainTaken).map((b) => BigInt(b)),
         age = sec - room.rainStart
-      const coin = new T.Object3D()
+      const coin = pickup
       for (let j = Math.max(0, age - 2) * 5; j < Math.min(rain.length, 5 * (age + 1)); j++) {
         if ((taken[Math.floor(j / 64)] >> BigInt(j % 64)) & 1n) continue
         coin.position.set(rain[j][0] / 10, 1 + 0.12 * Math.sin(t * 4 + j), rain[j][1] / 10)
@@ -582,7 +601,7 @@ export async function arena() {
         pickups.setMatrixAt(pickups.count++, coin.matrix)
       }
       pickups.instanceMatrix.needsUpdate = true
-      const o = new T.Object3D()
+      const o = raindrop
       for (let i = 0; i < drops.count; i++) {
         o.position.set(
           x + Math.sin(i * 47) * 11,
@@ -595,11 +614,13 @@ export async function arena() {
       }
       drops.instanceMatrix.needsUpdate = true
     }
-    for (let i = n; i < list.length; i++) list[i].className = 'net-hidden'
+    for (let i = n; i < list.length; i++) {
+      if (list[i].className === 'net-hidden') continue
+      list[i].className = 'net-hidden'
+      delete list[i].dataset.seat
+      delete list[i].dataset.pos
+    }
     for (let i = count; i < pool.length; i++) pool[i].visible = false
-    const frustum = new T.Frustum().setFromProjectionMatrix(
-      new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
-    )
     for (const child of world.children) child.userData.clip?.(frustum, cam, 82)
     renderer.render(world, cam)
   }

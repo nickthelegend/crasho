@@ -1,4 +1,5 @@
 import { rules } from '@crasho/sdk'
+import { store } from '../save'
 import { bearWave } from './candles'
 import { storey, holdTicks } from '../game/home'
 import * as T from 'three'
@@ -43,7 +44,8 @@ function pool(world: T.Scene, m: T.Mesh, n: number) {
   const mesh = put(world, new T.InstancedMesh(m.geometry, m.material, n))
   mesh.frustumCulled = false
   mesh.count = 0
-  const tmp = new T.Object3D()
+  const tmp = new T.Object3D(),
+    tint = new T.Color()
   return {
     mesh,
     add(x: number, y: number, z: number, a = 0, w = 1, h = w, d = w, rx = 0, rz = 0, color?: number) {
@@ -52,14 +54,16 @@ function pool(world: T.Scene, m: T.Mesh, n: number) {
       tmp.scale.set(w, h, d)
       tmp.rotation.set(rx, a, rz, 'YXZ')
       tmp.updateMatrix()
-      if (color !== undefined) mesh.setColorAt(mesh.count, new T.Color(color))
+      if (color !== undefined) mesh.setColorAt(mesh.count, tint.setHex(color))
       mesh.setMatrixAt(mesh.count++, tmp.matrix)
     },
   }
 }
 export function createView() {
   const renderer = new T.WebGLRenderer({
-    antialias: innerWidth >= 768,
+    // MSAA is fixed when WebGL creates its drawing buffer. Avoid the four
+    // samples per pixel on Auto even after it has stepped down to Low.
+    antialias: innerWidth >= 768 && store.prefs.quality === 'High',
     alpha: false,
     powerPreference: 'high-performance',
   })
@@ -82,7 +86,8 @@ export function createView() {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
+  const shadowSize = innerWidth >= 768 && store.prefs.quality !== 'High' ? 768 : 1024
+  sun.shadow.mapSize.set(shadowSize, shadowSize)
   Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 104 })
   sun.shadow.normalBias = 0.036
   sun.shadow.bias = -0.0005
@@ -166,14 +171,19 @@ export function createView() {
     aspect = '',
     lastLabels = '',
     lastTime = 0
+  const boomOffset = new T.Vector3()
+  const nearDrops: State['stock'] = []
   const labels = document.getElementById('labels')!,
     proj = new T.Vector3(),
     eye = new T.Vector3()
   let pressure = 0,
     qualityScale = 1
   let html = '',
-    labelRects: number[][] = []
+    lastLabelTime = -1,
+    refreshLabels = true
+  const labelRects: number[][] = []
   function label(pt: Point, y: number, text: string, cls: string, action = '', wide = 110) {
+    if (!refreshLabels) return
     proj.set(pt.x, y, -pt.d).project(cam)
     if (Math.abs(proj.x) > 1 || Math.abs(proj.y) > 1 || proj.z > 1 || proj.z < 0) return
     const x = Math.round(((proj.x + 1) * innerWidth) / 2),
@@ -266,9 +276,9 @@ export function createView() {
       cam.position
         .copy(focus)
         .add(
-          new T.Vector3(-dx * Math.cos(pitch), Math.sin(pitch), -dz * Math.cos(pitch)).multiplyScalar(
-            boom,
-          ),
+          boomOffset
+            .set(-dx * Math.cos(pitch), Math.sin(pitch), -dz * Math.cos(pitch))
+            .multiplyScalar(boom),
         )
       if (lot(p) >= 0) {
         cam.position.x = clamp(cam.position.x, -30.39, 30.39)
@@ -306,6 +316,7 @@ export function createView() {
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
     sun.castShadow = !opt.low
+    renderer.shadowMap.enabled = !opt.low
     const px = title ? cam.position.x : p.x,
       pz = title ? cam.position.z : -p.d
     sun.position.set(px - 24, 36, pz + 18)
@@ -320,7 +331,11 @@ export function createView() {
     const centre = title ? point(cam.position.x, -cam.position.z) : subject
     const range = opt.low ? 28 : 51
     html = ''
-    labelRects = []
+    // Cap DOM replacement while panning. Keep phone, replay, and instant
+    // redraws (including settings and overview changes) synchronous.
+    refreshLabels = phone || title || t <= lastLabelTime || t - lastLabelTime >= 1 / 30 || !!opt.overview
+    if (refreshLabels) lastLabelTime = t
+    labelRects.length = 0
     function toyAt(a: Item, x: number, y: number, d: number, yaw: number, w: number, body?: number) {
       const k = rigId(a.k),
         mod = opt.reduce ? 0 : 1,
@@ -450,7 +465,17 @@ export function createView() {
         }
       }
     }
-    const nearDrops = [...s.stock, ...s.loose].sort((a, b) => dist(a, centre) - dist(b, centre))
+    nearDrops.length = 0
+    for (const list of [s.stock, s.loose])
+      for (const o of list)
+        if (
+          Math.abs(o.d - centre.d) <= range &&
+          dist(o, centre) <= range &&
+          inside(o.x, 1, -o.d) &&
+          visibleTo(centre, o)
+        )
+          nearDrops.push(o)
+    nearDrops.sort((a, b) => dist(a, centre) - dist(b, centre))
     if (!title) {
       label(point(0, -18), 2.2, 'Pawn Shop', 'shop', 'pawn', 96)
       label(point(0, -32), 1.8, 'Standings', 'shop', 'scores', 102)
@@ -562,7 +587,6 @@ export function createView() {
     for (const o of nearDrops) {
       const a = o.item,
         l = dist(o, centre)
-      if (!visibleTo(centre, o) || l > range || !inside(o.x, 1, -o.d)) continue
       const loose = o.owner >= 0,
         y = loose ? Math.max(0, Math.sin(Math.min(1, (s.t - o.start) / 36) * PI) * 4) : 0.157
       if (!loose) props.add(o.x, 0.014, -o.d)
@@ -670,7 +694,7 @@ export function createView() {
       )
     }
     if (title) html = ''
-    if (html !== lastLabels) {
+    if (refreshLabels && html !== lastLabels) {
       labels.innerHTML = html
       lastLabels = html
     }

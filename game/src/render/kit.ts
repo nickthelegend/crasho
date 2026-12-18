@@ -216,14 +216,23 @@ export function bake(p: T.Object3D, material: T.Material = vinyl, puppet = false
     v = new T.Vector3()
   p.traverse((m) => {
     if (!(m instanceof T.Mesh)) return
-    const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()
+    // The puppet reducer consumes triangle soup. Scenery and runners can
+    // keep their original indices, including hard normal and colour seams.
+    const g = puppet && m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()
+    if (!puppet && !g.index) {
+      const index = new Uint32Array(g.attributes.position.count)
+      for (let i = 0; i < index.length; i++) index[i] = i
+      g.setIndex(new T.BufferAttribute(index, 1))
+    }
     g.applyMatrix4(m.matrixWorld)
     const a = g.getAttribute('normal'),
       tint = m.material.color as T.Color,
       data = new Float32Array(a.count * stride)
     for (let j = 0; j < a.count; j++) {
       const b = 0.91 + 0.09 * v.fromBufferAttribute(a, j).y
-      data.set([tint.r * b, tint.g * b, tint.b * b], j * stride)
+      data[j * stride] = tint.r * b
+      data[j * stride + 1] = tint.g * b
+      data[j * stride + 2] = tint.b * b
       if (alpha) data[j * stride + 3] = m.userData.glass ?? 1
     }
     if (puppet) {
@@ -262,6 +271,42 @@ export function bake(p: T.Object3D, material: T.Material = vinyl, puppet = false
   geometry.computeBoundingBox()
   return new T.Mesh(geometry, material)
 }
+// Keep nearby street decoration in a single draw, but don't submit the
+// whole length of the street from the plaza. Each slice owns whole objects.
+export function streetBatch(source: T.Group) {
+  const slices = new Map<number, T.Group>()
+  for (const child of [...source.children]) {
+    const key = Math.floor(child.position.z / 36)
+    let slice = slices.get(key)
+    if (!slice) slices.set(key, (slice = new T.Group()))
+    slice.add(child)
+  }
+  const parts = [...slices.entries()].sort(([a], [b]) => a - b).map(([, g]) => bake(g, solid).geometry)
+  let start = 0
+  const ranges = parts.map((g) => {
+    const first = start
+    start += g.index!.count
+    return { first, end: start, box: g.boundingBox! }
+  })
+  const mesh = new T.Mesh(mergeGeometries(parts), solid)
+  mesh.userData.clip = (frustum: T.Frustum, cam: T.Camera, range: number) => {
+    let first = start,
+      end = 0
+    for (const row of ranges) {
+      // Include a margin through the fog transition and nearby shadow casters.
+      if (
+        row.box.distanceToPoint(cam.position) > range + 30 ||
+        (!frustum.intersectsBox(row.box) && row.box.distanceToPoint(cam.position) > 26)
+      )
+        continue
+      first = Math.min(first, row.first)
+      end = row.end
+    }
+    mesh.visible = end > first
+    mesh.geometry.setDrawRange(first, Math.max(0, end - first))
+  }
+  return mesh
+}
 export function stamp(parent: T.Object3D, prototype: T.Mesh, poses: number[][]) {
   const mesh = new T.InstancedMesh(prototype.geometry, prototype.material, poses.length),
     temp = new T.Object3D()
@@ -281,19 +326,27 @@ export function stamp(parent: T.Object3D, prototype: T.Mesh, poses: number[][]) 
   const bounds = matrices.map((m) => prototype.geometry.boundingSphere!.clone().applyMatrix4(m))
   mesh.frustumCulled = false
   const sphere = new T.Sphere()
+  const visible = Int32Array.from(poses, (_, i) => i)
   mesh.userData.clip = (f: T.Frustum, cam: T.Camera, range: number) => {
-    let n = 0
+    let n = 0,
+      changed = false
     for (let j = 0; j < poses.length; j++) {
       if (mesh.userData.hidden?.has(j)) continue
       sphere.copy(bounds[j]).applyMatrix4(parent.matrixWorld)
       const dist = sphere.center.distanceTo(cam.position)
       if (dist > range + sphere.radius || (!f.intersectsSphere(sphere) && dist > 16 + sphere.radius))
         continue
-      mesh.setMatrixAt(n++, matrices[j])
+      // Camera motion often leaves the compacted list exactly the same.
+      if (visible[n] !== j) {
+        visible[n] = j
+        mesh.setMatrixAt(n, matrices[j])
+        changed = true
+      }
+      n++
     }
     mesh.count = n
     mesh.visible = n > 0
-    mesh.instanceMatrix.needsUpdate = true
+    if (changed) mesh.instanceMatrix.needsUpdate = true
   }
   parent.add(mesh)
   return mesh

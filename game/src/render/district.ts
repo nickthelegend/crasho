@@ -1,5 +1,21 @@
 import * as T from 'three'
-import { C, PI, bake, ball, box, cyl, group, lathe, put, ring, solid, stamp, tube, cut } from './kit'
+import {
+  C,
+  PI,
+  bake,
+  ball,
+  box,
+  cyl,
+  group,
+  lathe,
+  put,
+  ring,
+  solid,
+  stamp,
+  streetBatch,
+  tube,
+  cut,
+} from './kit'
 import { home, side } from '../game/state'
 const { red, white, cream, gold, leaf, sky, violet, lime, cyan, honey, ink, orange } = C
 function planter() {
@@ -168,7 +184,7 @@ export function district(world: T.Scene, high: T.Group) {
       const z = 2.5 + i * 4.2
       ball(p, 0x55b741, j * 32.92, 0.586, z, 2.29, 2.144, 4.85, 8)
     }
-  world.add(bake(p, solid))
+  world.add(streetBatch(p))
   stamp(
     world,
     planter(),

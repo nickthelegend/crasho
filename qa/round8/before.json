@@ -1,0 +1,58 @@
+[
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "count": 117,
+    "ms": 6013.399999976158,
+    "fps": 19.456547045010122,
+    "p95": 56.5,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "buffer": [
+      921,
+      576
+    ],
+    "samples": 4,
+    "ticker": "LIVE\nETH\nUSD 1,497.55\n7/60\nAAPL\nUSD 337.99\n7/60\nAAVE\nUSD 94.75\n7/60\nADA\nUSD 0.1299\n7/60",
+    "work": {
+      "main": {
+        "calls": 52,
+        "triangles": 57085.4
+      },
+      "mainInstanced": {
+        "calls": 15,
+        "triangles": 36604.4
+      }
+    },
+    "errors": []
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "count": 316,
+    "ms": 6002.599999904633,
+    "fps": 52.643854330626816,
+    "p95": 23.899999976158142,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "buffer": [
+      390,
+      844
+    ],
+    "samples": 0,
+    "ticker": "ETH\nUSD 1,497.76\n7/60",
+    "work": {
+      "main": {
+        "calls": 42,
+        "triangles": 51953
+      },
+      "mainInstanced": {
+        "calls": 10,
+        "triangles": 24563.6
+      }
+    },
+    "errors": []
+  }
+]

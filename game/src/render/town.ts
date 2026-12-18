@@ -17,6 +17,7 @@ import {
   shape,
   solid,
   stamp,
+  streetBatch,
   tube,
 } from './kit'
 import { home, pad, side, decks, cast, groups, type State } from '../game/state'
@@ -432,7 +433,7 @@ export function town(world: T.Scene) {
   const counter = put(world, bake(desk, solid), 0, 0, 18)
   for (const j of [-1, 1])
     floatSign(world, 0, 3.966, 18 + j * 0.505, j < 0 ? PI : 0, 'PAWN SHOP', '#7b229b', 5.085)
-  world.add(bake(deco, solid))
+  world.add(streetBatch(deco))
   const clouds = new T.Group()
   for (let i = 0; i < 6; i++)
     ball(clouds, white, (i - 3) * 2, Math.sin(i * 3) * 0.76, 0, 6 + (i % 3), 4 + (i % 3), 5, 7)
@@ -487,9 +488,8 @@ export function town(world: T.Scene) {
       -20 - Math.floor(i / 2) * 40 + Math.cos(angle) * 0.18,
     )
     b.rotation.y = angle
-    return { i, ctx, map }
+    return { i, ctx, map, panel: b, feed: null as State['feed'] | null }
   })
-  let lastFeed: State['feed'] | null = null
   return (s: State, cam: T.Camera, preview = false, reduce = false) => {
     for (const [i, h] of houses.entries()) {
       const p = s.ps[0]
@@ -536,9 +536,10 @@ export function town(world: T.Scene) {
         cam.position.x * side(i) > 15 && hero.x * side(i) < 15 && Math.abs(hero.d - home(i).d) < 3
       ;(a.material as T.MeshBasicMaterial).opacity = blocked ? 0.2 : 0.84
     })
-    if (lastFeed === s.feed) return houses
-    lastFeed = s.feed
-    for (const { i, ctx, map } of bills) {
+    for (const bill of bills) {
+      if (bill.feed === s.feed || Math.abs(bill.panel.position.z - cam.position.z) > 135) continue
+      bill.feed = s.feed
+      const { i, ctx, map } = bill
       const index = (i + Math.floor(s.t / 600)) % coins.length,
         coin = coins[index]
       const q = s.feed[coin] || [],
