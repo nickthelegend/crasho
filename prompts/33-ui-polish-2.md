@@ -23,6 +23,11 @@ Then play ONE online "Solo vs 7 bots" room end to end from a production build ag
 not: Collection, Your base, Live market, the Crash alarm, toasts, results podium. Fix what's off. If the room can't
 open (quota), say so in the report and don't fake it.
 
+**Another build session runs in this worktree at the same time** (round 23, chain, `prompts/34-chain-to-9.md`): it
+owns `backend/**` and, in `game/`, `src/replay/*`, `src/online/{attest,rescue,network,history}.ts` and `src/online/proof.ts`.
+Don't edit those; if a check fails in them, say so instead of fixing it. The online room test needs the hosted server
+as deployed now (HEAD), not your local backend.
+
 Rules: keep fonts, logo, Mertpooh, title, buttons, modals, lobby and art — polish within them, no restyle. Real data
 only. Never deploy, never commit, never open `backend/.keys`, never use the host key. All checks pass (game
 `npx tsc --noEmit`, `npm test`, `npm run build`; backend `npm test` + `npx tsc --noEmit -p .` if you touch it).
