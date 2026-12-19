@@ -65,10 +65,17 @@ season points. The Home is delegated into each match and comes back afterwards.
 The online hold clock uses unbroken pad tenure, including time between matches. After the Home returns to Solana
 and its room binding clears, the owner may call `claim_owned(src, id, seq)` on an eligible pad, Bench or Cold Wallet
 copy. The program checks the owner signature, settled state, ID, maturity and sequence. A successful Metaplex Core
-CreateV1 consumes that copy and increments the sequence atomically. The wallet pays devnet fees and rent. This
+CreateV1 consumes that copy and increments the sequence atomically. The host sponsors devnet fees and rent after the owner signs the exact claim. This
 keeps minting independent of the settle Magic Action, which can run before the Home returns from the rollup.
-The asset and its update authority are the PDA derived from `["owned-v1", owner, seq_u32_le]`. The program
-has no update instruction. The metadata lives at `https://crasho.vercel.app/owned/v1/{id}.json`.
+The asset PDA uses `["owned-v1", owner, seq_u32_le]`. The CRASHO Core collection at `["collection"]` is
+its own update authority. Each asset carries catalog, id, tier, coin and rate as on-chain Attributes.
+The program has no update instruction. The metadata lives at `https://crasho.vercel.app/owned/v1/{id}.json`.
+
+An owner can sign `importOwned(asset, id, cold, user)` on the SDK to move a collection asset into
+the Home's `["owned-vault", owner]` PDA. The copy goes to the first free Bench slot or, with cold=true,
+a Cold bay. `withdrawOwned(asset, src, id, user)` returns the original asset for a settled Owned copy
+of that species. These transfers use the owner's transaction fee. Selling or swapping the playable
+copy leaves the original locked until the Home has an equivalent Owned copy.
 
 Treat `programs/crasho/src/catalog_v1.rs`, the 64 metadata files and their referenced art as a release contract.
 Compilation checks the generated roster's tier, coin index and rate at every ID against v1. Keep v1 mappings and
@@ -97,12 +104,18 @@ from the released RoomSecret. A new secret keeps the original 248-byte prefix an
 transcript. A 300-second match allocates 1,114 bytes. On Solana, `close_room` logs the used bytes with tag
 `crasho-v1` before closing. Above 6,000 transcript bytes it retains the PDA and its rent. An incomplete
 transcript fails verification. Older rooms require both the undelegation payload and archived TEE transactions.
-The game checks draw consistency against the returned history. It relies on the VRF callback and RPC history
+Both paths verify the oracle transaction signature, VRF parent and CRASHO callback for this room and
+secret. The browser requires every v1 seed to match those receipts in order. It relies on the VRF callback and RPC history
 and makes no independent determination of randomness quality or live transaction confidentiality.
 
-On connection the browser verifies the TEE endpoint's Intel TDX quote and challenge. See the game README for
-the result and limits. The server's health endpoint reports operational status only.
+On connection the browser verifies the endpoint's TDX quote and fresh challenge. It checks the RPC
+validator identity against Config and both base delegation records. Proof displays MRTD without pinning it.
+The RPC reports the validator through getIdentity. The quote echoes a client-supplied challenge and
+does not itself certify possession of the validator signing key. The server's health endpoint reports operational status only.
 
+A siren latches reseed_due and schedules an immediate keeper task for that Crash number. The task
+and delayed host fallback share one pending gate. Hydra triggers require the pinned devnet executor
+signature, so executor rotation requires an upgrade. Tick spacing is at least 80% of 500 ms in slots.
 Odd ticks may refresh listings. Even ticks mature at most one copy per Home. A refresh defers elapsed income
 until the next income pass. All eight Avatars are validated and read, and only changed seats are serialized
 during normal play. See [the local benchmark](../qa/round19/REPORT.md) for measured CU and reproduction.
@@ -131,6 +144,31 @@ The normal Crash interval is 48 seconds. Low-volatility Solo uses 80 seconds. A 
 markets mostly send Slow waves, wild ones mostly Fast (60/30/10, 25/50/25, 10/30/60 by volatility band), and a Mega
 wave is always Fast. The kind is stored as `Room.crash_kind` and sent in the `CrashSiren` event so clients can show it
 and time the arrival (`waveSpeed`, `arrivalMs` in the SDK).
+
+## Release and verification
+
+During the hackathon one key can upgrade the program. There is no multisig or freeze.
+The same authority can change the deployed rules. A verified build identifies a particular release.
+
+For releases use Docker and [solana-verify](https://github.com/solana-foundation/solana-verifiable-build/tree/858314a40c936a0072acb5eed62b2e9ebd070ff8).
+From backend, with a published revision and an HTTPS repository URL, run the following in release order.
+The build script stages only tracked build inputs. The CLI pins the Solana 4.4.2 image by digest and uses Cargo.lock.
+Set ADMIN to the upgrade authority keypair path and REPO to the public repository URL.
+
+```bash
+REV=$(git rev-parse HEAD)
+RPC=https://api.devnet.solana.com
+PID=CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN
+cargo install --locked --git https://github.com/solana-foundation/solana-verifiable-build --rev 858314a40c936a0072acb5eed62b2e9ebd070ff8 solana-verify
+scripts/verified-v3.sh "$REV"
+# Upgrade using this exact artifact and create the collection before publishing receipts.
+anchor idl init "$PID" --filepath sdk/src/idl/crasho.json --provider.cluster "$RPC" --provider.wallet "$ADMIN"
+solana-verify get-program-hash "$PID" --url "$RPC"
+solana-verify verify-from-repo "$REPO" --mount-path backend --commit-hash "$REV" --library-name crasho --arch v3 --program-id "$PID" --url "$RPC" --keypair "$ADMIN" --skip-prompt
+```
+
+Use `anchor idl upgrade` in place of `init` for subsequent releases. Compare both hashes and check the
+verification transaction on devnet. The verifier rebuilds locally and uploads the record after comparison.
 
 ## Run
 ```bash

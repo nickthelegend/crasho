@@ -87,6 +87,8 @@ const le64 = (n: number | bigint) => new BN(n.toString()).toArrayLike(Buffer, 'l
 const pda = (...seeds: (Buffer | Uint8Array)[]) => PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
 export const P = {
   config: pda(Buffer.from('config')),
+  collection: pda(Buffer.from('collection')),
+  vault: (owner: PublicKey) => pda(Buffer.from('owned-vault'), owner.toBuffer()),
   keeper: pda(Buffer.from('keeper')),
   market: pda(Buffer.from('market')),
   week: (n: number | bigint) => pda(Buffer.from('week'), le64(n)),
@@ -174,7 +176,7 @@ export type RoomState = {
   credits?: {source: number; points: number}[][];
   street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
   points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
-  deliveries: number[]; reseeds: number; crashes: number; crashV: number; crashKind: number; vrfPending: number; crashMega: number;
+  deliveries: number[]; reseeds: number; crashes: number; crashV: number; crashKind: number; vrfPending: number; reseedDue: number; crashMega: number;
   winner: number; vaultStocked: number; devHour: number; rainTaken: number[]; rainBits?: string[];
 };
 export type AvatarState = {
@@ -633,12 +635,59 @@ export class CrashoClient {
     return this.ownerTx(ix, user);
   }
 
+  async claimIx(owner: PublicKey, payer: PublicKey, src: number, id: number, seq: number): Promise<TransactionInstruction> {
+    if (![src, id, seq].every(Number.isInteger) || src < 0 || src >= rules.src.end || id < 1 || id > 64 || seq < 0 || seq >= 0xffffffff)
+      throw Error('Invalid claim.');
+    return (this.program.methods as any).claimOwned(src, id, seq)
+      .accountsStrict({ owner, payer, home: P.home(owner), asset: P.owned(owner, seq), collection: P.collection, core: CORE, systemProgram: SystemProgram.programId }).instruction();
+  }
+
+  async sponsoredClaim(server: string, src: number, id: number, seq: number, user: { owner: PublicKey; sign(tx: Transaction): Promise<Transaction> }) {
+    const { owner } = user;
+    const payer: PublicKey = (await this.config()).host;
+    if (payer.equals(owner)) throw Error('A separate sponsor is required.');
+    const post = async (body: object) => {
+      const res = await fetch(server + '/claim', { method: 'POST', headers: { 'content-type': 'application/json' },
+        signal: AbortSignal.timeout(RPC_TIMEOUT_MS), body: JSON.stringify(body) });
+      const j = await res.json();
+      if (!res.ok) throw Error(j.error || 'Claim sponsor unavailable.');
+      return Transaction.from(Buffer.from(j.tx, 'base64'));
+    };
+    const offer = await post({ owner: String(owner), src, id, seq });
+    const expected = new Transaction({ feePayer: payer, recentBlockhash: offer.recentBlockhash })
+      .add(await this.claimIx(owner, payer, src, id, seq));
+    const message = expected.serializeMessage();
+    if (!message.equals(offer.serializeMessage())) throw Error('Unexpected claim instructions. Nothing signed.');
+    const partial = await user.sign(expected);
+    if (!message.equals(partial.serializeMessage()) || !partial.verifySignatures(false)) throw Error('Wallet changed the claim.');
+    const signed = await post({ signed: partial.serialize({ requireAllSignatures: false }).toString('base64') });
+    if (!message.equals(signed.serializeMessage()) || !signed.verifySignatures()) throw Error('Invalid claim sponsorship.');
+    const signature = await this.sendSignedBase(signed);
+    return { asset: P.owned(owner, seq), signature };
+  }
+
   async claimOwned(src: number, id: number, seq: number, user: { owner: PublicKey; sign(tx: Transaction): Promise<Transaction> }) {
     const owner = user.owner;
     const asset = P.owned(owner, seq);
-    const ix = await (this.program.methods as any).claimOwned(src, id, seq)
-      .accountsStrict({ owner, home: P.home(owner), asset, core: CORE, systemProgram: SystemProgram.programId }).instruction();
+    const ix = await this.claimIx(owner, owner, src, id, seq);
     return { asset, signature: await this.ownerTx(ix, user) };
+  }
+
+  private bridgeAccounts(owner: PublicKey, asset: PublicKey) {
+    return { owner, home: P.home(owner), asset, collection: P.collection, vault: P.vault(owner),
+      core: CORE, systemProgram: SystemProgram.programId };
+  }
+
+  async importOwned(asset: PublicKey, id: number, cold: boolean, user: { owner: PublicKey; sign(tx: Transaction): Promise<Transaction> }) {
+    const ix = await (this.program.methods as any).importOwned(id, cold)
+      .accountsStrict(this.bridgeAccounts(user.owner, asset)).instruction();
+    return this.ownerTx(ix, user);
+  }
+
+  async withdrawOwned(asset: PublicKey, src: number, id: number, user: { owner: PublicKey; sign(tx: Transaction): Promise<Transaction> }) {
+    const ix = await (this.program.methods as any).withdrawOwned(src, id)
+      .accountsStrict(this.bridgeAccounts(user.owner, asset)).instruction();
+    return this.ownerTx(ix, user);
   }
 
   /** A delegated Room on base has a stale clock. Only its ER clock may authorize ER release. */

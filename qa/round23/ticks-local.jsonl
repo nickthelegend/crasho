@@ -1,0 +1,16 @@
+{"humans":1,"phase":"income","cu":152181,"total":163027,"liquidations":0,"sweeps":0,"refills":0,"owned":8,"err":null}
+{"humans":1,"phase":"listing","cu":91558,"total":102404,"liquidations":0,"sweeps":0,"refills":1,"owned":0,"err":null}
+{"humans":1,"phase":"liquidate","cu":153550,"total":164396,"liquidations":1,"sweeps":0,"refills":0,"owned":8,"err":null}
+{"humans":1,"phase":"sweep","cu":194898,"total":205744,"liquidations":0,"sweeps":8,"refills":0,"owned":8,"err":null}
+{"humans":1,"phase":"rain","cu":165289,"total":176135,"liquidations":0,"sweeps":0,"refills":0,"owned":8,"err":null}
+{"humans":1,"phase":"siren","cu":213257,"total":224103,"liquidations":0,"sweeps":0,"refills":0,"owned":8,"err":null}
+{"humans":1,"phase":"collision","cu":149414,"total":160260,"liquidations":1,"sweeps":8,"refills":1,"owned":0,"err":null}
+{"humans":1,"phase":"incomeCollision","cu":210021,"total":220867,"liquidations":1,"sweeps":8,"refills":0,"owned":8,"err":null}
+{"humans":8,"phase":"income","cu":153343,"total":164189,"liquidations":0,"sweeps":0,"refills":0,"owned":8,"err":null}
+{"humans":8,"phase":"listing","cu":101400,"total":112246,"liquidations":0,"sweeps":0,"refills":1,"owned":0,"err":null}
+{"humans":8,"phase":"liquidate","cu":165029,"total":175875,"liquidations":8,"sweeps":0,"refills":0,"owned":8,"err":null}
+{"humans":8,"phase":"sweep","cu":184830,"total":195676,"liquidations":0,"sweeps":8,"refills":0,"owned":8,"err":null}
+{"humans":8,"phase":"rain","cu":166552,"total":177398,"liquidations":0,"sweeps":0,"refills":0,"owned":8,"err":null}
+{"humans":8,"phase":"siren","cu":214419,"total":225265,"liquidations":0,"sweeps":0,"refills":0,"owned":8,"err":null}
+{"humans":8,"phase":"collision","cu":162033,"total":172879,"liquidations":8,"sweeps":8,"refills":1,"owned":0,"err":null}
+{"humans":8,"phase":"incomeCollision","cu":214063,"total":224909,"liquidations":8,"sweeps":8,"refills":0,"owned":8,"err":null}

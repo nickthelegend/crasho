@@ -297,8 +297,9 @@ pub struct Room {
     pub dev_hour: u8,
     /// The live or last Crash's wave: 0 Slow, 1 Medium, 2 Fast (rolled at its siren).
     pub crash_kind: u8,
-    /// Little-endian 56-bit slot. Preserve the original Room length for recovery.
-    pub last_tick_slot: [u8; 7],
+    /// Little-endian slot. The previously unused high byte is the siren latch.
+    pub last_tick_slot: [u8; 6],
+    pub reseed_due: u8,
 }
 
 /// A room's hidden state on MagicBlock's TEE rollup: delegated with the room and made private by an access-control

@@ -6,7 +6,8 @@ import { CORE, CrashoClient, P, PROGRAM_ID } from '../src/index.ts';
 import idl from '../src/idl/crasho.json' with { type: 'json' };
 
 const payer = Keypair.fromSeed(Buffer.alloc(32, 75));
-const owner = payer.publicKey;
+const user = Keypair.fromSeed(Buffer.alloc(32, 76));
+const owner = user.publicKey;
 const [home, bump] = PublicKey.findProgramAddressSync([Buffer.from('home2'), owner.toBuffer()], PROGRAM_ID);
 const asset = P.owned(owner, 0);
 const dir = process.argv[2];
@@ -19,7 +20,7 @@ if (dir) {
   bytes[8 + 893] = bump;
   for (const [pubkey, program, data] of [
     [home, PROGRAM_ID, bytes],
-    [owner, SystemProgram.programId, Buffer.alloc(0)],
+    [payer.publicKey, SystemProgram.programId, Buffer.alloc(0)],
   ] as const) {
     writeFileSync(
       dir + '/' + pubkey + '.json',
@@ -38,17 +39,13 @@ if (dir) {
 } else {
   const url = 'http://127.0.0.1:18991';
   const c = await CrashoClient.connect({ wallet: payer, baseUrl: url, erUrl: url });
-  const ix = await (c.program.methods as any)
-    .claimOwned(0, 15, 0)
-    .accountsStrict({
-      owner,
-      home,
-      asset,
-      core: CORE,
-      systemProgram: SystemProgram.programId,
-    })
-    .instruction();
-  const v = (await c.base.simulateTransaction(new Transaction().add(ix), [payer], [asset, home])).value;
+  const m = c.program.methods as any;
+  const init = await m.initialize(payer.publicKey, owner, owner, owner, 300, 10)
+    .accountsPartial({admin:payer.publicKey,config:P.config}).instruction();
+  const collection = await m.createCollection()
+    .accountsPartial({admin:payer.publicKey,config:P.config,collection:P.collection,core:CORE}).instruction();
+  const ix = await c.claimIx(owner,payer.publicKey,0,15,0);
+  const v = (await c.base.simulateTransaction(new Transaction().add(init,collection,ix), [payer,user], [asset, home])).value;
   console.log(v.logs);
   assert.equal(v.err, null);
   const [mint, updated] = v.accounts!;
@@ -56,7 +53,7 @@ if (dir) {
   const bytes = Buffer.from(mint.data[0], 'base64');
   assert.equal(bytes[0], 1);
   assert.deepEqual(bytes.subarray(1, 33), owner.toBuffer());
-  assert.deepEqual(bytes.subarray(34, 66), asset.toBuffer());
+  assert.deepEqual(bytes.subarray(34, 66), P.collection.toBuffer());
   assert(bytes.includes('Mertpooh') && bytes.includes('https://crasho.vercel.app/owned/v1/15.json'));
   const after = Buffer.from(updated.data[0], 'base64');
   assert.equal(after[8 + 160 + 32], 0);

@@ -50,6 +50,7 @@ export class RoomRunner {
   // Use the program's tie breaks: deliveries, then lower seat number.
   readonly snapshot = (r: RoomState) => {
     this.room = r;
+    this.info.vrf.reseeds = Math.max(0, r.reseeds - 1);
     this.info.winner = r.winner;
     this.info.points = [...r.points];
     this.info.ranks = r.points.map((points, seat) => ({ seat, points, deliveries: r.deliveries[seat], wen: r.score[seat] }))
@@ -134,6 +135,7 @@ export class RoomRunner {
   private onRoom(room: PublicKey, r: RoomState) {
     if (this.room && r.ticks < this.room.ticks) return;
     this.room = r;
+    this.info.vrf.reseeds = Math.max(0, r.reseeds - 1);
     if (r.status === 'live' && crashStarted(this.crashesSeen, r.crashes)) {
       this.crashesSeen = r.crashes;
       void this.onSiren(room, r.crashes);
@@ -149,10 +151,14 @@ export class RoomRunner {
     if (this.reseeding) return;
     this.reseeding = true;
     try {
+      // Leave the immediate one-shot task first refusal. Re-read before each fallback.
+      await new Promise(resolve => setTimeout(resolve, 3000));
       for (let attempt = 1; ; attempt++) {
         try {
+          const r = await this.c.room(room);
+          if (!r || r.status !== 'live' || r.crashes !== crash || !r.reseedDue) return;
+          if (r.vrfPending) throw Error('Previous VRF request still pending');
           const sig = await this.host.reseed(room);
-          this.info.vrf.reseeds++;
           log(`room ${this.info.id}: Crash ${crash} rollup VRF reseed requested`, sig);
           return;
         } catch (e) {

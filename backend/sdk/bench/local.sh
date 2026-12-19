@@ -5,9 +5,12 @@ if [[ $# != 3 || ! -f $2 || ! -f $3 ]]; then
   echo 'Usage: bash sdk/bench/local.sh tick|claim crasho.so legacy_crank.so|mpl_core.so' >&2
   exit 2
 fi
+extra=()
 case "$1" in
   tick)
     workload=(node sdk/bench/tick.mjs)
+    extra=(--bpf-program Magic11111111111111111111111111111111111111 "$3"
+           --bpf-program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz "$3")
     program=Crank11111111111111111111111111111111111111
     ;;
   claim)
@@ -30,7 +33,7 @@ export TICK_TIME=$(($(date +%s) + 7))
 solana-test-validator --bind-address 127.0.0.1 --ledger "$tmp/ledger" \
   --dynamic-port-range 21100-21250 --gossip-port 21101 --rpc-port 18991 --account-dir "$tmp/gen" \
   --bpf-program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN "$2" \
-  --bpf-program "$program" "$3" >"$tmp/log" 2>&1 &
+  ${extra[@]+"${extra[@]}"} --bpf-program "$program" "$3" >"$tmp/log" 2>&1 &
 pid=$!
 for i in {1..60}; do
   if ! kill -0 "$pid" 2>/dev/null; then cat "$tmp/log" >&2; exit 1; fi

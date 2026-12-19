@@ -1,6 +1,13 @@
 import { P, rules, type HomeState } from '@crasho/sdk'
 import { PublicKey } from '@solana/web3.js'
-import { address, connect, guest, homeForOwner, reason, wallets } from './network'
+import { connect, guest, homeForOwner, reason, server, wallets } from './network'
+
+const coreLink = (asset: PublicKey, label: string) =>
+  '<a target="_blank" rel="noopener noreferrer" href="https://core.metaplex.com/explorer/' +
+  asset +
+  '?env=devnet">' +
+  label +
+  ' ↗</a>'
 
 // My Base is rendered as HTML by the title. Verify the current Home again before asking for a signature.
 export function rescueButton(home: HomeState & { rescue?: boolean }) {
@@ -20,7 +27,7 @@ export function rescueButton(home: HomeState & { rescue?: boolean }) {
 export function claimButton(h: HomeState, src: number, id: number) {
   if (h.claimSeq === undefined || String(h.inRoom) !== String(PublicKey.default)) return ''
   return (
-    '<small>Claiming removes this copy and its income. Your wallet pays devnet SOL for Core and rent.</small>' +
+    '<small>Claiming removes this copy and its income. CRASHO covers devnet fees and rent. Your wallet signs once.</small>' +
     '<button class="lime" data-claim="' +
     new PublicKey(h.owner) +
     '" data-src="' +
@@ -29,7 +36,7 @@ export function claimButton(h: HomeState, src: number, id: number) {
     id +
     '" data-seq="' +
     h.claimSeq +
-    '">Claim in wallet</button><small role="status"></small>'
+    '">Claim as a Solana asset</button><small role="status"></small>'
   )
 }
 
@@ -43,7 +50,7 @@ export function claimedAssets(h: HomeState) {
     '</summary>' +
     Array.from(
       { length: Math.min(20, count) },
-      (_, i) => '<div>' + address(P.owned(owner, count - 1 - i), 'Claim #' + (count - i)) + '</div>',
+      (_, i) => '<div>' + coreLink(P.owned(owner, count - 1 - i), 'Claim #' + (count - i)) + '</div>',
     ).join('') +
     '</details>'
   )
@@ -86,14 +93,14 @@ if (typeof document !== 'undefined')
         )
           throw Error('Your copy changed. Reopen My Base to refresh.')
         show('Claiming ' + rules.creature(id).name + ' on Solana…')
-        const { asset } = await client.claimOwned(src, id, seq, identity)
+        const { asset } = await client.sponsoredClaim(server, src, id, seq, identity)
         const stash = button.closest('.stash')
         if (stash)
           stash.innerHTML =
             '<b>' +
             rules.creature(id).name +
             ' claimed</b> ' +
-            address(asset, 'View Core asset') +
+            coreLink(asset, 'View Core asset') +
             '<small>Reopen My Base to refresh your balance.</small>'
         return
       }

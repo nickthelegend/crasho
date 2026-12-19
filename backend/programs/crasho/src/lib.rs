@@ -4,7 +4,7 @@
 //! room and its avatars are delegated to an Ephemeral Rollup. There every move, grab, yoink, lock and Send It is a
 //! gasless rollup transaction (signed by the player's wallet or a MagicBlock session key), and a MagicBlock crank ticks
 //! the room twice a second: income, listings, the Crash (its wave height driven by the live SOL price from MagicBlock's
-//! oracle), Green Candle Rain, the Rug Vault door. The host requests rollup VRF randomness at each siren. At the bell the
+//! oracle), Green Candle Rain, the Rug Vault door. A keeper task requests rollup VRF randomness at each siren. At the bell the
 //! crank returns the Room for the settle Magic Action. The host releases the other accounts separately.
 
 use anchor_lang::prelude::*;
@@ -659,6 +659,12 @@ pub mod crasho {
             a.market.to_account_info(),
             a.secret.to_account_info(),
             a.instructions.to_account_info(),
+            a.oracle_queue.to_account_info(),
+            a.magic_program.to_account_info(),
+            a.program_identity.to_account_info(),
+            a.vrf_program.to_account_info(),
+            a.slot_hashes.to_account_info(),
+            a.system_program.to_account_info(),
         ];
         ordinary.extend_from_slice(ctx.remaining_accounts);
         let ix = Instruction {
@@ -729,6 +735,7 @@ pub mod crasho {
         }
         let m = ctx.accounts.market.load()?;
         let mut sc = ctx.accounts.secret.load_mut()?;
+        let before = ctx.accounts.room.load()?.crashes;
         let mut changes = replay::Changes::default();
         play_tick(&ctx.accounts.room, ctx.remaining_accounts, |r, avatars, homes| {
             game::run_tick(r, room_key, avatars, homes, &mut sc, &m, now, dev_hour_at(now), &mut changes);
@@ -736,6 +743,25 @@ pub mod crasho {
         })?;
         drop(sc);
         replay::append(&ctx.accounts.secret.to_account_info(), &changes.draws)?;
+        let a = &ctx.accounts;
+        let crash = a.room.load()?.crashes;
+        if crash != before {
+            // Hydra executes iteration one immediately. Give each siren a distinct task.
+            let infos = vec![
+                a.keeper.to_account_info(), a.config.to_account_info(), a.room.to_account_info(),
+                a.secret.to_account_info(), a.instructions.to_account_info(), a.oracle_queue.to_account_info(),
+                a.program_identity.to_account_info(), a.vrf_program.to_account_info(),
+                a.slot_hashes.to_account_info(), a.system_program.to_account_info(),
+            ];
+            let accounts = infos.iter().enumerate().map(|(i, ai)| match i {
+                0 | 2 | 5 => AccountMeta::new(ai.key(), false),
+                _ => AccountMeta::new_readonly(ai.key(), false),
+            }).collect();
+            let ix = Instruction { program_id: crate::ID, accounts,
+                data: anchor_lang::InstructionData::data(&crate::instruction::CrankReseed { crash }) };
+            schedule(&a.keeper, a.magic_program.to_account_info(), task_id(&reseed_task(room_key, crash)),
+                ix, infos, TICK_MILLIS as i64, 1)?;
+        }
         Ok(())
     }
 
@@ -879,19 +905,39 @@ pub mod crasho {
         Ok(())
     }
 
-    /// Re-rolls the room's seed with MagicBlock VRF on the rollup (the host asks at every Crash siren).
+    /// Only the keeper task for this exact siren can spend the keeper's funds.
+    pub fn crank_reseed(ctx: Context<CrankReseed>, crash: u16) -> Result<()> {
+        let a = &ctx.accounts;
+        let room = a.room.key();
+        require!(scheduled_by_keeper(&a.instructions, &a.keeper.key(), &reseed_task(room, crash),
+            anchor_lang::solana_program::instruction::get_stack_height())?, CrashoError::NotScheduler);
+        {
+            let mut r = a.room.load_mut()?;
+            if r.status != room_status::LIVE || r.crashes != crash || r.reseed_due == 0 {
+                return Ok(());
+            }
+            begin_reseed(&mut r)?;
+        }
+        require!(a.secret.load()?.sealed == 1, CrashoError::SecretNotReady);
+        let ix = vrf_request(a.keeper.key(), a.oracle_queue.key(), instruction::ReseedCallback::DISCRIMINATOR.to_vec(),
+            hashv(&[room.as_ref(), &crash.to_le_bytes(), &Clock::get()?.slot.to_le_bytes()]).to_bytes(),
+            room, Some(a.secret.key()));
+        anchor_lang::solana_program::program::invoke_signed(&ix, &[
+            a.keeper.to_account_info(), a.program_identity.to_account_info(), a.oracle_queue.to_account_info(),
+            a.system_program.to_account_info(), a.slot_hashes.to_account_info(), a.vrf_program.to_account_info(),
+        ], &[&[KEEPER_SEED, &[a.keeper.bump]], &[b"identity", &[ctx.bumps.program_identity]]])?;
+        Ok(())
+    }
+
+    /// Opening seed and delayed host fallback. Shares the same latch as the one-shot crank.
     pub fn request_reseed(ctx: Context<RequestReseed>, caller_seed: [u8; 32]) -> Result<()> {
         require_keys_eq!(ctx.accounts.host.key(), ctx.accounts.config.host, CrashoError::NotHost);
         require_keys_eq!(ctx.accounts.oracle_queue.key(), ctx.accounts.config.er_vrf_queue, CrashoError::InvalidQueue);
         let room = ctx.accounts.room.key();
         {
             let mut r = ctx.accounts.room.load_mut()?;
-            require!(r.status == room_status::SEEDED || r.status == room_status::LIVE, CrashoError::WrongStatus);
-            require!(r.vrf_pending == 0, CrashoError::VrfInflight);
-            // One opening seed and at most one new callback per siren.
-            require!(r.reseeds <= r.crashes, CrashoError::VrfInflight);
             require!(ctx.accounts.secret.load()?.sealed == 1, CrashoError::SecretNotReady);
-            r.vrf_pending = 1;
+            begin_reseed(&mut r)?;
         }
         let ix = vrf_request(
             ctx.accounts.host.key(),
@@ -1613,6 +1659,17 @@ pub mod crasho {
         Ok(())
     }
 
+    /// Initialize the canonical collection once on Solana.
+    pub fn create_collection(ctx: Context<CreateCollection>) -> Result<()> {
+        let a = &ctx.accounts;
+        anchor_lang::solana_program::program::invoke_signed(
+            &ownership::create_collection(a.collection.key(), a.admin.key()),
+            &[a.collection.to_account_info(), a.admin.to_account_info(), a.system_program.to_account_info(), a.core.to_account_info()],
+            &[&[ownership::COLLECTION, &[ctx.bumps.collection]]],
+        )?;
+        Ok(())
+    }
+
     /// Solana only. Base ownership and in_room both have to be clear before export.
     pub fn claim_owned(ctx: Context<ClaimOwned>, src: u8, id: u8, seq: u32) -> Result<()> {
         let a = &ctx.accounts;
@@ -1620,18 +1677,45 @@ pub mod crasho {
         a.home
             .load_mut()?
             .consume_owned(owner, src, id, seq, Clock::get()?.unix_timestamp)?;
-        let ix = ownership::create(a.asset.key(), owner, id);
+        let ix = ownership::create(a.asset.key(), owner, a.payer.key(), a.collection.key(), id);
         anchor_lang::solana_program::program::invoke_signed(
             &ix,
             &[
                 a.asset.to_account_info(),
+                a.collection.to_account_info(),
+                a.payer.to_account_info(),
                 a.owner.to_account_info(),
                 a.system_program.to_account_info(),
                 a.core.to_account_info(),
             ],
-            &[&[b"owned-v1", owner.as_ref(), &seq.to_le_bytes(), &[ctx.bumps.asset]]],
+            &[&[b"owned-v1", owner.as_ref(), &seq.to_le_bytes(), &[ctx.bumps.asset]],
+              &[ownership::COLLECTION, &[ctx.bumps.collection]]],
         )?;
         Ok(())
+    }
+
+    /// Lock an authentic Core asset and credit exactly one playable Owned copy.
+    pub fn import_owned(ctx: Context<BridgeOwned>, id: u8, cold: bool) -> Result<()> {
+        let a = &ctx.accounts;
+        ownership::validate_asset(&a.asset.try_borrow_data()?, a.owner.key(), a.collection.key(), id)?;
+        ownership::store_owned(&mut *a.home.load_mut()?, a.owner.key(), id, cold)?;
+        a.transfer(false, ctx.bumps.vault)
+    }
+
+    /// Return the original vaulted asset instead of minting a new one. Owned
+    /// copies of the same species in one Home are interchangeable.
+    pub fn withdraw_owned(ctx: Context<BridgeOwned>, src: u8, id: u8) -> Result<()> {
+        let a = &ctx.accounts;
+        ownership::validate_asset(&a.asset.try_borrow_data()?, a.vault.key(), a.collection.key(), id)?;
+        {
+            let mut h = a.home.load_mut()?;
+            require!(h.owner == a.owner.key() && h.bot == 0, CrashoError::Unauthorized);
+            require!(h.in_room == Pubkey::default(), CrashoError::HomeBusy);
+            require!(economy::settled(&h, src as usize, Clock::get()?.unix_timestamp) == Some((id, true)),
+                CrashoError::ClaimUnavailable);
+            economy::take(&mut h, src as usize);
+        }
+        a.transfer(true, ctx.bumps.vault)
     }
 
     /// Solana, anyone: a Home at rest keeps its hold-to-own clocks; this marks every copy whose tenure is long enough
@@ -1903,10 +1987,24 @@ fn tick_metas(keys: &[Pubkey]) -> Vec<AccountMeta> {
     keys.iter()
         .enumerate()
         .map(|(i, &key)| match i {
-            0 | 1 | 3 | 5 => AccountMeta::new_readonly(key, false),
+            1 | 3 | 5 | 7..=11 => AccountMeta::new_readonly(key, false),
             _ => AccountMeta::new(key, false),
         })
         .collect()
+}
+
+fn reseed_task(room: Pubkey, crash: u16) -> Pubkey {
+    Pubkey::new_from_array(hashv(&[b"reseed", room.as_ref(), &crash.to_le_bytes()]).to_bytes())
+}
+
+fn begin_reseed(r: &mut Room) -> Result<()> {
+    let opening = r.status == room_status::SEEDED && r.reseeds == 0;
+    let siren = r.status == room_status::LIVE && r.reseed_due != 0 && r.reseeds <= r.crashes;
+    require!(opening || siren, CrashoError::WrongStatus);
+    require!(r.vrf_pending == 0, CrashoError::VrfInflight);
+    r.reseed_due = 0;
+    r.vrf_pending = 1;
+    Ok(())
 }
 
 fn task_id(room: &Pubkey) -> i64 {
@@ -1986,6 +2084,8 @@ fn schedule<'info>(
 const CRANK_PROGRAM_ID: Pubkey = pubkey!("Crank11111111111111111111111111111111111111");
 const HYDRA_EPHEMERAL_ID: Pubkey = pubkey!("eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf");
 const HYDRA_TRIGGER: u8 = 1;
+// Devnet TEE Hydra fee payer, account 1 in Trigger. Fail closed on executor rotation.
+const HYDRA_EXECUTOR: Pubkey = pubkey!("EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce");
 
 fn crank_signer_of(keeper: &Pubkey) -> Pubkey {
     Pubkey::find_program_address(&[b"crank-executor", keeper.as_ref()], &CRANK_PROGRAM_ID).0
@@ -2015,6 +2115,7 @@ fn scheduled_by_keeper(ixs: &AccountInfo, keeper: &Pubkey, room: &Pubkey, stack_
     let prev = load_instruction_at_checked(cur - 1, ixs)?;
     Ok(prev.program_id == HYDRA_EPHEMERAL_ID
         && prev.data == [HYDRA_TRIGGER]
+        && prev.accounts.get(1).is_some_and(|m| m.pubkey == HYDRA_EXECUTOR && m.is_signer)
         && prev.accounts.first().is_some_and(|m| m.pubkey == hydra_crank_of(keeper, room)))
 }
 
@@ -2114,19 +2215,76 @@ pub struct OwnerReleaseHome<'info> {
 }
 
 #[derive(Accounts)]
+pub struct CreateCollection<'info> {
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = admin)]
+    pub config: Box<Account<'info, Config>>,
+    /// CHECK: Core initializes this PDA and assigns its update authority to itself.
+    #[account(mut, seeds = [ownership::COLLECTION], bump)]
+    pub collection: UncheckedAccount<'info>,
+    /// CHECK: pinned Core program.
+    #[account(address = ownership::CORE, executable)]
+    pub core: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
 #[instruction(src: u8, id: u8, seq: u32)]
 pub struct ClaimOwned<'info> {
-    #[account(mut)]
     pub owner: Signer<'info>,
+    #[account(mut)]
+    pub payer: Signer<'info>,
     #[account(mut, seeds = [HOME_SEED, owner.key().as_ref()], bump = home.load()?.bump)]
     pub home: AccountLoader<'info, Home>,
     /// CHECK: Core creates this fresh deterministic asset using our signature.
     #[account(mut, seeds = [b"owned-v1", owner.key().as_ref(), &seq.to_le_bytes()], bump)]
     pub asset: UncheckedAccount<'info>,
+    /// CHECK: only the canonical collection may authorize minting.
+    #[account(mut, seeds = [ownership::COLLECTION], bump, owner = ownership::CORE)]
+    pub collection: UncheckedAccount<'info>,
     /// CHECK: pinned Metaplex Core executable
     #[account(address = ownership::CORE, executable)]
     pub core: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct BridgeOwned<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+    #[account(mut, seeds = [HOME_SEED, owner.key().as_ref()], bump = home.load()?.bump)]
+    pub home: AccountLoader<'info, Home>,
+    /// CHECK: Core owner, collection and canonical metadata verified before transfer.
+    #[account(mut, owner = ownership::CORE)]
+    pub asset: UncheckedAccount<'info>,
+    /// CHECK: canonical collection.
+    #[account(seeds = [ownership::COLLECTION], bump, owner = ownership::CORE)]
+    pub collection: UncheckedAccount<'info>,
+    /// CHECK: only this wallet's Home may debit this vault.
+    #[account(seeds = [ownership::VAULT, owner.key().as_ref()], bump)]
+    pub vault: UncheckedAccount<'info>,
+    /// CHECK: pinned Core program.
+    #[account(address = ownership::CORE, executable)]
+    pub core: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+impl<'info> BridgeOwned<'info> {
+    fn transfer(&self, withdraw: bool, bump: u8) -> Result<()> {
+        let owner = self.owner.key();
+        let vault = self.vault.key();
+        let (from, to) = if withdraw { (vault, owner) } else { (owner, vault) };
+        let seeds: &[&[u8]] = &[ownership::VAULT, owner.as_ref(), &[bump]];
+        let signer = [seeds];
+        anchor_lang::solana_program::program::invoke_signed(
+            &ownership::transfer(self.asset.key(), self.collection.key(), owner, from, to),
+            &[self.asset.to_account_info(), self.collection.to_account_info(), self.owner.to_account_info(),
+              self.vault.to_account_info(), self.system_program.to_account_info(), self.core.to_account_info()],
+            if withdraw { &signer } else { &[] },
+        )?;
+        Ok(())
+    }
 }
 
 #[derive(Accounts)]
@@ -2360,6 +2518,25 @@ pub struct SeedCallback<'info> {
 
 #[vrf]
 #[derive(Accounts)]
+pub struct CrankReseed<'info> {
+    #[account(mut, seeds = [KEEPER_SEED], bump = keeper.bump)]
+    pub keeper: Box<Account<'info, Keeper>>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
+    /// CHECK: the scheduled task's trigger.
+    #[account(address = anchor_lang::solana_program::sysvar::instructions::ID)]
+    pub instructions: UncheckedAccount<'info>,
+    /// CHECK: the configured rollup queue.
+    #[account(mut, address = config.er_vrf_queue)]
+    pub oracle_queue: UncheckedAccount<'info>,
+}
+
+#[vrf]
+#[derive(Accounts)]
 pub struct RequestReseed<'info> {
     #[account(mut)]
     pub host: Signer<'info>,
@@ -2403,6 +2580,7 @@ pub struct DelegateAvatar<'info> {
 }
 
 /// Rollup: start a room; `remaining_accounts` are its 8 avatars, then its 8 Homes, in seat order.
+#[vrf]
 #[derive(Accounts)]
 pub struct StartRoom<'info> {
     pub host: Signer<'info>,
@@ -2429,12 +2607,16 @@ pub struct StartRoom<'info> {
     /// CHECK: the instructions sysvar (the ticks read it).
     #[account(address = anchor_lang::solana_program::sysvar::instructions::ID)]
     pub instructions: UncheckedAccount<'info>,
+    /// CHECK: the configured rollup queue.
+    #[account(mut, address = config.er_vrf_queue)]
+    pub oracle_queue: UncheckedAccount<'info>,
 }
 
 /// The crank's tick. Account order is the order start_room schedules; the 8 avatars and 8 Homes follow.
+#[vrf]
 #[derive(Accounts)]
 pub struct Tick<'info> {
-    #[account(seeds = [KEEPER_SEED], bump = keeper.bump)]
+    #[account(mut, seeds = [KEEPER_SEED], bump = keeper.bump)]
     pub keeper: Box<Account<'info, Keeper>>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Box<Account<'info, Config>>,
@@ -2447,6 +2629,12 @@ pub struct Tick<'info> {
     /// CHECK: checked instructions sysvar for the scheduled crank.
     #[account(address = anchor_lang::solana_program::sysvar::instructions::ID)]
     pub instructions: UncheckedAccount<'info>,
+    /// CHECK: the configured rollup queue.
+    #[account(mut, address = config.er_vrf_queue)]
+    pub oracle_queue: UncheckedAccount<'info>,
+    /// CHECK: schedules the one-shot task.
+    #[account(address = ephemeral_rollups_sdk::consts::MAGIC_PROGRAM_ID)]
+    pub magic_program: UncheckedAccount<'info>,
 }
 
 #[commit]
@@ -2731,4 +2919,57 @@ fn owner_rescues_only_closed_base_pda() {
     assert!(!closed_rescue(o, o, sys, false, 0, r));
     assert!(!closed_rescue(o, o, sys, true, 0, Pubkey::default()));
     assert!(!closed_rescue(o, o, sys, true, 1, r));
+}
+
+#[test]
+fn one_request_per_siren_even_with_fallback() {
+    use bytemuck::Zeroable;
+    let mut r = Room::zeroed();
+    r.status = room_status::SEEDED;
+    begin_reseed(&mut r).unwrap();
+    assert!(begin_reseed(&mut r).is_err());
+    r.reseeds = 1;
+    r.status = room_status::LIVE;
+    r.vrf_pending = 0;
+    assert!(begin_reseed(&mut r).is_err());
+    r.crashes = 1;
+    r.reseed_due = 1;
+    r.vrf_pending = 1;
+    assert!(begin_reseed(&mut r).is_err());
+    r.vrf_pending = 0;
+    begin_reseed(&mut r).unwrap();
+    assert_eq!((r.reseed_due, r.vrf_pending), (0, 1));
+    assert!(begin_reseed(&mut r).is_err());
+}
+
+#[test]
+fn user_built_trigger_and_tick_is_not_the_keeper() {
+    use anchor_lang::solana_program::sysvar::instructions::{
+        construct_instructions_data, BorrowedAccountMeta, BorrowedInstruction, ID as IXS,
+    };
+    let keeper = Pubkey::new_unique();
+    let room = Pubkey::new_unique();
+    let crank = hydra_crank_of(&keeper, &room);
+    let check = |executor: Pubkey, signer: bool| {
+        let mut data = construct_instructions_data(&[
+            BorrowedInstruction {
+                program_id: &HYDRA_EPHEMERAL_ID,
+                accounts: vec![
+                    BorrowedAccountMeta { pubkey: &crank, is_signer: false, is_writable: true },
+                    BorrowedAccountMeta { pubkey: &executor, is_signer: signer, is_writable: true },
+                    BorrowedAccountMeta { pubkey: &IXS, is_signer: false, is_writable: false },
+                ],
+                data: &[HYDRA_TRIGGER],
+            },
+            BorrowedInstruction { program_id: &crate::ID, accounts: vec![], data: instruction::Tick::DISCRIMINATOR },
+        ]);
+        let end = data.len();
+        data[end - 2..].copy_from_slice(&1u16.to_le_bytes());
+        let mut lamports = 1;
+        let sysvar = AccountInfo::new(&IXS, false, false, &mut lamports, &mut data, &crate::ID, false, 0);
+        scheduled_by_keeper(&sysvar, &keeper, &room, 1).unwrap()
+    };
+    assert!(!check(Pubkey::new_unique(), true));
+    assert!(!check(HYDRA_EXECUTOR, false));
+    assert!(check(HYDRA_EXECUTOR, true));
 }

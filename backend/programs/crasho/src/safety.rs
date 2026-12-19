@@ -144,14 +144,14 @@ pub fn rehold(a: &Avatar, victim: usize, slot: u64, ms: u64) -> Result<()> {
 }
 pub fn last_slot(r: &Room) -> u64 {
     let mut raw = [0; 8];
-    raw[..7].copy_from_slice(&r.last_tick_slot);
+    raw[..6].copy_from_slice(&r.last_tick_slot);
     u64::from_le_bytes(raw)
 }
 pub fn tick_slot(r: &mut Room, slot: u64, ms: u16) -> Result<()> {
     let last = last_slot(r);
     let period = TICK_MILLIS.div_ceil(ms.max(1) as u64);
-    require!(slot < (1 << 56) && slot / period > last / period, CrashoError::ReplayedTick);
-    r.last_tick_slot.copy_from_slice(&slot.to_le_bytes()[..7]);
+    require!(slot < (1 << 48) && slot >= last + period - period / 5, CrashoError::ReplayedTick);
+    r.last_tick_slot.copy_from_slice(&slot.to_le_bytes()[..6]);
     Ok(())
 }
 
@@ -309,18 +309,29 @@ mod tests {
     }
 
     #[test]
-    fn regular_tick_locks_only_room_parts_and_rejects_replays() {
-        let keys: Vec<_> = (0..22).map(|_| Pubkey::new_unique()).collect();
+    fn tick_locks_and_replay_guard() {
+        let keys: Vec<_> = (0..28).map(|_| Pubkey::new_unique()).collect();
         let metas = tick_metas(&keys);
         for (i, m) in metas.iter().enumerate() {
-            assert_eq!(m.is_writable, i == 2 || i == 4 || i >= 6);
+            assert_eq!(m.is_writable, matches!(i, 0 | 2 | 4 | 6 | 12..));
         }
         let mut r = Room::zeroed();
         tick_slot(&mut r, 50_001, 10).unwrap();
         assert!(tick_slot(&mut r, 50_001, 10).is_err());
-        assert!(tick_slot(&mut r, 50_049, 10).is_err());
+        assert!(tick_slot(&mut r, 50_040, 10).is_err());
+        tick_slot(&mut r, 50_041, 10).unwrap();
+        assert_eq!(last_slot(&r), 50_041);
+    }
+
+    #[test]
+    fn phase_49_accepts_the_next_crank_even_after_a_late_tick() {
+        let mut r = Room::zeroed();
         tick_slot(&mut r, 50_050, 10).unwrap();
-        assert_eq!(last_slot(&r), 50_050);
+        for n in 1..=600 {
+            let slot = 50_049 + n * 50;
+            tick_slot(&mut r, slot, 10).unwrap();
+            assert!(tick_slot(&mut r, slot + 1, 10).is_err());
+        }
     }
 
     #[test]
@@ -371,5 +382,13 @@ mod tests {
         );
         assert_eq!(sizes, [912, 93, 1088, 224, 25, 9312]);
         assert_eq!(ROOM_SPACE, 2160);
+        assert_eq!(core::mem::offset_of!(Room, last_tick_slot), 2145);
+        assert_eq!(core::mem::offset_of!(Room, reseed_due), 2151);
+        let mut room = Room::zeroed();
+        room.reseed_due = 1;
+        tick_slot(&mut room, (1 << 48) - 1, 10).unwrap();
+        assert_eq!(last_slot(&room), (1 << 48) - 1);
+        assert_eq!(room.reseed_due, 1);
+        assert!(tick_slot(&mut room, 1 << 48, 10).is_err());
     }
 }

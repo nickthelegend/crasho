@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Transaction } from '@solana/web3.js';
-import { CrashoClient, P, createSessionIx, weekOf } from '../../sdk/src/index.ts';
+import { CrashoClient, P, createSessionIx, weekOf, rules, PROGRAM_ID, decodeHome } from '../../sdk/src/index.ts';
 import { quotaError } from '../../sdk/src/quota.ts';
 import { Capacity } from './capacity.ts';
 import { Host, log } from './host.ts';
@@ -67,6 +67,9 @@ setInterval(() => host.ensureWeeks().catch((e) => log(`weeks: ${(e as Error).mes
 const dir = env('CRASHO_DATA_DIR', './data');
 const cuts = new Budget(dir, Number(env('CRASHO_IP_LAMPORTS', '250000000')), Number(env('CRASHO_DAY_LAMPORTS', '1000000000')));
 const offers = new Offers();
+// Separate books prevent a claim receipt being approved at the cheaper session rate.
+const claims = new Offers();
+const claimBudget = await c.base.getMinimumBalanceForRentExemption(1024) + 100_000;
 const [sessionRent, profileRent, homeRent] = await Promise.all(
   [144, 93, 912].map(size => c.base.getMinimumBalanceForRentExemption(size)));
 const firstRoom = sessionRent + profileRent + homeRent + 25000;
@@ -259,6 +262,37 @@ const server = createServer(async (req, res) => {
     return res.end();
   }
   try {
+    if (url.pathname === '/claim' && req.method === 'POST') {
+      const b = await readBody(req);
+      try {
+        if (typeof b.signed === 'string') {
+          const tx = claims.approve(b.signed, hostKp, () => cuts.reserve(clientIp(req), claimBudget));
+          return json(res, 200, { tx });
+        }
+        const owner = new PublicKey(b.owner);
+        if (owner.equals(hostKp.publicKey) || !PublicKey.isOnCurve(owner.toBytes())) throw Error('Invalid claim owner.');
+        const ix = await c.claimIx(owner, hostKp.publicKey, b.src, b.id, b.seq);
+        // Refuse impossible quotes before they can consume the shared daily budget.
+        const key = P.home(owner);
+        const info = await c.base.getAccountInfo(key, 'confirmed');
+        if (!info?.owner.equals(PROGRAM_ID)) throw Error('Home unavailable or delegated.');
+        const h = decodeHome(c.program, key, info.data);
+        const pad = h.pads[b.src];
+        const now = Math.floor(Date.now()/1000);
+        const stored = rules.stored([...h.bench, ...h.cold][b.src - rules.src.bench]);
+        const eligible = pad ? pad.creature === b.id && !pad.lifted && !pad.claim &&
+          (!pad.lev || pad.levUntil <= now) && (pad.owned || now >= pad.heldSince + rules.ownAfter(rules.tier(b.id)))
+          : stored.owned && stored.id === b.id;
+        if (!h.owner.equals(owner) || h.bot || !h.inRoom.equals(PublicKey.default) || h.claimSeq !== b.seq || !eligible)
+          throw Error('This copy is not available for claim. Refresh My Base.');
+        const tx = new Transaction({ feePayer: hostKp.publicKey,
+          recentBlockhash: (await c.base.getLatestBlockhash('confirmed')).blockhash }).add(ix);
+        return json(res, 200, { tx: claims.offer(tx, owner, owner) });
+      } catch (e) {
+        const message = diagnostic(e);
+        return json(res, /limit|busy/i.test(message) ? 429 : 400, { error: quotaError(message) ?? message });
+      }
+    }
     if (url.pathname === '/session' && req.method === 'POST') {
       const b = await readBody(req);
       try {

@@ -1,17 +1,15 @@
 import { Buffer } from 'buffer'
 import bs58 from 'bs58'
+import { sha256 } from '@noble/hashes/sha2'
 import { Keypair, PublicKey } from '@solana/web3.js'
 import { P, PROGRAM_ID, DELEGATION_PROGRAM, rollupUrl } from '@crasho/sdk'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 import { check, parseTrace, prefix, type RecordV1 } from './draw'
 
+import { callbacks, requireSeeds, type Receipt, type Tx } from './oracle'
+
 const base = 'https://rpc.magicblock.app/devnet'
 const tee = 'https://devnet-tee.magicblock.app'
-type Ix = { programIdIndex: number; accounts: number[]; data: string }
-type Tx = {
-  transaction: { message: { instructions: Ix[]; accountKeys: string[] } }
-  meta: { err: unknown; logMessages: string[]; innerInstructions: { instructions: Ix[] }[] }
-}
 const disc = (name: string) =>
   Buffer.from(
     [...idl.accounts, ...idl.events, ...idl.instructions].find((a) => a.name === name)!.discriminator,
@@ -64,38 +62,34 @@ function logs(t: Tx) {
   }
   return out
 }
-async function legacy(room: PublicKey, key: PublicKey, progress: (s: string) => void) {
+async function rollupHistory(
+  room: PublicKey,
+  key: PublicKey,
+  progress: (s: string) => void,
+  legacy: boolean,
+) {
   const url = await rollupUrl(tee, Keypair.generate())
   const sigs = (await signatures(url, key)).reverse()
   // TEE does not support RPC batches. Fetch concurrently, replay strictly in ledger order.
   let cursor = 0,
     done = 0
   const entries: (Buffer | string)[][] = []
-  const cb = disc('reseed_callback')
+  const receipts: Receipt[][] = []
   await Promise.all(
     Array.from({ length: 8 }, async () => {
       while (cursor < sigs.length) {
         const i = cursor++,
           t = await tx(url, sigs[i])
-        const { accountKeys: keys } = t.transaction.message
         if (t.meta.err) throw Error('Inconsistent TEE receipt.')
-        const row: (Buffer | string)[] = (entries[i] = [])
-        for (const inner of t.meta.innerInstructions ?? [])
-          for (const ix of inner.instructions) {
-            if (
-              keys[ix.programIdIndex] !== String(PROGRAM_ID) ||
-              keys[ix.accounts[1]] !== String(room) ||
-              keys[ix.accounts[2]] !== String(key)
-            )
-              continue
-            const data = Buffer.from(bs58.decode(ix.data))
-            if (data.length === 40 && data.subarray(0, 8).equals(cb)) row.push(data.subarray(8))
-          }
-        row.push(...logs(t))
+        const found = (receipts[i] = callbacks(t, sigs[i], room, key))
+        if (legacy) entries[i] = [...found.map((r) => r.output), ...logs(t)]
         if (++done % 10 === 0) progress('Reading TEE transactions · ' + done + ' / ' + sigs.length)
       }
     }),
   )
+  return { receipts: receipts.flat(), entries }
+}
+function legacyRecords(room: PublicKey, entries: (Buffer | string)[][]) {
   const records: RecordV1[] = []
   let dump = false,
     mega = false,
@@ -156,6 +150,13 @@ export async function history(id: number, progress: (s: string) => void) {
     header = Buffer.concat([disc('RoomSecret'), room.toBuffer()])
   const matches = (bytes: Buffer) =>
     bytes.length >= prefix && bytes.subarray(0, 40).equals(header) && bytes[245] === 1
+  async function verify(bytes: Buffer, signature: string, legacy = false) {
+    progress('Checking oracle transactions on the TEE…')
+    const { receipts, entries } = await rollupHistory(room, key, progress, legacy)
+    const records = legacy ? legacyRecords(room, entries) : parseTrace(bytes)
+    requireSeeds(records, receipts)
+    return { ...check(records, bytes), signature, legacy, receipts }
+  }
   const sigs = await signatures(base, key)
   let secret: Buffer | undefined,
     signature = '',
@@ -176,8 +177,7 @@ export async function history(id: number, progress: (s: string) => void) {
           const [tag, raw] = line.split(' ')
           if (Buffer.from(tag, 'base64').toString() !== 'crasho-v1' || !raw) continue
           const bytes = Buffer.from(raw, 'base64')
-          if (matches(bytes))
-            return { ...check(parseTrace(bytes), bytes), signature: sig, legacy: false }
+          if (matches(bytes)) return verify(bytes, sig)
         }
       }
       if (
@@ -202,12 +202,29 @@ export async function history(id: number, progress: (s: string) => void) {
     )
     if (value?.owner === String(PROGRAM_ID)) {
       const bytes = Buffer.from(value.data[0], 'base64')
-      if (matches(bytes) && bytes.length > prefix)
-        return { ...check(parseTrace(bytes), bytes), signature: sigs[0], legacy: false }
+      if (matches(bytes) && bytes.length > prefix) return verify(bytes, sigs[0])
     }
     throw Error('Released draw history unavailable.')
   }
-  progress('Opening the settled TEE history…')
-  const records = await legacy(room, key, progress)
-  return { ...check(records, secret), signature, legacy: true }
+  return verify(secret, signature, true)
+}
+
+// Match solana-verify's loader-v3 hash. A historical replay must never imply
+// that today's upgradeable binary was also the program used at the bell.
+export async function currentBuild() {
+  const loader = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111')
+  const [address] = PublicKey.findProgramAddressSync([PROGRAM_ID.toBuffer()], loader)
+  const { value } = await rpc<{ value: { owner: string; data: string[] } }>(base, 'getAccountInfo', [
+    String(address),
+    { encoding: 'base64', commitment: 'finalized' },
+  ])
+  const data = Buffer.from(value.data[0], 'base64')
+  if (value.owner !== String(loader) || data.readUInt32LE(0) !== 3 || data.length <= 45)
+    throw Error('Program data unavailable')
+  let end = data.length
+  while (end > 45 && data[end - 1] === 0) end--
+  return {
+    slot: data.readBigUInt64LE(4),
+    hash: Buffer.from(sha256(data.subarray(45, end))).toString('hex'),
+  }
 }

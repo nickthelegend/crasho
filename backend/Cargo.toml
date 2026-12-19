@@ -11,3 +11,7 @@ codegen-units = 1
 opt-level = 3
 incremental = false
 codegen-units = 1
+
+# solana-verify selects the digest for this toolchain from its pinned image map.
+[workspace.metadata.cli]
+solana = "4.4.2"

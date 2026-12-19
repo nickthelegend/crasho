@@ -856,6 +856,7 @@ pub fn run_tick(
         r.crash_kind = kind;
         r.crash_mega = mega as u8;
         r.crashes += 1;
+        r.reseed_due = 1;
         r.crash_end = r.crash_at + CRASH_WARN + (crash_len_ms(kind) + 999) / 1_000;
         if mega {
             stock_whale(r, s);

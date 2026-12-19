@@ -153,7 +153,7 @@ export class Budget {
 }
 
 // Only a message issued by this process can be co-signed. No payer signature or
-// rent reservation exists until both the wallet and ephemeral signer consent.
+// rent reservation exists until the owner and any distinct session signer consent.
 export class Offers {
   private offers = new Map<string, { expiry: number; owner: PublicKey; signer: PublicKey; receipt?: string }>();
   offer(tx: Transaction, owner: PublicKey, signer: PublicKey, now = Date.now()) {
@@ -175,7 +175,7 @@ export class Offers {
         return sig && nacl.sign.detached.verify(msg, sig, k.toBytes());
       })
     )
-      throw Error('The wallet and session key must both sign.');
+      throw Error(o.signer.equals(o.owner) ? 'The Home owner must sign.' : 'The wallet and session key must both sign.');
     if (o.receipt) return o.receipt;
     charge(o.owner);
     tx.partialSign(host);

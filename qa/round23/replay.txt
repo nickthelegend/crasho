@@ -1,0 +1,26 @@
+91 Checking oracle transactions on the TEE…
+91 Reading TEE transactions · 100 / 615
+91 Reading TEE transactions · 200 / 615
+91 Reading TEE transactions · 300 / 615
+91 Reading TEE transactions · 400 / 615
+91 Reading TEE transactions · 500 / 615
+91 Reading TEE transactions · 600 / 615
+91 false 5 216 0 {
+  label: 'Final seed',
+  expected: '04a683d4986860b2cf6e2e2072a121669c7d5aacd26727dce383a157898077ae',
+  actual: '04a683d4986860b2cf6e2e2072a121669c7d5aacd26727dce383a157898077ae',
+  ok: true
+}
+85 Checking oracle transactions on the TEE…
+85 Reading TEE transactions · 100 / 619
+85 Reading TEE transactions · 200 / 619
+85 Reading TEE transactions · 300 / 619
+85 Reading TEE transactions · 400 / 619
+85 Reading TEE transactions · 500 / 619
+85 Reading TEE transactions · 600 / 619
+85 true 7 216 0 {
+  label: 'Final seed',
+  expected: '57e6cc4dd5932a4107300cb0d638b65437879cdeedad7dffb07271b2039b2d18',
+  actual: '57e6cc4dd5932a4107300cb0d638b65437879cdeedad7dffb07271b2039b2d18',
+  ok: true
+}

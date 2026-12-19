@@ -7,6 +7,7 @@ import {
   TransactionInstruction,
   ComputeBudgetProgram,
   SYSVAR_INSTRUCTIONS_PUBKEY,
+  SYSVAR_SLOT_HASHES_PUBKEY,
 } from '@solana/web3.js';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import idl from '../src/idl/crasho.json' with { type: 'json' };
@@ -67,7 +68,7 @@ const ring = (n, head) => arr(n, (i) => head - ((head - i) % n));
 const buckets = ring(13, Math.floor(now / 5));
 const payer = Keypair.fromSeed(Buffer.alloc(32, 111));
 const keeper = pda('Keeper', {}),
-  config = pda('Config', { slot_ms: 500, host: payer.publicKey }),
+  config = pda('Config', { er_vrf_queue: key(999), slot_ms: 500, host: payer.publicKey }),
   market = pda('Market', {
     px: arr(33, () => 100000),
     ts: arr(33, () => now),
@@ -173,11 +174,17 @@ for (const humans of [1, 8])
       market,
       secret,
       SYSVAR_INSTRUCTIONS_PUBKEY,
+      key(999),
+      new PublicKey('Magic11111111111111111111111111111111111111'),
+      PublicKey.findProgramAddressSync([Buffer.from('identity')],id)[0],
+      new PublicKey('Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz'),
+      SYSVAR_SLOT_HASHES_PUBKEY,
+      PublicKey.default,
       ...avatars,
       ...homes,
     ].map((pubkey, j) => ({
       pubkey,
-      isWritable: j === 0 || j === 5 || j === 7 || j >= 9,
+      isWritable: [0,3,5,7,9].includes(j) || j >= 15,
       isSigner: !j,
     }));
     const tx = new Transaction().add(

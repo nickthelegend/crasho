@@ -5,10 +5,15 @@ use anchor_lang::{
 };
 entrypoint!(forward);
 fn forward(
-    _: &Pubkey,
+    program: &Pubkey,
     a: &[AccountInfo],
     data: &[u8],
 ) -> anchor_lang::solana_program::entrypoint::ProgramResult {
+    // The localhost fixture loads this binary at Magic and VRF too. Acknowledge
+    // the schedule CPI only. This does not simulate execution by Hydra.
+    if *program == pubkey!("Magic11111111111111111111111111111111111111") {
+        return Ok(());
+    }
     let ix = Instruction {
         program_id: *a[2].key,
         accounts: a[3..]

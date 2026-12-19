@@ -97,7 +97,7 @@ test('claim and base unjoin pin the signer, program and asset before wallet appr
   });
   await assert.rejects(c.unjoinHome(room, inspect([owner, P.config, room, P.home(owner)])), /reviewed offline/);
   await assert.rejects(
-    c.claimOwned(0, 15, 3, inspect([owner, P.home(owner), P.owned(owner, 3), CORE, PublicKey.default])),
+    c.claimOwned(0, 15, 3, inspect([owner, owner, P.home(owner), P.owned(owner, 3), P.collection, CORE, PublicKey.default])),
     /reviewed offline/,
   );
 });

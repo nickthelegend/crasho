@@ -8,8 +8,8 @@ CBS="$SBF_HOME/cargo-build-sbf-4.5.0/bin/cargo-build-sbf"
 export SOLANA_PLATFORM_TOOLS_DIR="$SBF_HOME/platform-tools"
 [ -x "$CBS" ] || { echo "Setup required: cargo-build-sbf 4.5.0 at $CBS (see clashy/chain/scripts/build-v3.sh)"; exit 1; }
 cd "$(dirname "$0")/.."
-"$CBS" --tools-version v1.56 --arch v3 --manifest-path programs/crasho/Cargo.toml --sbf-out-dir target/deploy
-[ -f .keys/crasho-program.json ] && cp .keys/crasho-program.json target/deploy/crasho-keypair.json
+export PATH="$SOLANA_PLATFORM_TOOLS_DIR/v1.56/platform-tools/rust/bin:$PATH"
+"$CBS" --no-rustup-override --skip-tools-install --tools-version v1.56 --arch v3 --manifest-path programs/crasho/Cargo.toml --sbf-out-dir target/deploy
 FLAGS=$(node -e 'console.log(require("fs").readFileSync(process.argv[1]).readUInt32LE(48))' target/deploy/crasho.so)
 [ "$FLAGS" = 3 ] || { echo "expected an SBPF v3 ELF, got e_flags=$FLAGS"; exit 1; }
 echo "SBPF v3 ok: $(wc -c < target/deploy/crasho.so) bytes"

@@ -152,19 +152,21 @@ export class Host {
 
 /**
    * Guard: the rollup must run a program build that knows this server's instructions (another checkout deploying an
-   * older build to the same program id silently breaks every live room). Simulates owner_release_home against an empty
+   * older build to the same program id silently breaks every live room). Simulates crank_reseed against an empty
    * address: a matching build fails on the accounts, an older one doesn't recognise the instruction at all.
    */
   async checkProgramBuild() {
-    const ix = await this.em.ownerReleaseHome().accountsPartial({
-      signer: this.host.publicKey, home: Keypair.generate().publicKey, sessionToken:null, room: Keypair.generate().publicKey, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
+    const room = Keypair.generate().publicKey;
+    const ix = await this.em.crankReseed(1).accountsPartial({
+      keeper: P.keeper, config: P.config, room, secret: P.secret(room),
+      instructions: SYSVAR_INSTRUCTIONS_PUBKEY, oracleQueue: ER_VRF_QUEUE,
     }).instruction();
     const tx = new Transaction().add(ix);
     tx.feePayer = this.host.publicKey;
     tx.recentBlockhash = (await this.c.er.getLatestBlockhash()).blockhash;
     tx.sign(this.host);
     const sim = await this.c.er.simulateTransaction(tx);
-    if ((sim.value.logs ?? []).some((l) => /InstructionFallbackNotFound|Fallback functions are not supported/.test(l))) {
+    if (!sim.value.logs?.some(l => l.endsWith('Instruction: CrankReseed'))) {
       throw new Error('Setup required: the rollup runs a program build without this server\'s instructions (an older deploy replaced it). Redeploy this build: scripts/build-v3.sh && scripts/deploy-devnet.sh');
     }
   }
@@ -318,7 +320,7 @@ export class Host {
     if (!(await this.c.base.getAccountInfo(week, 'confirmed'))?.owner.equals(this.c.program.programId))
       throw Error('Cannot start until the settlement Week is open.');
     const ix = await this.em.startRoom().accountsPartial({
-      host: this.host.publicKey, config: P.config, week, room, market: P.market, secret, keeper: P.keeper,
+      host: this.host.publicKey, config: P.config, week, room, market: P.market, secret, keeper: P.keeper, oracleQueue: ER_VRF_QUEUE,
       magicFeeVault: P.feeVault(cfg.erValidator), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
     }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();

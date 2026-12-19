@@ -180,10 +180,11 @@ test('rescue respects elapsed time and fails closed on incomplete room clocks', 
   assert(rescueReady('live', 100, 400, 1000));
   assert(rescueReady('settled', 100, 400, 401));
 });
-test('actual IDL distinguishes read-only tick from commit and includes a compulsory start Week', () => {
+test('actual IDL distinguishes reseed-capable tick from commit and includes a compulsory start Week', () => {
   const keys = (name: string) => idl.instructions.find((x) => x.name === name)!.accounts;
   const tick = keys('tick');
-  assert(!tick.find((k) => k.name === 'keeper')?.writable);
+  assert(tick.find((k) => k.name === 'keeper')?.writable);
+  assert(tick.find((k) => k.name === 'oracle_queue')?.writable);
   assert(!tick.some((k) => ['magic_fee_vault', 'magic_context'].includes(k.name)));
   assert(keys('bell').find((k) => k.name === 'magic_fee_vault')?.writable);
   assert(keys('start_room').some((k) => k.name === 'week'));

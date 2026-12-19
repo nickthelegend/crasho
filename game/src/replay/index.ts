@@ -1,7 +1,8 @@
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import './replay.css'
-import { history } from './history'
+import { oracle } from './oracle'
+import { currentBuild, history } from './history'
 
 export async function replay(id: number) {
   document.title = 'Room ' + id + ' · CRASHO replay'
@@ -15,7 +16,9 @@ export async function replay(id: number) {
   }
   try {
     if (!Number.isSafeInteger(id)) throw Error('Invalid room number.')
-    const { checks, count, outputs, crashes, legacy, signature } = await history(id, progress)
+    const build = currentBuild().catch(() => null)
+    const { checks, count, outputs, crashes, legacy, signature, receipts } = await history(id, progress)
+    const deployed = await build
     const diffs = checks.filter((x) => x.ok === false).length
     const missing = checks.filter((x) => x.ok === undefined).length
     progress(
@@ -56,6 +59,26 @@ export async function replay(id: number) {
       '<a href="https://explorer.solana.com/tx/' +
       encodeURIComponent(signature) +
       '?cluster=devnet" target="_blank" rel="noopener">View the Solana receipt ↗</a>' +
+      (deployed
+        ? '<p>Current devnet program · upgrade slot ' +
+          deployed.slot +
+          '<code>' +
+          deployed.hash +
+          '</code>This hash can change after a room closes.</p>'
+        : '<p>Current program hash unavailable.</p>') +
+      '<p class="good">VRF outputs signed by <code>' +
+      oracle +
+      '</code> ✓</p>' +
+      receipts
+        .map(
+          ({ signature }, i) =>
+            '<a target="_blank" rel="noopener" href="https://explorer.solana.com/tx/' +
+            encodeURIComponent(signature) +
+            '?cluster=custom&amp;customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app">' +
+            (i ? 'Reseed ' + i : 'Opening') +
+            ' ↗</a>',
+        )
+        .join(' · ') +
       '<details><summary>VRF outputs in order</summary>' +
       outputs.map((x, i) => '<code>' + (i || 'Opening') + ' · ' + x + '</code>').join('') +
       '</details>' +

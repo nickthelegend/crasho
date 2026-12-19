@@ -38,7 +38,11 @@ impl Home {
     pub fn reverse(&self, other: Pubkey, now: i64) -> bool {
         let tag = Self::tag(other);
         (self.word(6) != 0 && self.word(6) as i64 >= now)
-            || (0..3).any(|i| self.word(i * 2) != 0 && self.word(i * 2) as i64 >= now && self.word(i * 2 + 1) == tag)
+            || (0..3).any(|i| {
+                self.word(i * 2) != 0
+                    && self.word(i * 2) as i64 >= now
+                    && self.word(i * 2 + 1) == tag
+            })
     }
     pub fn record_loss(&mut self, other: Pubkey, now: i64) {
         let tag = Self::tag(other);
@@ -50,7 +54,8 @@ impl Home {
         }
         self.write(
             idx * 2,
-            now.saturating_add(economy::INSURE_SECS).clamp(0, u32::MAX as i64) as u32,
+            now.saturating_add(economy::INSURE_SECS)
+                .clamp(0, u32::MAX as i64) as u32,
         );
         self.write(idx * 2 + 1, tag);
     }
@@ -80,10 +85,23 @@ impl Home {
         self.write(7, ((now / 86400) as u32) << 8 | (n + 1));
         Ok(())
     }
-    pub fn consume_owned(&mut self, owner: Pubkey, src: u8, id: u8, seq: u32, now: i64) -> Result<()> {
-        require!(self.owner == owner && self.bot == 0, CrashoError::Unauthorized);
+    pub fn consume_owned(
+        &mut self,
+        owner: Pubkey,
+        src: u8,
+        id: u8,
+        seq: u32,
+        now: i64,
+    ) -> Result<()> {
+        require!(
+            self.owner == owner && self.bot == 0,
+            CrashoError::Unauthorized
+        );
         require!(self.in_room == Pubkey::default(), CrashoError::HomeBusy);
-        require!(seq == self.word(8) && seq < u32::MAX, CrashoError::ClaimUnavailable);
+        require!(
+            seq == self.word(8) && seq < u32::MAX,
+            CrashoError::ClaimUnavailable
+        );
         // Match mature_home when the clock elapsed between games.
         economy::mature(self, now).for_each(drop);
         require!(
@@ -95,32 +113,155 @@ impl Home {
         Ok(())
     }
 }
-// Metaplex Core CreateV1, AccountState, no plugins. Both omitted optional accounts
-// are the Core program. The asset PDA is also its immutable-in-game update authority.
-pub fn create(asset: Pubkey, owner: Pubkey, id: u8) -> Instruction {
-    let uri = format!("https://crasho.vercel.app/owned/v{}/{}.json", VERSION, id);
-    let mut data = vec![0, 0];
-    for v in [NAMES[id as usize - 1], &uri] {
-        data.extend_from_slice(&(v.len() as u32).to_le_bytes());
-        data.extend_from_slice(v.as_bytes());
-    }
+pub const COLLECTION: &[u8] = b"collection";
+const TIERS: [&str; 8] = [
+    "Common",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Whale",
+    "Insider",
+    "Genesis",
+];
+const COINS: [&str; 33] = [
+    "SOL", "BTC", "ETH", "AAPL", "AAVE", "ADA", "AVAX", "BNB", "BONK", "DOGE", "ENA", "FARTCOIN",
+    "HYPE", "JUP", "LINK", "LTC", "NEAR", "NVDA", "ONDO", "PENGU", "PEPE", "RENDER", "SHIB", "SUI",
+    "TAO", "TSLA", "UNI", "USELESS", "WIF", "XAG", "XAU", "XRP", "ZEC",
+];
+
+fn string(data: &mut Vec<u8>, value: &str) {
+    data.extend_from_slice(&(value.len() as u32).to_le_bytes());
+    data.extend_from_slice(value.as_bytes());
+}
+
+fn read(key: Pubkey) -> AccountMeta {
+    AccountMeta::new_readonly(key, false)
+}
+
+pub fn create_collection(collection: Pubkey, payer: Pubkey) -> Instruction {
+    let mut data = vec![1]; // Core CreateCollectionV1
+    string(&mut data, "CRASHO");
+    string(
+        &mut data,
+        "https://crasho.vercel.app/owned/v1/collection.json",
+    );
     data.push(0);
-    let read = |key| AccountMeta::new_readonly(key, false);
+    Instruction {
+        program_id: CORE,
+        data,
+        accounts: vec![
+            AccountMeta::new(collection, true),
+            read(collection),
+            AccountMeta::new(payer, true),
+            read(anchor_lang::system_program::ID),
+        ],
+    }
+}
+
+fn metadata(id: u8) -> Vec<u8> {
+    let mut data = Vec::new();
+    string(&mut data, NAMES[id as usize - 1]);
+    string(
+        &mut data,
+        &format!("https://crasho.vercel.app/owned/v{}/{}.json", VERSION, id),
+    );
+    data
+}
+
+// Core CreateV1 with AccountState and one collection-managed Attributes plugin.
+// Core's program ID is the sentinel for absent optional accounts.
+pub fn create(
+    asset: Pubkey,
+    owner: Pubkey,
+    payer: Pubkey,
+    collection: Pubkey,
+    id: u8,
+) -> Instruction {
+    let mut data = vec![0, 0];
+    data.extend(metadata(id));
+    data.extend_from_slice(&[1, 1, 0, 0, 0, 6, 5, 0, 0, 0]); // Some(vec![Attributes { five pairs }])
+    let (tier, coin, rate) = CREATURES[id as usize - 1];
+    for (k, v) in [
+        ("catalog", "v1"),
+        ("id", &id.to_string()),
+        ("tier", TIERS[tier as usize]),
+        ("coin", COINS[coin as usize]),
+        ("rate", &rate.to_string()),
+    ] {
+        string(&mut data, k);
+        string(&mut data, v);
+    }
+    data.push(0); // default plugin authority
     Instruction {
         program_id: CORE,
         data,
         accounts: vec![
             AccountMeta::new(asset, true),
-            read(CORE),
-            AccountMeta::new_readonly(asset, true),
-            AccountMeta::new(owner, true),
+            AccountMeta::new(collection, false),
+            AccountMeta::new_readonly(collection, true),
+            AccountMeta::new(payer, true),
             read(owner),
-            read(asset),
+            read(CORE),
             read(anchor_lang::system_program::ID),
             read(CORE),
         ],
     }
 }
+// A vault is scoped to the importing Home. Core verifies collection membership
+// and resets owner-managed delegates on each transfer. Only CRASHO can issue
+// collection assets, and the canonical v1 name and URI must both match the ID.
+pub const VAULT: &[u8] = b"owned-vault";
+
+pub fn validate_asset(data: &[u8], holder: Pubkey, collection: Pubkey, id: u8) -> Result<()> {
+    // BaseAssetV1 key, owner, UpdateAuthority::Collection, name, uri.
+    require!(
+        (1..=64).contains(&id)
+            && data.len() >= 66
+            && data[0] == 1
+            && data[1..33] == holder.to_bytes()
+            && data[33] == 2
+            && data[34..66] == collection.to_bytes()
+            && data[66..].starts_with(&metadata(id)),
+        CrashoError::ClaimUnavailable
+    );
+    Ok(())
+}
+
+pub fn store_owned(h: &mut Home, owner: Pubkey, id: u8, cold: bool) -> Result<()> {
+    require!(h.owner == owner && h.bot == 0, CrashoError::Unauthorized);
+    require!(h.in_room == Pubkey::default(), CrashoError::HomeBusy);
+    require!((1..=64).contains(&id), CrashoError::ClaimUnavailable);
+    let slots: &mut [u8] = if cold { &mut h.cold } else { &mut h.bench };
+    *slots
+        .iter_mut()
+        .find(|s| **s == 0)
+        .ok_or(CrashoError::BaseFull)? = id | economy::OWNED_BIT;
+    Ok(())
+}
+
+pub fn transfer(
+    asset: Pubkey,
+    collection: Pubkey,
+    payer: Pubkey,
+    from: Pubkey,
+    to: Pubkey,
+) -> Instruction {
+    Instruction {
+        program_id: CORE,
+        data: vec![14, 0], // TransferV1, uncompressed
+        accounts: vec![
+            AccountMeta::new(asset, false),
+            read(collection),
+            AccountMeta::new(payer, true),
+            AccountMeta::new_readonly(from, true),
+            read(to),
+            read(anchor_lang::system_program::ID),
+            read(CORE),
+        ],
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -243,9 +384,45 @@ mod tests {
         assert!(h.consume_owned(o, 20, 1, 0, 3600).is_err());
         h.consume_owned(o, 20, 1, 1, 3600).unwrap();
         assert_eq!(h.cold[0], 0);
-        let ix = create(Pubkey::new_unique(), o, 1);
+        let payer = Pubkey::new_unique();
+        let ix = create(Pubkey::new_unique(), o, payer, Pubkey::new_unique(), 1);
+        assert_eq!(ix.accounts[3], AccountMeta::new(payer, true));
         assert_eq!(ix.accounts[4].pubkey, o);
         assert!(ix.accounts[0].is_signer && ix.accounts[2].is_signer);
         assert!(String::from_utf8_lossy(&ix.data).contains("/owned/v1/1.json"));
     }
+}
+
+#[test]
+fn import_then_withdraw_requires_the_same_owned_species() {
+    use bytemuck::Zeroable;
+    let owner = Pubkey::new_unique();
+    let collection = Pubkey::new_unique();
+    let vault = Pubkey::new_unique();
+    let mut data = vec![1];
+    data.extend(owner.to_bytes());
+    data.push(2);
+    data.extend(collection.to_bytes());
+    data.extend(metadata(15));
+    validate_asset(&data, owner, collection, 15).unwrap();
+    assert!(validate_asset(&data, owner, collection, 14).is_err());
+    assert!(validate_asset(&data, owner, vault, 15).is_err());
+    assert!(validate_asset(&data, vault, collection, 15).is_err());
+    data[1..33].copy_from_slice(vault.as_ref());
+    validate_asset(&data, vault, collection, 15).unwrap();
+    assert!(validate_asset(&data, owner, collection, 15).is_err());
+    let mut h = Home::zeroed();
+    h.owner = owner;
+    h.in_room = collection;
+    assert!(store_owned(&mut h, owner, 15, false).is_err());
+    h.in_room = Pubkey::default();
+    for (cold, src) in [(false, 12), (true, 20)] {
+        store_owned(&mut h, owner, 15, cold).unwrap();
+        assert_eq!(economy::settled(&h, src, 0), Some((15, true)));
+        economy::take(&mut h, src);
+        assert_eq!(economy::settled(&h, src, 0), None);
+    }
+    h.cold.fill(129);
+    assert!(store_owned(&mut h, owner, 15, true).is_err());
+    assert!(store_owned(&mut h, vault, 15, false).is_err());
 }

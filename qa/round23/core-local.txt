@@ -1,0 +1,3 @@
+Collection + sponsored claim to unfunded owner + Attributes passed
+Bench import + duplicate/wrong-ID rejection + original asset withdrawal passed
+Cold import + duplicate/wrong-ID rejection + original asset withdrawal passed
