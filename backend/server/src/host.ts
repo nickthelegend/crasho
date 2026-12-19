@@ -43,6 +43,29 @@ export type Prepared = { id: number; room: PublicKey; homes: PublicKey[]; botSea
 export class Host {
   constructor(readonly c: CrashoClient, readonly host: Keypair) {}
 
+  // Devnet drill only. Route the real pre-write status RPC to a closed
+  // loopback port for 45 s. Never redirect signing, keys or transactions.
+  private cutUntil = 0;
+  private unreachable?: Promise<CrashoClient>;
+  private async phaseRoom(id: number, room: PublicKey) {
+    if (process.env.CRASHO_QA_CUT_ROOM === String(id) && this.c.base.rpcEndpoint === 'https://rpc.magicblock.app/devnet') {
+      if (!this.cutUntil) {
+        this.cutUntil = Date.now() + 45_000;
+        log('QA: start and abort readiness RPC for room', id, 'routed to 127.0.0.1:4198 until', new Date(this.cutUntil).toISOString());
+      }
+      if (Date.now() < this.cutUntil) {
+        this.unreachable ??= CrashoClient.connect({ baseUrl: this.c.base.rpcEndpoint,
+          erUrl: 'http://127.0.0.1:4198', wallet: Keypair.generate() });
+        try { return await (await this.unreachable).room(room); }
+        catch (e) {
+          const error = e as Error & { cause?: Error };
+          throw new Error([error.message, error.cause?.message].filter(Boolean).join(': '), { cause: e });
+        }
+      }
+    }
+    return this.c.room(room);
+  }
+
   get m() {
     return this.c.program.methods as any;
   }
@@ -267,7 +290,8 @@ export class Host {
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
     }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
     await retryPhase(id, 'start', async () => {
-      const r = await read();
+      const r = await this.phaseRoom(id, room);
+      if (!r || !['live', 'seeded'].includes(r.status)) throw Error('Expected a seeded or live room');
       if (r.status === 'live') return;
       if (r.vrfPending || !r.reseeds) throw Error('VRF pending');
       log(`room ${id} start confirmed`, await this.er([ix]));
@@ -306,7 +330,7 @@ export class Host {
     const neverPlayed = await retryPhase(id, 'abort', async () => {
       const base = await this.c.base.getAccountInfo(p.room, 'confirmed');
       const local = base?.owner.equals(this.c.program.programId);
-      const state = await this.c.room(p.room, local ? 'base' : 'er');
+      const state = local ? await this.c.room(p.room, 'base') : await this.phaseRoom(id, p.room);
       if (!state) throw Error('Room not visible during recovery');
       if (state.status === 'settled') return !state.started;
       if (state.status === 'live' || state.status === 'ended') return false;
@@ -388,7 +412,7 @@ export class Host {
       host: this.host.publicKey, config: P.config, room, secret: P.secret(room),
       a0: av[0], a1: av[1], a2: av[2], a3: av[3], a4: av[4], a5: av[5], a6: av[6], a7: av[7],
     }).remainingAccounts(metas(p.botSeats.map((s) => p.homes[s]))).instruction();
-    await this.base([close]);
+    log('room', id, 'close confirmed', await this.base([close]));
   }
 
   private async releaseAndClose(p: Prepared, observe?: Observer) {
@@ -420,7 +444,7 @@ export class Host {
       const ix = await this.em.releaseHomes().accountsPartial({
         host: this.host.publicKey, config: P.config, room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       }).remainingAccounts(metas(group)).instruction();
-      await this.er([ix]);
+      log('room', p.id, 'release Homes', group.map(String).join(','), await this.er([ix]));
     }
     const av = await away(P.avatars(room));
     for (const group of [av.slice(0, 4), av.slice(4)].filter((g) => g.length)) {

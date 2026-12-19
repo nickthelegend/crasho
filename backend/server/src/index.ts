@@ -18,7 +18,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { Transaction } from '@solana/web3.js';
 import { CrashoClient, P, createSessionIx, weekOf } from '../../sdk/src/index.ts';
 import { Host, log } from './host.ts';
-import { diagnostic } from './reliability.ts';
+import { diagnostic, transportFailure } from './reliability.ts';
 import { RoomRunner, type RoomInfo } from './rooms.ts';
 
 const env = (k: string, d?: string) => {
@@ -106,22 +106,32 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
     remember(info);
     tickets.forEach((t) => send(t.ws, { type: 'error', roomId: id, release: info.release, message: 'Room failed: ' + msg }));
     if (id >= 0) {
-      try {
-        const by = await host.recover(id, runner.observe, runner.snapshot);
-        info.release = 'released';
-        recovering.delete(id);
-        if (by !== 'never started') {
-          info.status = 'closed';
-          info.settledBy = by;
-          delete info.error;
-          over(info);
+      // A network partition can outlast both retry windows. Keep the alert
+      // visible and give only transport failures one final delayed pass.
+      for (let pass = 0; pass < 2; pass++) {
+        try {
+          const by = await host.recover(id, runner.observe, runner.snapshot);
+          info.release = 'released';
+          recovering.delete(id);
+          if (by !== 'never started') {
+            info.status = 'closed';
+            info.settledBy = by;
+            delete info.error;
+            over(info);
+          }
+          log(`room ${id} recovered (${by}), release verified`);
+          break;
+        } catch (err) {
+          info.release = 'escalated';
+          info.recoveryError = diagnostic(err);
+          const retry = pass === 0 && transportFailure(err);
+          log(`ALERT: room ${id} RELEASE UNVERIFIED. ${retry ? 'Final recovery in 12 s' : 'Operator intervention required'}: ${info.recoveryError}`);
+          tickets.forEach(t => send(t.ws, { type: 'error', roomId: id, release: info.release, message: info.recoveryError }));
+          if (!retry) break;
+          await new Promise(resolve => setTimeout(resolve, 12_000));
+          info.release = 'recovering';
+          log('room', id, 'resuming recovery after escalation');
         }
-        log(`room ${id} recovered (${by}), release verified`);
-      } catch (err) {
-        info.release = 'escalated';
-        info.recoveryError = diagnostic(err);
-        log(`ALERT: room ${id} RELEASE UNVERIFIED. Operator intervention required: ${info.recoveryError}`);
-        tickets.forEach(t => send(t.ws, { type: 'error', roomId: id, release: info.release, message: info.recoveryError }));
       }
     }
   } finally {

@@ -6,9 +6,13 @@ export function diagnostic(error: unknown): string {
     .replace(/([?&]token=)[^&\s]+/gi, '$1[redacted]');
 }
 
+export function transportFailure(error: unknown): boolean {
+  return /fetch failed|failed to fetch|ECONNREFUSED|ECONNRESET|ETIMEDOUT|socket hang up|UND_ERR_SOCKET/i.test(diagnostic(error));
+}
+
 export function transientOpening(error: unknown): boolean {
   const msg = diagnostic(error);
-  return /account is immutable|blockhash[\s_-]*not[\s_-]*found|vrf[\s_-]*(?:pending|inflight)|VRF request is already in flight|SecretNotReady|(?:error number: |"Custom":\s*)6026\b|custom program error: 0x178a\b/i.test(msg);
+  return transportFailure(error) || /account is immutable|blockhash[\s_-]*not[\s_-]*found|vrf[\s_-]*(?:pending|inflight)|VRF request is already in flight|SecretNotReady|(?:error number: |"Custom":\s*)6026\b|custom program error: 0x178a\b/i.test(msg);
 }
 
 export type Retry = { at: number; phase: string; attempt: number; delayMs: number; error: string };
