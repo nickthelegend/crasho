@@ -526,6 +526,18 @@ pub fn run_tick(
     if let Some(p) = market::live(m, 0, now) {
         r.sol = Px { price: p, ts: m.ts[0] };
     }
+    // The bell tick only rings the bell: it also carries the settle commit, and a full tick on top of that ran past
+    // the rollup's 400k CU budget in busy rooms (round 10 room 46, round 11 room 56). The last <= 0.5 s of income and
+    // street events before the bell are not played; finish() returns everything carried and held.
+    if now >= r.ends_at {
+        finish(r, room, avatars, homes, now);
+        return true;
+    }
+    // Each coin's live price and mood, worked out once per tick (they were recomputed for every pad of every Home).
+    let mut quotes: [Option<(Option<u64>, u64)>; COIN_COUNT] = [None; COIN_COUNT];
+    let mut quote = |c: usize| -> (Option<u64>, u64) {
+        *quotes[c].get_or_insert_with(|| (market::live(m, c, now), market::mood(m, c, now)))
+    };
 
     // income onto each Home's pile: coin mood x any live Send It (paused while carried away or the coin isn't live)
     let dt = (now - r.last_income).max(0);
@@ -538,8 +550,9 @@ pub fn run_tick(
                     continue;
                 }
                 let c = (coin(p.creature) as usize).min(COIN_COUNT - 1);
-                let boost = p.lev != 0 && now < p.lev_until && market::live(m, c, now).is_some();
-                let w = economy::apply_cycle(pad_income(p.creature, dt, market::mood(m, c, now), p.lev, boost), h.cycle);
+                let (live, mood) = quote(c);
+                let boost = p.lev != 0 && now < p.lev_until && live.is_some();
+                let w = economy::apply_cycle(pad_income(p.creature, dt, mood, p.lev, boost), h.cycle);
                 r.coin_wen[c] += w;
                 add += w;
             }
@@ -550,7 +563,7 @@ pub fn run_tick(
                     continue;
                 }
                 let c = (coin(id) as usize).min(COIN_COUNT - 1);
-                let w = economy::apply_cycle(pad_income(id, dt, market::mood(m, c, now), 0, false) / 2, h.cycle);
+                let w = economy::apply_cycle(pad_income(id, dt, quote(c).1, 0, false) / 2, h.cycle);
                 r.coin_wen[c] += w;
                 add += w;
             }
@@ -578,7 +591,7 @@ pub fn run_tick(
                 continue;
             }
             let c = (coin(p.creature) as usize).min(COIN_COUNT - 1);
-            let live = market::live(m, c, now);
+            let live = quote(c).0;
             if p.lifted != 0 || live.is_none() {
                 // paused: carried away or no live price; the clock stops
                 homes[i].pads[pad].lev_until += dt;
@@ -794,11 +807,6 @@ pub fn run_tick(
         r.next_listing = now + LISTING_EVERY;
     }
     reveal(r, s, avatars, room, now);
-
-    if now >= r.ends_at {
-        finish(r, room, avatars, homes, now);
-        return true;
-    }
     false
 }
 
@@ -845,7 +853,7 @@ mod tests {
         let mut r: Room = bytemuck::Zeroable::zeroed();
         r.status = room_status::LIVE;
         r.started = 1_000;
-        r.ends_at = 10_000;
+        r.ends_at = 1_000_000; // far past every tick these tests play (the bell tick does nothing else)
         r.crash_at = 9_999;
         r.ev_back = 1;
         r.next_listing = 99_999;
@@ -1440,8 +1448,14 @@ mod tests {
         // the bell adds session points to each Home's season
         r.points[1] = 77;
         r.ends_at = 3_601;
-        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 3_601, false);
+        let (pile, ticks) = (hs[0].pile, r.ticks);
+        assert!(run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 3_601, false), "the bell rings");
         assert_eq!(hs[1].season_points, 77);
+        // the bell tick only rings the bell (it also carries the settle commit, so it stays small)
+        assert_eq!(r.status, room_status::ENDED);
+        assert_eq!(r.ticks, ticks + 1);
+        assert_eq!(hs[0].pile, pile, "no income is played on the bell tick");
+        assert_eq!(r.last_income, 3_600);
     }
 
     #[test]

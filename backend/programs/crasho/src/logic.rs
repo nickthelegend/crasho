@@ -329,13 +329,15 @@ pub fn mood_bps(price: u64, ref_price: u64) -> u64 {
     if price == 0 || ref_price == 0 {
         return 10_000;
     }
-    let change = (price as i128 - ref_price as i128) * 10_000 / ref_price as i128;
-    if change > 20 {
-        15_000
-    } else if change < -20 {
-        7_000
-    } else {
+    // same as `(price - ref) * 10_000 / ref` (truncated) compared with +/-20, without the i128 divide:
+    // |change| > 20  <=>  |price - ref| * 10_000 >= 21 * ref
+    let big = price.abs_diff(ref_price) as u128 * 10_000 >= 21 * ref_price as u128;
+    if !big {
         10_000
+    } else if price > ref_price {
+        15_000
+    } else {
+        7_000
     }
 }
 
@@ -606,6 +608,23 @@ mod tests {
         assert_eq!(mood_bps(997, 1000), 7_000);
         assert_eq!(mood_bps(1001, 1000), 10_000);
         assert_eq!(mood_bps(1000, 0), 10_000);
+        let old = |price: u64, r: u64| {
+            if price == 0 || r == 0 {
+                return 10_000;
+            }
+            let change = (price as i128 - r as i128) * 10_000 / r as i128;
+            if change > 20 { 15_000 } else if change < -20 { 7_000 } else { 10_000 }
+        };
+        let mut x: u64 = 0x2545_F491_4F6C_DD1D;
+        for _ in 0..20_000 {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            let r = (x >> 8) % 10_000_000_000 + 1;
+            for price in [r, r + r / 400, r - r / 400, r + r * 21 / 10_000, r - r * 21 / 10_000, r + r / 500, r - r / 500, x, x % 10_000] {
+                assert_eq!(mood_bps(price, r), old(price, r), "price {price} ref {r}");
+            }
+        }
         assert!(liquidated(10_000, 9_950, 2));
         assert!(!liquidated(10_000, 9_951, 2));
         assert!(liquidated(10_000, 9_990, 10));

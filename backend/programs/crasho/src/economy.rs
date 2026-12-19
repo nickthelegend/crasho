@@ -26,9 +26,24 @@ pub fn cycle_frac(r: u16) -> (u128, u128) {
     (3u128.pow(r), 2u128.pow(r))
 }
 
+/// 3^r for r = 0..=40, built at compile time (u128 pow and divide are software routines on SBF and ran per pad per tick).
+const POW3: [u128; 41] = {
+    let mut t = [1u128; 41];
+    let mut i = 1;
+    while i < 41 {
+        t[i] = t[i - 1] * 3;
+        i += 1;
+    }
+    t
+};
+
+/// `wen` x 1.5^r, floored: exactly `wen * 3^r / 2^r` (the divisor is a power of two, so a shift).
 pub fn apply_cycle(wen: u64, r: u16) -> u64 {
-    let (n, d) = cycle_frac(r);
-    (wen as u128 * n / d).min(u64::MAX as u128) as u64
+    let r = r.min(40) as usize;
+    if r == 0 {
+        return wen;
+    }
+    ((wen as u128 * POW3[r]) >> r).min(u64::MAX as u128) as u64
 }
 
 // ---------------------------------------------------------------- hold to own (EARNING.md)
@@ -268,6 +283,19 @@ mod tests {
         assert_eq!(apply_cycle(1_000, 1), 1_500);
         assert_eq!(apply_cycle(1_000, 2), 2_250);
         assert_eq!(apply_cycle(1_000, 10), 57_665); // GD x57.67
+        // the shift form equals the original u128 divide everywhere
+        let mut x: u64 = 0x9E37_79B9_7F4A_7C15;
+        for r in 0..=45u16 {
+            for _ in 0..200 {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                for wen in [x, x >> 20, x >> 40, x % 1_000, u64::MAX] {
+                    let (n, d) = cycle_frac(r);
+                    assert_eq!(apply_cycle(wen, r), (wen as u128 * n / d).min(u64::MAX as u128) as u64);
+                }
+            }
+        }
     }
 
     #[test]
