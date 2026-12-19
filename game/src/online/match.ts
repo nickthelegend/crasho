@@ -40,6 +40,7 @@ import {
 import { face } from '../ui/hud'
 import type { arena } from './arena'
 import { hud, results } from './ui'
+import { deriveEvents, EventLedger, type Snapshot } from './derive'
 import { snapshot } from './snapshot'
 import { deadline } from './retry'
 
@@ -140,12 +141,19 @@ export class Game {
   private pollId = 0
   private oracleTimer = 0
   private cleanup = () => {}
-  private seen = new Set<string>()
   private lastPacket = 0
   private lastAck = 0
   private pending: XY[] = []
   private sent: XY = [0, 0]
-  private flash = 0
+  private previous?: Snapshot
+  private readonly ledger = new EventLedger()
+  private accountEvents() {
+    // Decoded records are immutable. Copy just the seat arrays, which are patched in place.
+    const next = { r: this.r, av: this.av.slice(), homes: this.homes.slice() }
+    const prev = this.previous
+    this.previous = next
+    if (prev) for (const { name, data } of deriveEvents(this.seat, prev, next)) this.event(name, data)
+  }
   private drawUI = () => {}
   constructor(
     readonly access: Access,
@@ -377,6 +385,7 @@ export class Game {
     const seat = this.r.homes.findIndex((k) => k.equals(h.key))
     if (seat < 0) return
     this.homes[seat] = h
+    this.accountEvents()
     if (seat === this.seat) this.dirty = true
   }
   private unchecked = new Set<string>()
@@ -478,6 +487,7 @@ export class Game {
     if (r.crashEnd && this.me?.z <= MAP.streetTop && this.trackedWave < 0)
       this.trackedWave = r.swept[this.seat]
     this.r = r
+    this.accountEvents()
     if (r.status === 'ended' || r.status === 'settled') {
       this.finish()
       return
@@ -505,6 +515,7 @@ export class Game {
     )
       return
     this.av[a.seat] = a
+    this.accountEvents()
     if (a.seat !== this.seat) return
     if ((a.grabbedSlot || 0) > (old.grabbedSlot || 0)) this.grabReady = performance.now() + 250
     a.tagSlots?.forEach((slot, victim) => {
@@ -657,7 +668,7 @@ export class Game {
           void this.act('finish')
         else if (t - this.holdStart > this.holdMs + 800) {
           this.release()
-          this.toast('Yoink interrupted. Check the pad.', 'deny')
+          this.toast('Hold expired. Check the pad.', 'deny')
         }
       }
     }
@@ -683,21 +694,22 @@ export class Game {
     }
   }
   toast(msg: string, kind = '', id = 0) {
-    if (this.ended || this.pendingEnd) return
+    if (this.ended || (this.pendingEnd && msg !== 'GAME OVER')) return
     if (!this.panel && (kind !== 'liquid' || msg.endsWith(this.names[this.seat])))
       celebrate({ kind, msg, k: id, i: this.seat })
     this.sound.event({ kind, msg, k: id, i: this.seat })
     if (this.panel && kind === 'liquid' && !msg.endsWith(this.names[this.seat])) return
     const el = document.getElementById('toast')!
-    el.innerHTML = (id ? face(id) : '') + escape(msg)
-    clearTimeout(this.flash)
-    this.flash = window.setTimeout(() => el.replaceChildren(), 2250)
+    // A single tick can resolve a lift and a tag together. Give each its own lifetime.
+    const line = document.createElement('div')
+    line.innerHTML = (id ? face(id) : '') + escape(msg)
+    if (msg === 'GAME OVER') el.replaceChildren()
+    el.append(line)
+    while (el.childElementCount > 3) el.firstElementChild?.remove()
+    window.setTimeout(() => line.remove(), 2250)
   }
   private once(k: string, f: () => void) {
-    if (!this.seen.has(k)) {
-      this.seen.add(k)
-      f()
-    }
+    if (this.ledger.once(k)) f()
   }
   private siren(at: number, mega: boolean, kind: number) {
     this.once('wave' + at, () => {
@@ -724,6 +736,7 @@ export class Game {
     )
   }
   private event(name: string, d: any) {
+    if (!this.ledger.accept(name, d)) return
     const i = this.seat,
       k = Number(d.creature || 0)
     if (name === 'crashSiren') this.siren(Number(d.launch) - 5, d.mega, d.kind)
@@ -731,8 +744,7 @@ export class Game {
     if (['airdropLanded', 'moonswapLanded'].includes(name) && Number(d.seat) === i)
       this.toast(
         (name === 'airdropLanded' ? 'Airdrop' : 'Moonswap') +
-          ' · ' +
-          (rules.creature(k)?.name ?? 'Wen refund'),
+          (k ? ' · ' + rules.creature(k).name : ' landed!'),
         'gift',
         k,
       )
@@ -751,7 +763,7 @@ export class Game {
     if (name === 'rugged' && d.victim === i)
       this.toast('YOU GOT RUGGED! ' + this.names[d.thief] + ' got away.', 'rug', k)
     if (name === 'rugged' && d.thief === i)
-      this.toast('Yoink banked! +' + d.bonus + ' Wen bonus', 'win', k)
+      this.toast('Yoink banked!' + (d.bonus == null ? '' : ' +' + d.bonus + ' Wen bonus'), 'win', k)
     if (name === 'tagged' && (d.owner === i || d.thief === i))
       this.toast(
         d.owner === i ? 'Tagged! Bag recovered.' : 'Tagged! Bag returned.',
@@ -760,11 +772,13 @@ export class Game {
       )
     if (name === 'liquidated') this.liquidation(Number(d.runaway), Number(d.seat), k)
     if (name === 'sentIt' && d.seat === i)
-      this.toast('Send It · ' + d.lev + '× armed. Waiting for a new price.', 'send')
+      this.toast(
+        'Send It · ' + d.lev + (Number(d.entry) > 0 ? '× active' : '× armed. Waiting for a new price.'),
+        'send',
+      )
     if (name === 'gameOver')
       this.once('bell', () => {
         this.toast('GAME OVER', 'win')
-        void this.poll()
       })
   }
   private cancelRaid() {
@@ -818,7 +832,6 @@ export class Game {
       case 'tag':
         if (this.intent.cmd !== cmd || this.intent.id !== id) return
         tx = c.tag(s, id)
-        label = 'Tagged!'
         break
       case 'place': {
         if (this.intent.cmd !== cmd || (id !== 255 && (rules.floorOf(id) !== a.level - 1 || p.creature)))
@@ -826,7 +839,8 @@ export class Game {
         const from = a.carryFrom[a.carrying - 1]
         icon = a.carry[a.carrying - 1]
         tx = c.place(s, id, from ? r.homes[from - 1] : null, from ? from - 1 : undefined)
-        label = id === 255 ? 'Stored on Bench' : 'Placed · Floor ' + a.level + ' · Spot ' + (id + 1)
+        if (!from)
+          label = id === 255 ? 'Stored on Bench' : 'Placed · Floor ' + a.level + ' · Spot ' + (id + 1)
         break
       }
       case 'yoink':
@@ -879,7 +893,7 @@ export class Game {
       case 'airdrop':
         if (b.vrfKind || !rules.airdropDue(b)) return
         tx = c.claimAirdrop(s)
-        label = 'Airdrop · Waiting for MagicBlock VRF'
+        this.toast('Airdrop · Waiting for MagicBlock VRF', kind)
         break
       case 'swap': {
         const ids = this.swap.map((j) => sources(b)[j])
@@ -894,7 +908,7 @@ export class Game {
         )
           return
         tx = c.moonswap(s, [this.swap[0], this.swap[1], this.swap[2]])
-        label = 'Moonswap · VRF rolling'
+        this.toast('Moonswap · VRF rolling', kind)
         break
       }
       case 'cycle':
@@ -922,8 +936,6 @@ export class Game {
         )
           return
         tx = c.sendIt(s, id, arg as 2 | 5 | 10)
-        label = 'Sent It · ' + arg + '×'
-        icon = k
         break
       case 'upgrade': {
         const u = b.upgrades
@@ -962,7 +974,7 @@ export class Game {
         if (!hold || this.held !== hold) return this.cancelRaid()
         this.holdStart = performance.now()
       }
-      this.toast(label, kind, icon)
+      if (label) this.toast(label, kind, icon)
       void this.poll()
     } catch (e) {
       this.toast(reason(e), 'deny')
@@ -1117,7 +1129,10 @@ export class Game {
     window.addEventListener('pointercancel', release, o)
   }
   finish(over?: Over) {
-    if (over) this.over = over
+    if (over) {
+      this.over = over
+      if (this.live) this.event('gameOver', over)
+    }
     if (!this.ended) {
       this.ended = true
       this.live = false

@@ -479,7 +479,7 @@ export function results(g: Game) {
   if (!get('net-results')) {
     get('modal').replaceChildren()
     get('labels').replaceChildren()
-    get('toast').replaceChildren()
+    if (get('toast').textContent !== 'GAME OVER') get('toast').replaceChildren()
     ui.innerHTML =
       '<div class="net-screen final"><section id="net-results" class="net-card"><div class="net-eyebrow">GAME OVER · ROOM ' +
       g.r.id +

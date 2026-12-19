@@ -80,6 +80,9 @@ export function reason(e: unknown) {
     return 'Wallet signature cancelled. Retry to review the same request.'
   if (/waiting for the room back on Solana/i.test(m))
     return 'Settlement timed out. The room has not returned to Solana.'
+  // A dropped connection between the game server and Solana is not an expired transaction.
+  if (/Room failed:.*(fetch failed|failed to fetch|ECONNRESET|ETIMEDOUT|socket hang up)/i.test(m))
+    return 'The game server lost its connection to Solana while opening your room. Retry in a moment.'
   if (/block\s*hash|block height/i.test(m)) return 'The transaction expired before Solana accepted it.'
   if (/Room failed:.*(immutable|rollup rejected the transaction: Simulation failed)/i.test(m))
     return 'The rollup refused to start the room. Your Home may still be returning to Solana.'
