@@ -10,3 +10,5 @@ scripts/*
 !scripts/setup-products.ts
 *.env
 .env*
+!scripts/reward-policy.ts
+!scripts/index-proofs.ts
