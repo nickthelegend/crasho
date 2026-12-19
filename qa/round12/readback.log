@@ -1,0 +1,51 @@
+(node:36084) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{
+  room: 68,
+  seat: 4,
+  index: 0,
+  runaway: 1,
+  creature: 3,
+  from: [ 119, 781 ],
+  start: 1797649547,
+  ms: 1797649557238,
+  predicted: [ 0, 518 ],
+  runner: [ 0, 516 ],
+  level: 0,
+  signature: 'Vrz9ZiFTfn1gABFrcGSeeC7W6bVXvsH4VSzLz4LSuT3A7r4p4jSdpLoqw1egpXA6Lrkpjjjc9BQms9wdwr22uFy'
+} 1089149125 1797649557 [ 0, 518 ] {
+  name: 'runawayCaught',
+  data: {
+    room: PublicKey [PublicKey(BEn4X2iGKNMsHtYZY8sQ4ox1iDiC4H9rd6QkWPYXc9UM)] {
+      _bn: <BN: 981c5eb9c0bb3da66783af6a35ecb6b6aa2c6b644a68279c6b7a44c9812e680a>
+    },
+    seat: 4,
+    runaway: 1,
+    creature: 3
+  }
+}
+{
+  room: 71,
+  seat: 2,
+  index: 0,
+  runaway: 1,
+  creature: 4,
+  from: [ 119, 781 ],
+  start: 1797650487,
+  ms: 1797650497209,
+  predicted: [ 0, 518 ],
+  runner: [ 3, 516 ],
+  level: 0,
+  signature: '4bZZv9Fevi5VNzMaWS2a7X7LrQjTjcgnBk4dekAgCXDnBMHeZBhKnnTtrhKX4YXJ3qXGm99keQyiFC3THirpFXkE'
+} 1089243119 1797650497 [ 0, 518 ] {
+  name: 'runawayCaught',
+  data: {
+    room: PublicKey [PublicKey(147usFK3YtFVRE6DJmRqtkR3FN3Rrw3S2FBVQ5tkdDbx)] {
+      _bn: <BN: cc8ea9609ea3728d9eb293f165fa1353922872c0b2dc8d9908533f251cce4b>
+    },
+    seat: 2,
+    runaway: 1,
+    creature: 4
+  }
+}
+settled 71 39L8MJCyhGhLb57kgoG3t8MYTkpRVfySQFooFVwaQ36r4WCgs6c2N8LNxZ4YEeWh8kv7TdTW3qKtvs3nfHaRvoF3

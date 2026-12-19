@@ -13,6 +13,7 @@ const every = Math.max(1, Number(process.env.EVERY || 1));
 const kp = Keypair.generate();
 const { token } = await getAuthToken(url, kp.publicKey, async (m: Uint8Array) => nacl.sign.detached(m, kp.secretKey));
 const c = new Connection(`${url}?token=${token}`, 'confirmed');
+const rows: { slot: number; time: number; cu: number; bell: boolean; err: boolean; sig: string }[] = [];
 const ticks: number[] = [], bells: number[] = [], fails: { cu: number; bell: boolean; sig: string }[] = [];
 let before: string | undefined;
 pages: for (let page = 0; page < 20; page++) {
@@ -29,6 +30,7 @@ pages: for (let page = 0; page < 20; page++) {
     const m = logs.map((l) => l.match(/CF654PLX\w+ consumed (\d+) of/)).find(Boolean);
     if (!m) continue;
     const bell = logs.some((l) => l.startsWith('Program Magic1111'));
+    rows.push({ slot: tx!.slot, time: tx!.blockTime ?? 0, cu: +m[1], bell, err: !!tx!.meta!.err, sig: s.signature });
     if (tx!.meta!.err) fails.push({ cu: +m[1], bell, sig: s.signature });
     else (bell ? bells : ticks).push(+m[1]);
   }
@@ -37,4 +39,5 @@ const stats = (a: number[]) => {
   const s = [...a].sort((x, y) => x - y), q = (p: number) => s[Math.floor((s.length - 1) * p)];
   return { n: s.length, min: s[0], p50: q(0.5), p90: q(0.9), p99: q(0.99), max: s.at(-1) };
 };
+if (process.env.ROWS) (await import('node:fs')).writeFileSync(process.env.ROWS, JSON.stringify(rows));
 console.log(JSON.stringify({ since, ticks: stats(ticks), bells: stats(bells), failed: fails.length, fails: fails.slice(0, 5) }));

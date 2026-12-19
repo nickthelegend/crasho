@@ -1,0 +1,24 @@
+
+> server
+> tsx server/src/index.ts
+
+(node:30494) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+03:18:13.890 market crank { fresh: true, solAge: 0 }
+03:18:15.816 CRASHO server on :8787 · host 4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg · rollup https://devnet-tee.magicblock.app
+03:20:42.813 room 71 opened on Solana, VRF requested
+03:20:43.499 room 71 seeded by MagicBlock VRF in 3951 ms
+03:20:47.588 room 71: 1 Homes joined, 7 bot Homes opened, RoomSecret opened
+03:20:50.507 room 71 delegated to the rollup (10959 ms since open)
+03:20:51.412 room 71 seal confirmed 4njGrnDaauR12DP3UMYdvPD6KbmVnraHYmrg2fQ3S23oaNj1XNwJpTvvL2nhLSJu5zKd1YqPGhC9pQP9AW2f6k7J
+03:20:51.729 room 71 reseed requested 4CttjDzVosyf2tzLhKU52Jfsvz9zmHuJYutQKbvMR1xYgJ9f6XJLEy6Whrtjdjpz1znxKVTvaWWv3pF9Y5xyx8To
+03:20:51.837 room 71: secret seeded by the rollup VRF
+03:20:52.309 room 71 start confirmed VizMH9LTFcGHccrzoB8dLPQAB7bHxBSo8c3Y2KuYtdB5v1H871Aa7ccNdDuemP3iMFrVJzZMqXb9f1vVvtKS8yp
+03:20:52.413 room 71 started on the rollup; crank scheduled
+03:21:37.209 runaway attempt {"room":71,"seat":2,"index":0,"runaway":1,"creature":4,"from":[119,781],"start":1797650487,"ms":1797650497209,"predicted":[0,518],"runner":[3,516],"level":0}
+03:21:37.417 runaway caught {"room":71,"seat":2,"index":0,"runaway":1,"creature":4,"from":[119,781],"start":1797650487,"ms":1797650497209,"predicted":[0,518],"runner":[3,516],"level":0,"signature":"4bZZv9Fevi5VNzMaWS2a7X7LrQjTjcgnBk4dekAgCXDnBMHeZBhKnnTtrhKX4YXJ3qXGm99keQyiFC3THirpFXkE"}
+03:25:54.894 room 71 release Homes 5bGnhrZQqcMYu5AafYaH193gqYiNY98MSsCd1qpjGMTV,7KyD44WJygmT2j4BKC4QRwt8VyyzGdGiRaxQ4tdeuxmo,42kfvcrQoCeRdXVmMBDxG7TwcJU6nxhahmv6tdbs8d63,7gVPUwGP9UrQgpfJQLbSXniyF5DiTTFmzES7NLSktjB 3qs1bbyxcFSvQ8q84qjgg93wYmFhUBRuNzLvHnpqH9G5TgUSQadkSx2ePvLBTbh93orcXun8waJBbePYcVmgq9ui
+03:25:55.103 room 71 release Homes 7TBxZzVg7Yyhn5jXQvYqhEutGkWxdxNW9U1EKFQHS6R1,BahXqXif8R4ZmQuV7Snv2SbqJek9PdmT6n51JBxEczwE,28hp9Fp4E8tKSJMWRRw7TXBfKQqyjZWT98wP1epzNq5p,6zHCJPqvYMiWAVMsaPDTPx4hmJi4z8MfdxyvB7UZ6WhT 27aF6hXHEWK8cb5VLvdCWwGYsmT32Ss6Rc7JiQ14FP5mGfVAb2skGGPgUeEjKAuiMQRpHVYtoeBSKDRHrVQEjKFD
+03:25:57.911 room 71 release verified: eight unbound Homes
+03:25:59.066 room 71 close confirmed QdfNjAWfWSqo8CgtMTra55VupnRtQ4bgcTqe5aP9jvc6qCKszg9R5nsRkQeukWrUKze4NXqtYKRiEydyX5LwGKt
+03:25:59.066 room 71 settled (magic action) and closed; Homes home, rent back to the host

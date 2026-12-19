@@ -1,0 +1,102 @@
+{
+  "live": [],
+  "recent": [
+    {
+      "id": 68,
+      "room": "BEn4X2iGKNMsHtYZY8sQ4ox1iDiC4H9rd6QkWPYXc9UM",
+      "mode": "bots",
+      "players": [
+        "ELKsY8mtD7zMj2Jjm3ZT5pkNc4c1dxPjgDmBetecm6jr"
+      ],
+      "status": "closed",
+      "retries": [
+        {
+          "at": 1797649527603,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        }
+      ],
+      "startedAt": 1797649529,
+      "endsAt": 1797649829,
+      "vrf": {
+        "seedMs": 11409,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 1,
+      "points": [
+        1235,
+        3482,
+        1756,
+        1577,
+        3014,
+        1189,
+        1217,
+        3238
+      ],
+      "ranks": [
+        {
+          "seat": 1,
+          "points": 3482,
+          "deliveries": 1,
+          "wen": 172511,
+          "rank": 1
+        },
+        {
+          "seat": 7,
+          "points": 3238,
+          "deliveries": 1,
+          "wen": 104434,
+          "rank": 2
+        },
+        {
+          "seat": 4,
+          "points": 3014,
+          "deliveries": 1,
+          "wen": 199920,
+          "rank": 3
+        },
+        {
+          "seat": 2,
+          "points": 1756,
+          "deliveries": 5,
+          "wen": 36382,
+          "rank": 4
+        },
+        {
+          "seat": 3,
+          "points": 1577,
+          "deliveries": 4,
+          "wen": 16080,
+          "rank": 5
+        },
+        {
+          "seat": 0,
+          "points": 1235,
+          "deliveries": 11,
+          "wen": 52896,
+          "rank": 6
+        },
+        {
+          "seat": 6,
+          "points": 1217,
+          "deliveries": 2,
+          "wen": 17792,
+          "rank": 7
+        },
+        {
+          "seat": 5,
+          "points": 1189,
+          "deliveries": 3,
+          "wen": 23545,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    }
+  ],
+  "recovering": []
+}

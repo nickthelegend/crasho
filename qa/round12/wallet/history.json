@@ -1,0 +1,194 @@
+{
+  "live": [],
+  "recent": [
+    {
+      "id": 70,
+      "room": "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+      "mode": "pvp",
+      "players": [
+        "9NnussnBrtKY2NDAEL8EcZjL9sUGkMGWnCcTTv3sD3z8",
+        "yXCZ3Hc5EfW63sQJok6hT2jSdure3tWK9q5iN7hE64u"
+      ],
+      "status": "closed",
+      "retries": [],
+      "startedAt": 1797649969,
+      "endsAt": 1797650269,
+      "vrf": {
+        "seedMs": 13087,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "winner": 2,
+      "points": [
+        115,
+        115,
+        2631,
+        767,
+        907,
+        2218,
+        1147,
+        671
+      ],
+      "ranks": [
+        {
+          "seat": 2,
+          "points": 2631,
+          "deliveries": 0,
+          "wen": 45673,
+          "rank": 1
+        },
+        {
+          "seat": 5,
+          "points": 2218,
+          "deliveries": 0,
+          "wen": 24627,
+          "rank": 2
+        },
+        {
+          "seat": 6,
+          "points": 1147,
+          "deliveries": 3,
+          "wen": 16562,
+          "rank": 3
+        },
+        {
+          "seat": 4,
+          "points": 907,
+          "deliveries": 4,
+          "wen": 13287,
+          "rank": 4
+        },
+        {
+          "seat": 3,
+          "points": 767,
+          "deliveries": 3,
+          "wen": 11505,
+          "rank": 5
+        },
+        {
+          "seat": 7,
+          "points": 671,
+          "deliveries": 2,
+          "wen": 10067,
+          "rank": 6
+        },
+        {
+          "seat": 0,
+          "points": 115,
+          "deliveries": 0,
+          "wen": 2419,
+          "rank": 7
+        },
+        {
+          "seat": 1,
+          "points": 115,
+          "deliveries": 0,
+          "wen": 1723,
+          "rank": 8
+        }
+      ],
+      "settledBy": "magic action",
+      "release": "released"
+    },
+    {
+      "id": 69,
+      "room": "9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP",
+      "mode": "pvp",
+      "players": [
+        "yXCZ3Hc5EfW63sQJok6hT2jSdure3tWK9q5iN7hE64u",
+        "9NnussnBrtKY2NDAEL8EcZjL9sUGkMGWnCcTTv3sD3z8"
+      ],
+      "status": "delegated",
+      "retries": [
+        {
+          "at": 1797649889417,
+          "phase": "reseed",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "rollup rejected the transaction: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Account is immutable. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.\n"
+        },
+        {
+          "at": 1797649890777,
+          "phase": "start",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649891533,
+          "phase": "start",
+          "attempt": 2,
+          "delayMs": 1500,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649893038,
+          "phase": "start",
+          "attempt": 3,
+          "delayMs": 3000,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649896042,
+          "phase": "start",
+          "attempt": 4,
+          "delayMs": 5500,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649901545,
+          "phase": "start",
+          "attempt": 5,
+          "delayMs": 8500,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649910299,
+          "phase": "abort",
+          "attempt": 1,
+          "delayMs": 750,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649911195,
+          "phase": "abort",
+          "attempt": 2,
+          "delayMs": 1500,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649912839,
+          "phase": "abort",
+          "attempt": 3,
+          "delayMs": 3000,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649915983,
+          "phase": "abort",
+          "attempt": 4,
+          "delayMs": 5500,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        },
+        {
+          "at": 1797649921630,
+          "phase": "abort",
+          "attempt": 5,
+          "delayMs": 8500,
+          "error": "failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+        }
+      ],
+      "startedAt": 0,
+      "endsAt": 0,
+      "vrf": {
+        "seedMs": 12737,
+        "reseeds": 0,
+        "reseedErrors": []
+      },
+      "error": "room 69 start failed on attempt 6: failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed",
+      "release": "released",
+      "recoveryError": "room 69 abort failed on attempt 6: failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed"
+    }
+  ],
+  "recovering": []
+}

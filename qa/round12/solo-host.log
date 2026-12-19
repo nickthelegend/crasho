@@ -1,0 +1,26 @@
+
+> server
+> tsx server/src/index.ts
+
+(node:21473) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+03:05:03.812 market crank { fresh: true, solAge: 0 }
+03:05:04.705 CRASHO server on :8787 · host 4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg · rollup https://devnet-tee.magicblock.app
+03:05:19.644 room 68 opened on Solana, VRF requested
+03:05:20.320 room 68 seeded by MagicBlock VRF in 1820 ms
+03:05:23.948 room 68: 1 Homes joined, 7 bot Homes opened, RoomSecret opened
+03:05:26.652 room 68 delegated to the rollup (8152 ms since open)
+03:05:27.379 room 68 seal confirmed 4LFWAP2NSU6qYiEqsWNnCLfhwUMxF1SYa55DWA9nyvshtgEyY1g3kxThLAHXZpEK46dwAQbBzfwCH68h6tvYWvMx
+2026-12-19T03:05:27.603Z room 68 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+03:05:28.683 room 68 reseed requested 4SEVQgGwKMTLKjgYoE1ccbbikHUUDDRCs2M2K65MHXDhSB8NWRycPWfZ6jEKAvGkmPZZgLipU2UEVm3NTVdFp5bC
+03:05:28.790 room 68: secret seeded by the rollup VRF
+03:05:29.368 room 68 start confirmed 34joQUuWfZi12h6YN5UwjHN5KGyf65DJMyFSaKM6U2YEUNLurvyyjHDn1xpZSQD5k1wBNbu6MZYeDPrZoYeJCwWt
+03:05:29.479 room 68 started on the rollup; crank scheduled
+03:05:57.239 runaway attempt {"room":68,"seat":4,"index":0,"runaway":1,"creature":3,"from":[119,781],"start":1797649547,"ms":1797649557238,"predicted":[0,518],"runner":[0,516],"level":0}
+03:05:57.450 runaway caught {"room":68,"seat":4,"index":0,"runaway":1,"creature":3,"from":[119,781],"start":1797649547,"ms":1797649557238,"predicted":[0,518],"runner":[0,516],"level":0,"signature":"Vrz9ZiFTfn1gABFrcGSeeC7W6bVXvsH4VSzLz4LSuT3A7r4p4jSdpLoqw1egpXA6Lrkpjjjc9BQms9wdwr22uFy"}
+03:10:34.926 room 68 release verified: eight unbound Homes
+03:10:36.143 room 68 settled (magic action) and closed; Homes home, rent back to the host

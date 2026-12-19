@@ -1,0 +1,73 @@
+ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
+{
+  mode: 'title',
+  renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
+  width: 390,
+  height: 844,
+  dpr: 1,
+  buffer: [ 390, 844 ],
+  seconds: 60.012799999952314,
+  visible: true,
+  medianFps: 59.880239520958085,
+  p5Fps: 59.52380952380952,
+  p95ms: 16.8,
+  worstMs: 133.4,
+  over33: 1,
+  over50: 1,
+  over100: 1,
+  frames: 3465
+}
+{
+  mode: 'title',
+  renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
+  width: 1440,
+  height: 900,
+  dpr: 1,
+  buffer: [ 1007, 630 ],
+  seconds: 60.03170000007152,
+  visible: true,
+  medianFps: 30.030030030030034,
+  p5Fps: 20,
+  p95ms: 50,
+  worstMs: 133.4,
+  over33: 119,
+  over50: 17,
+  over100: 1,
+  frames: 1743
+}
+{
+  mode: 'solo',
+  renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
+  width: 1440,
+  height: 900,
+  dpr: 1,
+  buffer: [ 1440, 900 ],
+  seconds: 60.02490000002385,
+  visible: true,
+  medianFps: 29.850746268656717,
+  p5Fps: 19.96007984031936,
+  p95ms: 50.1,
+  worstMs: 166.6,
+  over33: 717,
+  over50: 115,
+  over100: 2,
+  frames: 1435
+}
+{
+  mode: 'solo',
+  renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
+  width: 390,
+  height: 844,
+  dpr: 1,
+  buffer: [ 390, 844 ],
+  seconds: 60.00260000007152,
+  visible: true,
+  medianFps: 59.880239520958085,
+  p5Fps: 30.030030030030034,
+  p95ms: 33.3,
+  worstMs: 50,
+  over33: 2,
+  over50: 0,
+  over100: 0,
+  frames: 3293
+}

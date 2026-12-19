@@ -1,0 +1,56 @@
+
+> server
+> tsx server/src/index.ts
+
+(node:24999) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+03:10:53.092 market crank { fresh: true, solAge: 1 }
+03:10:53.983 CRASHO server on :8787 · host 4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg · rollup https://devnet-tee.magicblock.app
+03:11:20.029 room 69 opened on Solana, VRF requested
+03:11:21.262 room 69 seeded by MagicBlock VRF in 2420 ms
+03:11:25.339 room 69: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+03:11:28.294 room 69 delegated to the rollup (9452 ms since open)
+03:11:29.195 room 69 seal confirmed 3WYS5fXeW2ZfiMngLKRNJ2fDzfcdUY9sDTA6e3XGxnVwiRU7Zi9EQoVkBPTG3SWVDvdbcrKZPqaXgdQsAA92psSr
+2026-12-19T03:11:29.417Z room 69 reseed attempt 1 retry in 750 ms rollup rejected the transaction: Simulation failed. 
+Message: transaction verification error: Error processing Instruction 0: Account is immutable. 
+
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+
+03:11:30.494 room 69 reseed requested 5gLKGT6X9Bvkn1Vsns6tmiDynNh8uNBbXFotKGnWekMMWApbF2g1uSA3LYUNft2QHaRMpA3eNzEz1FGj26AvfRzS
+03:11:30.600 room 69: secret seeded by the rollup VRF
+03:11:30.746 QA: start and abort readiness RPC for room 69 routed to 127.0.0.1:4198 until 2026-12-19T03:12:15.746Z
+2026-12-19T03:11:30.777Z room 69 start attempt 1 retry in 750 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:31.533Z room 69 start attempt 2 retry in 1500 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:33.038Z room 69 start attempt 3 retry in 3000 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:36.042Z room 69 start attempt 4 retry in 5500 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:41.545Z room 69 start attempt 5 retry in 8500 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:50.051Z room 69 start attempt 6 FAILED failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+03:11:50.052 room 69 failed: room 69 start failed on attempt 6: failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:50.299Z room 69 abort attempt 1 retry in 750 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:51.195Z room 69 abort attempt 2 retry in 1500 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:52.839Z room 69 abort attempt 3 retry in 3000 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:11:55.983Z room 69 abort attempt 4 retry in 5500 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:12:01.630Z room 69 abort attempt 5 retry in 8500 ms failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+2026-12-19T03:12:10.274Z room 69 abort attempt 6 FAILED failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+03:12:10.274 ALERT: room 69 RELEASE UNVERIFIED. Final recovery in 12 s: room 69 abort failed on attempt 6: failed to get info about account 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP: TypeError: fetch failed
+03:12:22.276 room 69 resuming recovery after escalation
+03:12:22.948 room 69 never started: aborted on the rollup 4EZCvg9itQHExGHQL7SqdpxnME79CRiLHDUGPrR7eJJeC1UmTofUEWW4eqMxhzXVagZqFKGYvo6r8y9nvNFC4PKn
+03:12:23.654 room 69 release Homes DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7,EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1,7r3vzPc17WYULZRMpkhMFNKkrFoMUTRrt79SCuV2o3jt,323HA1X2jp9mDiFdq39QEotW7T5efAeXRsGddSdfKJB8 nzBnzVaJi26zxQVLiUFar7rpc2EDYdDC49NCX8F6jDNvZrV4ZTXxsFujt3LorUq18eVVr2NHmP24Ub1hnefEKWX
+03:12:23.872 room 69 release Homes 6erum56kVN95vFTeHJB4BFYAz8KtYVnMREkgdejpcnv8,4Z6Wec2qMGU2d4cWds1fuVbLixSAbb46CbJb2ubgsbqA,6CS1FMQMpNQPJvKv72KAD1Si2zmefeRDCbhsC71hDeea,DVUKnjK7vxj4595e7BkM148VRAwL1EmKS2xFyfFjGfvp 2XLRX32MiCzQJNh8XGuAtxpvmYttuLkBgP2rrZqxj4KGVKx71cUYartihCnYdi4doYCC6NXE4qwCn5BvoTF51GZq
+03:12:26.766 room 69 release verified: eight unbound Homes
+03:12:27.953 room 69 close confirmed 5yEox65VRHqCy6NaYodf6W1sTUK6fVTFZNkQmkK8E8wRpWckpCruqhfi9c1MsyQxjEiFRE67BoQQHkCL9Wgk3Z9Y
+03:12:27.953 room 69 recovered (never started), release verified
+03:12:36.856 room 70 opened on Solana, VRF requested
+03:12:37.542 room 70 seeded by MagicBlock VRF in 1868 ms
+03:12:44.393 room 70: 2 Homes joined, 6 bot Homes opened, RoomSecret opened
+03:12:47.908 room 70 delegated to the rollup (12234 ms since open)
+03:12:48.717 room 70 seal confirmed 13YaXauuKaDDXTGZEqbiWUR4pqNpRaFUqUMJ4VCJXSC7j1EitdrQsys31m3A2akXSaPAZoXqpQojTi2tKhs37Wm
+03:12:49.039 room 70 reseed requested 66im3njWVW1sxQyhLEGVQbGRKxRbyamCogXNfjh5GqQjxhcTaU6QRh5FEdVYTxrS42ycLtMfVRPTzqBF1fTg1Krz
+03:12:49.142 room 70: secret seeded by the rollup VRF
+03:12:49.607 room 70 start confirmed TpoGoFjeXEJdC6zqwwBN6jK6ATwaz6a9XpsLX4PDY7YD1EJzaaMqTEy1EJVJcc8wT3xRNx5vtWdSUSe8bhShxC1
+03:12:49.712 room 70 started on the rollup; crank scheduled
+03:17:51.343 room 70 release Homes EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1,DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7,6mmBU3rCimFM8o7dTREpfDJsDo1BXn5HcT1ygSnR4Ehf,AL498xKT8UUNM1wJ9aBhBNEt2Pwhb4yT9gAyzjD6i5JP 3MaCUvyD3ScqMZJjuxhoFs6HM12BvURhEXEVjZcvVWiyWGB2jF8Dv1ZerQDNVQhMSEeM9WQ1Y9gTprkv13yEwywj
+03:17:51.557 room 70 release Homes 65p376GzoUsSwdT6APZfGBrLDhtGERUoqr7pLGofXKLt,CJG4CSJmT7K496oDfZpUZsbm2N28d5zEtcgjv4qxXFbj,8NqznnY44mhxjUDCB9PGYnqnPANi23RbvvWZZ2SXg1TZ,6hPgoUvtcg4Zt3sPj7p7qVbrpWdni6rKbWAujSD2J7QG 2mBt5eLhU99Lg5Hj8vMi1YfWuEKqf7aAwwMC7TSL6k4TTRyrG2jt5EXhjg5WsRiQqKb519UPVaiM8kwrHC7uRfhb
+03:17:53.494 room 70 release verified: eight unbound Homes
+03:17:55.029 room 70 close confirmed 4p19yG4JCeqRRPMaorv34XRpEyHFb8BpMD4jbz35y8e5nmWjqSRPV9WHSjq9P9teHJt2xK8Pkq34Z5UvHv6mwTDV
+03:17:55.029 room 70 settled (magic action) and closed; Homes home, rent back to the host

@@ -1,0 +1,446 @@
+{
+  "failed": 69,
+  "live": 70,
+  "host": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+  "players": [
+    {
+      "owner": "9NnussnBrtKY2NDAEL8EcZjL9sUGkMGWnCcTTv3sD3z8",
+      "seat": 0,
+      "signer": "6BAVpS9DChhVDVgwF4Wuyng6G7A7G2k8jPBWtzWQgbfS",
+      "balance": 0,
+      "base": {
+        "signature": "3LYmwJbtCUQg7me5ZSxxM2RLhpqjah9NjEqLZWqvgzqn85V9vVC6xgusKbL96ZmkmNKeDCbs28RuEFxBya2vLNz3",
+        "slot": 534641775,
+        "blockTime": 1797649865,
+        "keys": [
+          "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+          "6BAVpS9DChhVDVgwF4Wuyng6G7A7G2k8jPBWtzWQgbfS",
+          "9NnussnBrtKY2NDAEL8EcZjL9sUGkMGWnCcTTv3sD3z8",
+          "E5guBTZ9LXgqCp9fusQPtDGKnwT83vNBKDLKGyn61sVU",
+          "11111111111111111111111111111111",
+          "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+          "KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5"
+        ],
+        "events": [],
+        "logs": [
+          "Program KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5 invoke [1]",
+          "Program log: Instruction: CreateSessionV2",
+          "Program 11111111111111111111111111111111 invoke [2]",
+          "Program 11111111111111111111111111111111 success",
+          "Program KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5 consumed 8513 of 200000 compute units",
+          "Program KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5 success"
+        ],
+        "fee": 15000
+      },
+      "moves": [
+        {
+          "signature": "4sJcxkcgstcQryNprzhcKfUMjTbPKmdtoXtEX81faCxEMESE9kHHq7ATBc9yVvG2txFUykAKPv5ju15LRAe1bJm2",
+          "slot": 1089190893,
+          "blockTime": 1797649975,
+          "keys": [
+            "6BAVpS9DChhVDVgwF4Wuyng6G7A7G2k8jPBWtzWQgbfS",
+            "5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1",
+            "11111111111111111111111111111111",
+            "2kvvUEKAZk1t4m6sQ7QZn7DtEqbwaBu1q1VK34wLTUdV",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "8EKh6nKMe5kHED56iqascoVNHfxHXn1FCgWVaM98ieQ6",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "E5guBTZ9LXgqCp9fusQPtDGKnwT83vNBKDLKGyn61sVU",
+            "SysvarS1otHashes111111111111111111111111111",
+            "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: ClaimAirdrop",
+            "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz invoke [2]",
+            "Program log: Idx: 16",
+            "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz consumed 8270 of 178707 compute units",
+            "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz success",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 30707 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        },
+        {
+          "signature": "4c8QsBccfHh59SGvebNGrv2bMUhdbnHYuy7JH49d4XHWXiEmxXc9buQ5aWBSLWaR1VHfsboi84BYYPXVtbZxoPwH",
+          "slot": 1089190816,
+          "blockTime": 1797649974,
+          "keys": [
+            "6BAVpS9DChhVDVgwF4Wuyng6G7A7G2k8jPBWtzWQgbfS",
+            "8EKh6nKMe5kHED56iqascoVNHfxHXn1FCgWVaM98ieQ6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "E5guBTZ9LXgqCp9fusQPtDGKnwT83vNBKDLKGyn61sVU",
+            "EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: Step",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 15058 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        },
+        {
+          "signature": "2PDdBqPLFCedmRQu7B3YeYhuUffrTdUt5cVNPk7U6mBpooUt5kxz3KjiehbX5PPsA5vNvf8eymn2W2oKzBNmZZH7",
+          "slot": 1089190816,
+          "blockTime": 1797649974,
+          "keys": [
+            "6BAVpS9DChhVDVgwF4Wuyng6G7A7G2k8jPBWtzWQgbfS",
+            "8EKh6nKMe5kHED56iqascoVNHfxHXn1FCgWVaM98ieQ6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "E5guBTZ9LXgqCp9fusQPtDGKnwT83vNBKDLKGyn61sVU",
+            "EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: Step",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 15784 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        },
+        {
+          "signature": "5r2yKP3wF3ZCu1ioWzCAC6RCzyPzgq1dorKqEE9VuADygiCcfD6ky3yAyFjDrSqcMxuDFsGTa3y7kvgQz8Vj6hYz",
+          "slot": 1089190654,
+          "blockTime": 1797649972,
+          "keys": [
+            "6BAVpS9DChhVDVgwF4Wuyng6G7A7G2k8jPBWtzWQgbfS",
+            "8EKh6nKMe5kHED56iqascoVNHfxHXn1FCgWVaM98ieQ6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "E5guBTZ9LXgqCp9fusQPtDGKnwT83vNBKDLKGyn61sVU",
+            "EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: Step",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 13913 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        }
+      ]
+    },
+    {
+      "owner": "yXCZ3Hc5EfW63sQJok6hT2jSdure3tWK9q5iN7hE64u",
+      "seat": 1,
+      "signer": "6vAjmqYcmStvdw8ci76TsuAYbHTeuiVBNXEYxL2uvTkS",
+      "balance": 0,
+      "base": {
+        "signature": "3yoYvPbfVfLNxAT2WW9eJL5NTiK7gqthSDAG7Hzz1utp8avq34Us9XvRpynqvdmB2uMiXnEHG9gjasM3XuDTUJhx",
+        "slot": 534641775,
+        "blockTime": 1797649865,
+        "keys": [
+          "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+          "6vAjmqYcmStvdw8ci76TsuAYbHTeuiVBNXEYxL2uvTkS",
+          "yXCZ3Hc5EfW63sQJok6hT2jSdure3tWK9q5iN7hE64u",
+          "3FgwL3Gs7pGnZUtLVs8RUtSprnJY7GSUPMVgmwL4P8K6",
+          "11111111111111111111111111111111",
+          "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+          "KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5"
+        ],
+        "events": [],
+        "logs": [
+          "Program KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5 invoke [1]",
+          "Program log: Instruction: CreateSessionV2",
+          "Program 11111111111111111111111111111111 invoke [2]",
+          "Program 11111111111111111111111111111111 success",
+          "Program KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5 consumed 8513 of 200000 compute units",
+          "Program KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5 success"
+        ],
+        "fee": 15000
+      },
+      "moves": [
+        {
+          "signature": "2JQqunzfXrC6KqPWwjkHxPWRkA9NgG2NkU4MQ3jBwNcDkFYd9vQF9WnB8sSxK65ShaLQAEsyGknEcFVFMwmfwydr",
+          "slot": 1089190945,
+          "blockTime": 1797649975,
+          "keys": [
+            "6vAjmqYcmStvdw8ci76TsuAYbHTeuiVBNXEYxL2uvTkS",
+            "5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7",
+            "11111111111111111111111111111111",
+            "2kvvUEKAZk1t4m6sQ7QZn7DtEqbwaBu1q1VK34wLTUdV",
+            "3FgwL3Gs7pGnZUtLVs8RUtSprnJY7GSUPMVgmwL4P8K6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "GrQXH9ijQWwtffSHh824U7ehcpUU69AWqtLjpyso4b9w",
+            "SysvarS1otHashes111111111111111111111111111",
+            "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: ClaimAirdrop",
+            "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz invoke [2]",
+            "Program log: Idx: 192",
+            "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz consumed 8345 of 178707 compute units",
+            "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz success",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 30782 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        },
+        {
+          "signature": "3vxrf7HGojttC7mLTZ8V5sSAuDEKibdNvLrwfPPNqEgW3Yce1c5xHKCByN11p2w8JZvd7HnJgtY5MN5ns9byyts5",
+          "slot": 1089190945,
+          "blockTime": 1797649975,
+          "keys": [
+            "6vAjmqYcmStvdw8ci76TsuAYbHTeuiVBNXEYxL2uvTkS",
+            "GrQXH9ijQWwtffSHh824U7ehcpUU69AWqtLjpyso4b9w",
+            "3FgwL3Gs7pGnZUtLVs8RUtSprnJY7GSUPMVgmwL4P8K6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: Step",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 15351 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        },
+        {
+          "signature": "5GQQgW5cKgQeYPFUsFGCHPd9nCdi2fkh2o59mRSLtEnrikzDRVpoXm4YXJdAAarjW9JyW5Am3By2esuvuJPDZLME",
+          "slot": 1089190945,
+          "blockTime": 1797649975,
+          "keys": [
+            "6vAjmqYcmStvdw8ci76TsuAYbHTeuiVBNXEYxL2uvTkS",
+            "GrQXH9ijQWwtffSHh824U7ehcpUU69AWqtLjpyso4b9w",
+            "3FgwL3Gs7pGnZUtLVs8RUtSprnJY7GSUPMVgmwL4P8K6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: Step",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 15013 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        },
+        {
+          "signature": "yvArMpSC6yWwLS5kkK9yhAy4A12pp69GZpgGqihuS1FcdaAAxfF7aAEWzNX8zDxSeeuZV8CAeESqW6yuo4FifY9",
+          "slot": 1089190899,
+          "blockTime": 1797649975,
+          "keys": [
+            "6vAjmqYcmStvdw8ci76TsuAYbHTeuiVBNXEYxL2uvTkS",
+            "GrQXH9ijQWwtffSHh824U7ehcpUU69AWqtLjpyso4b9w",
+            "3FgwL3Gs7pGnZUtLVs8RUtSprnJY7GSUPMVgmwL4P8K6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: Step",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 15350 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        },
+        {
+          "signature": "4578yPa1RwrowNuPqKuWqmrWJ4W3Bwcge9NzTxXCGSFo16TsVxSarjqAgLCvmoDnjruLAZTZKtjQF8c6S5FRcL5x",
+          "slot": 1089190727,
+          "blockTime": 1797649973,
+          "keys": [
+            "6vAjmqYcmStvdw8ci76TsuAYbHTeuiVBNXEYxL2uvTkS",
+            "GrQXH9ijQWwtffSHh824U7ehcpUU69AWqtLjpyso4b9w",
+            "3FgwL3Gs7pGnZUtLVs8RUtSprnJY7GSUPMVgmwL4P8K6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: Step",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 15149 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        },
+        {
+          "signature": "3JxHvuRnhCNHHU4UVFTkzBXaHBTWVxnRWHPWmeSaCutp5fvzN7Q2E52SXugKsNhktJAPTzxjw5DwMHDTj5CSVYSm",
+          "slot": 1089190488,
+          "blockTime": 1797649971,
+          "keys": [
+            "6vAjmqYcmStvdw8ci76TsuAYbHTeuiVBNXEYxL2uvTkS",
+            "GrQXH9ijQWwtffSHh824U7ehcpUU69AWqtLjpyso4b9w",
+            "3FgwL3Gs7pGnZUtLVs8RUtSprnJY7GSUPMVgmwL4P8K6",
+            "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+            "CCoyE1cLQSnaEdoMP3BhHPdDL52SZTFCQrhYfmBtfY6z",
+            "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+            "DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7"
+          ],
+          "events": [],
+          "logs": [
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+            "Program log: Instruction: Step",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 13995 of 200000 compute units",
+            "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+          ],
+          "fee": 0
+        }
+      ]
+    }
+  ],
+  "recovery": [
+    {
+      "op": " never started: aborted on the rollup",
+      "tx": {
+        "signature": "4EZCvg9itQHExGHQL7SqdpxnME79CRiLHDUGPrR7eJJeC1UmTofUEWW4eqMxhzXVagZqFKGYvo6r8y9nvNFC4PKn",
+        "slot": 1089187673,
+        "blockTime": 1797649942,
+        "keys": [
+          "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+          "9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP",
+          "MagicContext1111111111111111111111111111111",
+          "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+          "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+          "Magic11111111111111111111111111111111111111"
+        ],
+        "events": [],
+        "logs": [
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+          "Program log: Instruction: AbortRoom",
+          "Program Magic11111111111111111111111111111111111111 invoke [2]",
+          "ScheduleCommit: parent program id: CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+          "Scheduling undelegation for accounts: 9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP",
+          "Scheduled intent id: 213016",
+          "Outbox for scheduled intent: 67euQhnBVNTJBGQXaGfp8FMBfQJGGVABEL28ih56zZXH",
+          "Program Magic11111111111111111111111111111111111111 success",
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 39002 of 200000 compute units",
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+        ],
+        "fee": 0
+      }
+    },
+    {
+      "op": " release Homes DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7,EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1,7r3vzPc17WYULZRMpkhMFNKkrFoMUTRrt79SCuV2o3jt,323HA1X2jp9mDiFdq39QEotW7T5efAeXRsGddSdfKJB8",
+      "tx": {
+        "signature": "nzBnzVaJi26zxQVLiUFar7rpc2EDYdDC49NCX8F6jDNvZrV4ZTXxsFujt3LorUq18eVVr2NHmP24Ub1hnefEKWX",
+        "slot": 1089187744,
+        "blockTime": 1797649943,
+        "keys": [
+          "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+          "323HA1X2jp9mDiFdq39QEotW7T5efAeXRsGddSdfKJB8",
+          "7r3vzPc17WYULZRMpkhMFNKkrFoMUTRrt79SCuV2o3jt",
+          "DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7",
+          "EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1",
+          "MagicContext1111111111111111111111111111111",
+          "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+          "9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP",
+          "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+          "Magic11111111111111111111111111111111111111"
+        ],
+        "events": [],
+        "logs": [
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+          "Program log: Instruction: ReleaseHomes",
+          "Program Magic11111111111111111111111111111111111111 invoke [2]",
+          "ScheduleCommit: parent program id: CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+          "Scheduling undelegation for accounts: DzPLmMvimSJc8pEWw4RfZQnKbM7z1s3TeoQjP2GpqNB7, EAr9rk4xmGZPEJt8HXUtFFHV2YfWsJyQRZGnzaf792o1, 7r3vzPc17WYULZRMpkhMFNKkrFoMUTRrt79SCuV2o3jt, 323HA1X2jp9mDiFdq39QEotW7T5efAeXRsGddSdfKJB8",
+          "Scheduled intent id: 213017",
+          "Outbox for scheduled intent: B6xeWtokLJmifKHGtpMreriGbWBEF7p3CjXUSgBxnFcW",
+          "Program Magic11111111111111111111111111111111111111 success",
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 51661 of 200000 compute units",
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+        ],
+        "fee": 0
+      }
+    },
+    {
+      "op": " release Homes 6erum56kVN95vFTeHJB4BFYAz8KtYVnMREkgdejpcnv8,4Z6Wec2qMGU2d4cWds1fuVbLixSAbb46CbJb2ubgsbqA,6CS1FMQMpNQPJvKv72KAD1Si2zmefeRDCbhsC71hDeea,DVUKnjK7vxj4595e7BkM148VRAwL1EmKS2xFyfFjGfvp",
+      "tx": {
+        "signature": "2XLRX32MiCzQJNh8XGuAtxpvmYttuLkBgP2rrZqxj4KGVKx71cUYartihCnYdi4doYCC6NXE4qwCn5BvoTF51GZq",
+        "slot": 1089187766,
+        "blockTime": 1797649943,
+        "keys": [
+          "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+          "4Z6Wec2qMGU2d4cWds1fuVbLixSAbb46CbJb2ubgsbqA",
+          "6CS1FMQMpNQPJvKv72KAD1Si2zmefeRDCbhsC71hDeea",
+          "6erum56kVN95vFTeHJB4BFYAz8KtYVnMREkgdejpcnv8",
+          "DVUKnjK7vxj4595e7BkM148VRAwL1EmKS2xFyfFjGfvp",
+          "MagicContext1111111111111111111111111111111",
+          "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+          "9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP",
+          "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+          "Magic11111111111111111111111111111111111111"
+        ],
+        "events": [],
+        "logs": [
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+          "Program log: Instruction: ReleaseHomes",
+          "Program Magic11111111111111111111111111111111111111 invoke [2]",
+          "ScheduleCommit: parent program id: CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+          "Scheduling undelegation for accounts: 6erum56kVN95vFTeHJB4BFYAz8KtYVnMREkgdejpcnv8, 4Z6Wec2qMGU2d4cWds1fuVbLixSAbb46CbJb2ubgsbqA, 6CS1FMQMpNQPJvKv72KAD1Si2zmefeRDCbhsC71hDeea, DVUKnjK7vxj4595e7BkM148VRAwL1EmKS2xFyfFjGfvp",
+          "Scheduled intent id: 213018",
+          "Outbox for scheduled intent: 64DiuvMWjEhsmjej9XuDyEPSyQWPyfzn8oLvDi8CYfiG",
+          "Program Magic11111111111111111111111111111111111111 success",
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 51749 of 200000 compute units",
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+        ],
+        "fee": 0
+      }
+    },
+    {
+      "op": " close confirmed",
+      "tx": {
+        "signature": "5yEox65VRHqCy6NaYodf6W1sTUK6fVTFZNkQmkK8E8wRpWckpCruqhfi9c1MsyQxjEiFRE67BoQQHkCL9Wgk3Z9Y",
+        "slot": 534642116,
+        "blockTime": 1797649947,
+        "keys": [
+          "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+          "2TLdPsGKsHRbD2uVXc1W4WiDoxyBqbF9QxcYrrGbcLrV",
+          "323HA1X2jp9mDiFdq39QEotW7T5efAeXRsGddSdfKJB8",
+          "3YLE28NiHYz1sAAZY88cVokKyKtVa7rMA6gT8okKkcP8",
+          "4iXjXeKuBmoGWqgDRSd7MmxuhnwEdQmTBGAkEytMGJSM",
+          "4Z6Wec2qMGU2d4cWds1fuVbLixSAbb46CbJb2ubgsbqA",
+          "6CS1FMQMpNQPJvKv72KAD1Si2zmefeRDCbhsC71hDeea",
+          "6erum56kVN95vFTeHJB4BFYAz8KtYVnMREkgdejpcnv8",
+          "7r3vzPc17WYULZRMpkhMFNKkrFoMUTRrt79SCuV2o3jt",
+          "875t6ncZgoRU1a23RjkVDkWGMhnjQpUvFwepCXp1HQTt",
+          "8JoKVWeTXbGNQ5pWPCwmMt74mUWNaF3q6bQDS5PkEK8v",
+          "9BseRckhJpV7FTUtmU9bVw3AN3QVhzD58AUnRiZZirnP",
+          "DVUKnjK7vxj4595e7BkM148VRAwL1EmKS2xFyfFjGfvp",
+          "FSjEM3NyEVeiSRozFA2D6m8ePiBVztwQMedPH11JPh4Z",
+          "G1id35SFbZKPPxKwLmN7dDvUp4KiEtoKcMRLhUQt7fJY",
+          "G4QHKXL8TKGPAA5XQD1rRMVyvJU96Esq5ZLZ31GwkVYQ",
+          "J83Fq2TTdUc5ysi9AwwcY1nKPqDPN5P11ciD8L8UpKFz",
+          "3Kw9jA9Kky8b2vmHh1hQXwSbFjnWh1osB1uPi5pwZZ3H",
+          "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+        ],
+        "events": [],
+        "logs": [
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]",
+          "Program log: Instruction: CloseRoom",
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 40691 of 200000 compute units",
+          "Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success"
+        ],
+        "fee": 5000
+      }
+    }
+  ]
+}
