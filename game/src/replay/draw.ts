@@ -1,6 +1,6 @@
 import { Buffer } from 'buffer'
 import { sha256 } from '@noble/hashes/sha2'
-import { CATALOG } from '@crasho/sdk'
+import { MAP, CATALOG } from '@crasho/sdk'
 
 // game.rs::SecretRng. Bags and species decks survive reseeds. Each new
 // generator discards the previous one's partially used 32-byte block.
@@ -85,7 +85,7 @@ export class Street {
       insider[0] = species(6)
       const d = 50 + below(2300)
       insider[1] = below(143) - 71
-      insider[2] = 540 - Math.floor((d * 1540) / 2640)
+      insider[2] = MAP.dToZ(d)
     }
     return { ids, sockets, vault: [vault, socket], insider }
   }

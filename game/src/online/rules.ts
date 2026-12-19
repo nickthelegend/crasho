@@ -261,7 +261,7 @@ export function context(
 // game.rs rain_pos hashes the public room address, little-endian start and burst index.
 export async function rainPositions(r: Pick<RoomState, 'key' | 'rainStart'>): Promise<XY[]> {
   const bytes = new Uint8Array(41),
-    bounds = [0, 24, 48, 72, 92, 94]
+    bounds = MAP.blockStart
   bytes.set(r.key.toBytes())
   new DataView(bytes.buffer).setBigInt64(32, BigInt(r.rainStart), true)
   return Promise.all(

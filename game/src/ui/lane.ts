@@ -1,29 +1,67 @@
 import { short } from './format'
 
-const queue: { html: string; ms: number }[] = []
-let timer = 0
 export function clearLane() {
-  queue.length = 0
-  clearTimeout(timer)
-  timer = 0
   document.getElementById('toast')?.replaceChildren()
+  document.getElementById('scoreLines')?.replaceChildren()
+  document.getElementById('moment')?.remove()
 }
-function pump() {
-  const el = document.getElementById('toast'),
-    next = queue.shift()
-  timer = 0
+export function announce(html: string, _ms = 2500, priority = false) {
+  const el = document.getElementById('scoreLines') ?? document.getElementById('toast')
   if (!el) return
-  el.replaceChildren()
-  if (!next) return
+  if (priority) el.replaceChildren()
   const line = document.createElement('div')
-  line.innerHTML = next.html
-  el.append(line)
-  timer = window.setTimeout(pump, queue.length ? Math.min(1300, next.ms) : next.ms)
-}
-export function announce(html: string, ms = 2100, priority = false) {
-  if (priority) clearLane()
-  queue.push({ html, ms })
-  if (!timer) pump()
+  line.innerHTML = html
+  const raw = line.textContent || ''
+  const passed = raw.match(/passed (.+) → (#\d+)/i)
+  if (passed)
+    line.textContent =
+      'Passed ' +
+      (passed[1]
+        .split(' ')
+        .at(-1)
+        ?.match(/\p{L}+/u)?.[0] || '') +
+      ' → ' +
+      passed[2]
+  else if (!line.querySelector('strong[id^=yield-]')) {
+    const summary = [
+      [/swept|stunned/i, 'Stunned'],
+      [/warming|closed|unavailable/i, 'Unavailable'],
+      [/first Crash/i, 'Waiting'],
+      [/not enough|need .*wen/i, 'Low balance'],
+      [/level up|upgraded/i, 'Upgraded'],
+      [/grabbed the Airdrop/i, 'Airdrop claimed'],
+      [/yoink banked/i, 'Heist banked'],
+      [/plate|vault door/i, 'Vault'],
+      [/check your|expired|try again|failed/i, 'Retry'],
+      [/home only|at home|return home/i, 'Return home'],
+      [/liquidated/i, 'Liquidated'],
+      [/^you got/i, 'Loot'],
+      [/is coming/i, 'Incoming'],
+      [/green candle rain/i, 'Candle rain'],
+    ] as const
+    const compact =
+      summary.find(([test]) => test.test(raw))?.[1] ??
+      raw
+        .replace(/^You /, '')
+        .replace(/collected Wen/i, 'collected')
+        .replace(/rode the Crash/i, 'ride')
+        .split(/[.!?](?!\d)/)[0]
+    const tokens = compact.split(/\s+/)
+    let words = 0
+    const keep: string[] = []
+    for (const token of tokens) {
+      words += (token.replace(/(\d)[kMB]\b/g, '$1').match(/\p{L}+(?:[’'-]\p{L}+)*/gu) || []).length
+      if (words > 2) break
+      keep.push(token)
+    }
+    const text = keep.join(' ').replace(/[ ·]+$/, '') || '•'
+    const img = line.querySelector('img')
+    line.textContent = text
+    if (img) line.prepend(img)
+  }
+  el.prepend(line)
+  while (el.children.length > 2) el.lastElementChild!.remove()
+  window.setTimeout(() => line.remove(), 2500)
 }
 type Bounds = Pick<DOMRect, 'left' | 'right' | 'bottom' | 'top'>
 let covers: Bounds[] = []
@@ -33,7 +71,7 @@ export function measureLane() {
   const alarm = above?.hasChildNodes() ? above.getBoundingClientRect() : undefined
   covers = alarm?.width ? [alarm] : []
   for (const el of document.querySelectorAll(
-    '#pClock,#pBank,#net-clock,#net-bank,#skipLesson:not([hidden]),.marketRank,.marketGift,.pMenu,#proof summary,#guide,#net-tip',
+    '#radar,.north,.countdown,.wallet,.objective,.actions26,.joystick,.extras,.shortcuts26,#scoreLines,.spot-picker',
   )) {
     const r = el.getBoundingClientRect()
     if (r.width) covers.push(r)

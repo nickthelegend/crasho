@@ -1,6 +1,6 @@
+import { MAP } from '@crasho/sdk'
 import { fadeMaterial } from './payoff'
 import { makeHouse } from './homes'
-import { formatPrice } from '../market/oracle'
 import * as T from 'three'
 import {
   C,
@@ -15,15 +15,12 @@ import {
   lathe,
   put,
   ring,
-  shape,
   solid,
   stamp,
   streetBatch,
   tube,
 } from './kit'
-import { home, pad, side, decks, cast, groups, type State } from '../game/state'
-import { coins } from '../market/accounts'
-import { change } from '../market/oracle'
+import { home, side, decks, type State } from '../game/state'
 import { district } from './district'
 const {
   red,
@@ -246,7 +243,7 @@ function stairs() {
   }
   return bake(p, solid)
 }
-function floatSign(
+export function floatSign(
   p: T.Object3D,
   x: number,
   y: number,
@@ -279,6 +276,51 @@ function floatSign(
   sign.rotation.y = a
   return sign
 }
+export const sectionColors = [0x9bdc65, 0xffda61, 0xff994e, 0xe05d4f, 0x9261ee]
+export function section(world: T.Scene, deco: T.Group, i: number, z: number, length: number) {
+  const hue = sectionColors[i]
+  const dark = ['#147c48', '#ad7000', '#cb5015', '#ad153d', '#762bd2'][i]
+  for (const side of [-1, 1]) {
+    const x = 14 * side
+    for (let d = 0; d <= length; d += 4) {
+      cyl(deco, cream, x, 0.51, z - d, 0.16, 1.02)
+      ball(deco, hue, x, 1.05, z - d, 0.24)
+    }
+    for (const y of [0.28, 0.78]) box(deco, hue, x, y, z - length / 2, 0.23, 0.23, length)
+    if (i < 4) {
+      cyl(deco, cream, x, 2.6, z, 0.46, 5.2)
+      for (const y of [0.6, 4.8]) cyl(deco, hue, x, y, z, 0.62, 0.84)
+    }
+  }
+  if (i === 4) {
+    const width = z === -240 ? 3.22 : 5.85,
+      height = z === -240 ? 8.45 : 6.52
+    tube(
+      deco,
+      gold,
+      0.28,
+      Array.from({ length: 21 }, (_, j) => [
+        width * Math.cos((PI * j) / 20),
+        height - 1.7 + 1.7 * Math.sin((PI * j) / 20),
+        z + (width > 4 ? 1.08 : 0.42),
+      ]),
+      32,
+    )
+    return
+  }
+  tube(
+    deco,
+    hue,
+    0.48,
+    Array.from({ length: 21 }, (_, j) => [
+      14 * Math.cos((PI * j) / 20),
+      5 + 2.6 * Math.sin((PI * j) / 20),
+      z,
+    ]),
+    32,
+  )
+  floatSign(world, 0, 7.55, z + 0.55, 0, ['COMMON', 'RARE', 'EPIC', 'LEGENDARY'][i], dark, 9)
+}
 export function town(world: T.Scene) {
   const skyGeo = new T.SphereGeometry(316, 24, 16)
   const skyDome = new T.Mesh(
@@ -301,9 +343,12 @@ export function town(world: T.Scene) {
   ground(world, 88, 63, 25, 0x97ca48, true)
   world.children.at(-1)!.position.y = -0.14
   for (let i = 0; i < 5; i++) {
-    const length = i === 4 ? 24 : 60,
-      z = -60 * i
-    ground(world, 28, length, z - length / 2, [0x9bdc65, 0xffda61, 0xff994e, 0xe05d4f, 0x614078][i])
+    const length = i === 4 ? 24 : MAP.bandLength,
+      z = -MAP.blockLength * i
+    ground(world, 28, length, z - length / 2, sectionColors[i])
+    if (i < 4)
+      ground(world, 28, MAP.blockLength - length, z - (length + MAP.blockLength) / 2, 0xffdfb6, true)
+    section(world, deco, i, z, length)
     for (const j of [-1, 1]) {
       box(deco, cream, j * 14, -0.01, z - length / 2, 0.32, 0.354, length)
       for (let t = 0; t < length; t += 3) box(deco, white, j * 4, 0.012, z - t - 1, 0.095, 0.016, 1.64)
@@ -330,51 +375,17 @@ export function town(world: T.Scene) {
   }
   for (let j = 0; j < 12; j++) greenery.push([(j - 6) * 5, 0, 48, 0, 1.13])
   for (const j of [-1, 1]) {
-    for (let t = 0; t < 7; t++) markets.push([j * 11.96, 0, -t * 40 - 10, (-j * PI) / 2])
-    for (let t = 0; t < 6; t++) {
-      const z = -20 - 40 * t
-      box(deco, ink, j * 12, 3.182, z, 0.29, 6.375, 0.276)
-      box(deco, ink, j * 12, 6.97, z, 4.985, 2.585, 0.303, 0.145).rotation.y = -j * 0.64
-    }
-    for (const z of [-30, -90]) {
-      cyl(deco, cream, 12 * j, 1.93, z, 1.82, 3.88)
-      for (let t = 0; t < 3; t++)
-        cyl(deco, t % 2 ? cyan : white, 12 * j, 0.48 + t * 1.21, z, 2.01 - t * 0.23, 0.411)
-    }
-    for (const z of [-70, -110]) {
-      box(deco, blue, 12 * j, 1.921, z, 3.81, 3.79, 5.411, 0.271)
-      box(deco, sky, 12 * j, 2.412, z + 2.664, 3.326, 1.531, 0.268, 0.13)
-      for (const k of [-1, 1]) ball(deco, yellow, 12 * j + k * 1.18, 1.111, z + 2.68, 0.562, 0.56, 0.272)
-    }
-    for (const z of [-150, -190, -230, -252]) {
-      for (const k of [-1, 1]) {
-        box(deco, gold, 12 * j, 2, z + k * 2.48, 5.4, 0.193, 0.19).rotation.z = 0.828 * k
-        box(deco, silver, 12 * j, 2, z + k * 2.48, 5.4, 0.192, 0.187).rotation.z = -0.828 * k
-      }
-    }
+    for (const d of decks) markets.push([j * 17.4, 0, -d, (-j * PI) / 2])
   }
   stamp(world, market(), markets)
   stamp(world, tree(), greenery)
   const rise = new T.Group()
   world.add(rise)
   district(world, rise)
-  for (const [i, name] of ['DEGEN STREET', 'YELLOW', 'ORANGE', 'RED'].entries()) {
-    const bg = ['#157c48', '#b9740a', '#cf4f1f', '#b10939'][i]
-    floatSign(world, 0, 7.564, -0.9 - 60 * i, 0, name, bg, i ? 5.7 : 8.1)
-  }
   for (let i = 0; i < 8; i++) {
     const h = home(i),
       j = side(i)
-    floatSign(
-      world,
-      j * 30.625,
-      2.283,
-      -h.d,
-      (-j * PI) / 2,
-      i ? 'BASE 0' + (i + 1) : 'HOME',
-      '#432275',
-      4.75,
-    )
+    floatSign(world, j * 30.625, 2.283, -h.d, (-j * PI) / 2, 'BASE 0' + (i + 1), '#432275', 4.75)
   }
   const stairSet = stamp(
     rise,
@@ -392,23 +403,6 @@ export function town(world: T.Scene) {
     [-18.5, 0, -17, 0, 1.13],
     [18, 0, 45, 0, 1.22],
   ])
-  const arch = new T.Group()
-  for (const z of [-210, -208]) {
-    tube(
-      arch,
-      cream,
-      1.01,
-      Array.from({ length: 19 }, (_, j) => [
-        Math.cos((j * PI) / 18) * 14,
-        Math.sin((j * PI) / 18) * 7,
-        z,
-      ]),
-      24,
-    )
-    box(arch, cream, 0, 7.92, z, 32, 1.82, 1.63)
-    box(arch, red, 0, 8.978, z, 32, 0.353, 1.87)
-  }
-  rise.add(bake(arch, solid))
   box(deco, plum, 0, 7.65, -265, 34, 15.3, 2)
   for (const j of [-1, 1]) {
     box(deco, violet, 8.5 * j, 4.8, -240, 11, 9.6, 0.53)
@@ -470,25 +464,6 @@ export function town(world: T.Scene) {
       ),
     )
   })
-  const avatars = coins.map((c) => {
-    const i = new Image()
-    i.src = './art/logos/' + c + '.png'
-    return i
-  })
-  const bills = coins.slice(0, 12).map((_, i) => {
-    const { ctx, map } = canvasMap(512, 256),
-      j = side(i),
-      angle = -j * 0.64
-    const b = put(
-      world,
-      new T.Mesh(new T.PlaneGeometry(4.73, 2.392), new T.MeshBasicMaterial({ map, side: T.DoubleSide })),
-      j * 12 + Math.sin(angle) * 0.18,
-      6.97,
-      -20 - Math.floor(i / 2) * 40 + Math.cos(angle) * 0.18,
-    )
-    b.rotation.y = angle
-    return { i, ctx, map, panel: b, feed: null as State['feed'] | null }
-  })
   return (s: State, cam: T.Camera, preview = false, reduce = false) => {
     for (const [i, h] of houses.entries()) {
       const p = s.ps[0]
@@ -499,6 +474,7 @@ export function town(world: T.Scene) {
         !preview && side(i) * p.x > 18 && Math.abs(p.d - home(i).d) < 5 ? Math.floor(p.floor + 0.02) : 2,
         cam,
         reduce,
+        false,
       )
     }
     skyDome.position.copy(cam.position)
@@ -535,47 +511,6 @@ export function town(world: T.Scene) {
         cam.position.x * side(i) > 15 && hero.x * side(i) < 15 && Math.abs(hero.d - home(i).d) < 3
       ;(a.material as T.MeshBasicMaterial).opacity = blocked ? 0.2 : 0.84
     })
-    for (const bill of bills) {
-      if (bill.feed === s.feed || Math.abs(bill.panel.position.z - cam.position.z) > 135) continue
-      bill.feed = s.feed
-      const { i, ctx, map } = bill
-      const index = (i + Math.floor(s.t / 600)) % coins.length,
-        coin = coins[index]
-      const q = s.feed[coin] || [],
-        delta = change(q),
-        price = q.at(-1)?.price
-      ctx.fillStyle = '#221933'
-      ctx.fillRect(0, 0, 512, 256)
-      ctx.fillStyle = '#fff5dc'
-      ctx.font = '44px "Lilita One"'
-      if (avatars[index].naturalWidth) ctx.drawImage(avatars[index], 16, 10, 56, 56)
-      ctx.fillText(coin, 85, 57, 226)
-      ctx.font = 'bold 38px Nunito'
-      ctx.fillText(price ? 'USD ' + formatPrice(price) : 'USD —', 24, 109)
-      ctx.fillStyle = delta === null ? '#ffc537' : delta >= 0 ? '#84ff59' : '#ff565d'
-      ctx.fillText(
-        q.at(-1)?.closed
-          ? 'market closed'
-          : delta === null
-            ? q.length + '/60'
-            : (delta > 0 ? '+' : '') + delta.toFixed(2) + '%',
-        328,
-        57,
-        165,
-      )
-      const slice = q.slice(-60).map((a) => a.price),
-        lo = Math.min(...slice),
-        hi = Math.max(...slice)
-      const h = (v: number) => 226 - ((v - lo) / Math.max(1e-15, hi - lo)) * 94
-      for (let j = 0; j + 4 < slice.length; j += 5) {
-        const v = slice.slice(j, j + 5),
-          x = 34 + 7.9 * j
-        ctx.fillStyle = v[4] >= v[0] ? '#9cff40' : '#ff3454'
-        ctx.fillRect(x, h(Math.max(...v)), 3, Math.max(2, h(Math.min(...v)) - h(Math.max(...v))))
-        ctx.fillRect(x - 10, h(Math.max(v[0], v[4])), 23, Math.max(3, Math.abs(h(v[0]) - h(v[4]))))
-      }
-      map.needsUpdate = true
-    }
     return houses
   }
 }

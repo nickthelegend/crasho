@@ -1,6 +1,6 @@
 import { P, rules, type HomeState } from '@crasho/sdk'
 import { PublicKey } from '@solana/web3.js'
-import { connect, guest, homeForOwner, reason, server, wallets } from './network'
+import { connect, guest, homeForOwner, server, wallets } from './network'
 
 const coreLink = (asset: PublicKey, label: string) =>
   '<a target="_blank" rel="noopener noreferrer" href="https://core.metaplex.com/explorer/' +
@@ -15,7 +15,7 @@ export function rescueButton(home: HomeState & { rescue?: boolean }) {
   const owner = new PublicKey(home.owner)
   const room = new PublicKey(home.inRoom)
   return (
-    '<section><p>Your Home is still in a finished or stalled room. Bring it back to Solana to play again.</p>' +
+    '<section><p>Room stalled</p>' +
     '<button class="lime" data-rescue="' +
     owner +
     '" data-room="' +
@@ -27,7 +27,7 @@ export function rescueButton(home: HomeState & { rescue?: boolean }) {
 export function claimButton(h: HomeState, src: number, id: number) {
   if (h.claimSeq === undefined || String(h.inRoom) !== String(PublicKey.default)) return ''
   return (
-    '<small>Claiming removes this copy and its income. CRASHO covers devnet fees and rent. Your wallet signs once.</small>' +
+    '<small>Remove copy · Stop income</small>' +
     '<button class="lime" data-claim="' +
     new PublicKey(h.owner) +
     '" data-src="' +
@@ -36,7 +36,7 @@ export function claimButton(h: HomeState, src: number, id: number) {
     id +
     '" data-seq="' +
     h.claimSeq +
-    '">Claim as a Solana asset</button><small role="status"></small>'
+    '">Claim asset</button><small role="status"></small>'
   )
 }
 
@@ -92,7 +92,7 @@ if (typeof document !== 'undefined')
           creature !== id
         )
           throw Error('Your copy changed. Reopen My Base to refresh.')
-        show('Claiming ' + rules.creature(id).name + ' on Solana…')
+        show('Claiming…')
         const { asset } = await client.sponsoredClaim(server, src, id, seq, identity)
         const stash = button.closest('.stash')
         if (stash)
@@ -101,36 +101,34 @@ if (typeof document !== 'undefined')
             rules.creature(id).name +
             ' claimed</b> ' +
             coreLink(asset, 'View Core asset') +
-            '<small>Reopen My Base to refresh your balance.</small>'
+            '<small></small>'
         return
       }
       const room = new PublicKey(button.dataset.room!)
       if (!rescue || !home.inRoom.equals(room))
         throw Error('The room changed. Reopen My Base to refresh.')
       if (!delegated) {
-        show('Clearing the room binding on Solana…')
+        show('Releasing…')
         await client.unjoinHome(room, identity)
         button.remove()
-        show('Your Home is free. Reopen My Base to refresh.')
+        show('Home released')
         return
       }
-      show('Asking the rollup to release your Home…')
-      const signature = await client.ownerReleaseHome(room, undefined, identity)
-      show('Release sent. Waiting for Solana…')
+      show('Releasing…')
+      await client.ownerReleaseHome(room, undefined, identity)
+      show('Release pending')
       for (let attempt = 0; attempt < 20; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 1000))
         const released = await client.home(P.home(owner), 'base')
         if (released?.owner.equals(owner) && released.inRoom.equals(PublicKey.default)) {
           button.remove()
-          show('Your Home is back. Reopen My Base to see your balance.')
+          show('Home released')
           return
         }
       }
-      show(
-        'Release confirmed on MagicBlock. Reopen My Base shortly to check Solana. Receipt ' + signature,
-      )
+      show('Release confirmed')
     } catch (error) {
-      show(reason(error))
+      show('Retry')
       button.disabled = false
     }
   })

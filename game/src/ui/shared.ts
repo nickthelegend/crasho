@@ -1,5 +1,5 @@
-import { cast, tiers } from '../game/state'
-import { btn, icon } from './icons'
+import { cast, tiers, groups } from '../game/state'
+import { btn, icon, type Icon } from './icons'
 import { face } from './hud'
 
 export function row(a: string, b = '', small = '') {
@@ -47,54 +47,117 @@ export function moonReveal(inputs: number[], output: number, done: string, reduc
     face(output, 'heroFace') +
     '</div></div>' +
     '<div class="moonResult"><h3>' +
-    cast[output].name +
+    nameOf(output) +
     '</h3>' +
     badge(output) +
-    '<p>Three went in. One came out with a better job.</p>' +
     btn(done, 'Done', 'lime') +
     '</div></div>'
   )
 }
 
-export function bankBar(balance: string, pile: string, empty: boolean, viewOnly = false) {
-  return (
-    '<div class="headcash"><div class="money">' +
-    balance +
-    '</div>' +
-    (viewOnly ? 'Pile ' + pile : btn('collect', 'Collect ' + pile, 'yellow', empty)) +
-    '</div>'
+import { portrait } from '../render/runner'
+import { short } from './format'
+export const nameOf = (k: number) => cast[k].name.split(' ').slice(0, 2).join(' ')
+export function priceButton(cmd: string, cost: number, off: boolean, max = false) {
+  return btn(
+    cmd,
+    max ? icon('Check') : (off ? icon('LockKeyhole', 16) : '') + icon('Coins', 18) + short(cost),
+    'lime',
+    off || max,
   )
 }
-export function collection(seen: number[], filter = -1, interactive = true, online = false) {
+export function upgrades(
+  levels: number[],
+  caps: readonly number[],
+  price: (i: number) => number,
+  balance: number,
+  at: boolean,
+  cmd: string,
+) {
+  const glyphs: Icon[] = ['Footprints', 'ShoppingBag', 'Layers', 'LockKeyhole']
   return (
-    '<h3>' +
-    seen.length +
-    '/64 discovered</h3>' +
-    (interactive
-      ? '<div class="tabs bookTabs">' +
-        ['All', ...tiers]
-          .map((v, i) => btn('filter:' + (i - 1), v, filter === i - 1 ? 'active' : ''))
-          .join('') +
-        '</div>'
-      : '') +
-    '<div class="grid collection">' +
-    cast
-      .map((c, k) => {
-        if (!k || (filter >= 0 && filter !== c.tier)) return ''
-        const found = seen.includes(k),
-          secret = !found && c.tier === 6
-        const tile =
-          (secret ? face(k).replace(c.name, '???') : face(k)) +
-          '<b>' +
-          (secret ? '???' : c.name) +
-          '</b>' +
-          badge(k)
-        const cls = 'tile ' + (found ? 'found' : online ? 'silhouette' : secret ? 'unknown' : 'preview')
-        return interactive
-          ? btn('detail:' + k, tile, cls)
-          : '<div class="' + cls + '">' + tile + '</div>'
+    '<div class="upgrades26">' +
+    ['Run speed', 'Carry', 'Build floor', 'Lock time']
+      .map((name, i) => {
+        const max = levels[i] >= caps[i],
+          cost = max ? 0 : price(i)
+        return (
+          '<div><i>' +
+          icon(glyphs[i], 34) +
+          '</i><b>' +
+          name +
+          '</b><div class="pips">' +
+          Array.from(
+            { length: caps[i] },
+            (_, j) => '<i class="' + (j < levels[i] ? 'filled' : '') + '"></i>',
+          ).join('') +
+          '</div>' +
+          priceButton(cmd + ':' + i, cost, !at || balance < cost, max) +
+          '</div>'
+        )
       })
       .join('') +
     '</div>'
   )
 }
+export const bankBar = (balance: string, pile: string, empty: boolean) =>
+  '<div class="headcash"><div class="money">' +
+  icon('Coins') +
+  balance +
+  '</div>' +
+  btn('collect', icon(empty ? 'LockKeyhole' : 'ShoppingBag', 19) + 'Collect ' + pile, 'yellow', empty) +
+  '</div>'
+export function collection(seen: number[], filter = -1, interactive = true, _online = false) {
+  return groups
+    .map((items, i) => {
+      if (filter >= 0 && filter !== i) return ''
+      return (
+        '<section class="album26 tier' +
+        i +
+        '"><h3>' +
+        tiers[i] +
+        ' <span>' +
+        items.filter((k) => seen.includes(k)).length +
+        '/' +
+        items.length +
+        '</span></h3><div class="lootGrid">' +
+        items
+          .map((k) => {
+            const cls = 'loot ' + (seen.includes(k) ? '' : 'silhouette')
+            return interactive
+              ? btn('detail:' + k, face(k), cls)
+              : '<div class="' + cls + '">' + face(k) + '</div>'
+          })
+          .join('') +
+        '</div></section>'
+      )
+    })
+    .join('')
+}
+export const rankRow = (
+  rank: number,
+  seat: number,
+  name: string,
+  points: string,
+  mine: boolean,
+  cmd: string,
+) =>
+  btn(
+    cmd,
+    '<b>#' +
+      (rank + 1) +
+      '</b>' +
+      portrait(seat % 8) +
+      '<span>' +
+      name.split(' ').slice(-2).join(' ') +
+      '</span><strong>' +
+      points +
+      '</strong>',
+    'rank26 ' + (mine ? 'mine' : ''),
+  )
+export const scoreInfo = () =>
+  row(icon('ShoppingBag') + 'Heist', '+220–400') +
+  row(icon('Trophy') + 'Top raid', '+100') +
+  row(icon('Target') + 'Tag', '+80') +
+  row(icon('Waves') + 'Ride', '+35') +
+  row(icon('House') + 'Bank', '+25')

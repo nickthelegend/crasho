@@ -46,12 +46,12 @@ export const SEATS = 8;
 export const PERMISSION_PROGRAM = new PublicKey('ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1');
 export const FEEDS = CATALOG.coins.map((c) => new PublicKey(c.feed));
 
-/** GD §2 Degen Street in chain decimetres: d metres from the plaza mouth (z 540) to the end wall (z -1000). */
-const dToZ = (dDm: number) => 540 - Math.trunc((dDm * 1540) / 2640);
+/** GD §2 Degen Street in chain decimetres: d metres from the plaza mouth (z 540) to the end wall (z -2100). */
+const dToZ = (dDm: number) => 540 - dDm;
 const mToDm = (mDm: number) => Math.trunc((mDm * 1540) / 2640);
-const DISC_X = mToDm(25);
+const DISC_X = 40;
 const BLOCK_START = [0, 24, 48, 72, 92, 94];
-const REFUGE_D = [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230, 252];
+const REFUGE_D = [10, 26, 42, 70, 86, 102, 130, 146, 162, 190, 206, 222, 252];
 
 /** Map constants, mirrored from programs/crasho/src/logic.rs (decimetres; +z is uphill toward the plaza). */
 export const MAP = {
@@ -61,25 +61,29 @@ export const MAP = {
   baseRadius: 80,
   bases: [[0, 640], [184, 716], [260, 900], [184, 1084], [0, 1160], [-184, 1084], [-260, 900], [-184, 716]] as const,
   streetTop: 540,
-  streetEnd: -1000,
+  streetEnd: dToZ(2640),
+  blockStart: BLOCK_START,
+  blockLength: 60,
+  bandLength: 48,
+  refugeD: REFUGE_D,
   /** 40 listings a minute on 94 sockets; slot 40 is the hidden Insider. */
   streetSlots: 40,
   insiderSlot: 40,
   sockets: 94,
   vaultBlock: 4,
-  vaultPlate: [0, dToZ(2340), mToDm(16) + 1] as const,
-  vaultPlateIn: [0, dToZ(2460), mToDm(16) + 1] as const,
+  vaultPlate: [0, dToZ(2340), 16] as const,
+  vaultPlateIn: [0, dToZ(2460), 16] as const,
   vaultWallZ: dToZ(2400),
-  refugeX: [mToDm(70), mToDm(140)] as const,
-  refugeHalf: mToDm(30),
+  refugeX: [70, 140] as const,
+  refugeHalf: 30,
   refugeZ: REFUGE_D.map((d) => dToZ(d * 10)),
   grabRadius: mToDm(18) + 1,
   tagRadius: mToDm(35) + 1,
   rainRadius: mToDm(14) + 1,
-  insiderReveal: mToDm(60),
+  insiderReveal: 60,
   runSpeed: 80,
   levelCandle: 4,
-  bounds: { minX: -600, maxX: 600, minZ: -1000, maxZ: 1250 },
+  bounds: { minX: -600, maxX: 600, minZ: dToZ(2640), maxZ: 1250 },
   crash: { first: 45, every: 48, warn: 5, tailMs: 2500, streetMm: 264_000 },
   dToZ,
   mToDm,
@@ -246,11 +250,12 @@ export const rules = {
   refugePoint: (i: number, side: -1 | 1): [number, number] => [side * Math.trunc((MAP.refugeX[0] + MAP.refugeX[1]) / 2), MAP.refugeZ[i % 13]],
   /** Street position of socket `s` (listings carry their socket). */
   socketPos: (s: number): [number, number] => {
-    const b = BLOCK_START.findIndex((start, i) => i < 5 && s < BLOCK_START[i + 1]);
+    const b = BLOCK_START.findIndex((_, i) => i < 5 && s < BLOCK_START[i + 1]);
     const i = s - BLOCK_START[b];
-    const x = i % 2 === 0 ? -DISC_X : DISC_X;
-    if (b === 4) return [x, dToZ(2580)];
-    return [x, dToZ(600 * b + 25 + 50 * Math.trunc(i / 2))];
+    const side = i % 2 === 0 ? -1 : 1;
+    if (b === 4) return [side * DISC_X, dToZ(2580)];
+    const outer = Math.trunc(i / 2) % 2;
+    return [side * (DISC_X + 80 * outer), dToZ(10 * MAP.blockLength * b + 30 + 80 * Math.trunc(i / 4) + 30 * outer)];
   },
   carryCap: (lvl: number) => 1 + Math.min(lvl, 2),
   padsPerFloor: 4,

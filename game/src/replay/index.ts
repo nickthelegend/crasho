@@ -10,10 +10,10 @@ export async function replay(id: number) {
   document.body.innerHTML =
     '<main><header><a href="/"><img width="146" src="/brand/logo.webp" alt="CRASHO"></a><b>Solana devnet</b></header><h1>Room ' +
     id +
-    ' · Street replay</h1><p id="status" role="status">Reading the released RoomSecret…</p><article></article></main>'
+    ' · Street replay</h1><p id="status" role="status">Loading…</p><article></article></main>'
   const status = document.querySelector('#status')!
   const progress = (text: string) => {
-    status.textContent = text
+    status.textContent = text.startsWith('Reading') || text.startsWith('Checking') ? 'Loading…' : text
   }
   try {
     if (!Number.isSafeInteger(id)) throw Error('Invalid room number.')
@@ -56,21 +56,15 @@ export async function replay(id: number) {
       ' sirens · ' +
       outputs.length +
       ' VRF callbacks</p>' +
-      '<p>The browser starts with 32 zero bytes, mixes each rollup VRF output with SHA-256 and redraws the street in order. Each pair shows the creature ID and socket. Insider locations use X and Z.</p>' +
-      (legacy
-        ? '<p class="note">Legacy room. The TEE recorded listings and reveals. Hidden draws without a recorded result show only the prediction.</p>'
-        : '') +
+      (legacy ? '<p class="note">Legacy room</p>' : '') +
       '<a href="https://explorer.solana.com/tx/' +
       encodeURIComponent(signature) +
-      '?cluster=devnet" target="_blank" rel="noopener">View the Solana receipt ↗</a>' +
+      '?cluster=devnet" target="_blank" rel="noopener">Solana receipt ↗</a>' +
+      '<details><summary>Details</summary>' +
       (deployed
-        ? '<p>Current devnet program · upgrade slot ' +
-          deployed.slot +
-          '<code>' +
-          deployed.hash +
-          '</code>This hash can change after a room closes.</p>'
-        : '<p>Current program hash unavailable.</p>') +
-      '<p class="good">VRF outputs signed by <code>' +
+        ? '<p>Program slot ' + deployed.slot + '<code>' + deployed.hash + '</code></p>'
+        : '<p>Hash unavailable</p>') +
+      '<p class="good">VRF signer <code>' +
       oracle +
       '</code> ✓</p>' +
       receipts
@@ -83,13 +77,15 @@ export async function replay(id: number) {
             ' ↗</a>',
         )
         .join(' · ') +
-      '<details><summary>VRF outputs in order</summary>' +
+      '<details><summary>VRF outputs</summary>' +
       outputs.map((x, i) => '<code>' + (i || 'Opening') + ' · ' + x + '</code>').join('') +
       '</details>' +
       rows.slice(-2).reverse().join('') +
-      '<details open><summary>Built on MagicBlock</summary><div id="replay-sheet">Reading receipts…</div></details>' +
-      '<h2>Draw by draw</h2>' +
-      rows.slice(0, -2).join('')
+      '</details>' +
+      '<details><summary>Built on MagicBlock</summary><div id="replay-sheet">Loading…</div></details>' +
+      '<details><summary>Draws</summary>' +
+      rows.slice(0, -2).join('') +
+      '</details>'
     mountSheet(document.getElementById('replay-sheet')!, id, true, undefined, [
       ...links,
       ...receipts.map((r) => ({
@@ -101,9 +97,9 @@ export async function replay(id: number) {
     ])
   } catch (e) {
     status.className = 'bad'
-    progress(e instanceof Error ? e.message : 'Could not verify the room.')
+    progress('Verification unavailable')
     document.querySelector('article')!.innerHTML =
-      '<a href="">Retry replay</a><div id="replay-sheet"></div>'
+      '<a href="">Retry replay</a><details><summary>Built on MagicBlock</summary><div id="replay-sheet"></div></details>'
     // A missing draw archive should not hide confirmed base or payout receipts.
     if (Number.isSafeInteger(id) && id >= 0)
       mountSheet(document.getElementById('replay-sheet')!, id, true, undefined, [])

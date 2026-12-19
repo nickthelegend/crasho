@@ -14,6 +14,7 @@ import './ui/dialogs'
 import { dist, empty, home, incoming, point, shop } from './game/state'
 import { context, loaded, clamp } from './game/physics'
 import { action } from './game/economy'
+import { waypoint } from './game/guide'
 import { tick } from './game/tick'
 import { subscribe, type Feed } from './market/oracle'
 import { restore, save, store, endSession } from './save'
@@ -22,7 +23,7 @@ import { prepareLOD } from './render/lod'
 import { turntable } from './render/collection'
 import { createView } from './render/view'
 import { panels } from './ui/panels'
-import { $, hud, nav, face, title, updateHud } from './ui/hud'
+import { $, hud, nav, face, title, updateHud, focusGoal } from './ui/hud'
 
 const renderBook = turntable()
 const s = restore(),
@@ -30,6 +31,7 @@ const s = restore(),
   pf = store.prefs,
   sound = new Sound()
 const debug = import.meta.env.DEV && new URLSearchParams(location.search).has('replay')
+let travel = false
 let waiting = false,
   running = false,
   paused = false,
@@ -65,6 +67,7 @@ function toast(text: string, k?: number, ms = 2450) {
   announce((k !== undefined ? face(k) : '') + text, ms)
 }
 function reset() {
+  travel = false
   keys.clear()
   p.grabUntil = 0
   axis = point()
@@ -170,6 +173,7 @@ function lessonAction() {
 }
 let assisted: { lesson: number; bags: number; verb: string } | undefined
 function autoOff() {
+  travel = false
   assisted = undefined
   if (s.auto) {
     s.auto = false
@@ -376,6 +380,10 @@ document.addEventListener('pointerdown', (e) => {
   if (!running || paused || b) return
   const target = a.closest<HTMLElement>('button,#stick') || a
   if (target.id === 'interact' && hand === -1) {
+    if (target.hasAttribute('data-travel')) {
+      travel = true
+      return
+    }
     hand = e.pointerId
     keyAction(5)
   } else if (target.id === 'jump') keyAction(4)
@@ -497,6 +505,16 @@ function step(utc: number) {
     input = empty()
     if (feed) s.feed = feed
     return
+  }
+  if (travel) {
+    const [goal] = focusGoal(s),
+      q = waypoint(s, goal),
+      len = dist(p, q)
+    if (x || d || len < 0.7 || !$('interact').hasAttribute('data-travel')) travel = false
+    else {
+      input.x = (q.x - p.x) / len
+      input.d = (q.d - p.d) / len
+    }
   }
   if (assisted) {
     const verb = lessonAction()

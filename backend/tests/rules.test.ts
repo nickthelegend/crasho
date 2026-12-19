@@ -12,7 +12,15 @@ if (!existsSync(file)) throw new Error('Setup required: run `npm run test:unit` 
 const fx = JSON.parse(readFileSync(file, 'utf8'));
 
 test('street sockets match the program', () => {
-  assert.equal(fx.sockets.length, MAP.sockets);
+  assert.equal(fx.sockets.length, 94);
+  assert.equal(MAP.sockets, 94);
+  for (let i = 0; i < MAP.sockets; i++) {
+    const [x, z] = rules.socketPos(i);
+    for (let j = 0; j < i; j++) {
+      const [u, v] = rules.socketPos(j);
+      assert.ok(Math.hypot(x - u, z - v) >= 80, `sockets ${i}/${j} closer than 8 m`);
+    }
+  }
   fx.sockets.forEach((p: number[], s: number) => assert.deepEqual(rules.socketPos(s), p, `socket ${s}`));
 });
 

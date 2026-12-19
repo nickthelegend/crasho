@@ -23,7 +23,7 @@ import {
   authorize,
   wallets,
   walletLabel,
-  address,
+  walletList,
   escape,
   server,
   reason,
@@ -33,7 +33,6 @@ import {
   type Identity,
   read,
 } from './network'
-import { names } from '../game/state'
 import {
   attempts,
   delays,
@@ -44,7 +43,7 @@ import {
   wait,
   type RoomRecord,
 } from './retry'
-import { SponsorLimit, readQuota, sponsorCopy } from './sponsor'
+import { SponsorLimit } from './sponsor'
 import { snapshot } from './snapshot'
 
 export function start(mode: Mode) {
@@ -74,7 +73,6 @@ export function start(mode: Mode) {
       save(saved)
     }
   })
-  const modeTitle = mode === 'bots' ? 'Solo vs 7 bots' : 'Play online · PvP'
   const back = () => {
     cancelled = true
     clearInterval(probe)
@@ -88,9 +86,7 @@ export function start(mode: Mode) {
       '<div class="net-screen lobby"><section class="net-card" id="net-lobby">' +
       (content.includes('data-go="cancel"') ? '' : ico('cancel', 'Back to title', 'X')) +
       face(navigator.onLine ? hero : 1) +
-      '<div class="net-eyebrow">' +
-      modeTitle +
-      ' · DEVNET</div><h2>' +
+      '<h2>' +
       title +
       '</h2>' +
       content +
@@ -109,20 +105,14 @@ export function start(mode: Mode) {
       new URLSearchParams(location.search).has('disconnected')
         ? 'Wallet disconnected'
         : 'Pick your wallet',
-      '<p>One signature. The server pays the fees.<br>Every move runs on MagicBlock.</p>' +
+      '<p>Solana devnet</p>' +
         (connected && selected >= 0
-          ? btn('wallet:' + selected, 'Continue with ' + escape(walletLabel(connected)), 'yellow')
+          ? btn('wallet:' + selected, escape(walletLabel(connected)), 'yellow')
           : '') +
         btn('guest', icon('Rocket') + 'Play as guest', 'lime') +
-        '<small>Guest wallet - devnet, no real money</small>' +
-        btn('connect', icon('Wallet') + 'Connect wallet') +
-        '<small>Browser or phone wallet · Solana devnet</small>',
+        btn('connect', icon('Wallet') + 'Connect wallet'),
       1,
     )
-  }
-  function joinReason(e: unknown) {
-    const message = reason(e)
-    return /failed on attempt|Room failed:/i.test(message) ? 'The room couldn’t open.' : message
   }
   const error = async (e: unknown) => {
     if (cancelled) return
@@ -132,11 +122,6 @@ export function start(mode: Mode) {
     socket?.close()
     const limit = SponsorLimit.from(e)
     const raw = limit?.detail ?? (e instanceof Error ? e.message : String(e))
-    const message = limit
-      ? sponsorCopy(await readQuota(server)).card
-      : !navigator.onLine
-        ? 'You’re offline. Reconnect, then choose Retry.'
-        : joinReason(e)
     if (cancelled) return
     const detail = [
       step,
@@ -144,9 +129,9 @@ export function start(mode: Mode) {
       raw.replace(/token=[^&\s]+/gi, 'token=…'),
     ].join(' · ')
     screen(
-      limit ? 'Online rooms resting' : 'Can’t join',
+      limit ? 'Free rooms used' : 'Can’t join',
       '<p role="alert" class="net-error">' +
-        escape(message) +
+        (limit ? 'Online limit' : navigator.onLine ? 'Room unavailable' : 'Offline') +
         '</p>' +
         (limit ? btn('practice', icon('Play') + 'Practice', 'lime') : '') +
         btn('retry', icon('RotateCw') + 'Retry', limit ? '' : 'lime') +
@@ -170,11 +155,10 @@ export function start(mode: Mode) {
       screen(
         'Connect wallet',
         w.length
-          ? w
-              .map((v, i) => btn('wallet:' + i, icon('Wallet') + escape(walletLabel(v.name)), 'lime'))
-              .join('') + btn('back', 'Back')
-          : '<p>No compatible wallet found. Enable a Solana wallet, open CRASHO in Chrome on Android, or play as guest.</p>' +
-              btn('back', 'Back'),
+          ? walletList(
+              w.map((v, i) => btn('wallet:' + i, icon('Wallet') + escape(walletLabel(v.name)), 'lime')),
+            ) + btn('back', 'Back')
+          : '<p>Wallet unavailable</p>' + btn('back', 'Back'),
       )
     }
     if (a === 'back') choose()
@@ -197,10 +181,19 @@ export function start(mode: Mode) {
         '[data-go="' + (picked === 'guest' ? 'guest' : 'wallet:' + i) + '"]',
       )?.click()
   }
-  function progress(text: string, detail = '') {
+  function progress(text: string, _detail = '') {
     step = text
-    fill('net-attempt', attempt > 1 ? 'Retry ' + attempt + ' of ' + attempts : '')
-    fill('net-status', '<b>' + escape(text) + '</b>' + (detail ? '<br>' + escape(detail) : ''))
+    fill('net-attempt', attempt > 1 ? attempt + '/' + attempts : '')
+    fill(
+      'net-status',
+      /wallet/i.test(text)
+        ? 'Wallet'
+        : /human|bot|runner/i.test(text)
+          ? 'Matchmaking'
+          : /Solana|session/i.test(text)
+            ? 'Solana devnet'
+            : 'Connecting',
+    )
   }
   function closeTicket() {
     clearInterval(probe)
@@ -290,7 +283,7 @@ export function start(mode: Mode) {
         const failure = SponsorLimit.from(launchError) ?? SponsorLimit.from(e) ?? e
         if (!transient(failure) || attempt === attempts) return error(failure)
         const delay = delays[attempt - 1]
-        progress(step, joinReason(e) + ' Retrying in ' + delay / 1000 + 's.')
+        progress('Retry')
         await wait(delay)
       }
     }
@@ -477,20 +470,7 @@ export function start(mode: Mode) {
             uncertainUntil = Date.now() + 95000
             timer = window.setTimeout(timeout, 115000)
             progress('Opening room on Solana')
-            fill(
-              'net-seats',
-              '<b>' +
-                msg.players.length +
-                (msg.players.length === 1 ? ' player · ' : ' players · ') +
-                msg.bots +
-                ' bots</b><br>' +
-                msg.players
-                  .map((p: string) => address(p, p === owner ? 'You' : 'Degen ' + p.slice(0, 5)))
-                  .join(' · ') +
-                '<small>' +
-                names.slice(1, msg.bots + 1).join(' · ') +
-                '</small>',
-            )
+            fill('net-seats', icon('Users') + msg.players.length + ' ' + icon('Bot') + msg.bots)
             let busy = false,
               known: number | undefined
             probe = window.setInterval(async () => {
@@ -557,7 +537,7 @@ export function start(mode: Mode) {
             (r: RoomRecord) => r.id === g.m.roomId && r.room === g.m.room && r.error,
           )
           if (failed && (g.ended || g.pendingEnd)) {
-            fill('settlement', 'Settlement unconfirmed · ' + escape(reason(failed.error)))
+            fill('settlement', 'Settlement unconfirmed')
             return
           }
         } catch {
@@ -566,8 +546,7 @@ export function start(mode: Mode) {
       }
       await wait(g.ended || g.pendingEnd ? 2500 : 5000)
     }
-    if (!cancelled && !g.over)
-      fill('settlement', 'Settlement unconfirmed. Check the room and profile in Proof.')
+    if (!cancelled && !g.over) fill('settlement', 'Settlement unconfirmed')
   }
   addEventListener('pagehide', () => {
     cancelled = true

@@ -1,8 +1,8 @@
 import { moment, scores } from './cues'
-export { moment } from './cues'
 import { type Notice } from '../game/state'
 import { store } from '../save'
 import { art } from './format'
+export { moment } from './cues'
 export function celebrate(a: Notice) {
   const event = moment(a)
   if (!event) return
@@ -41,5 +41,5 @@ export function celebrate(a: Notice) {
         .querySelector('#world canvas')
         ?.animate([{ scale: 1 }, { scale: 1.055 }, { scale: 1 }], { duration: 280 })
   }
-  window.setTimeout(() => el.remove(), el.className ? 2000 : 1350)
+  window.setTimeout(() => el.remove(), 1200)
 }

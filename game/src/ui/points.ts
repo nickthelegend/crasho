@@ -1,3 +1,4 @@
+import { announce } from './lane'
 import type { RoomState } from '@crasho/sdk'
 
 // Ordered as game::Source. Only show credits covered by the observed total.
@@ -68,10 +69,5 @@ export function bankMessage(bonus: unknown) {
 }
 
 export function pointToast(line: string) {
-  const lane = document.getElementById('scoreLines')
-  if (!lane) return
-  const item = document.createElement('div')
-  item.textContent = line
-  lane.prepend(item)
-  setTimeout(() => item.remove(), 2600)
+  announce(line.replaceAll('&', '&amp;').replaceAll('<', '&lt;'))
 }

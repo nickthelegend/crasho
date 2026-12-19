@@ -1,15 +1,4 @@
-import {
-  amt,
-  cast,
-  income,
-  names,
-  sale,
-  skins,
-  tiers,
-  value,
-  type Receipt,
-  type State,
-} from '../game/state'
+import { cast, income, names, sale, skins, tiers, value, type Receipt, type State } from '../game/state'
 import { art, short } from './format'
 import { coats } from '../render/runner'
 export async function card(s: State, r?: Receipt) {
@@ -36,13 +25,13 @@ export async function card(s: State, r?: Receipt) {
   let caption = ''
   if (r) {
     const gross = c.base * 40
-    text('YOU GOT RUGGED!', 72, 262, 122)
+    text('RUGGED!', 72, 262, 122)
     ctx.fillStyle = '#' + coats[r.i].toString(16).padStart(6, '0')
     ctx.beginPath()
     ctx.arc(107, 792, 34, 0, Math.PI * 2)
     ctx.fill()
     text(names[r.i][0], 92, 807, 40)
-    text(names[r.i] + ' took my ' + c.name, 158, 813, 55, '#fff6d9', 844)
+    text(names[r.i] + '  ·  ' + c.name, 158, 813, 55, '#fff6d9', 844)
     text(
       '     ' + c.coin + '   ·   ' + tiers[c.tier] + '   ·   −' + short(r.rate) + ' Wen/s',
       72,
@@ -55,21 +44,14 @@ export async function card(s: State, r?: Receipt) {
     caption =
       names[r.i] + ' yoinked my ' + c.name + '. ' + short(gross - r.pay) + ' Wen lost. Pride uninsured.'
   } else {
-    text('MY BASE IS WORTH', 48, 204, 47)
+    text('BASE VALUE', 48, 204, 47)
     text(short(value(p)) + ' Wen', 48, 314, 102, '#b5ff41', 708)
     text(short(income(s, p)) + ' Wen/s  ·  Cycle ' + (p.r + 1) + '  ·  ' + skins[p.skin], 48, 390, 39)
-    text(p.seen.length + '/64 found  ·  ' + p.losses + ' times rugged', 48, 453, 36)
-    text(
-      c ? tiers[c.tier] + ' · ' + c.name : 'Pre-revenue. Post-confidence.',
-      746,
-      489,
-      33,
-      '#ffe341',
-      404,
-    )
+    text(p.seen.length + '/64 found  ·  ' + p.losses + ' losses', 48, 453, 36)
+    text(c ? tiers[c.tier] + ' · ' + c.name : '—', 746, 489, 33, '#ffe341', 404)
     caption = 'My CRASHO base is worth ' + short(value(p)) + ' Wen. My net worth is mostly a rug.'
   }
-  text('Practice mode: no real money · Local bot match', edge, h - edge - 5, 31, '#dfd1ff')
+  text('Practice', edge, h - edge - 5, 31, '#dfd1ff')
   const img = new Image()
   img.src = art(k || 0)
   try {

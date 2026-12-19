@@ -4,9 +4,15 @@ import { icon } from './icons'
 export function picker(level: number, occupied: (j: number) => boolean, best: number | undefined) {
   let rows = ''
   for (let f = level; f >= 0; f--) {
-    rows += '<div><b>F' + (f + 1) + '</b>'
+    if (
+      Array.from({ length: rules.padsPerFloor }, (_, i) => occupied(f * rules.padsPerFloor + i)).every(
+        Boolean,
+      )
+    )
+      continue
+    rows += '<div><b>' + icon('Layers', 14) + (f + 1) + '</b>'
     for (let i = 0; i < rules.padsPerFloor; i++) {
-      const j = f * 4 + i,
+      const j = f * rules.padsPerFloor + i,
         locked = occupied(j)
       rows +=
         '<button data-go="spot:' +
@@ -22,7 +28,7 @@ export function picker(level: number, occupied: (j: number) => boolean, best: nu
     }
     rows += '</div>'
   }
-  return '<strong>Tap to place</strong>' + rows + '<small>' + 'Top floor = 3.0 s to steal' + '</small>'
+  return rows
 }
 export const floorTitle = (n: number) => (n < rules.upgradeMax[2] ? buildText(n) : 'Three floors built')
 export function crashChart() {

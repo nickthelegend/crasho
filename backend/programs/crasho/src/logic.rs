@@ -8,7 +8,7 @@ use crate::state::{MAX_FLOORS, PADS_PER_FLOOR};
 
 pub const MAP_MIN_X: i32 = -600;
 pub const MAP_MAX_X: i32 = 600;
-pub const MAP_MIN_Z: i32 = -1000;
+pub const MAP_MIN_Z: i32 = STREET_END_Z;
 pub const MAP_MAX_Z: i32 = 1250;
 
 /// The plaza's centre; the 8 bases sit on a ring around it.
@@ -33,24 +33,24 @@ pub const BASES: [(i32, i32); 8] = [
 ];
 
 /// GD §2 Degen Street: d metres from the plaza mouth (d = 0, z = STREET_TOP_Z) to the end wall (d = 264,
-/// z = STREET_END_Z), 28 m wide. One GD metre is 1540 / 264 ~ 5.83 dm here.
+/// z = STREET_END_Z), 28 m wide. Street coordinates use ten decimetres per metre.
 pub const fn d_to_z(d_dm: i32) -> i32 {
-    540 - d_dm * 1540 / 2640
+    STREET_TOP_Z - d_dm
 }
+/// Legacy interaction distances. Changing street geometry must not alter combat reach.
 pub const fn m_to_dm(m_dm: i32) -> i32 {
     m_dm * 1540 / 2640
 }
 pub const STREET_HALF_W: i32 = m_to_dm(140);
 
-/// 40 fresh listings a minute on 94 sockets (GD §3 Stock): each block has 1.6 m discs paired at x = +/-2.5 m and local
-/// d = 2.5 + 5k (k = 0..11), Red without its last two pairs (the vault plate), the Rug Vault one disc at d = 258 (side
-/// chosen per listing). Socket order: block, then k, then west before east.
+/// Four staggered columns, inner pair first. The last 12 m of each block
+/// are empty. The vault holds just one pair.
 pub const STREET_SLOTS: usize = 40;
 pub const SOCKETS: usize = 94;
 pub const BLOCKS: usize = 5;
 pub const BLOCK_START: [usize; BLOCKS + 1] = [0, 24, 48, 72, 92, 94];
 pub const VAULT_BLOCK: u8 = 4;
-const DISC_X: i32 = m_to_dm(25);
+const DISC_X: i32 = 40;
 
 pub fn socket_block(s: usize) -> u8 {
     (0..BLOCKS).find(|&b| s < BLOCK_START[b + 1]).unwrap_or(BLOCKS - 1) as u8
@@ -60,11 +60,13 @@ pub fn socket_block(s: usize) -> u8 {
 pub fn socket_pos(s: usize) -> (i32, i32) {
     let b = socket_block(s) as usize;
     let i = (s - BLOCK_START[b]) as i32;
-    let x = if i % 2 == 0 { -DISC_X } else { DISC_X };
+    let side = if i % 2 == 0 { -1 } else { 1 };
     if b == BLOCKS - 1 {
-        return (x, d_to_z(2580));
+        return (side * DISC_X, d_to_z(2580));
     }
-    (x, d_to_z(600 * b as i32 + 25 + 50 * (i / 2)))
+    let outer = (i / 2) % 2;
+    let d = 600 * b as i32 + 30 + 80 * (i / 4) + 30 * outer;
+    (side * (DISC_X + 80 * outer), d_to_z(d))
 }
 
 /// GD §3: each minute's counts per block (Green, Yellow, Orange, Red, Rug Vault), five rows per bag, by mode.
@@ -85,7 +87,7 @@ pub fn dev_hour_at(now: i64) -> bool {
 }
 
 /// An Insider hides somewhere on the street (d 5..235) and shows itself to a runner on foot within 6 m.
-pub const INSIDER_REVEAL: i32 = m_to_dm(60);
+pub const INSIDER_REVEAL: i32 = 60;
 /// Per-minute chance an Insider hides (in 1/1000; doubled during a Mega Crash), and a Genesis takes the Rug Vault in
 /// the Dev hour.
 pub const INSIDER_PER_MILLE: u64 = 150;
@@ -93,8 +95,8 @@ pub const GENESIS_PER_MILLE: u64 = 100;
 /// The Rug Vault door (GD §2): a wall across the street at VAULT_WALL_Z with a plate on each side. One grounded runner
 /// holding either plate (0.6 s, rounded up to the crank's whole second) opens it for exactly 8 s for everyone; after it
 /// shuts it ignores the plates for 1.5 s (rounded up), and a plate must be vacated before it can trigger again.
-pub const VAULT_PLATE: (i32, i32, i32) = (0, d_to_z(2340), m_to_dm(16) + 1);
-pub const VAULT_PLATE_IN: (i32, i32, i32) = (0, d_to_z(2460), m_to_dm(16) + 1);
+pub const VAULT_PLATE: (i32, i32, i32) = (0, d_to_z(2340), 16);
+pub const VAULT_PLATE_IN: (i32, i32, i32) = (0, d_to_z(2460), 16);
 pub const VAULT_WALL_Z: i32 = d_to_z(2400);
 pub const VAULT_OPEN_SECS: i64 = 8;
 pub const VAULT_HOLD_SECS: i64 = 1;
@@ -146,10 +148,10 @@ pub const TAG_RADIUS: i32 = m_to_dm(35) + 1;
 
 /// GD §2 refuges: 13 centres d, mirrored each side (26 green candles). Each deck spans centre d +/- 3 m and x = 4..14 m
 /// (ramp, then level deck); on chain the upper ramp and deck (x >= 7 m) count.
-pub const REFUGE_D: [i32; 13] = [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230, 252];
-pub const REFUGE_X0: i32 = m_to_dm(70);
-pub const REFUGE_X1: i32 = m_to_dm(140);
-pub const REFUGE_HALF: i32 = m_to_dm(30);
+pub const REFUGE_D: [i32; 13] = [10, 26, 42, 70, 86, 102, 130, 146, 162, 190, 206, 222, 252];
+pub const REFUGE_X0: i32 = 70;
+pub const REFUGE_X1: i32 = 140;
+pub const REFUGE_HALF: i32 = 30;
 
 pub fn dist2(a: (i32, i32), b: (i32, i32)) -> i64 {
     let dx = (a.0 - b.0) as i64;
@@ -408,7 +410,7 @@ pub fn crash_interval(mode: u8, mega: bool, v_bp: u16) -> i64 {
 }
 pub const CRASH_WARN: i64 = 5;
 pub const CRASH_TAIL_MS: i64 = 2_500;
-pub const STREET_END_Z: i32 = -1000;
+pub const STREET_END_Z: i32 = STREET_TOP_Z - 2640;
 pub const STREET_TOP_Z: i32 = 540;
 /// GD's street is 264 m long; ours spans STREET_END_Z..STREET_TOP_Z.
 pub const GD_STREET_MM: i64 = 264_000;
@@ -702,6 +704,17 @@ mod tests {
     }
 
     #[test]
+    fn all_socket_centres_are_at_least_eight_metres_apart() {
+        assert_eq!((STREET_SLOTS, SOCKETS), (40, 94));
+        assert_eq!(i64::from(STREET_TOP_Z - STREET_END_Z) * 100, GD_STREET_MM);
+        for s in 0..SOCKETS {
+            for other in 0..s {
+                assert!(dist2(socket_pos(s), socket_pos(other)) >= 80 * 80, "{s} too close to {other}");
+            }
+        }
+    }
+
+    #[test]
     fn the_street_matches_gd() {
         assert_eq!(d_to_z(0), STREET_TOP_Z);
         assert_eq!(d_to_z(2640), STREET_END_Z);
@@ -709,8 +722,9 @@ mod tests {
         for s in 0..SOCKETS {
             let b = socket_block(s) as i32;
             let (x, z) = socket_pos(s);
-            assert_eq!(x.abs(), DISC_X, "socket {s}");
-            let (top, end) = (d_to_z(600 * b), d_to_z(if b == 4 { 2640 } else { 600 * (b + 1) }));
+            assert!(matches!(x.abs(), 40 | 120));
+            assert!(!on_high_ground((x, z)));
+            let (top, end) = (d_to_z(600 * b), d_to_z(if b == 4 { 2640 } else { 600 * b + 480 }));
             assert!(z <= top && z > end - 1, "socket {s} at {z} outside block {b}");
             assert!(!on_plate((x, z)) || b == 4, "socket {s} on a plate");
         }

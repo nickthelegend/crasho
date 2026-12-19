@@ -1,30 +1,19 @@
-import { fadeMaterial, auras, framePad, dropHeight, armFade, moodChip } from '../render/payoff'
+import { fadeMaterial, auras, framePad, dropHeight, armFade } from '../render/payoff'
 import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
 import { holdView, keepRunnerInFrame, springArm, stackLift } from '../render/boom'
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
 import { spotXZ, storey } from '../game/home'
-import {
-  rainPositions,
-  band,
-  padQuote,
-  loot,
-  runaway,
-  refuges,
-  sockets,
-  mood,
-  type Market,
-} from './rules'
+import { rainPositions, band, loot, runaway, sockets, mood, type Market } from './rules'
 import * as T from 'three'
 import { MAP, rules, type RoomState, type HomeState, type AvatarState } from '@crasho/sdk'
 import { C, group, ball, cyl, box, ring, bake, solid, colors, stamp, streetBatch } from '../render/kit'
-import { building, tree, market, tower, ground, arrow } from '../render/town'
+import { section, sectionColors, floatSign, building, tree, market, ground, arrow } from '../render/town'
 import { runner, coats } from '../render/runner'
 import { toy } from '../render/toys'
 import { animate, stageTime } from '../render/acting'
 import { levels, prepareLOD } from '../render/lod'
-import { logo } from '../ui/format'
 import { store } from '../save'
 import { length, xy, type Pos, type XY } from './rules'
 
@@ -32,19 +21,22 @@ const { cream, ink, gold, white, lime, red, sky } = C
 const pi = Math.PI
 function buildTown(world: T.Scene) {
   const g = new T.Group()
-  ground(world, 120, 225, 12.5, 0xffdeb1, true)
-  const bands = [0, 600, 1200, 1800, 2400].map((d, i) => [
-    MAP.dToZ(d) / 10,
-    MAP.dToZ(i === 4 ? 2640 : d + 600) / 10,
-    [0xa9df60, 0xffdc54, 0xff9652, 0xff5464, 0x9261ee][i],
-  ])
+  ground(world, 120, 335, -42.5, 0xffdeb1, true)
+  const bands = sectionColors
+    .map((_, i) => i * 10 * MAP.blockLength)
+    .map((d, i) => [
+      MAP.dToZ(d) / 10,
+      (i === MAP.vaultBlock ? MAP.streetEnd : MAP.dToZ(d + MAP.bandLength * 10)) / 10,
+      sectionColors[i],
+    ])
   cyl(g, gold, 0, 0.11, 90, 4, 0.18, 4, 48)
   ring(g, white, 0, 0.23, 90, 3.7, 0.14, 48).rotation.x = pi / 2
-  for (const [end, start, c] of bands) {
+  for (const [i, [end, start, c]] of bands.entries()) {
+    section(world, g, i, end, end - start)
     const road = group(world, 0, 0.014)
-    ground(road, 32, end - start, (end + start) / 2, c)
+    ground(road, 28, end - start, (end + start) / 2, c)
     for (const j of [-1, 1]) {
-      box(g, white, 16 * j, 0.037, (end + start) / 2, 0.31, 0.045, end - start)
+      box(g, white, 14 * j, 0.037, (end + start) / 2, 0.31, 0.045, end - start)
       for (let z = start + 2; z < end; z += 4) box(g, white, 8.9 * j, 0.031, z, 0.13, 0.02, 1.66)
     }
     for (let z = start + 6; z < end; z += 10)
@@ -53,41 +45,31 @@ function buildTown(world: T.Scene) {
   for (let j = -16; j < 16; j++)
     for (let i = 0; i < 2; i++) box(g, (i + j) % 2 ? white : ink, j + 0.5, 0.046, 55.5 - i, 1, 0.055, 1)
   for (const j of [-1, 1]) {
-    box(g, red, 60 * j, 0.38, 12.5, 0.45, 0.76, 225)
-    box(g, cream, 60 * j, 0.87, 12.5, 0.58, 0.22, 225)
-    box(g, red, 0, 0.38, 12.5 + j * 112.5, 120, 0.76, 0.45)
+    box(g, red, 60 * j, 0.38, -42.5, 0.45, 0.76, 335)
+    box(g, cream, 60 * j, 0.87, -42.5, 0.58, 0.22, 335)
+    box(g, red, 0, 0.38, -42.5 + j * 167.5, 120, 0.76, 0.45)
   }
   for (let j = 0; j < 4; j++) {
     const sets: number[][] = []
-    for (let k = 0; k < 7; k++)
-      for (const a of [-1, 1]) sets.push([65 * a, 0, -99 + 8 * (4 * k + j), (-pi / 2) * a])
+    for (let k = 0; k < 11; k++)
+      for (const a of [-1, 1]) sets.push([65 * a, 0, -209 + 8 * (4 * k + j), (-pi / 2) * a])
     for (let k = 0; k < 4; k++)
-      for (const a of [-1, 1]) sets.push([-60 + 8 * (4 * k + j), 0, 12.5 + a * 117, a > 0 ? pi : 0])
+      for (const a of [-1, 1]) sets.push([-60 + 8 * (4 * k + j), 0, -42.5 + a * 172, a > 0 ? pi : 0])
     stamp(world, building([red, lime, sky, gold][j], j + 1), sets)
   }
   const trees: number[][] = [],
     stalls: number[][] = []
   for (const j of [-1, 1])
-    for (let i = 0; i < 19; i++) {
+    for (let i = 0; i < 30; i++) {
       trees.push([j * 45, 0, 119 - 11 * i, 0, 1.45])
-      if (i < 13) {
+      if (i < 23) {
         stalls.push([j * 34, 0, 49 - 11 * i, (-j * pi) / 2, 1.5])
         trees.push([j * 33, 0, 44 - 11 * i, 0, 1.17])
       }
     }
   stamp(world, tree(), trees)
   stamp(world, market(), stalls)
-  for (const j of [-1, 1]) {
-    cyl(g, cream, j * 16, 3.33, 55, 0.26, 6.66)
-    ball(g, gold, j * 16, 6.72, 55, 0.93)
-  }
-  for (let i = 0; i < 24; i++) {
-    const u = i / 23
-    const x = -15.3 + u * 30.6
-    const y = 6.42 - 1.66 * Math.sin(pi * u)
-    cyl(g, ink, x, y + 0.37, 55, 0.028, 1.44).rotation.z = pi / 2 - 0.17 * Math.cos(pi * u)
-    cyl(g, [sky, red, gold, lime][i % 4], x, y, 55, 0.56, 0.75, 0.003, 3)
-  }
+  floatSign(world, 0, 7.4, MAP.vaultWallZ / 10 + 1.16, 0, 'RUG VAULT', '#762bd2', 10)
   const lockGates: T.Mesh[] = []
   const homes = MAP.bases.map(([x, z], i) => makeHouse(world, x / 10, z / 10, coats[i]))
   for (const [i, [x, z]] of MAP.bases.entries()) {
@@ -110,13 +92,13 @@ function buildTown(world: T.Scene) {
     lockGates.push(mesh)
   }
   // One instance list per tier replaces 94 permanently submitted bases.
-  for (const [tier, start] of [0, 24, 48, 72, 92].entries()) {
+  for (const [tier, start] of MAP.blockStart.slice(0, -1).entries()) {
     const base = new T.Group()
     base.scale.set(0.57, 1, 0.57)
     cyl(base, ink, 0, 0.117, 0, 1.69, 0.207, 1.76, 28)
     cyl(base, 0x4e3d6b, 0, 0.228, 0, 1.565, 0.133, 1.61, 28)
     ring(base, colors[tier], 0, 0.282, 0, 1.5, 0.11, 32).rotation.x = pi / 2
-    const end = tier === 3 ? 92 : start + 24
+    const end = MAP.blockStart[tier + 1]
     stamp(
       world,
       bake(base, solid),
@@ -172,10 +154,10 @@ function buildTown(world: T.Scene) {
       box(
         deck,
         j % 2 ? 0x34fc66 : 0x0ec66a,
-        -side * (3.54 - j * 0.28),
+        -side * (width / 2 + (5.5 - j) * 0.5),
         0.34 + j * 0.623,
         0,
-        0.45,
+        0.57,
         0.64,
         2.35,
         0.08,
@@ -187,8 +169,8 @@ function buildTown(world: T.Scene) {
     )
   }
   for (let i = -59; i < 60; i += 2) {
-    box(g, ink, i, 0.04, -98.5, 1.98, 0.08, 3)
-    box(g, gold, i, 0.13, -98.5, 0.34, 0.14, 3)
+    box(g, ink, i, 0.04, -208.5, 1.98, 0.08, 3)
+    box(g, gold, i, 0.13, -208.5, 0.34, 0.14, 3)
   }
   world.add(streetBatch(g, fadeMaterial))
   return { door, lockGates, homes }
@@ -363,7 +345,9 @@ export async function arena() {
     if (rules.onHighGround(p)) return 4.12
     if (MAP.refugeZ.some((z) => Math.abs(z - p[1]) < 12))
       return (
-        Math.min(1, Math.max(0, (Math.abs(p[0]) - 23) / 17)) * 4.12 * (Math.abs(p[0]) < 40 ? 1 : 0) +
+        Math.min(1, Math.max(0, (Math.abs(p[0]) - 40) / (MAP.refugeX[0] - 40))) *
+          4 *
+          (Math.abs(p[0]) < MAP.refugeX[0] ? 1 : 0) +
         0.126
       )
     return 0.126
@@ -378,7 +362,7 @@ export async function arena() {
     av: AvatarState[],
     seat: number,
     local: Pos,
-    names: string[],
+    _names: string[],
     t: number,
     yaw: number,
     jump: number,
@@ -425,7 +409,7 @@ export async function arena() {
     const stack = stackLift(av[seat].carrying)
     let follow = (phone ? 8.35 : 7.55) + stack * 0.75
     if (z < MAP.vaultWallZ / 10 && z - dz * follow > MAP.vaultWallZ / 10 && Math.abs(x) < 6.6)
-      follow = Math.max(1.2, (-86.6 - z) / -dz)
+      follow = Math.max(1.2, (MAP.vaultWallZ / 10 - 0.6 - z) / -dz)
     cam.position.set(
       x - dx * follow + tremor * Math.sin(t * 71),
       5.69 + rise + stack + tremor * Math.cos(t * 45),
@@ -514,23 +498,11 @@ export async function arena() {
       b.root.rotation.order = 'YXZ'
       b.root.rotation.x = heavy ? 0.29 : 0
       b.pose(t * (heavy ? 9.75 : 13) + i, speed, own && jump > 0.03)
-      if (own && alarm) {
-        const delay = rules.arrivalMs(a.z, room.crashKind)
-        const left = room.crashAt + MAP.crash.warn - clock + (delay ?? 0) / 1000
-        if (delay !== null && left > 0)
-          label(
-            b.x / 10,
-            y + 3.06 + a.carrying,
-            b.z / 10,
-            'Lava here in ' + left.toFixed(1) + ' s',
-            'human',
-          )
-      }
       for (let j = 0; j < a.carrying; j++)
         show(a.carry[j], b.x / 10, y + 2.55 + j * 0.95, b.z / 10, 0.75, t, -yaw, d)
       if (!own && d < (phone ? 20 : 32)) {
         const idx = n
-        label(b.x / 10, y + 2.45 + a.carrying, b.z / 10, names[i], a.bot ? 'bot' : 'human')
+        label(b.x / 10, y + 2.45 + a.carrying, b.z / 10, '#' + (i + 1), a.bot ? 'bot' : 'human')
         if (!a.bot && n > idx) {
           list[idx].dataset.seat = String(i)
           list[idx].dataset.pos = xy(b).join(',')
@@ -551,7 +523,7 @@ export async function arena() {
       const cut = overview ? 2 : d < 7.7 ? Math.floor(floor + 0.02) : 2
       house.root.visible = d < 64
       if (!house.root.visible) continue
-      house.update(b.upgrades[2], t, cut, cam, store.prefs.reduce, d > 8)
+      house.update(b.upgrades[2], t, cut, cam, store.prefs.reduce, false)
       for (const [j, p] of b.pads.entries()) {
         const f = rules.floorOf(j)
         if (!p.creature || p.lifted || f > cut) continue
@@ -570,45 +542,29 @@ export async function arena() {
           overview ? 0 : -yaw,
           d,
         )
-        if (d < 16) {
-          const c = rules.creature(p.creature)
-          label(
-            ax,
-            2.52 + house.height(f),
-            az,
-            moodChip(mult) +
-              logo(c.symbol) +
-              ' ' +
-              padQuote(prices, p, sec, bases[seat], i === seat) +
-              ' Wen/s' +
-              (p.lev && p.levEntry && p.levUntil > sec ? '<small>' + p.lev + '× Send It</small>' : ''),
-            'spot',
-          )
-        }
       }
       if (!overview && d < (phone ? 23 : 34) && d > 8)
-        label(
-          bx / 10,
-          9.1,
-          bz / 10,
-          (i === seat ? 'Your home' : names[i]) +
-            ' · ' +
-            (until > sec ? 'Locked ' + (until - sec) + 's' : 'Open'),
-          i === seat ? 'home' : 'base',
-        )
+        label(bx / 10, 9.1, bz / 10, 'BASE 0' + (i + 1), i === seat ? 'home' : 'base')
     }
-    const crown = room.prod.indexOf(Math.max(...room.prod))
-    if (room.prod[crown] > 0) {
-      const idx = n
-      label(0, 3.5, 82, '♛ ' + names[crown] + ' · +25%', 'base')
-      if (n > idx) list[idx].dataset.crown = String(crown)
-    }
-    if (length(pos, MAP.pawnShop) < 300) label(0, 1.6, 90, 'Pawn Shop · U', 'roof')
     for (const o of room.runaways)
       if (o.creature) {
         const { at } = runaway(o, sec)
         show(o.creature, at[0] / 10, 0.6, at[1] / 10, 1.3, t, -yaw, length(pos, at) / 10)
       }
+    const nearest = [...room.street, room.insider]
+      .map((o, i) => {
+        const pt: XY = i === MAP.insiderSlot ? [room.insiderX, room.insiderZ] : sockets[o.socket]
+        return {
+          i,
+          d:
+            o.creature &&
+            (!o.airdrop || o.listedAt <= sec) &&
+            (room.vaultOpenUntil > sec || pt[1] <= MAP.vaultWallZ === pos[1] <= MAP.vaultWallZ)
+              ? length(pos, pt)
+              : Infinity,
+        }
+      })
+      .sort((a, b) => a.d - b.d)[0]
     pillar.visible = false
     for (let i = 0; i <= MAP.insiderSlot; i++) {
       const o = i === MAP.insiderSlot ? room.insider : room.street[i]
@@ -623,45 +579,29 @@ export async function arena() {
       if (o.airdrop) {
         pillar.visible = true
         pillar.position.set(pt[0] / 10, 9, pt[1] / 10)
-        label(
-          pt[0] / 10,
-          4,
-          pt[1] / 10,
-          left ? 'Airdrop · ' + Math.ceil(left) + 's' : 'Grab the Airdrop!',
-          'listing',
-        )
       }
       show(id, pt[0] / 10, 0.45 + left * 1.3, pt[1] / 10, 1.25, t, -yaw, d)
       if (
-        !(alarm && phone) &&
         !overview &&
-        d < (phone ? 11 : 17) &&
-        (pt[1] > MAP.vaultWallZ || room.vaultOpenUntil > sec || z < MAP.vaultWallZ / 10)
+        !left &&
+        ((nearest.i === i &&
+          nearest.d <= 120 &&
+          !av[seat].level &&
+          av[seat].carrying < rules.carryCap(bases[seat].upgrades[1])) ||
+          (goal && length(pt, goal) < 1))
       ) {
         const c = rules.creature(id)
         label(
           pt[0] / 10,
           2.91,
           pt[1] / 10,
-          moodChip(mult) + logo(c.symbol) + c.name + '<small>' + c.rate + ' Wen/s</small>',
+          '<i class="pip tier' + c.tier + '"></i>' + Math.round(c.rate * mult) + ' /s',
           'listing',
         )
       }
     }
-    refuges.forEach(([hx, hz], i) => {
-      if (length(pos, [hx, hz]) < (phone ? 174 : 300) && !rules.onHighGround(pos))
-        label(hx / 10, 5.22, hz / 10, '↑ Green candle', 'roof')
-    })
     const open = sec < room.vaultOpenUntil
     door.position.set(0, open ? 7.3 : 0, MAP.vaultWallZ / 10)
-    if (z < -38)
-      label(
-        0,
-        7.8,
-        MAP.vaultWallZ / 10,
-        open ? 'Open · ' + (room.vaultOpenUntil - sec) + 's' : 'Rug Vault · Step on gold',
-        'roof',
-      )
     lava(
       t,
       w ? w[0] / 10 : null,

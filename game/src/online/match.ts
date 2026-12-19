@@ -20,7 +20,7 @@ import { Sound } from '../audio'
 import { names } from '../game/state'
 import { nearestSpot, walkFloor } from '../game/home'
 import { decode, sensible } from '../market/oracle'
-import { escape, now, short, reason, type Access, type Match, type Over } from './network'
+import { escape, now, runnerName, reason, type Access, type Match, type Over } from './network'
 import {
   mood,
   income,
@@ -159,6 +159,9 @@ export class Game {
   offline = false
   lastUpdate = 0
   decimals = new Map<number, number>()
+  auto = false
+  expanded = -1
+  itemSlot = 0
   panel = ''
   dirty = true
   private watch?: () => Promise<void>
@@ -235,7 +238,7 @@ export class Game {
       i === m.seat
         ? 'You'
         : i < m.players.length
-          ? 'Degen ' + short(m.players[i])
+          ? runnerName(m.players[i])
           : names[i - m.players.length + 1],
     )
   }
@@ -525,7 +528,7 @@ export class Game {
       }
     }
     const listings = r.street
-      .map((o, i) => ({
+      .map((o) => ({
         id: o.creature,
         at: sockets[o.socket],
         label: this.coaching && !r.deliveries[this.seat] ? 'Run here · Grab' : 'Best nearby income',
@@ -916,14 +919,28 @@ export class Game {
     this.lastFrame = t
     if (!this.live) return
     const key = (a: string, b: string) => +(this.keys.has(a) || this.keys.has(b))
-    const h = key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft') + this.stick[0],
+    let h = key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft') + this.stick[0],
       v = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown') + this.stick[1]
+    if (h || v || this.panel || this.held || this.stale || document.querySelector('#proof[open]'))
+      this.auto = false
+    // Assist movement only. The player still chooses every interaction.
+    const target = this.auto ? this.goal?.at : null
+    if (target) {
+      const dx = target[0] - this.xy.x,
+        dz = this.xy.z - target[1]
+      const d = Math.hypot(dx, dz)
+      if (d <= 7) this.auto = false
+      else {
+        h = (dx * Math.cos(this.yaw) - dz * Math.sin(this.yaw)) / d
+        v = (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / d
+      }
+    }
     const l = Math.max(1, Math.hypot(h, v)),
       a = this.me
     if (!this.stale && t >= this.stunnedUntil && now() < this.r.endsAt) {
       const speed = rules.runSpeed(this.base.upgrades[0], loot(a))
       const s = (0.8 * speed * dt * (t < this.jukeUntil && loot(a) ? 2 : 1)) / l
-      const basis = this.steer(h, v, this.yaw, t < this.manualUntil)
+      const basis = this.auto ? this.yaw : this.steer(h, v, this.yaw, t < this.manualUntil)
       if ((h || v) && t >= this.manualUntil && !store.prefs.reduce)
         this.yaw = followYaw(this.yaw, basis + Math.atan2(h, v), dt)
       const { minX, maxX, minZ, maxZ } = MAP.bounds
@@ -1008,9 +1025,9 @@ export class Game {
   private once(k: string, f: () => void) {
     if (this.ledger.once(k)) f()
   }
-  private siren(at: number, mega: boolean, kind: number) {
+  private siren(at: number, _mega: boolean, kind: number) {
     this.once('wave' + at, () => {
-      // The live HUD owns the only visual alarm, including while a sheet is open.
+      if (!this.panel) celebrate({ kind: 'crash', msg: '', k: 0, i: this.seat })
       this.sound.event({ kind: 'warning', msg: 'MARGIN CALL!', k: 0, i: this.seat })
       if (kind === 2) this.sound.event({ kind: 'hit', msg: '', k: 0, i: this.seat })
     })
@@ -1222,14 +1239,7 @@ export class Game {
         break
       }
       case 'cycle':
-        if (
-          !home ||
-          !this.canCycle ||
-          !confirm(
-            'Next Cycle resets your bank, pile, all floors, upgrades and every copy including Cold Wallet. Continue?',
-          )
-        )
-          return
+        if (!home || !this.canCycle || this.panel !== 'cycleInfo') return
         tx = c.nextCycle(s)
         label = 'NEXT CYCLE!'
         kind = 'win'
@@ -1353,6 +1363,11 @@ export class Game {
       'keydown',
       (e) => {
         if (e.repeat || e.altKey || e.metaKey || e.ctrlKey) return
+        const proof = document.querySelector<HTMLDetailsElement>('#proof[open]')
+        if (proof) {
+          if (e.code === 'Escape') proof.open = false
+          return
+        }
         if (e.code === 'Tab') e.preventDefault()
         if (e.code === 'Escape') {
           this.changePanel(this.panel ? '' : 'exit')
@@ -1405,6 +1420,11 @@ export class Game {
         const el = e.target as HTMLElement
         if (this.panel) return
         if (el.closest('#net-action')) {
+          if (!this.intent.cmd && !el.closest('button:disabled')) {
+            this.auto = true
+            this.dirty = true
+            return
+          }
           hand = e.pointerId
           this.interact()
         }

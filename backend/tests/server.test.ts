@@ -32,10 +32,13 @@ test('runaway gate leg uses Rust signed truncation and excludes the exact street
   assert.deepEqual(runawayPos([0, 598], 3), { at: [0, 511], loose: true });
 });
 
-test('runaway matches the room 49 grab window, room 53 catch and return from the vault', () => {
+test('runaway matches the room 49 grab window, room 53 catch and extended street', () => {
   assert.deepEqual(runawayPos([168, 900], 23), { at: [0, 270], loose: true });
   assert.deepEqual(runawayPos([168, 900], 24), { at: [0, 241], loose: true });
   assert.deepEqual(runawayPos([168, 900], 15), { at: [0, 502], loose: true });
   assert.deepEqual(runawayPos([0, 550], 47), { at: [0, -813], loose: true });
-  assert.deepEqual(runawayPos([0, 550], 48), { at: [0, -784], loose: true });
+  assert.deepEqual(runawayPos([0, 550], 48), { at: [0, -842], loose: true });
+  // Geometry only. A normal runaway expires at 60 seconds.
+  assert.deepEqual(runawayPos([0, 550], 80), { at: [0, -1770], loose: true });
+  assert.deepEqual(runawayPos([0, 550], 81), { at: [0, -1761], loose: true });
 });

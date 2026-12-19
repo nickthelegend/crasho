@@ -69,10 +69,13 @@ export function route(s: State, p: Player, target: Point): Point {
   if ((p.d - 240) * (target.d - 240) < 0 && !gateOpen(s)) return point(0, p.d > 240 ? 246 : 234)
   if (p.d < 0 && target.d >= 0 && Math.abs(p.x) > 4) return point(Math.sign(p.x) * 3, -1)
   if (p.d >= 0 && target.d < 0 && Math.abs(target.x) > 4) return point(Math.sign(target.x) * 3, -1)
+  // Approach the outer discs through their own bay, perpendicular to the ramps.
+  if (target.d >= 0 && Math.abs(target.x) > 4 && Math.abs(target.d - p.d) > 0.45)
+    return point(Math.sign(target.x) * 3.1, target.d)
   return target
 }
 export function refuge(p: Player) {
-  const d = p.d > 240 ? 252 : Math.min(230, nearDeck(p.d)),
+  const d = p.d > 240 ? 252 : Math.min(decks.at(-2)!, nearDeck(p.d)),
     x = p.x < 0 ? -1 : 1
   return Math.abs(p.d - d) > 2.5 ? point(x * 3.75, d) : point(x * 11, d)
 }

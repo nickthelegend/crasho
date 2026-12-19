@@ -1,4 +1,4 @@
-import { rules } from '@crasho/sdk'
+import { MAP, rules } from '@crasho/sdk'
 import { spotXZ, nearestSpot } from './home'
 import { cast as roster } from './cast'
 import { mood, type Feed, type Quote } from '../market/oracle'
@@ -31,14 +31,15 @@ export const owned = (a: Item) => a.held >= ownTicks(a)
 export const seasonPoints = (p: Player) => p.season.reduce((v, n, j) => v + n * [100, 60, 250, 25][j], 0)
 export const seasonLength = 14 * 86400000
 export const seasonStart = Date.UTC(2026, 11, 14)
-export const visibleTo = (p: Point, o: Drop) => cast[o.item.k].tier !== 6 || dist(p, o) <= 5
+export const visibleTo = (p: Point, o: Drop) =>
+  cast[o.item.k].tier !== 6 || dist(p, o) <= MAP.insiderReveal / 10
 export const secretSpots = [
   [-12, 18],
   [12, 78],
   [-12, 138],
   [12, 198],
 ]
-export const decks = [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230, 252]
+export const decks = MAP.refugeD
 export const cardCost = [
   975000, 3000000, 6000000, 10000000, 16000000, 27000000, 44000000, 72000000, 115000000, 185000000,
 ]
@@ -86,7 +87,7 @@ export const lot = (p: Point) =>
   p.d < 0 && Math.abs(p.x) > 15 ? 2 * Math.floor(-p.d / 12) + (p.x > 0 ? 1 : 0) : -1
 export const atHome = (p: Player) =>
   lot(p) === p.i || (p.x * side(p.i) >= 14 && Math.abs(p.d - home(p.i).d) <= 2)
-export const zone = (p: Point) => Math.min(4, Math.floor(p.d / 60))
+export const zone = (p: Point) => Math.min(4, Math.floor(p.d / MAP.blockLength))
 export type Item = {
   held: number
   uid: number
@@ -405,12 +406,12 @@ export function refresh(s: State) {
     const loc = mix(
       s,
       'pads' + z,
-      Array.from({ length: z === 4 ? 2 : z === 3 ? 20 : 24 }, (_, j) =>
-        point(side(j) * 2.5, z === 4 ? 258 : z * 60 + 2.5 + 5 * Math.floor(j / 2)),
-      ),
+      Array.from({ length: MAP.blockStart[z + 1] - MAP.blockStart[z] }, (_, j) => {
+        const [x, zDm] = rules.socketPos(MAP.blockStart[z] + j)
+        return point(x / 10, (MAP.streetTop - zDm) / 10)
+      }),
     )
-    if (!z && !loc.slice(0, count).some((o) => o.d <= 7.5))
-      loc[count - 1] = loc.find((o) => o.d === 2.5)!
+    if (!z && !loc.slice(0, count).some((o) => o.d <= 7.5)) loc[count - 1] = loc.find((o) => o.d === 3)!
     let ks: number[] = []
     for (const p of loc.slice(0, count)) {
       if (!ks.length) ks = mix(s, 'faces' + z, [...groups[z]])

@@ -1,4 +1,4 @@
-import { rules } from '@crasho/sdk'
+import { MAP, rules } from '@crasho/sdk'
 import { disconnect, legacy, create, empty, type State } from './game/state'
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const defaults = {
@@ -125,6 +125,15 @@ export function restore(): State {
       s.lesson = 0
       s.wave.kind ??= s.wave.mega ? 2 : 1
       s.wave.speed = rules.waveSpeed(s.wave.kind) / 1000
+      // Migrate old paired discs without rerolling the player's listings.
+      for (const o of s.stock) {
+        if (Math.abs(o.x) !== 2.5 || o.owner >= 0 || o.landing) continue
+        const block = Math.floor(o.d / MAP.blockLength)
+        const row = block === 4 ? 0 : Math.floor((o.d % MAP.blockLength) / 5)
+        const [x, z] = rules.socketPos(MAP.blockStart[block] + row * 2 + Number(o.x > 0))
+        o.x = x / 10
+        o.d = (MAP.streetTop - z) / 10
+      }
       disconnect(s)
       store.history = history
       store.prefs = { ...defaults, ...prefs, reduce: defaults.reduce || prefs.reduce }

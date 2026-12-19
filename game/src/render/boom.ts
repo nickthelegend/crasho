@@ -32,13 +32,12 @@ export function springArm(plots: readonly (readonly number[])[], practice = fals
   if (practice) {
     box(0, 4, 18, 2.7, 0.65, 0.54)
     for (const [x, z] of plots) box(Math.sign(x) * 30.625, 2.28, z, 0.15, 0.65, 2.42)
-    for (let n = 0; n < 4; n++) box(0, 7.56, -0.9 - 60 * n, n ? 2.9 : 4.1, 0.7, 0.1)
-    for (const sign of [-1, 1])
-      for (let n = 0; n < 6; n++) {
-        box(sign * 12, 3.18, -20 - 40 * n, 0.16, 3.2, 0.16)
-        box(sign * 12, 6.97, -20 - 40 * n, 2.05, 1.3, 1.52)
-      }
-  } else for (const i of [-1, 1]) box(i * 16, 3.4, 55, 0.33, 3.4, 0.33)
+  }
+  for (let n = 0; n < 4; n++) {
+    const z = (practice ? 0 : 54) - 60 * n
+    for (const side of [-1, 1]) box(side * 14, 2.6, z, 0.48, 2.6, 0.48)
+    box(0, 7.55, z + 0.55, 4.5, 0.9, 0.12)
+  }
   const slab = new Box3()
   return (eye: Vector3, camera: Vector3, dt: number, built: (i: number) => number) => {
     ray.origin.copy(eye)

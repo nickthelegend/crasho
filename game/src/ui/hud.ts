@@ -1,26 +1,13 @@
-import { pumpWatcher } from './lane'
-
+import { escapeTimes, destination, stockGoal, waypoint, raidTarget, lessonProgress } from '../game/guide'
+import { MAP, rules } from '@crasho/sdk'
+import { picker } from './floors'
 import {
-  grabPrompt,
-  lessonProgress,
-  escapeTimes,
-  raidTarget,
-  destination,
-  stockGoal,
-  waypoint,
-} from '../game/guide'
-import { touchUI } from './guide'
-import { contested, atHome, price, caps, tracks } from '../game/state'
-import { WAVE, rules } from '@crasho/sdk'
-import { picker, crashChart } from './floors'
-import { reserved, preferred } from '../game/state'
-import { holdTicks } from '../game/home'
-import { practicePrice, marketHud, updateMarket } from './marketHud'
-import { mood } from '../market/oracle'
-import {
+  reserved,
+  preferred,
+  atHome,
+  price,
   cast,
   ranking,
-  rate,
   dist,
   home,
   incoming,
@@ -34,12 +21,13 @@ import {
   type Point,
   type State,
 } from '../game/state'
-import { canCycle } from '../game/economy'
-import { loaded, context, eta, safe, refuge, rideCandle } from '../game/physics'
-
+import { holdTicks } from '../game/home'
+import { mood } from '../market/oracle'
+import { loaded, context, eta, rideCandle, clearIn } from '../game/physics'
 import { store } from '../save'
-import { logo, precisePrice, art, short, time, clock } from './format'
+import { logo, art, short } from './format'
 import { icon, btn, ico } from './icons'
+import { controls, paint } from './combat'
 export const face = (k: number, c = '') =>
   '<img draggable="false" class="face ' +
   c +
@@ -93,9 +81,11 @@ export function focusGoal(s: State): [Point, string, number, number?] {
       p.items.find((a) => a.uid === raid.uid)?.k ?? 0,
     ]
   if (b) return [b, 'Tag ' + names[b.i], b.bag.find((a) => !a.from)?.k || 0]
+  if (atHome(p) && p.bag.length) return [p, 'Place', p.bag[0].k]
   if (p.bag.some((a) => a.uid === p.airBag)) return [h, 'Bank the Airdrop', p.lastGift]
   if (coached && (s.wave.active || p.bag.length || !(nav.pin || nav.pawn || nav.base >= 0)))
     return coached
+  if (p.bag.length && !nav.pin && !nav.pawn && nav.base < 0) return [h, 'Home', p.bag[0].k]
   if (nav.pawn) return [shop, 'Pawn Shop', 0]
   if (nav.base >= 0) return [home(nav.base), nav.base ? names[nav.base] : 'Your base', 0]
   const air = s.stock.find((o) => o.landing)
@@ -156,27 +146,14 @@ export function focusGoal(s: State): [Point, string, number, number?] {
     ]
   if (nav.pin)
     return [
-      point(0, Math.min(4, cast[nav.pin].tier) * 60 + 10),
+      point(0, Math.min(4, cast[nav.pin].tier) * MAP.blockLength + 10),
       'Next listing · ' + zones[cast[nav.pin].tier],
       nav.pin,
     ]
   return [h, 'Your base', 0]
 }
 export function hud(_s: State) {
-  return `<section id="hud">${marketHud(false)}<div class="spot-picker" id="practice-place"></div>${crashChart()}
- <button data-go="collect" class="glass" id="pBank"></button>
- <button class="glass" id="pClock" data-go="report"></button>
- ${ico('menu', 'Menu', 'Menu', 'glass pMenu')}
- <button id="skipLesson" data-go="skipLesson">Skip guide</button>
- <button id="promotion" class="lime" data-go="undoPromotion" hidden></button><button id="send-ready" class="glass" data-go="home" hidden>Send It ready</button>
- <button id="guide" data-go="goal" class="glass"></button>
- <div id="pAlert"></div>
- <div id="quick"><button data-go="lock" class="blue" id="pLock"></button>${btn('home', icon('House', 19) + 'Base & shop')}</div>
- <button class="house-view cream" data-go="houseView">View home</button>
- <div id="order"></div><div id="verb"></div>
- <div id="stick"><div id="thumb"></div></div>
- <div class="touch"><button id="interact" class="lime">${icon('Hand', 30)}<span id="hand"></span></button><button id="jump" class="blue" aria-label="Jump">${icon('ChevronsUp', 32)}</button></div>
- </section>`
+  return '<section id="hud">' + controls(false) + '</section>'
 }
 export const $ = (id: string) => document.getElementById(id)!
 export function fill(id: string, t: string) {
@@ -186,17 +163,13 @@ export function fill(id: string, t: string) {
     el.dataset.txt = t
   }
 }
-const watchPumps = pumpWatcher()
 const progress = lessonProgress()
-let grabId = 0
 export function updateHud(s: State, yaw: number, overview = false) {
   const p = s.ps[0],
     t = s.t,
     c = context(s, p),
-    b = incoming(s, p),
-    [goal, label, k, homeSeconds] = focusGoal(s),
-    remaining = s.wave.launch - t,
-    near = eta(s, p),
+    [goal, label] = focusGoal(s),
+    step = waypoint(s, goal),
     hold = p.hold
   const duration = hold
     ? holdTicks(s.ps[hold.victim].items.find((a) => a.uid === hold.uid)?.slot ?? 0)
@@ -205,269 +178,67 @@ export function updateHud(s: State, yaw: number, overview = false) {
     'practice-place',
     c.verb === 'Place all' ? picker(p.up[2], (j) => reserved(s, p, j), preferred(s, p)) : '',
   )
-  $('hud').classList.toggle('noFlash', store.prefs.reduce || !store.prefs.flash)
-  $('hud').classList.toggle('surge', s.wave.active && remaining > 0)
-  const lockedNow = locked(s, p),
-    warn = s.wave.active && remaining > 0
-  const view = document.querySelector<HTMLButtonElement>('.house-view')
-  if (view) {
-    view.hidden = p.d > 0
-    view.textContent = overview ? 'Back to runner' : 'View home'
-  }
-  $('hud').classList.toggle('overview', overview)
-  const touch = touchUI(),
-    step = waypoint(s, goal),
-    here = dist(p, step) < 1.2
-  const wave = s.wave.active && p.d >= 0 && near > -2.5
-  const escape = escapeTimes(s)
-  const hot = wave && (!!escape || near < 7 || s.lesson === 6)
   const u = s.promotion
   $('promotion').hidden =
     !u ||
-    u.expires <= s.t ||
+    u.expires <= t ||
     !p.items.some((a) => a.uid === u.promoted && a.slot === u.pad) ||
     !p.items.some((a) => a.uid === u.benched && a.slot === -1)
-  if (u) fill('promotion', 'Promoted! +' + short(u.gain) + ' Wen/s · Undo')
-  const juke = loaded(p) && !p.juked
-  fill('jump', juke ? 'Juke!' : icon('ChevronsUp', 32))
-  $('jump').setAttribute('aria-label', juke ? 'Juke!' : 'Jump')
-  const ready = $('send-ready')
-  ready.dataset.go = atHome(p) ? 'home' : 'goBase:0'
-  fill(
-    'send-ready',
-    atHome(p) ? 'Send It ready' : 'Send It · at home · ' + Math.ceil(dist(p, home(0))) + ' m',
-  )
-  ready.hidden =
-    !!s.lesson ||
-    !!p.order ||
-    p.sendReady > t ||
-    !p.items.some(
-      (a) =>
-        a.slot >= 0 &&
-        !contested(s, a) &&
-        s.feed[cast[a.k].coin]?.length >= 61 &&
-        !s.feed[cast[a.k].coin].at(-1)?.closed,
-    )
-  const shield = 36000 - t
-  $('skipLesson').hidden = !s.lesson
-  watchPumps(
-    p.items
-      .filter((a) => a.slot >= 0)
-      .map((a) => ({ coin: cast[a.k].coin, rate: rate(s, p, a), mood: mood(s.feed[cast[a.k].coin]) })),
-  )
-  updateMarket($('hud'), !!s.lesson, () => ({
-    rank: ranking(s).indexOf(p) + 1,
-    points: p.score,
-    gift: s.stock.some((o) => o.landing && o.landing <= t) ? 'Grab!' : time((s.nextDrop ?? 18000) - t),
-    mute: store.prefs.mute,
-    auto: s.auto,
-    pads: p.items.filter((a) => a.slot >= 0).map((a) => ({ coin: cast[a.k].coin, rate: rate(s, p, a) })),
-    quote: (coin) => practicePrice(coin, s.feed[coin]),
-  }))
-  if (view) view.hidden = !overview && (touch || !!s.lesson || !atHome(p))
-  fill(
-    'pBank',
-    short(Math.floor(amt(p.bank))) +
-      ' Wen<small>+' +
-      short(income(s, p)) +
-      '/s · Collect ' +
-      short(Math.floor(amt(p.pile))) +
-      '</small>',
-  )
-  fill(
-    'pClock',
-    (s.lesson && !s.wave.active
-      ? 'Practice'
-      : s.wave.active
-        ? 'Crash LIVE'
-        : 'Crash ' + time(remaining)) +
-      '<small>' +
-      (lockedNow ? clock(s, p) : shield > 0 ? 'Shield ' + time(shield) : 'Base open') +
-      '</small>',
-  )
-  const next = tracks
-    .map((n, i) => ({ n, i, v: price(p, i) }))
-    .filter((o) => p.up[o.i] < caps[o.i])
-    .sort((a, b) => a.v - b.v)[0]
-  const grab =
-    c.verb === 'Grab' && c.id && (label === 'Grab it!' || label === 'Grab now!')
-      ? s.stock.find((o) => o.item.uid === c.id)
-      : undefined
-  grabId = grab && grabPrompt(dist(p, grab), grabId === c.id) ? c.id : 0
-  const [title, gain] = innerWidth < 475 && homeSeconds ? label.split(' · +') : [label]
-  const prompt = !grabId && grab ? 'Run to this brainrot' : title
   const phase =
     !$('modal').hasChildNodes() && !s.auto && s.lesson && s.lesson !== 3 && !s.wave.active
       ? s.lesson + '/' + p.bag.length
       : ''
-  const stuck = progress(phase, dist(p, step), performance.now(), !!phase && label === 'Hold to steal')
-  $('guide').classList.toggle('stuck', stuck)
-  const hint =
-    escape && !safe(s, p)
-      ? 'Home ' + escape.home.toFixed(1) + ' s / wave ' + escape.wave.toFixed(1) + ' s'
-      : b || s.defence
-        ? 'Touch to tag'
-        : juke
-          ? touch
-            ? 'Tap Juke!'
-            : alias(4) + ' · Juke!'
-          : hot
-            ? 'Stay high until it passes'
-            : p.bag.length
-              ? p.bag.length + '/' + (1 + p.up[1]) + ' carried'
-              : s.lesson === 1
-                ? touch
-                  ? 'Left stick · Tap hand'
-                  : 'WASD to run · E to grab'
-                : s.lesson === 3
-                  ? 'Collect · Tap bank or stand on blue'
-                  : s.lesson === 4
-                    ? (touch ? 'Hold the hand' : 'Hold ' + alias(5)) + ' on the pad'
-                    : s.lesson === 5
-                      ? 'Watch for lava'
-                      : canCycle(s, p)
-                        ? 'Next Cycle ready!'
-                        : next
-                          ? next.n + ' · ' + short(next.v) + ' Wen' + (amt(p.bank) >= next.v ? ' ✓' : '')
-                          : 'All upgrades built'
-  $('guide').classList.toggle('atRisk', !!escape && !safe(s, p))
-  const angle = Math.atan2(step.x - p.x, step.d - p.d) - yaw
-  fill(
-    'guide',
-    (k ? face(k) : icon('MapPin')) +
-      '<span>' +
-      (s.auto ? 'Auto · ' : '') +
-      prompt +
-      '<small>' +
-      (stuck
-        ? 'Stuck? Tap to walk me there'
-        : s.wave.active && innerWidth >= 900
-          ? near < -2.5
-            ? 'Clear · Keep running'
-            : safe(s, p)
-              ? 'Safe · Hold here'
-              : escape
-                ? hint
-                : 'Climb a green candle!'
-          : homeSeconds
-            ? (gain ? '+' + gain.replace(' Wen/s', '/s') + ' · ' : '') + 'Home ~' + homeSeconds + ' s'
-            : hint) +
-      '</small></span>' +
-      (here && dist(p, goal) < 1.6
-        ? ''
-        : '<i style="transform:rotate(' +
-          angle +
-          'rad)">' +
-          icon('ArrowUp', 24) +
-          '</i>' +
-          Math.ceil(dist(p, goal)) +
-          ' m'),
+  $('guide').classList.toggle(
+    'stuck',
+    progress(phase, dist(p, step), performance.now(), !!phase && label === 'Hold to steal'),
   )
-  const alert = hot
-    ? safe(s, p) && Math.abs(p.x) > 9.8
-      ? 'Safe · Hold here'
-      : (s.wave.mega ? 'MEGA' : WAVE.names[s.wave.kind]) +
-        ' bear wave · ' +
-        Math.max(0, near).toFixed(1) +
-        's'
-    : s.defence && s.flank
-      ? 'Two raiders · Pads ' +
-        [s.defence, s.flank]
-          .map((r) => (p.items.find((a) => a.uid === r.uid)?.slot ?? 0) + 1)
-          .join(' & ') +
-        (t < s.defence.start ? ' · ' + Math.ceil((s.defence.start - t) / 60) + 's' : ' · Tag now!')
-      : s.defence && b && !b.hold
-        ? 'Tag ' + names[b.i] + ' before they get home!'
-        : s.defence
-          ? names[s.defence.thief] +
-            (t < s.defence.start ? ' is coming for pad ' : ' is raiding pad ') +
-            ((p.items.find((a) => a.uid === s.defence?.uid)?.slot ?? 0) + 1) +
-            (t < s.defence.start ? '! ' + Math.ceil((s.defence.start - t) / 60) + 's' : '! Tag now!')
-          : warn
-            ? 'MARGIN CALL! · ' + WAVE.names[s.wave.kind] + ' wave'
-            : shield > 0 && shield <= 900
-              ? 'Shield ends in ' + time(shield) + ' · Guard your base!'
-              : s.rainActive
-                ? 'Green Candle Rain · ' + s.rain + 's'
-                : b
-                  ? 'Tag the thief!'
-                  : s.dev
-                    ? 'Dev is doing something'
-                    : ''
-  const compactWave = innerWidth < 475 && (warn || hot) && !store.error && !store.bad
-  $('hud').classList.toggle('shortWave', compactWave)
-  const climb = compactWave && p.d >= 0 && !safe(s, p)
-  const roof = refuge(p),
-    bearing = Math.atan2(roof.x - p.x, roof.d - p.d) - yaw
-  const waveLine =
-    (s.wave.mega ? 'Mega Crash' : WAVE.names[s.wave.kind] + ' bear wave') +
-    ' · ' +
-    (climb
-      ? 'Climb <i style="display:inline-flex;transform:rotate(' +
-        bearing +
-        'rad)">' +
-        icon('ArrowUp', 18) +
-        '</i> ' +
-        Math.ceil(dist(p, roof)) +
-        ' m'
-      : 'Safe')
-  fill(
-    'pAlert',
-    compactWave ? waveLine : store.error || store.bad ? btn('retry', 'Save failed · Retry') : alert,
-  )
-  const lock = $('pLock') as HTMLButtonElement
-  lock.disabled = !atHome(p) || lockedNow || t < p.ready || amt(p.bank) < 500
-  fill(
-    'pLock',
-    icon('LockKeyhole', 17) +
-      (lockedNow || t < p.ready
-        ? clock(s, p)
-        : !atHome(p)
-          ? 'Lock at home'
-          : amt(p.bank) < 500
-            ? 'Lock · Need ' + Math.ceil(500 - amt(p.bank)) + ' Wen'
-            : 'Lock ' + time(rules.lockSecs(p.up[2], p.up[3]) * 60) + ' · 500'),
-  )
-  const o = p.order
-  fill(
-    'order',
-    !o
-      ? ''
-      : btn(
-          'market',
-          o.coin +
-            ' ' +
-            o.lev +
-            '× · ' +
-            (o.armedAt
-              ? 'Waiting for entry'
-              : !s.feed[o.coin]?.length
-                ? 'Waiting for prices'
-                : o.left + 's · Out at $' + precisePrice(o.entry.price * (1 - 0.01 / o.lev))),
-          'glass',
-        ),
-  )
-  const blocked = c.verb.startsWith('Need Speed')
   const active =
-    !blocked &&
+    !c.verb.startsWith('Need Speed') &&
     !(s.lesson && c.verb === 'Home') &&
     (!!c.id || !['Full stack', 'Protected', 'Grab', 'Washed'].includes(c.verb))
-  const text = c.verb === 'Yoink' ? 'Hold · Yoink' : c.verb === 'Place all' ? 'Place' : c.verb
-  fill('hand', active || blocked ? text : hot ? 'Climb' : p.bag.length ? 'Home' : 'Find')
-  ;($('interact') as HTMLButtonElement).disabled = !active
-  $('interact').style.setProperty('--fill', hold ? (100 * (t - hold.start)) / duration + '%' : '0%')
-  fill(
-    'verb',
-    blocked && !touch
-      ? '<div class="call">' + text + '</div>'
-      : active && !touch
-        ? '<div class="call">' +
-          key(5) +
-          text +
-          (hold
-            ? '<progress max="' + duration + '" value="' + (t - hold.start + 1) + '"></progress>'
-            : '') +
-          '</div>'
-        : '',
-  )
+  const verb = active
+    ? c.verb === 'Pawn Shop'
+      ? 'Sell'
+      : c.verb.split(' ')[0]
+    : p.bag.length
+      ? 'Home'
+      : s.wave.active
+        ? 'Ride'
+        : 'Grab'
+  const travel =
+    !active && c.verb !== 'Washed' && (verb === 'Home' || verb === 'Ride') && dist(p, step) > 0.7
+  $('interact').toggleAttribute('data-travel', travel)
+  const coin = p.bag.length ? cast[p.bag.at(-1)!.k].coin : 'SOL'
+  const lock = locked(s, p)
+  ;($('pLock') as HTMLButtonElement).disabled = !atHome(p) || lock || t < p.ready || amt(p.bank) < 500
+  paint(false, {
+    p,
+    goal,
+    step,
+    bases: s.ps.map((b) => home(b.i)),
+    seat: 0,
+    yaw,
+    label,
+    rank: ranking(s).indexOf(p) + 1,
+    score: p.score,
+    coin,
+    price: s.feed[coin]?.at(-1)?.closed ? undefined : s.feed[coin]?.at(-1)?.price,
+    bank: amt(p.bank),
+    pile: amt(p.pile),
+    rate: income(s, p),
+    seconds: s.wave.active ? clearIn(s) : (s.wave.launch - t) / 60,
+    crash: s.wave.active,
+    shield: t < 36000 || lock ? 'ShieldCheck' : 'ShieldAlert',
+    gift: (s.nextDrop - t) / 60,
+    lock: ((lock ? Math.max(p.manual, p.robbed) : p.ready) - t) / 60,
+    lockMax: lock ? rules.lockSecs(p.up[2], p.up[3]) : 120,
+    auto: s.auto,
+    verb,
+    disabled: !active && !travel,
+    hold: hold ? (t - hold.start) / duration : 0,
+    juke: loaded(p) && !p.juked,
+    home: atHome(p),
+    lesson: !!s.lesson,
+    overview,
+  })
 }

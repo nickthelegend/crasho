@@ -1,4 +1,5 @@
-import { auras, framePad, dropHeight, armFade, moodChip } from './payoff'
+import { focusGoal } from '../ui/hud'
+import { auras, framePad, dropHeight, armFade } from './payoff'
 import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
 import { holdView, keepRunnerInFrame, springArm, stackLift } from './boom'
@@ -8,11 +9,10 @@ import { bearWave } from './candles'
 import { storey, holdTicks } from '../game/home'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { C, PI, bake, box, canvasMap, cyl, put, ring, shape, stamp } from './kit'
+import { C, PI, bake, canvasMap, cyl, put, ring } from './kit'
 import { runner } from './runner'
 import { animate, stageTime } from './acting'
 import { levels } from './lod'
-import { progress, coinOf } from '../ui/format'
 import { toy, rigId } from './toys'
 import { town } from './town'
 import {
@@ -26,8 +26,6 @@ import {
   point,
   rate,
   side,
-  zone,
-  ranking,
   amt,
   type Point,
   type State,
@@ -35,7 +33,7 @@ import {
 } from '../game/state'
 import { front, clamp, nearDeck, safe, groundedHeight, context } from '../game/physics'
 import { mood } from '../market/oracle'
-import { short, time, art, clock } from '../ui/format'
+import { short } from '../ui/format'
 export type Options = { low: boolean; reduce: boolean; shake: boolean; overview?: boolean }
 function disc() {
   const g = new T.Group()
@@ -500,11 +498,11 @@ export function createView() {
           )
     }
     const alarm = !title && s.wave.active && p.d >= 0
-    const target = context(s, p)
+    const target = context(s, p),
+      aim = !title ? focusGoal(s)[0] : null
     if (alarm && !safe(s, p)) {
-      const d = p.d > 240 ? 252 : Math.min(230, nearDeck(p.d))
+      const d = p.d > 240 ? 252 : Math.min(222, nearDeck(p.d))
       for (const j of [-1, 1]) {
-        label(point(j * 5.45, d), 2.52, '↑ CLIMB', 'refuge', '', 88)
         for (let n = 0; n < 10; n++) {
           const x = 4.2 + n * 0.63,
             y = groundedHeight(s, point(x, d)) + 0.52
@@ -514,8 +512,23 @@ export function createView() {
     }
     beam.visible = false
     nearDrops.length = 0
+    let nearest: State['stock'][number] | undefined,
+      closest = 12
     for (const list of [s.stock, s.loose])
-      for (const o of list)
+      for (const o of list) {
+        if (
+          p.ground &&
+          p.y < 0.65 &&
+          p.bag.length <= p.up[1] &&
+          (o.d >= 0 || list === s.stock) &&
+          visibleTo(p, o) &&
+          (!o.landing || o.landing <= s.t) &&
+          (s.gate > s.t || o.d >= 240 === p.d >= 240) &&
+          dist(o, p) <= closest
+        ) {
+          nearest = o
+          closest = dist(o, p)
+        }
         if (
           Math.abs(o.d - centre.d) <= range &&
           dist(o, centre) <= range &&
@@ -523,14 +536,8 @@ export function createView() {
           visibleTo(centre, o)
         )
           nearDrops.push(o)
+      }
     nearDrops.sort((a, b) => dist(a, centre) - dist(b, centre))
-    if (!title) {
-      if (s.crown >= 0)
-        label(point(0, -12), 3.2, '♛ ' + names[s.crown] + ' · +25%', 'base', 'goBase:' + s.crown, 116)
-      label(point(0, -18), 2.2, 'Pawn Shop', 'shop', 'pawn', 96)
-      label(point(0, -32), 1.8, 'Standings', 'shop', 'scores', 102)
-      if (p.d > 218) label(point(0, 237), 3, gateOpenText(s), 'shop', '', 110)
-    }
     for (const b of s.ps) {
       const i = b.i,
         distB = dist(b, centre),
@@ -560,35 +567,12 @@ export function createView() {
         b.bag.forEach((a, j) =>
           toyAt(a, b.x, b.y + 2.28 + 0.78 * j, -m.root.position.z, Math.PI - b.yaw + PI, 0.58, i),
         )
-        if (i && distB < 20)
-          label(
-            b,
-            2.06 + b.bag.length * 0.74,
-            b.chatEnd > s.t ? b.chat : names[i] + ' · ' + b.score,
-            'bot',
-            '',
-            108,
-          )
       }
       if (dist(h, centre) > range) continue
       const own = i === 0
       if (opt.overview && !own) continue
       const cut =
         !opt.overview && side(i) * p.x > 18 && Math.abs(p.d - h.d) < 5 ? Math.floor(p.floor + 0.02) : 2
-      if (!opt.overview && dist(h, p) > 8)
-        label(
-          h,
-          3.43,
-          (s.crown === i ? '♛ +25% ' : '') +
-            (i ? names[i] : 'Your base') +
-            '<small>' +
-            clock(s, b) +
-            '</small>',
-          own ? 'mine' : 'base',
-          'base:' + i,
-          122,
-        )
-      if (own && dist(p, h) > 2) label(h, 0.93, short(amt(b.pile)) + ' Wen', 'cash', 'collect', 85)
       for (let j = 0; j < Math.min(14, Math.floor(amt(b.pile) / 50)); j++)
         coin.add(h.x, 0.094 + 0.063 * j, -h.d, 0, 1.6, 1, 1.6)
       for (let j = 0; j < rules.padCap(Math.min(cut, b.up[2])); j++) {
@@ -621,24 +605,18 @@ export function createView() {
           (-side(i) * PI) / 2,
           1,
         )
-        if (dist(p, q) < 13)
+        if (target.id === a.uid || (aim && dist(aim, q) < 0.1))
           label(
             q,
             2.14 + lift,
-            moodChip(mult) +
-              coinOf(a.k) +
-              ' ' +
+            '<i class="pip tier' +
+              cast[a.k].tier +
+              '"></i>' +
               short(rate(s, p, own ? a : { ...a, slot: 0 })) +
-              ' Wen/s' +
-              (b.order?.uid === a.uid && !b.order.armedAt
-                ? '<small>' + b.order.lev + '× Send It</small>'
-                : '') +
-              '<small>' +
-              progress(a) +
-              '</small>',
+              ' /s',
             'cash',
             own ? 'item:' + a.uid : 'base:' + i,
-            126,
+            88,
           )
         const k = ((t + a.uid * 0.215) % 1) / 0.65
         if (k < 1 && dist(q, centre) < 24 && (dist(h, p) > 1 || k < 0.68))
@@ -655,19 +633,17 @@ export function createView() {
       }
     }
     for (const o of nearDrops) {
-      const a = o.item,
-        l = dist(o, centre)
+      const a = o.item
       const left = Math.max(0, ((o.landing || 0) - s.t) / 60)
       if (o.landing) {
         beam.visible = true
         beam.position.set(o.x, 9, -o.d)
-        label(o, 3.4, left ? 'Airdrop · ' + Math.ceil(left) + 's' : 'Grab the Airdrop!', 'drop', '', 114)
       }
       const loose = o.owner >= 0,
         y = loose
           ? Math.max(0, Math.sin(Math.min(1, (s.t - o.start) / 36) * PI) * 4)
           : 0.157 + left * 1.3
-      if (!loose) props.add(o.x, 0.014, -o.d)
+      if (!loose && !o.landing && cast[a.k].tier <= 4) props.add(o.x, 0.014, -o.d)
       if (!title && target.verb === 'Grab' && target.id === a.uid) {
         const size = 1.72 + (opt.reduce ? 0 : 0.12 * Math.sin(t * 8))
         halo.add(o.x, 0.209, -o.d, 0, size, size, 1, PI / 2, 0, 0xfff039)
@@ -675,19 +651,14 @@ export function createView() {
       const mult = mood(s.feed[cast[a.k].coin])
       glow.add(o.x, y, -o.d, mult)
       toyAt(a, o.x, y, o.d, Math.atan2(centre.x - o.x, o.d - centre.d), 1)
-      if (l < (alarm ? 4 : phone ? 7 : 11) && !title && (!loose || l > 2.6))
+      if (!title && !left && (o === nearest || o === aim))
         label(
           o,
           y + 1.55,
-          moodChip(mult) +
-            coinOf(a.k) +
-            cast[a.k].name +
-            '<small>' +
-            short(cast[a.k].base) +
-            ' Wen/s</small>',
-          loose ? 'bad' : 'drop',
+          '<i class="pip tier' + cast[a.k].tier + '"></i>' + short(cast[a.k].base * mult) + ' /s',
+          'drop',
           'pin:' + a.k,
-          163,
+          88,
         )
     }
     if (!title) {
@@ -805,12 +776,4 @@ export function createView() {
       shakeSize = v
     },
   }
-}
-function gateOpenText(s: State) {
-  const p = s.ps[0]
-  return s.gate > s.t
-    ? 'Open · ' + time(s.gate - s.t)
-    : p.plate
-      ? 'Plate · ' + Math.round((p.plate / 36) * 100) + '%'
-      : 'Stand on gold'
 }

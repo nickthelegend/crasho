@@ -1,22 +1,5 @@
 import * as T from 'three'
-import {
-  C,
-  PI,
-  bake,
-  ball,
-  box,
-  cyl,
-  group,
-  lathe,
-  put,
-  ring,
-  solid,
-  stamp,
-  streetBatch,
-  tube,
-  cut,
-} from './kit'
-import { home, side } from '../game/state'
+import { C, PI, bake, ball, box, cyl, group, lathe, solid, stamp, streetBatch, tube, cut } from './kit'
 const { red, white, cream, gold, leaf, sky, violet, lime, cyan, honey, ink, orange } = C
 function planter() {
   const p = new T.Group()
@@ -127,56 +110,11 @@ export function district(world: T.Scene, high: T.Group) {
     box(p, white, 12.9 * j, 0.012, 24, 0.123, 0.023, 47)
     box(p, 0xff8c47, 13.1 * j, 0.011, 24, 0.109, 0.021, 47)
     for (let k = 0; k < 12; k++) box(p, white, j * 3.6, 0.013, 2 + k * 4, 0.153, 0.025, 2.5)
-    for (const d of [10, 50, 130, 170]) {
+    for (const d of [10, 42, 130, 162]) {
       umbrellas.push([13.244 * j, 4.643, -d - 1.826, 0, 0.883])
       flowers.push([13.42 * j, 4.652, -d + 1.772, PI / 2, 0.76])
     }
-    sprays.push([13.263 * j, 4.647, -30])
-    for (let d = 0; d < 240; d += 20) {
-      lights.push([13.522 * j, 0, -d - 4])
-      flowers.push([13.245 * j, 0, -d - 5.5, PI / 2])
-    }
-    for (const d of [150, 190, 230]) {
-      for (const k of [-1, 1]) {
-        cyl(p, orange, 10.178 * j, 2.31, -d + 2.88 * k, 0.119, 4.62, 0.119, 8)
-        box(p, orange, 11.615 * j, 1.022, -d + 2.93 * k, 3.1, 0.205, 0.145)
-      }
-    }
-  }
-  for (const d of [1, 61, 121, 181]) {
-    const color = [lime, gold, orange, red][Math.floor(d / 60)]
-    for (const j of [-1, 1]) {
-      cyl(p, white, 13.63 * j, 4.385, -d, 0.18, 8.77, 0.215)
-      ball(p, gold, j * 13.63, 8.81, -d, 0.59)
-    }
-    tube(
-      p,
-      ink,
-      0.038,
-      [
-        [-13.6, 8.44, -d],
-        [0, 7.024, -d],
-        [13.6, 8.44, -d],
-      ],
-      28,
-    )
-    for (let j = -12; j <= 12; j++) {
-      const y = 7.02 + j * j * 0.00751
-      cut(
-        p,
-        j % 2 === 0 ? color : white,
-        j,
-        y,
-        -d,
-        [
-          [-0.354, 0],
-          [0.354, 0],
-          [0, -0.747],
-        ],
-        0.04,
-        0,
-      )
-    }
+    sprays.push([13.263 * j, 4.647, -26])
   }
   // Shallow park edge behind each garage. Leave the chase lane empty.
   for (const j of [-1, 1])

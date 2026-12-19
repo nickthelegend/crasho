@@ -1,7 +1,8 @@
+import { icon } from '../ui/icons'
 import { Buffer } from 'buffer'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 import { CATALOG, FEEDS, P, PROGRAM_ID, publicRouter } from '@crasho/sdk'
-import { address, escape, read, short } from './network'
+import { address, escape, read } from './network'
 import { baseReceipts, rollupHistory } from '../replay/history'
 import type { Link } from '../replay/receipts'
 
@@ -16,12 +17,19 @@ type Saved = {
 }
 function receipt(l: Link) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,90}$/.test(l.value)) return ''
-  if (l.kind === 'account') return address(l.value)
+  if (l.kind === 'account') return address(l.value, '✓')
   const url =
     'https://explorer.solana.com/tx/' +
     l.value +
     (l.kind === 'er' ? '?cluster=custom&amp;customUrl=' + tee : '?cluster=devnet')
-  return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + short(l.value) + ' ↗</a>'
+  return (
+    '<a href="' +
+    url +
+    '" target="_blank" rel="noopener noreferrer">' +
+    icon('Check') +
+    icon('ArrowUpRight') +
+    '</a>'
+  )
 }
 export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: string) {
   const groups = new Map<string, Set<string>>()
@@ -34,39 +42,38 @@ export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: str
     group.add(a)
     groups.set(link.label, group)
   }
-  const feeds = groups.has('Hydra · schedule and start') || groups.has('Hydra · tick')
-  const pending = saved?.results?.filter((x) => !x.ranked || (x.prize && !x.paid)) || []
+  const pending = saved?.results?.filter((x) => !x.ranked || (x.prize && !x.paid)).length
   return (
-    '<b>Built on MagicBlock · Room ' +
-    id +
-    '</b>' +
-    '<div>' +
-    escape(saved?.attestation || 'No archived TEE attestation for this room') +
-    '</div>' +
+    (router ? '<div>' + icon('Orbit') + router + '</div>' : '') +
     [...groups]
-      .map(([label, refs]) => '<div>' + escape(label) + ' · ' + [...refs].join(' · ') + '</div>')
+      .map(
+        ([label, refs]) =>
+          '<div title="' +
+          escape(label.split(' ').slice(0, 3).join(' ')) +
+          '">' +
+          icon('Layers') +
+          [...refs].join('') +
+          '</div>',
+      )
       .join('') +
-    (router ? '<div>Magic Router · ' + router + '</div>' : '') +
-    (feeds
-      ? '<details><summary>Pricing Oracle · ' +
+    (pending ? '<div>' + icon('Clock3') + pending + '</div>' : '') +
+    (saved?.errors?.length ? '<div>' + icon('ShieldAlert') + saved.errors.length + '</div>' : '') +
+    (groups.has('Hydra · tick') || groups.has('Hydra · schedule and start')
+      ? '<details><summary>Oracle ' +
         FEEDS.length +
-        ' devnet feeds</summary>' +
+        '</summary>' +
         FEEDS.map(
           (key, i) =>
             '<a target="_blank" rel="noopener" href="https://explorer.solana.com/address/' +
             key +
             '?cluster=custom&amp;customUrl=' +
             tee +
-            '">' +
-            escape(CATALOG.coins[i].symbol) +
-            ' ↗</a>',
-        ).join(' · ') +
+            '"><img class="markCoin" alt="" src="./art/logos/' +
+            CATALOG.coins[i].symbol +
+            '.png">↗</a>',
+        ).join('') +
         '</details>'
-      : '') +
-    (pending.length ? '<div>SOAR or WEN pending · ' + pending.length + ' seats</div>' : '') +
-    (saved?.errors || []).map((s) => '<div role="alert">' + escape(s) + '</div>').join('') +
-    (!saved ? '<div>Server receipts unavailable. Only chain history is shown.</div>' : '') +
-    '<small>Private receipts may require TEE access. Explorer links omit credentials.</small>'
+      : '')
   )
 }
 
@@ -135,10 +142,7 @@ export function mountSheet(
           a.data.subarray(0, 8).equals(Buffer.from(disc)) &&
           a.data.readBigUInt64LE(8) === BigInt(week)
         ) {
-          routed = address(
-            key,
-            'Week ' + week + ' · ' + a.data.readUInt32LE(a.data.length - 8) + ' rooms',
-          )
+          routed = address(key, 'Week ' + week + ' · ' + a.data.readUInt32LE(a.data.length - 8))
           paint()
         }
       })

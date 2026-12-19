@@ -40,9 +40,7 @@ export const escape = (s: unknown) =>
 export const address = (p: PublicKey | string, label?: string) =>
   '<a target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/' +
   encodeURIComponent(String(p)) +
-  '?cluster=devnet" title="' +
-  escape(p) +
-  '">' +
+  '?cluster=devnet" title="Solana Explorer">' +
   escape(label || short(String(p))) +
   ' ↗</a>'
 export const now = () => Math.floor(Date.now() / 1000)
@@ -160,8 +158,15 @@ if (typeof window !== 'undefined')
     chainSelector: createDefaultChainSelector(),
     onWalletNotFound: createDefaultWalletNotFoundHandler(),
   })
+// Keep one compact, identifiable handle per leaderboard row. The link exposes the full account.
+export const runnerName = (s: string) => s.slice(0, 4) + '…'
 export const walletLabel = (name: string) =>
-  name === SolanaMobileWalletAdapterWalletName ? 'Phone wallet (Solana Mobile)' : name
+  name === SolanaMobileWalletAdapterWalletName ? 'Phone wallet' : name.split(/\s+/).slice(0, 2).join(' ')
+export const walletList = (buttons: string[]) =>
+  buttons.slice(0, 4).join('') +
+  (buttons.length > 4
+    ? '<details><summary>More</summary>' + buttons.slice(4).join('') + '</details>'
+    : '')
 const registry = getWallets()
 export const wallets = () =>
   registry.get().filter((w) => w.features['standard:connect'] && w.features['solana:signTransaction'])

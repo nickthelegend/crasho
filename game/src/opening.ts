@@ -1,4 +1,5 @@
-import { readQuota, sponsorCopy } from './online/sponsor'
+import { readQuota } from './online/sponsor'
+import { portrait } from './render/runner'
 import { preferences } from './ui/preferences'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
@@ -7,24 +8,23 @@ import './online/online.css'
 import './opening.css'
 import './ui/round14.css'
 import './ui/dialogs'
-import { CATALOG } from '@crasho/sdk'
 import { restore, store, save } from './save'
 import { Sound } from './audio'
 import { btn, ico, icon } from './ui/icons'
-import { logo } from './ui/format'
 import { dashboard, season } from './online/home'
 import {
   address,
   guest,
   wallets,
   walletLabel,
+  walletList,
   connect,
   disconnectWallet,
   read,
   server,
   escape,
-  reason,
   short,
+  runnerName,
   type Identity,
 } from './online/network'
 import { brand } from './brand'
@@ -39,23 +39,25 @@ let identity: Identity | undefined,
   leaving = 0
 let owner = sessionStorage.getItem('crasho.owner')
 const byId = (id: string) => document.getElementById(id)!
-const mode = (key: string, label: string, symbol: Parameters<typeof icon>[0]) =>
+let selection = 0
+const choices = [
+  ['bots', 'Solo vs 7 bots'],
+  ['pvp', 'PvP'],
+  ['practice', 'Practice'],
+]
+const mode = () =>
   btn(
-    key,
-    icon(symbol, 27) + '<span>' + label + '<small></small></span>' + icon('ChevronRight', 23),
-    'choice mode-' + key,
-  )
-const link = (key: string, label: string, symbol: Parameters<typeof icon>[0]) =>
-  btn(key, icon(symbol, 22) + label)
+    'switchMode',
+    icon('ChevronLeft', 20) + choices[selection][1] + icon('ChevronRight', 20),
+    'modeSwitch',
+  ) + btn(choices[selection][0], icon('Play', 33) + 'START', 'choice mode-pvp')
 const ui = () =>
   (root.innerHTML = `<div id="opening">
 <header><div class="dev"><i></i> SOLANA DEVNET</div><div>${ico('sound', 'Toggle sound', pref.mute ? 'VolumeX' : 'Volume2')}${btn('wallet', icon('Wallet', 19) + '<span id="identity">' + (owner ? escape(short(owner)) : 'Guest') + '</span>' + icon('ChevronRight', 16))}</div></header>
 <section id="hero">${brand()}
-<div class="motto">Steal brainrots. <em>Dodge the lava.</em></div>
-<nav>${mode('pvp', 'Play online (PvP)', 'Users')}${mode('bots', 'Solo vs 7 bots', 'Rocket')}${mode('practice', 'Practice', 'Play')}</nav>
-<div class="shortcuts">${link('base', 'My Base', 'House')}${link('leaders', 'Leaderboard', 'Trophy')}${link('settings', 'Settings', 'Settings')}</div>
-<small>Solana devnet · no real money</small></section>
-<footer id="live">Checking Degen Street…</footer></div><div id="dialog"></div>`)
+<nav id="launch26">${mode()}</nav>
+<div class="shortcuts">${ico('base', 'My Base', 'House')}${ico('leaders', 'Leaderboard', 'Trophy')}${ico('settings', 'Settings', 'Settings')}</div></section>
+<footer id="live"></footer></div><div id="dialog"></div>`)
 function pop(title: string, html: string) {
   byId('dialog').innerHTML =
     '<section class="net-pop"><article><header>' +
@@ -66,46 +68,19 @@ function pop(title: string, html: string) {
     '</div></article></section>'
 }
 function watchLobby() {
-  const modes = document.querySelectorAll<HTMLButtonElement>('.mode-bots,.mode-pvp')
   let resting = false
-  modes.forEach((button) => (button.disabled = true))
   async function quota() {
     const q = await readQuota(server)
-    if (q) {
-      const copy = sponsorCopy(q)
-      if (resting && q.available) byId('live').textContent = 'Checking Degen Street…'
-      resting = !q.available
-      if (resting) byId('live').textContent = copy.title
-      modes.forEach((button) => {
-        button.querySelector('small')!.textContent = resting ? copy.mode : ''
-      })
-    }
-    modes.forEach((button) => (button.disabled = resting))
+    if (q) resting = !q.available
+    byId('opening').classList.toggle('resting', resting)
   }
   const status = new Worker(new URL('./liveStrip.worker.ts', import.meta.url), { type: 'module' })
   status.onmessage = ({ data }) => {
-    if (resting) return
-    if (!data) {
-      byId('live').textContent = 'Game server offline'
-      return
-    }
-    const { people, rooms, coinWen } = data
-    const max = coinWen && Math.max(...coinWen)
-    const symbol = max ? CATALOG.coins[coinWen.indexOf(max)]?.symbol : ''
-    byId('live').innerHTML =
-      (people && rooms
-        ? '<span><i></i>' +
-          people +
-          ' online</span><span>' +
-          rooms +
-          (rooms === 1 ? ' room live' : ' rooms live') +
-          '</span>'
-        : '<span><i></i>Server ready</span>') +
-      '<span>' +
-      icon('Trophy', 16) +
-      ' Coin Wars ' +
-      (symbol ? logo(symbol) + symbol : coinWen ? '· Open' : '· Unavailable') +
-      '</span>'
+    byId('live').innerHTML = resting
+      ? icon('Clock3') + ' Online limit'
+      : data
+        ? icon('Users', 18) + data.people
+        : ''
   }
   const poll = () => {
     void quota()
@@ -152,7 +127,23 @@ function controls() {
   root.addEventListener('click', async (e) => {
     const key = (e.target as HTMLElement).closest('button')?.dataset.go
     if (!key || leaving) return
+    if (key === 'switchMode') {
+      selection = (selection + 1) % choices.length
+      byId('launch26').innerHTML = mode()
+      return
+    }
     if (['bots', 'pvp', 'practice'].includes(key)) {
+      if (key !== 'practice' && byId('opening').classList.contains('resting')) {
+        pop(
+          'Free rooms used',
+          '<div class="stage26">' +
+            icon('Clock3', 80) +
+            btn('practice', 'Practice', 'lime') +
+            btn('close', 'Back') +
+            '</div>',
+        )
+        return
+      }
       if (key !== 'practice') {
         const choice =
           identity?.wallet ||
@@ -188,7 +179,7 @@ function controls() {
     if (key === 'wallet') {
       const w = wallets()
       pop(
-        owner ? 'Wallet connected' : 'Choose a wallet',
+        owner ? 'Wallet connected' : 'Pick your wallet',
         (owner
           ? '<p>' +
             escape(walletLabel(sessionStorage.getItem('crasho.wallet') || '')) +
@@ -197,21 +188,19 @@ function controls() {
             '</p>' +
             btn('disconnect', 'Disconnect wallet')
           : '') +
-          '<p>Guest wallet - devnet, no real money</p>' +
+          '<div class="stage26">' +
+          icon('Wallet', 65) +
           btn('guest', 'Play as guest', 'lime') +
-          '<h3>Connect wallet</h3>' +
-          (w.map((item, i) => btn('connect:' + i, escape(walletLabel(item.name)))).join('') ||
-            'Enable a Solana wallet on devnet to connect. On Android, open CRASHO in Chrome to use your phone wallet.'),
+          (walletList(w.map((item, i) => btn('connect:' + i, escape(walletLabel(item.name))))) ||
+            btn('connect', 'Connect wallet', '', true)) +
+          '</div>',
       )
     }
     const lost = () => {
       identity = undefined
       owner = null
       byId('identity').textContent = 'Guest'
-      pop(
-        'Wallet disconnected',
-        '<p>You’re back in guest mode.</p>' + btn('wallet', 'Reconnect wallet', 'lime'),
-      )
+      pop('Wallet disconnected', icon('Wallet', 64) + btn('wallet', 'Reconnect wallet', 'lime'))
     }
     if (key === 'disconnect') {
       await disconnectWallet().catch(() => {})
@@ -233,7 +222,10 @@ function controls() {
       } catch (e) {
         pop(
           'Wallet',
-          '<p role="alert">' + escape(reason(e)) + '</p>' + btn('wallet', 'Reconnect wallet', 'lime'),
+          '<div class="stage26">' +
+            icon('Wallet', 65) +
+            '<b role="alert">Connection failed</b></div>' +
+            btn('wallet', 'Reconnect wallet', 'lime'),
         )
       }
     }
@@ -248,57 +240,53 @@ function controls() {
     if (key === 'base' || key === 'leaders') {
       const base = key === 'base',
         title = base ? 'My Base' : 'Leaderboard'
-      pop(title, 'Reading Solana devnet…')
+      pop(title, '<div class="stage26 loading26">' + icon('Clock3', 64) + '</div>')
       const id = owner || String((identity || guest()).owner)
       try {
         let html = ''
         if (base) {
           if (!owner && !localStorage.getItem('crasho.home.' + id))
             html =
-              '<p>Your Home opens with your first online heist.</p>' +
-              btn('bots', 'Solo vs 7 bots', 'lime')
+              '<div class="stage26"><img class="heroFace" src="./brand/icon.png"></div>' +
+              btn('bots', 'START', 'lime')
           else html = dashboard(await read('/home/' + id))
         } else {
           const [rows, week] = await Promise.all([read('/leaderboard'), read('/week')])
           const rank = rows.findIndex((r: any) => r.owner === id)
           html =
-            '<nav class="rankSwitch">' +
-            btn('allTime', 'All time', 'active') +
-            btn('weekly', 'This week') +
+            '<nav class="tabs iconTabs">' +
+            ico('allTime', 'All time', 'Trophy', 'active') +
+            ico('weekly', 'This week', 'CalendarDays') +
             '</nav><section id="allTime">' +
-            '<p class="rankPin">' +
-            (rank >= 0 ? 'You · #' + (rank + 1) : 'You · Complete a heist to rank.') +
-            '</p>' +
-            '<div class="rankLine headings"><span>Runner</span><span>Wins ↓</span><span>Best Wen</span></div>' +
             rows
-              .slice(0, 10)
+              .slice(0, 8)
               .map(
                 (a: any, i: number) =>
-                  '<div class="rankLine ' +
-                  (rank === i ? 'mine' : '') +
-                  '"><span><b>#' +
+                  '<details><summary class="rank26"><b>#' +
                   (i + 1) +
-                  '</b> ' +
-                  address(a.owner, rank === i ? 'You' : short(a.owner)) +
-                  '</span><span>' +
-                  Number(a.wins).toLocaleString('en-US') +
-                  '</span><span>' +
-                  Number(a.best).toLocaleString('en-US') +
-                  '</span></div>',
+                  '</b>' +
+                  portrait(i % 8) +
+                  '<span>' +
+                  (rank === i ? 'You' : escape(runnerName(a.owner))) +
+                  '</span><strong>' +
+                  a.wins +
+                  '</strong></summary>' +
+                  address(a.owner, Number(a.best).toLocaleString('en-US') + ' Wen') +
+                  '</details>',
               )
               .join('') +
             '</section><section id="weekly" hidden>' +
             season(week) +
             '</section>'
         }
-        if (byId('dialog').textContent?.includes('Reading')) pop(title, html)
+        if (byId('dialog').querySelector('.loading26')) pop(title, html)
       } catch (e) {
         if (byId('dialog').childElementCount)
           pop(
             title,
-            '<p role="alert">' +
-              (navigator.onLine ? escape(reason(e)) : 'You’re offline. Reconnect to see this.') +
-              '</p>' +
+            '<div class="stage26">' +
+              icon('Clock3', 64) +
+              '<b>Offline</b></div>' +
               btn(key, 'Retry', 'lime'),
           )
       }
