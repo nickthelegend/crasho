@@ -9,7 +9,7 @@
  *   Solana   close_room: bot Homes, the secret and the avatars' rent back to the host
  */
 import { BN } from '@coral-xyz/anchor';
-import { Keypair, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, Transaction, TransactionInstruction } from '@solana/web3.js';
+import { ComputeBudgetProgram, Keypair, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, Transaction, TransactionInstruction } from '@solana/web3.js';
 import { randomBytes } from 'node:crypto';
 import {
   CrashoClient, DELEGATION_PROGRAM, decodeHome, type RoomState, ER_VRF_QUEUE, FEEDS, MAGIC_CONTEXT, MAGIC_PROGRAM, P, SEATS, VRF_QUEUE, weekOf,
@@ -329,7 +329,8 @@ export class Host {
       if (!r || !['live', 'seeded'].includes(r.status)) throw Error('Expected a seeded or live room');
       if (r.status === 'live') return;
       if (r.vrfPending || !r.reseeds) throw Error('VRF pending');
-      log(`room ${id} start confirmed`, await this.er([ix]));
+      // start_room schedules the tick crank and the per-Crash reseed task: past the default 200k units on 8 seats
+      log(`room ${id} start confirmed`, await this.er([ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }), ix]));
     }, observe);
     const live = await until('confirmed live room', 15_000, async () => {
       const r = await read();
