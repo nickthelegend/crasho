@@ -157,16 +157,28 @@ export class Host {
    */
   async checkProgramBuild() {
     const room = Keypair.generate().publicKey;
+    // Probe the newest instructions: a rollup still serving an older binary runs start_room against the wrong
+    // account layout (round 23 rooms failed that way while an upgrade propagated).
+    const cfg = await this.c.config();
     const ix = await this.em.crankReseed(1).accountsPartial({
       keeper: P.keeper, config: P.config, room, secret: P.secret(room),
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY, oracleQueue: ER_VRF_QUEUE,
     }).instruction();
+    const bell = await this.em.armBell().accountsPartial({
+      host: this.host.publicKey, config: P.config, room, secret: P.secret(room), keeper: P.keeper,
+      magicFeeVault: P.feeVault(cfg.erValidator), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
+      instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+    }).instruction();
+    for (const [probe, name] of [[ix, 'CrankReseed'], [bell, 'ArmBell']] as const) await this.knows(probe, name);
+  }
+
+  private async knows(ix: TransactionInstruction, name: string) {
     const tx = new Transaction().add(ix);
     tx.feePayer = this.host.publicKey;
     tx.recentBlockhash = (await this.c.er.getLatestBlockhash()).blockhash;
     tx.sign(this.host);
     const sim = await this.c.er.simulateTransaction(tx);
-    if (!sim.value.logs?.some(l => l.endsWith('Instruction: CrankReseed'))) {
+    if (!sim.value.logs?.some(l => l.endsWith(`Instruction: ${name}`))) {
       throw new Error('Setup required: the rollup runs a program build without this server\'s instructions (an older deploy replaced it). Redeploy this build: scripts/build-v3.sh && scripts/deploy-devnet.sh');
     }
   }
