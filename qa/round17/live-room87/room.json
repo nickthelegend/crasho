@@ -1,0 +1,650 @@
+[
+  {
+    "at": "2026-12-19T14:05:56.880Z",
+    "type": "health",
+    "details": {
+      "live": 0,
+      "queue": 0
+    }
+  },
+  {
+    "at": "2026-12-19T14:05:57.243Z",
+    "type": "health",
+    "details": {
+      "live": 0,
+      "queue": 0
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:16.238Z",
+    "type": "match",
+    "details": {
+      "roomId": 87,
+      "room": "2rCmT71LzAa1z5bRXAKxStKpgUrj3332t7xfXRdfaT7W",
+      "seat": 0
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:21.261Z",
+    "type": "toast",
+    "details": "Listed! Fresh bags on the street."
+  },
+  {
+    "at": "2026-12-19T14:06:21.266Z",
+    "type": "live",
+    "details": {
+      "accountNotifications": 6,
+      "logNotifications": 5
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:27.956Z",
+    "type": "play",
+    "details": {
+      "clock": "4:52Crash 0:32",
+      "bank": "0 Wen+0/s · Collect 0",
+      "tip": "Best nearby incomeShield 1:2212 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": -0.122195,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:36.815Z",
+    "type": "play",
+    "details": {
+      "clock": "4:43Crash 0:23",
+      "bank": "0 Wen+0/s · Collect 0",
+      "tip": "Shiba Burn ToastShield 1:13",
+      "action": "EGrab",
+      "disabled": false,
+      "angle": null,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:37.858Z",
+    "type": "play",
+    "details": {
+      "clock": "4:42Crash 0:22",
+      "bank": "0 Wen+0/s · Collect 0",
+      "tip": "Shiba Burn ToastShield 1:12",
+      "action": "ESigning…",
+      "disabled": true,
+      "angle": null,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:38.580Z",
+    "type": "play",
+    "details": {
+      "clock": "4:41Crash 0:21",
+      "bank": "0 Wen+0/s · Collect 0",
+      "tip": "Bring it home1/1 carried12 m",
+      "action": "Signing…",
+      "disabled": true,
+      "angle": 3.0235,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:39.085Z",
+    "type": "toast",
+    "details": "Grabbed! Run home."
+  },
+  {
+    "at": "2026-12-19T14:06:39.641Z",
+    "type": "play",
+    "details": {
+      "clock": "4:40Crash 0:20",
+      "bank": "0 Wen+0/s · Collect 0",
+      "tip": "Bring it home1/1 carried12 m",
+      "action": "Go home",
+      "disabled": true,
+      "angle": 3.02448,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:43.313Z",
+    "type": "play",
+    "details": {
+      "clock": "4:36Crash 0:16",
+      "bank": "0 Wen+0/s · Collect 0",
+      "tip": "Place at your base1/1 carried",
+      "action": "EPlace 1",
+      "disabled": false,
+      "angle": null,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:44.041Z",
+    "type": "play",
+    "details": {
+      "clock": "4:36Crash 0:16",
+      "bank": "0 Wen+0/s · Collect 0",
+      "tip": "Place at your base1/1 carried",
+      "action": "ESigning…",
+      "disabled": true,
+      "angle": null,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:44.593Z",
+    "type": "play",
+    "details": {
+      "clock": "4:35Crash 0:15",
+      "bank": "0 Wen+8/s · Collect 0",
+      "tip": "Best nearby incomeShield 1:057 m",
+      "action": "Signing…",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:44.716Z",
+    "type": "at home",
+    "details": {
+      "placed": true,
+      "clock": "4:35Crash 0:15",
+      "bank": "0 Wen+8/s · Collect 8",
+      "tip": "Best nearby incomeShield 1:057 m",
+      "action": "Signing…",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop Ready",
+      "shield": ""
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:45.168Z",
+    "type": "toast",
+    "details": "Placed · Floor 1 · Spot 1"
+  },
+  {
+    "at": "2026-12-19T14:06:48.420Z",
+    "type": "home watch",
+    "details": {
+      "clock": "4:31Crash 0:11",
+      "bank": "0 Wen+8/s · Collect 32",
+      "tip": "Best nearby incomeShield 1:017 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop Ready",
+      "shield": "",
+      "accountNotifications": 1704,
+      "logNotifications": 946
+    }
+  },
+  {
+    "at": "2026-12-19T14:06:52.252Z",
+    "type": "toast",
+    "details": "Airdrop · Waiting for MagicBlock VRF"
+  },
+  {
+    "at": "2026-12-19T14:06:53.002Z",
+    "type": "pressed",
+    "details": "[data-go=airdrop]:enabled"
+  },
+  {
+    "at": "2026-12-19T14:06:53.487Z",
+    "type": "toast",
+    "details": "Airdrop · Ultra Rare Pepe Pepper"
+  },
+  {
+    "at": "2026-12-19T14:06:53.653Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ",
+      "5ZCYDxQ2KPwu4s3sk7geTJvJxNLin1PDimbagxyPb9UiVWGo64Z9kNjM1U6YPcVarzLuMDQtzw9Rj5N74JPuVYj9"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:06:59.774Z",
+    "type": "toast",
+    "details": "MARGIN CALL! Fast bear wave"
+  },
+  {
+    "at": "2026-12-19T14:07:00.115Z",
+    "type": "toast",
+    "details": "LIQUIDATED · 100x Larry"
+  },
+  {
+    "at": "2026-12-19T14:07:10.933Z",
+    "type": "home watch",
+    "details": {
+      "clock": "4:09Crash LIVE",
+      "bank": "0 Wen+14/s · Collect 310",
+      "tip": "Best nearby incomeShield 0:397 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop 4:10",
+      "shield": "",
+      "accountNotifications": 2770,
+      "logNotifications": 1390
+    }
+  },
+  {
+    "at": "2026-12-19T14:07:11.852Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:07:20.126Z",
+    "type": "toast",
+    "details": "Listed! Fresh bags on the street."
+  },
+  {
+    "at": "2026-12-19T14:07:31.848Z",
+    "type": "home watch",
+    "details": {
+      "clock": "3:48Crash 0:16",
+      "bank": "0 Wen+14/s · Collect 604",
+      "tip": "Best nearby incomeSpeed ready · 400 Wen7 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop 3:49",
+      "shield": "",
+      "accountNotifications": 3707,
+      "logNotifications": 1751
+    }
+  },
+  {
+    "at": "2026-12-19T14:07:35.100Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:07:47.803Z",
+    "type": "toast",
+    "details": "MARGIN CALL! Slow bear wave"
+  },
+  {
+    "at": "2026-12-19T14:07:53.949Z",
+    "type": "home watch",
+    "details": {
+      "clock": "3:26Crash LIVE",
+      "bank": "0 Wen+14/s · Collect 926",
+      "tip": "Best nearby incomeShields down7 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop 3:26",
+      "shield": "",
+      "accountNotifications": 4642,
+      "logNotifications": 2049
+    }
+  },
+  {
+    "at": "2026-12-19T14:07:54.427Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:08:12.244Z",
+    "type": "toast",
+    "details": "Raid! Diamond Dan · Pad 1 · Tag to defend!"
+  },
+  {
+    "at": "2026-12-19T14:08:15.414Z",
+    "type": "home watch",
+    "details": {
+      "clock": "3:04Crash LIVE",
+      "bank": "0 Wen+14/s · Collect 1,220",
+      "tip": "Tag Diamond Dan · Pad 1Touch to tag13 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 2.7109,
+      "gift": "Airdrop 3:05",
+      "shield": "",
+      "accountNotifications": 5420,
+      "logNotifications": 2211
+    }
+  },
+  {
+    "at": "2026-12-19T14:08:16.045Z",
+    "type": "toast",
+    "details": "Catch Diamond Dan! Tag to recover."
+  },
+  {
+    "at": "2026-12-19T14:08:16.047Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:08:20.407Z",
+    "type": "toast",
+    "details": "Listed! Fresh bags on the street."
+  },
+  {
+    "at": "2026-12-19T14:08:37.485Z",
+    "type": "home watch",
+    "details": {
+      "clock": "2:42Crash 0:30",
+      "bank": "0 Wen+6/s · Collect 1,360",
+      "tip": "Catch Diamond DanTouch to tag45 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": -2.85014,
+      "gift": "Airdrop 2:43",
+      "shield": "",
+      "accountNotifications": 6342,
+      "logNotifications": 2521
+    }
+  },
+  {
+    "at": "2026-12-19T14:08:40.457Z",
+    "type": "toast",
+    "details": "YOU GOT RUGGED! Diamond Dan got away."
+  },
+  {
+    "at": "2026-12-19T14:08:42.333Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:08:58.653Z",
+    "type": "home watch",
+    "details": {
+      "clock": "2:21Crash 0:09",
+      "bank": "0 Wen+6/s · Collect 1,486",
+      "tip": "Best nearby incomeSpeed ready · 400 Wen6 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0,
+      "gift": "Airdrop 2:22",
+      "shield": "",
+      "accountNotifications": 7110,
+      "logNotifications": 2685
+    }
+  },
+  {
+    "at": "2026-12-19T14:09:03.277Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:09:07.973Z",
+    "type": "toast",
+    "details": "MARGIN CALL! Slow bear wave"
+  },
+  {
+    "at": "2026-12-19T14:09:20.492Z",
+    "type": "toast",
+    "details": "Listed! Fresh bags on the street."
+  },
+  {
+    "at": "2026-12-19T14:09:20.495Z",
+    "type": "home watch",
+    "details": {
+      "clock": "2:00Crash LIVE",
+      "bank": "0 Wen+6/s · Collect 1,612",
+      "tip": "Best nearby incomeShields down6 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0,
+      "gift": "Airdrop 2:01",
+      "shield": "",
+      "accountNotifications": 7878,
+      "logNotifications": 2854
+    }
+  },
+  {
+    "at": "2026-12-19T14:09:21.407Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:09:41.562Z",
+    "type": "home watch",
+    "details": {
+      "clock": "1:38Crash LIVE",
+      "bank": "0 Wen+6/s · Collect 1,744",
+      "tip": "Best nearby incomeShields down6 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0,
+      "gift": "Airdrop 1:39",
+      "shield": "",
+      "accountNotifications": 8787,
+      "logNotifications": 3167
+    }
+  },
+  {
+    "at": "2026-12-19T14:09:42.036Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:10:02.820Z",
+    "type": "home watch",
+    "details": {
+      "clock": "1:17Crash 0:25",
+      "bank": "0 Wen+6/s · Collect 1,870",
+      "tip": "Best nearby incomeSpeed ready · 400 Wen6 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0,
+      "gift": "Airdrop 1:18",
+      "shield": "",
+      "accountNotifications": 9797,
+      "logNotifications": 3582
+    }
+  },
+  {
+    "at": "2026-12-19T14:10:07.406Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:10:20.242Z",
+    "type": "toast",
+    "details": "Listed! Fresh bags on the street."
+  },
+  {
+    "at": "2026-12-19T14:10:24.157Z",
+    "type": "home watch",
+    "details": {
+      "clock": "0:56Crash 0:04",
+      "bank": "0 Wen+6/s · Collect 2,002",
+      "tip": "Best nearby incomeSpeed ready · 400 Wen7 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop 0:56",
+      "shield": "",
+      "accountNotifications": 10694,
+      "logNotifications": 3879
+    }
+  },
+  {
+    "at": "2026-12-19T14:10:27.770Z",
+    "type": "toast",
+    "details": "MARGIN CALL! Slow bear wave"
+  },
+  {
+    "at": "2026-12-19T14:10:27.775Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:10:46.159Z",
+    "type": "home watch",
+    "details": {
+      "clock": "0:34Crash LIVE",
+      "bank": "0 Wen+6/s · Collect 2,134",
+      "tip": "Best nearby incomeShields down7 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop 0:34",
+      "shield": "",
+      "accountNotifications": 11458,
+      "logNotifications": 4018
+    }
+  },
+  {
+    "at": "2026-12-19T14:10:46.713Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:11:06.847Z",
+    "type": "home watch",
+    "details": {
+      "clock": "0:13Crash clear",
+      "bank": "0 Wen+6/s · Collect 2,254",
+      "tip": "Best nearby incomeSpeed ready · 400 Wen7 m",
+      "action": "Find",
+      "disabled": true,
+      "angle": 0.44976,
+      "gift": "Airdrop 0:14",
+      "shield": "",
+      "accountNotifications": 12116,
+      "logNotifications": 4119
+    }
+  },
+  {
+    "at": "2026-12-19T14:11:11.839Z",
+    "type": "proof signatures",
+    "details": [
+      "3VtZGXy6iqG8EbVEQ6Thx9i2EoBPsn7naqwzuWDWBCHJY9X346QhHUTmBDa1rCq4KHSw6kh97rgyunZ2BU6j7cjn",
+      "2UhG2UJN7REECuXjVqjpo9wNn4QFu2trS239Rjse2JQugj79LechbCyeeg4wZH4dSwsn4VE3A1xSF14S35JrJUbx",
+      "f1EoXcRW4LWecJLB4o18nKZ7MbkkSvbZ9nDNUkEWbmhCcyHZ1YufbPokZbk35synPjb27myni8sqUX8YF2jXK7y",
+      "4BV7HhRJBZzXFC39sowjxzAsfpUHuWSVB3nkKMgRvRGvttrKVCZLrY1LqTPEADFU9afUWBsZqchPq4DSb3oMy5nD",
+      "2PNLHzdTEA7cfBPcGZCqNnZG4PifUzVSwPeJaPHfqkQZCecERsviZSQHArZEQ5j4wHg6nK1h77en2Kb725jUDwvW",
+      "4vTTaxzPq15DHdFT6uMj47EpT8jc5vd8SFnyLQDftrgmbVFgVDUVRNvVq66zoS52DUisXW7Tsxj5KTHhYmU3VQXZ"
+    ]
+  },
+  {
+    "at": "2026-12-19T14:11:21.135Z",
+    "type": "toast",
+    "details": "GAME OVER"
+  },
+  {
+    "at": "2026-12-19T14:11:27.569Z",
+    "type": "over",
+    "details": {
+      "roomId": 87,
+      "points": [
+        240,
+        831,
+        913,
+        1146,
+        1096,
+        797,
+        760,
+        1312
+      ],
+      "winner": 7,
+      "settledBy": "magic action"
+    }
+  },
+  {
+    "at": "2026-12-19T14:11:31.136Z",
+    "type": "finish",
+    "details": {
+      "accountNotifications": 12551,
+      "logNotifications": 4186,
+      "over": true,
+      "settlement": "Settled on Solana by a MagicBlock Magic Action"
+    }
+  }
+]
