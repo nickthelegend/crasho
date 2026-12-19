@@ -36,6 +36,11 @@ export function runawayPos(from: P2, seconds: number): { at: P2; loose: boolean 
   return { at: [0, MAP.streetTop - Math.min(u, 2 * leg - u)], loose: true };
 }
 
+export function interceptionPoint(from: P2): P2 {
+  const first = Math.floor(Math.hypot(from[0], MAP.streetTop - from[1]));
+  return runawayPos(from, Math.floor(first / 29) + 1).at;
+}
+
 const stolenFrom = (a: AvatarState, seat: number) => a.carryFrom.slice(0, a.carrying).includes(seat + 1);
 const opensAt = (h: HomeState) => Math.max(h.lockUntil, h.robbedAt ? h.robbedAt + 20 : 0);
 
@@ -214,6 +219,10 @@ export class BotSquad {
     // 1. the Crash: from the siren until the wave has passed, stand on a green candle or get off the street
     const launch = r.crashAt + MAP.crash.warn;
     const crashLive = now >= r.crashAt - 1 && (r.crashEnd === 0 ? now <= launch + 25 : now <= r.crashEnd);
+    // Send the nearest available runner to the first catchable point
+    // before the street leg. Leave time to climb when a wave approaches.
+    if (!me.yoinkSeat && !me.carrying && r.runaways.some(o => o.creature)
+        && await this.intercept(b, r, me, cap, now, crashLive)) return;
     if (crashLive && b.pos[1] <= MAP.streetTop + 20) {
       if (b.level === MAP.levelCandle) return;
       const spots = MAP.refugeZ.flatMap((_, i) => [rules.refugePoint(i, -1), rules.refugePoint(i, 1)]);
@@ -332,30 +341,6 @@ export class BotSquad {
       return void (await this.walk(b, [MAP.vaultPlate[0], MAP.vaultPlate[1]]));
     }
 
-    // 9. a liquidated brainrot running loose
-    const run = r.runaways.flatMap((o, i) => {
-      if (!o.creature || now - o.start > 60) return [];
-      const { at, loose } = runawayPos([o.x, o.z], now - o.start);
-      if (!loose) return [];
-      return [{ i, o, at, d: Math.hypot(at[0] - b.pos[0], at[1] - b.pos[1]) }];
-    }).sort((x, y) => x.d - y.d)[0];
-    if (run && run.d < 250 && me.carrying < cap) {
-      if (run.d <= MAP.grabRadius && me.level === 0 && rules.within([me.x, me.z], run.at, MAP.grabRadius)) {
-        // Recheck the slot identity, actual runner and whole-second rollover before signing.
-        const [latest, self] = await Promise.all([this.c.room(this.key), this.c.avatar(this.key, seat)]);
-        const o = latest?.runaways[run.i];
-        if (!o?.creature || o.id !== run.o.id || self.level !== 0 || self.carrying >= cap) return;
-        const ms = Date.now();
-        for (const t of [ms, ms + 350]) {
-          const age = Math.floor(t / 1000) - o.start;
-          const { at, loose } = runawayPos([o.x, o.z], age);
-          if (!loose || age > 60 || !rules.within([self.x, self.z], at, MAP.grabRadius)) return;
-        }
-        return void (await this.act(b, 'grabRunaway', () => this.c.grabRunaway(b.me, run.i), 'catch.' + o.id));
-      }
-      return void (await this.walk(b, run.at));
-    }
-
     // 10. grab the best listing we can reach
     const best = this.bestListing(b, r, now);
     if (best !== null) {
@@ -364,6 +349,49 @@ export class BotSquad {
       return void (await this.walk(b, at));
     }
     await this.walk(b, home, 0);
+  }
+
+  private async intercept(b: Bot, r: RoomState, me: AvatarState, cap: number, now: number, wave: boolean) {
+    for (const [i, o] of r.runaways.entries()) {
+      const age = now - o.start;
+      if (!o.creature || age > 60) continue;
+      const from: P2 = [o.x, o.z];
+      const { at, loose } = runawayPos(from, age);
+      const target = loose ? at : interceptionPoint(from);
+      const launch = r.crashAt + MAP.crash.warn;
+      const arrival = rules.arrivalMs(Math.min(target[1], b.pos[1]), r.crashKind);
+      if (wave && arrival !== null && launch + arrival / 1000 - now < 4) continue;
+      // Don't pull the whole squad off the board or discard carried loot.
+      const closest = this.bots.flatMap(({me: {seat}}) => {
+        const a = this.avatars[seat];
+        if (!a || a.carrying || a.yoinkSeat) return [];
+        return [{seat, d: Math.hypot(target[0] - a.x, target[1] - a.z)}];
+      }).sort((a, b) => a.d - b.d || a.seat - b.seat)[0];
+      if (closest?.seat !== me.seat) continue;
+      if (!loose || me.level !== 0 || !rules.within([me.x, me.z], at, MAP.grabRadius)) {
+        await this.walk(b, target);
+        return true;
+      }
+      const [latest, self] = await Promise.all([this.c.room(this.key), this.c.avatar(this.key, me.seat)]);
+      const current = latest?.runaways[i];
+      if (!current?.creature || current.id !== o.id || self.level !== 0 || self.carrying >= cap) return true;
+      const ms = Date.now();
+      const predicted = runawayPos(from, Math.floor(ms / 1000) - o.start);
+      for (const t of [ms, ms + 350]) {
+        const seconds = Math.floor(t / 1000) - o.start;
+        const pos = runawayPos(from, seconds);
+        if (!pos.loose || seconds > 60 || !rules.within([self.x, self.z], pos.at, MAP.grabRadius)) return true;
+      }
+      const proof = {room: r.id, seat: me.seat, index: i, runaway: o.id, creature: o.creature,
+        from, start: o.start, ms, predicted: predicted.at, runner: [self.x, self.z], level: self.level};
+      await this.act(b, 'grabRunaway', async () => {
+        log('runaway attempt', JSON.stringify(proof));
+        const signature = await this.c.grabRunaway(b.me, i);
+        log('runaway caught', JSON.stringify({...proof, signature}));
+      }, 'catch.' + o.id);
+      return true;
+    }
+    return false;
   }
 
   private bestListing(b: Bot, r: RoomState, now: number): number | null {
