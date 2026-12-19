@@ -3,7 +3,9 @@ import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import '../style.css'
 import './online.css'
-import { P } from '@crasho/sdk'
+import { P, queueMessage } from '@crasho/sdk'
+import nacl from 'tweetnacl'
+import bs58 from 'bs58'
 import { btn, icon, ico } from '../ui/icons'
 import { face } from '../ui/hud'
 import { restore } from '../save'
@@ -137,8 +139,9 @@ export function start(mode: Mode) {
       screen(
         'Connect wallet',
         w.length
-          ? w.map((v, i) => btn('wallet:' + i, icon('Wallet') + escape(walletLabel(v.name)), 'lime')).join('') +
-              btn('back', 'Back')
+          ? w
+              .map((v, i) => btn('wallet:' + i, icon('Wallet') + escape(walletLabel(v.name)), 'lime'))
+              .join('') + btn('back', 'Back')
           : '<p>No compatible wallet found. Enable a Solana wallet, open CRASHO in Chrome on Android, or play as guest.</p>' +
               btn('back', 'Back'),
       )
@@ -320,7 +323,7 @@ export function start(mode: Mode) {
           throw Error(
             'Room #' +
               failed.id +
-              ' never started. The host must release your Home. Report this room number and retry after recovery.',
+              ' never started. Your Home is returning. If it stays stuck, open My Base for rescue.',
           )
         progress(
           'Room #' + failed.id + ' failed to open',
@@ -337,6 +340,8 @@ export function start(mode: Mode) {
     progress('Connecting to matchmaking')
     return new Promise<Match>((resolve, reject) => {
       const ws = (socket = new WebSocket(server.replace(/^http/, 'ws') + '/mm'))
+      let roster: string[] | undefined
+      let consentRequested = false
       let sent = false,
         matched = false
       const fail = (e: unknown) => {
@@ -350,7 +355,15 @@ export function start(mode: Mode) {
       let timer = window.setTimeout(timeout, 10000)
       ws.onopen = () => {
         if (socket !== ws || cancelled) return
-        ws.send(JSON.stringify({ type: 'queue', mode, wallet: owner, name: 'Degen' }))
+        ws.send(
+          JSON.stringify({
+            type: 'queue',
+            mode,
+            wallet: owner,
+            signer: String(access.session.signer.publicKey),
+            name: 'Degen',
+          }),
+        )
         sent = true
       }
       ws.onerror = ws.onclose = () => fail(Error('Matchmaking WebSocket disconnected.'))
@@ -370,13 +383,38 @@ export function start(mode: Mode) {
               assigned = undefined
               fail(launchError)
             }
+          } else if (msg.type === 'challenge' && !matched) {
+            const s = access.session
+            const signature = bs58.encode(
+              nacl.sign.detached(
+                queueMessage(s.owner, s.signer.publicKey, mode, msg.nonce),
+                s.signer.secretKey,
+              ),
+            )
+            ws.send(JSON.stringify({ type: 'proof', signature }))
+            timer = window.setTimeout(timeout, 20000)
+            progress('Verifying your session')
+          } else if (msg.type === 'join' && matched && roster && !consentRequested) {
+            consentRequested = true
+            timer = window.setTimeout(timeout, 115000)
+            progress('Confirming your seat on Solana')
+            void access.client
+              .signJoin(access.session, msg, new PublicKey(access.health.host), mode, roster)
+              .then((signature) => {
+                if (socket === ws && !cancelled && ws.readyState === WebSocket.OPEN) {
+                  localStorage.setItem('crasho.home.' + owner, '1')
+                  ws.send(JSON.stringify({ type: 'consent', signature }))
+                }
+              })
+              .catch(fail)
           } else if (msg.type === 'queued') {
             timer = window.setTimeout(timeout, 55000)
             progress(
               'Queue position #' + msg.position,
               mode === 'pvp' ? 'Looking for humans' : 'Calling the bots',
             )
-          } else if (msg.type === 'matched') {
+          } else if (msg.type === 'matched' && !matched) {
+            roster = msg.players
             matched = true
             phase = 'opening'
             uncertainUntil = Date.now() + 95000

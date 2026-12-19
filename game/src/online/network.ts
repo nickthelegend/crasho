@@ -1,4 +1,12 @@
-import { CrashoClient, PROGRAM_ID, P, SESSION_PROGRAM, createSessionIx, type Session } from '@crasho/sdk'
+import {
+  CrashoClient,
+  DELEGATION_PROGRAM,
+  PROGRAM_ID,
+  P,
+  SESSION_PROGRAM,
+  createSessionIx,
+  type Session,
+} from '@crasho/sdk'
 import { Keypair, PublicKey, Transaction } from '@solana/web3.js'
 import { getWallets } from '@wallet-standard/app'
 import type {
@@ -86,10 +94,38 @@ export function reason(e: unknown) {
     .replace(/token=[^&\s]+/g, 'token=…')
     .slice(0, 210)
 }
+// Keep the escape hatch available even if the matchmaker itself is gone.
+export function rescueClient() {
+  return CrashoClient.connect({
+    baseUrl: 'https://rpc.magicblock.app/devnet',
+    erUrl: 'https://devnet-tee.magicblock.app',
+    wallet: Keypair.generate(),
+  })
+}
 export async function read(path: string) {
-  const r = await fetch(server + path, { signal: AbortSignal.timeout(9000), cache: 'no-store' })
-  if (!r.ok) throw Error((await r.json().catch(() => null))?.error || 'Game server offline')
-  return r.json()
+  try {
+    const r = await fetch(server + path, { signal: AbortSignal.timeout(9000), cache: 'no-store' })
+    if (!r.ok) throw Error((await r.json().catch(() => null))?.error || 'Game server offline')
+    return await r.json()
+  } catch (err) {
+    if (!path.startsWith('/home/')) throw err
+    const client = await rescueClient()
+    const key = P.home(new PublicKey(path.slice(6)))
+    const base = await client.base.getAccountInfo(key, 'confirmed')
+    if (!base) throw err
+    const delegated = base.owner.equals(DELEGATION_PROGRAM)
+    const home = await client.home(key, delegated ? 'er' : 'base')
+    if (!home) throw err
+    const room =
+      delegated && !home.inRoom.equals(PublicKey.default) && (await client.room(home.inRoom, 'er'))
+    const since = room && (room.status === 'live' ? room.endsAt : room.created)
+    const rescue =
+      room &&
+      (room.status === 'ended' ||
+        room.status === 'settled' ||
+        (since && since > 0 && now() >= since + 600))
+    return { ...home, rescue: Boolean(rescue) }
+  }
 }
 export function guest(): Identity {
   const key = 'crasho.devnet.guest'
@@ -109,7 +145,11 @@ export function guest(): Identity {
 // is unchanged. The app identity is what the phone wallet shows on its approval sheet.
 if (typeof window !== 'undefined')
   registerMwa({
-    appIdentity: { name: 'CRASHO', uri: new URL('./', location.href).href, icon: 'brand/favicon-64.png' },
+    appIdentity: {
+      name: 'CRASHO',
+      uri: new URL('./', location.href).href,
+      icon: 'brand/favicon-64.png',
+    },
     authorizationCache: createDefaultAuthorizationCache(),
     chains: ['solana:devnet'],
     chainSelector: createDefaultChainSelector(),
@@ -134,7 +174,11 @@ export async function disconnectWallet() {
   const f = w?.features as Partial<StandardDisconnectFeature> | undefined
   await f?.['standard:disconnect']?.disconnect()
 }
-export async function connect(w: Wallet | undefined, onLost?: () => void): Promise<Identity> {
+export async function connect(
+  w: Wallet | undefined,
+  onLost?: () => void,
+  oneShot = false,
+): Promise<Identity> {
   if (!w) throw Error('Wallet unavailable. Reopen your wallet, then reconnect.')
   const wrongNetwork = 'Switch your wallet to Solana devnet, then reconnect. No funds are needed.'
   if (!w.chains.includes('solana:devnet')) throw Error(wrongNetwork)
@@ -148,24 +192,25 @@ export async function connect(w: Wallet | undefined, onLost?: () => void): Promi
   if (!account) throw Error(accounts.length ? wrongNetwork : 'Wallet disconnected. Reconnect to play.')
   const owner = new PublicKey(account.publicKey)
   if (owner.toBase58() !== account.address) throw Error('Wallet address does not match its public key.')
-  unsubscribe?.()
+  if (!oneShot) unsubscribe?.()
   let active = true
   const valid = () =>
     active &&
     w.chains.includes('solana:devnet') &&
     w.accounts.some((a) => a.address === account.address && a.chains.includes('solana:devnet'))
-  unsubscribe = f['standard:events']?.on('change', (e) => {
-    if (
-      e.accounts?.some((a) => a.address === account.address && a.chains.includes('solana:devnet')) !==
-        false &&
-      e.chains?.includes('solana:devnet') !== false &&
-      valid()
-    )
-      return
-    active = false
-    forget()
-    onLost?.()
-  })
+  if (!oneShot)
+    unsubscribe = f['standard:events']?.on('change', (e) => {
+      if (
+        e.accounts?.some((a) => a.address === account.address && a.chains.includes('solana:devnet')) !==
+          false &&
+        e.chains?.includes('solana:devnet') !== false &&
+        valid()
+      )
+        return
+      active = false
+      forget()
+      onLost?.()
+    })
   return {
     owner,
     wallet: w.name,
@@ -184,7 +229,11 @@ export async function connect(w: Wallet | undefined, onLost?: () => void): Promi
       })
       if (!valid()) throw Error('Wallet disconnected. Reconnect to play.')
       const result = Transaction.from(signed.signedTransaction)
-      if (!result.serializeMessage().equals(tx.serializeMessage()) || !result.verifySignatures())
+      if (
+        !result.serializeMessage().equals(tx.serializeMessage()) ||
+        !result.signatures.some((x) => x.publicKey.equals(owner) && !!x.signature) ||
+        !result.verifySignatures(false)
+      )
         throw Error('Wallet changed or did not sign the session request.')
       return result
     },
@@ -262,15 +311,18 @@ export async function authorize(user: Identity, step: (text: string) => void) {
         }
         unsigned.set(user, offer)
       }
-      const submit = await offer.request(async (tx) => {
-        validate(tx, new PublicKey(health.host), owner)
-        step('Waiting for your signature')
-        const signed = await user.sign(tx)
-        signature = bs58.encode(signed.signature!)
-        return signed
-      })
+      const submit = await offer
+        .request(async (tx) => {
+          validate(tx, new PublicKey(health.host), owner)
+          step('Waiting for your signature')
+          return user.sign(tx)
+        })
+        .catch((e) => {
+          if (/expired|blockhash/i.test(String(e))) unsigned.delete(user)
+          throw e
+        })
       unsigned.delete(user)
-      request = { submit, signature, expires: now() + 3500, baseUrl: health.baseUrl }
+      request = { submit, signature: submit.signature, expires: now() + 3500, baseUrl: health.baseUrl }
       pending.set(user, request)
     }
     step('Confirming the session on Solana')

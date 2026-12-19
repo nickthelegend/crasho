@@ -65,6 +65,54 @@
       "args": []
     },
     {
+      "name": "abort_room_base",
+      "docs": [
+        "Host recovery before delegation. The base runtime enforces program ownership."
+      ],
+      "discriminator": [
+        3,
+        107,
+        212,
+        151,
+        149,
+        99,
+        207,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "airdrop_callback",
       "discriminator": [
         143,
@@ -105,6 +153,80 @@
           }
         }
       ]
+    },
+    {
+      "name": "bell",
+      "discriminator": [
+        102,
+        11,
+        75,
+        187,
+        84,
+        243,
+        28,
+        240
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  107,
+                  101,
+                  101,
+                  112,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "writable": true
+        },
+        {
+          "name": "magic_fee_vault",
+          "writable": true
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
     },
     {
       "name": "claim_airdrop",
@@ -213,8 +335,7 @@
     {
       "name": "close_room",
       "docs": [
-        "The host reclaims a settled room's rent: the room, its 8 avatars and its bot Homes (`remaining_accounts`, in",
-        "seat order, already back on Solana)."
+        "Remaining accounts: initialized bot Homes (writable), then joined human Homes (read only), each in seat order."
       ],
       "discriminator": [
         152,
@@ -2521,6 +2642,10 @@
       ],
       "accounts": [
         {
+          "name": "signer",
+          "signer": true
+        },
+        {
           "name": "host",
           "signer": true,
           "relations": [
@@ -2569,6 +2694,10 @@
         {
           "name": "home",
           "writable": true
+        },
+        {
+          "name": "session_token",
+          "optional": true
         }
       ],
       "args": [
@@ -3326,6 +3455,68 @@
       ]
     },
     {
+      "name": "owner_release_home",
+      "docs": [
+        "A session can rescue only its own human Home, after the bell or the recovery timeout."
+      ],
+      "discriminator": [
+        155,
+        223,
+        3,
+        62,
+        183,
+        93,
+        57,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "room"
+        },
+        {
+          "name": "home",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  109,
+                  101,
+                  50
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "home"
+              }
+            ]
+          }
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "place",
       "docs": [
         "At your Home, on the floor of the spot: put the last brainrot you carry on `spot` (255 = first free spot on this",
@@ -3378,6 +3569,11 @@
         },
         {
           "name": "victim_home",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "victim_avatar",
           "writable": true,
           "optional": true
         },
@@ -4365,7 +4561,7 @@
     {
       "name": "settle_room",
       "docs": [
-        "Magic Action after the room is undelegated (anyone may also send it): every human seat's Profile records the",
+        "Magic Action or signed host fallback after undelegation: every human Profile records the",
         "match. All human profiles must be passed, in seat order."
       ],
       "discriminator": [
@@ -4380,6 +4576,28 @@
       ],
       "accounts": [
         {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
           "name": "room",
           "writable": true
         }
@@ -4389,7 +4607,7 @@
     {
       "name": "start_room",
       "docs": [
-        "Starts a seeded room and schedules its MagicBlock crank (tick every 500 ms until the bell, plus a grace).",
+        "Starts a seeded room and schedules its MagicBlock crank (500 ms ticks and a separate bell).",
         "`remaining_accounts`: the 8 avatars, then the 8 Homes, in seat order."
       ],
       "discriminator": [
@@ -4424,6 +4642,9 @@
               }
             ]
           }
+        },
+        {
+          "name": "week"
         },
         {
           "name": "room",
@@ -4700,10 +4921,6 @@
     },
     {
       "name": "tick",
-      "docs": [
-        "Run only by the keeper's scheduled crank: income onto every Home, gates, holds, auto-tags, listings, the Crash,",
-        "rain, the vault door; at the bell, the room goes home with the settle Magic Action."
-      ],
       "discriminator": [
         92,
         79,
@@ -4717,7 +4934,6 @@
       "accounts": [
         {
           "name": "keeper",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -4798,21 +5014,8 @@
           }
         },
         {
-          "name": "magic_fee_vault",
-          "writable": true
-        },
-        {
           "name": "instructions",
           "address": "Sysvar1nstructions1111111111111111111111111"
-        },
-        {
-          "name": "magic_program",
-          "address": "Magic11111111111111111111111111111111111111"
-        },
-        {
-          "name": "magic_context",
-          "writable": true,
-          "address": "MagicContext1111111111111111111111111111111"
         }
       ],
       "args": []
@@ -6171,6 +6374,31 @@
       "code": 6050,
       "name": "CardNotMet",
       "msg": "The next Cycle card isn't met: banked Wen and every listed copy, settled"
+    },
+    {
+      "code": 6051,
+      "name": "SweptStun",
+      "msg": "You were swept. Wait 1.2 seconds to move."
+    },
+    {
+      "code": 6052,
+      "name": "GrabCooldown",
+      "msg": "Wait a quarter second between grabs."
+    },
+    {
+      "code": 6053,
+      "name": "Rehold",
+      "msg": "Tagged! Wait eight seconds before trying this Home again."
+    },
+    {
+      "code": 6054,
+      "name": "ReplayedTick",
+      "msg": "This scheduled tick has already run."
+    },
+    {
+      "code": 6055,
+      "name": "WrongWeek",
+      "msg": "Wrong or missing season Week."
     }
   ],
   "types": [
@@ -6352,6 +6580,39 @@
               "Banked running credit in decimetres (see logic::spend_stride)."
             ],
             "type": "i32"
+          },
+          {
+            "name": "swept_slot",
+            "type": "u64"
+          },
+          {
+            "name": "grabbed_slot",
+            "type": "u64"
+          },
+          {
+            "name": "tag_slots",
+            "type": {
+              "array": [
+                "u64",
+                8
+              ]
+            }
+          },
+          {
+            "name": "losses",
+            "docs": [
+              "Losses indexed by thief seat. Conditional insurance clears on a reciprocal raid."
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Loss"
+                  }
+                },
+                8
+              ]
+            }
           }
         ]
       }
@@ -7019,6 +7280,34 @@
           {
             "name": "until",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Loss",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "at",
+            "type": "i64"
+          },
+          {
+            "name": "pending",
+            "type": "u64"
+          },
+          {
+            "name": "tier",
+            "type": "u8"
+          },
+          {
+            "name": "insured",
+            "type": "bool"
+          },
+          {
+            "name": "revenge_used",
+            "type": "bool"
           }
         ]
       }
@@ -7835,7 +8124,10 @@
             "type": "u8"
           },
           {
-            "name": "_tail",
+            "name": "last_tick_slot",
+            "docs": [
+              "Little-endian 56-bit slot. Preserve the original Room length for recovery."
+            ],
             "type": {
               "array": [
                 "u8",

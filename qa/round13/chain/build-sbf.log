@@ -1,0 +1,9 @@
+[2026-12-19T07:14:34.449209000Z WARN  cargo_build_sbf] Package 'crasho' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
+   Compiling crasho v0.1.0 (/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2/backend/programs/crasho)
+    Finished `release` profile [optimized] target(s) in 6.22s
+   Compiling crasho v0.1.0 (/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2/backend/programs/crasho)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 5.81s
+     Running unittests src/lib.rs (/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2/backend/target/debug/build/crasho/314d9d3fd0462870/out/crasho-314d9d3fd0462870)
+[2026-12-19T07:14:47.722522000Z WARN  cargo_build_sbf] Package 'crasho' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
+    Finished `release` profile [optimized] target(s) in 0.40s
+SBPF v3 ok:   987728 bytes

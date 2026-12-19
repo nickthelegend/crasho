@@ -78,7 +78,7 @@ export function mood(r: Market, c: number, t: number) {
 export function income(r: Market, p: Pad, t: number, cycle = 0) {
   if (!p.creature || p.lifted) return 0
   const c = rules.creature(p.creature)
-  const mult = p.lev && p.levUntil > t && live(r, c.coin, t) ? p.lev : 1
+  const mult = p.lev && p.levEntry && p.levUntil > t && live(r, c.coin, t) ? p.lev : 1
   return Math.floor(Math.floor((c.rate * mood(r, c.coin, t) * mult) / 10000) * rules.cycleMult(cycle))
 }
 export function runaway(o: RoomState['runaways'][number], t: number) {

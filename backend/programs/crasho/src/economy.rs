@@ -61,15 +61,15 @@ pub fn own_after(t: u8) -> i64 {
 }
 
 /// Marks every pad whose unbroken tenure is long enough as Owned. Returns the ids that just became Owned.
-pub fn mature(h: &mut Home, now: i64) -> Vec<u8> {
-    let mut out = vec![];
-    for p in h.pads.iter_mut() {
+pub fn mature(h: &mut Home, now: i64) -> impl Iterator<Item = u8> + '_ {
+    h.pads.iter_mut().filter_map(move |p| {
         if p.creature != 0 && p.owned == 0 && p.lifted == 0 && p.claim == 0 && now - p.held_since >= own_after(tier(p.creature)) {
             p.owned = 1;
-            out.push(p.creature);
+            Some(p.creature)
+        } else {
+            None
         }
-    }
-    out
+    })
 }
 
 // ---------------------------------------------------------------- upgrades (GD §5 curves)
@@ -264,7 +264,7 @@ pub fn next_cycle(h: &mut Home) {
 
 pub const INSURE_SECS: i64 = 300;
 
-/// Premium 8 x base rate; a completed theft before expiry pays the former owner 40 x base rate.
+/// Premium 8 x base rate; unreversed losses pay the lower of 40x rate and four premiums at settlement.
 pub fn premium(id: u8) -> u64 {
     8 * rate(id)
 }
@@ -314,12 +314,29 @@ mod tests {
     #[test]
     fn hold_to_own_needs_unbroken_tenure() {
         let mut h = home();
-        h.pads[0] = Pad { creature: 1, held_since: 0, ..Default::default() };
-        h.pads[1] = Pad { creature: 15, held_since: 0, ..Default::default() };
-        h.pads[2] = Pad { creature: 1, held_since: 0, lifted: 3, ..Default::default() };
-        assert!(mature(&mut h, 3_599).is_empty());
-        assert_eq!(mature(&mut h, 3_600), vec![1], "Common after 1 h; Rare needs 3 h; a lifted copy waits");
-        assert_eq!(mature(&mut h, 3 * 3_600), vec![15]);
+        h.pads[0] = Pad {
+            creature: 1,
+            held_since: 0,
+            ..Default::default()
+        };
+        h.pads[1] = Pad {
+            creature: 15,
+            held_since: 0,
+            ..Default::default()
+        };
+        h.pads[2] = Pad {
+            creature: 1,
+            held_since: 0,
+            lifted: 3,
+            ..Default::default()
+        };
+        assert!(mature(&mut h, 3_599).next().is_none());
+        assert_eq!(
+            mature(&mut h, 3_600).collect::<Vec<_>>(),
+            vec![1],
+            "Common after 1 h; Rare needs 3 h; a lifted copy waits"
+        );
+        assert_eq!(mature(&mut h, 3 * 3_600).collect::<Vec<_>>(), vec![15]);
         assert_eq!(h.pads[2].owned, 0);
     }
 

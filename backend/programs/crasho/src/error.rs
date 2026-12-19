@@ -104,4 +104,14 @@ pub enum CrashoError {
     AlreadyInsured,
     #[msg("The next Cycle card isn't met: banked Wen and every listed copy, settled")]
     CardNotMet,
+    #[msg("You were swept. Wait 1.2 seconds to move.")]
+    SweptStun,
+    #[msg("Wait a quarter second between grabs.")]
+    GrabCooldown,
+    #[msg("Tagged! Wait eight seconds before trying this Home again.")]
+    Rehold,
+    #[msg("This scheduled tick has already run.")]
+    ReplayedTick,
+    #[msg("Wrong or missing season Week.")]
+    WrongWeek,
 }

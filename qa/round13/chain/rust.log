@@ -1,0 +1,75 @@
+   Compiling crasho v0.1.0 (/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2/backend/programs/crasho)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.25s
+     Running unittests src/lib.rs (backend/target/debug/deps/crasho-c9f485a7a38bc19f)
+
+running 67 tests
+test economy::tests::hold_to_own_needs_unbroken_tenure ... ok
+test economy::tests::moonswap_rules ... ok
+test economy::tests::gd_upgrade_curves ... ok
+test economy::tests::airdrop_odds_and_schedule ... ok
+test game::tests::a_full_base_overflows_to_the_bench ... ok
+test economy::tests::next_cycle_needs_distinct_copies_and_resets ... ok
+test game::tests::a_dump_brings_a_mega_crash_once ... ok
+test economy::tests::new_copies_fill_pads_then_the_bench_and_complete_the_collection ... ok
+test economy::tests::rules_fixture_for_the_sdk ... ok
+test game::tests::an_insider_shows_itself_to_a_runner_on_foot ... ok
+test game::tests::captured_market_tick_workload ... ignored, run explicitly with the devnet Market snapshot
+test game::tests::attacks_are_refused ... ok
+test game::tests::delivery_moves_it_and_locks_the_victim ... ok
+test game::tests::delivery_scores_and_consumes_revenge ... ok
+test game::tests::double_insured_round_trip_loses_both_premiums_even_with_bounty ... ok
+test game::tests::a_mega_stocks_a_whale_and_a_dump_doubles_rares_once ... ok
+test game::tests::income_goes_to_the_pile_and_the_shield_runs_down ... ok
+test game::tests::levels ... ok
+test game::tests::insurance_pays_on_a_completed_theft ... ok
+test game::tests::no_revenge_for_lower_tier_expired_or_insured_loss ... ok
+test game::tests::release_guard ... ok
+test game::tests::reciprocal_insurance_window_includes_the_300_second_boundary ... ok
+test game::tests::a_normal_bag_lists_gd_counts_and_one_mythic ... ok
+test game::tests::send_it_liquidates_into_a_runaway_and_pauses_while_carried ... ok
+test game::tests::send_it_survives_and_scores ... ok
+test game::tests::spots_and_floors ... ok
+test game::tests::green_candle_rain_pays_the_first_runner_once ... ok
+test game::tests::sweep_grab_and_pair_specific_tag_boundaries ... ok
+test game::tests::the_crank_breaks_holds_tags_and_ejects ... ok
+test game::tests::the_long_game_runs_in_the_tick ... ok
+test game::tests::heavy_tick_splits_refill_then_credits_all_96_pads ... ok
+test game::tests::yoink_lift_and_return_never_destroys ... ok
+test logic::stride_tests::bunched_steps_pass_but_teleports_fail ... ok
+test logic::tests::bases_are_on_the_ring_and_dry ... ok
+test logic::tests::carrying_loot_slows_you ... ok
+test logic::tests::catalog_is_whole ... ok
+test logic::tests::dev_hour_is_saturday_1800_utc ... ok
+test game::tests::the_vault_door_needs_a_held_plate_and_rearms ... ok
+test logic::tests::net_worth_counts_the_base ... ok
+test logic::tests::running_speed_is_enforced ... ok
+test logic::tests::the_lock_grows_with_the_base ... ok
+test logic::tests::the_market_sets_the_odds_of_each_wave ... ok
+test game::tests::the_crash_sweeps_the_street_and_pays_the_saved ... ok
+test logic::tests::the_wave_follows_gd ... ok
+test game::tests::the_secret_stream_depends_on_the_seed ... ok
+test logic::tests::upgrades_compound ... ok
+test logic::tests::the_street_matches_gd ... ok
+test market::tests::mood_and_windows ... ok
+test market::tests::stale_future_and_backwards_prices_are_refused ... ok
+test price::tests::rolling_reference ... ok
+test safety::tests::account_size_fences ... ok
+test market::tests::volatility_needs_a_complete_minute ... ok
+test safety::tests::base_abort_only_before_play ... ok
+test market::tests::five_minute_events_are_strict ... ok
+test safety::tests::cancel_checks_status_and_own_home ... ok
+test game::tests::the_vault_shows_its_face_only_through_an_open_door ... ok
+test safety::tests::closure_never_removes_a_bound_homes_clock ... ok
+test safety::tests::lost_callbacks_are_compensated_exactly_once ... ok
+test safety::tests::release_requires_proven_terminal_or_elapsed_room_clock ... ok
+test safety::tests::regular_tick_locks_only_room_parts_and_rejects_replays ... ok
+test safety::tests::send_it_ignores_cached_samples_and_expires_before_liquidation ... ok
+test test_id ... ok
+test safety::tests::season_and_settlement_authority_are_mandatory ... ok
+test safety::tests::owner_signature_or_exact_unexpired_program_session ... ok
+test logic::tests::species_stay_in_their_tier ... ok
+test economy::tests::cycle_multiplier_is_exact ... ok
+test logic::tests::mood_and_send_it ... ok
+
+test result: ok. 66 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

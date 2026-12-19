@@ -1,6 +1,6 @@
 /**
  * The matchmaker's host key runs a room's whole life on MagicBlock:
- *   Solana   profiles + persistent Homes -> open_room + request_seed (VRF) -> join_home / open_bot_home -> open_secret
+ *   Solana   open_room + request_seed (VRF) -> seat signatures -> profiles + persistent Homes -> join_home / open_bot_home -> open_secret
  *            -> delegate the 8 avatars, 8 Homes and the RoomSecret, then the room
  *   Rollup   seal_secret (private TEE permission, no members) -> request_reseed (rollup VRF seeds the hidden street)
  *            -> start_room (schedules the room crank) ... the crank ticks, bots play, the market crank records prices ...
@@ -12,8 +12,9 @@ import { BN } from '@coral-xyz/anchor';
 import { Keypair, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, Transaction, TransactionInstruction } from '@solana/web3.js';
 import { randomBytes } from 'node:crypto';
 import {
-  CrashoClient, decodeHome, type RoomState, ER_VRF_QUEUE, FEEDS, MAGIC_CONTEXT, MAGIC_PROGRAM, P, SEATS, VRF_QUEUE, weekOf,
+  CrashoClient, DELEGATION_PROGRAM, decodeHome, type RoomState, ER_VRF_QUEUE, FEEDS, MAGIC_CONTEXT, MAGIC_PROGRAM, P, SEATS, VRF_QUEUE, weekOf,
 } from '../../sdk/src/index.ts';
+import { signedJoin, type Consent, releasePlan, recoveryPhase } from './trust.ts';
 import { retryPhase, type Observer } from './reliability.ts';
 
 export const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 23), ...a);
@@ -80,26 +81,30 @@ export class Host {
     return this.c.sendEr(new Transaction().add(...ixs), [this.host], { timeoutMs: 90_000 });
   }
 
-  async ensureProfiles(players: PublicKey[], names: Record<string, string> = {}) {
+  private async ensureProfiles(players: PublicKey[], grants: Consent[]) {
+    const rent=await this.c.base.getMinimumBalanceForRentExemption(93);
     const keys = players.map((p) => P.profile(p));
     const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
     const ixs: TransactionInstruction[] = [];
     for (let i = 0; i < players.length; i++) {
       if (infos[i]) continue;
+      grants[i].charge(rent + 5000);
       const name = Buffer.alloc(16);
-      name.write((names[players[i].toBase58()] ?? 'degen').slice(0, 16));
+      name.write('degen');
       ixs.push(await this.m.createProfile(players[i], [...name]).accountsPartial({ payer: this.host.publicKey, profile: keys[i] }).instruction());
     }
     for (let i = 0; i < ixs.length; i += 4) await this.base(ixs.slice(i, i + 4));
   }
 
   /** Every human gets a persistent Home on first play (the host sponsors the rent). */
-  async ensureHomes(players: PublicKey[]) {
+  private async ensureHomes(players: PublicKey[], grants: Consent[]) {
+    const rent=await this.c.base.getMinimumBalanceForRentExemption(912);
     const keys = players.map((p) => P.home(p));
     const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
     const ixs: TransactionInstruction[] = [];
     for (let i = 0; i < players.length; i++) {
       if (infos[i]) continue;
+      grants[i].charge(rent + 5000);
       ixs.push(await this.m.createHome(players[i]).accountsPartial({ payer: this.host.publicKey, home: keys[i] }).instruction());
     }
     for (let i = 0; i < ixs.length; i += 4) await this.base(ixs.slice(i, i + 4));
@@ -147,12 +152,12 @@ export class Host {
 
 /**
    * Guard: the rollup must run a program build that knows this server's instructions (another checkout deploying an
-   * older build to the same program id silently breaks every live room). Simulates abort_room against an empty
+   * older build to the same program id silently breaks every live room). Simulates owner_release_home against an empty
    * address: a matching build fails on the accounts, an older one doesn't recognise the instruction at all.
    */
   async checkProgramBuild() {
-    const ix = await this.em.abortRoom().accountsPartial({
-      host: this.host.publicKey, config: P.config, room: Keypair.generate().publicKey, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
+    const ix = await this.em.ownerReleaseHome().accountsPartial({
+      signer: this.host.publicKey, home: Keypair.generate().publicKey, sessionToken:null, room: Keypair.generate().publicKey, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
     }).instruction();
     const tx = new Transaction().add(ix);
     tx.feePayer = this.host.publicKey;
@@ -171,24 +176,20 @@ export class Host {
 
   /** Room ids are claimed one at a time (two rooms opening together would race for the same id). */
   private opening: Promise<unknown> = Promise.resolve();
-  private claimed = new Set<number>();
 
   /** Solana: open + VRF seed, seat the Homes, open the secret, delegate everything. Returns once the rollup sees it. */
-  async prepare(players: PublicKey[], mode: 'pvp' | 'bots', opened?: (id: number, room: PublicKey) => void): Promise<Prepared> {
-    await this.ensureProfiles(players);
-    await this.ensureHomes(players);
+  async prepare(players: PublicKey[], mode: 'pvp' | 'bots', grants:Consent[], opened?: (id: number, room: PublicKey) => void): Promise<Prepared> {
+    if(!players.length || players.length!==grants.length)throw Error('Every seat requires wallet consent.');
     const turn = this.opening.then(() => this.open(players, mode));
     this.opening = turn.catch(() => {});
     const openedRoom = await turn;
     opened?.(openedRoom.id, openedRoom.room);
-    return this.seat(openedRoom, players);
+    return this.seat(openedRoom, players, grants);
   }
 
   private async open(players: PublicKey[], mode: 'pvp' | 'bots') {
-    let id = await this.nextId();
-    // another host process may have taken the id: step forward until the PDA is free
-    while (this.claimed.has(id) || (await this.c.base.getAccountInfo(P.room(id)))) id++;
-    this.claimed.add(id);
+    const id = await this.nextId();
+    if (await this.c.base.getAccountInfo(P.room(id))) throw Error("Room counter changed. Retry matchmaking.");
     const room = P.room(id);
     const av = P.avatars(room);
     const open = await this.m.openRoom(new BN(id), mode === 'bots' ? 1 : 0, players).accountsPartial({
@@ -204,7 +205,7 @@ export class Host {
     return { id, room, t0 };
   }
 
-  private async seat({ id, room, t0 }: { id: number; room: PublicKey; t0: number }, players: PublicKey[]): Promise<Prepared> {
+  private async seat({ id, room, t0 }: { id: number; room: PublicKey; t0: number }, players: PublicKey[], grants:Consent[]): Promise<Prepared> {
     const av = P.avatars(room);
     await until('the VRF seed', 45_000, async () => (await this.c.room(room, 'base'))?.status === 'seeded');
     log(`room ${id} seeded by MagicBlock VRF in ${Date.now() - t0} ms`);
@@ -213,9 +214,14 @@ export class Host {
     const r = (await this.c.room(room, 'base'))!;
     const botSeats = Array.from({ length: SEATS }, (_, s) => s).filter((s) => r.bots & (1 << s));
     const seatIx: TransactionInstruction[] = [];
-    for (let s = 0; s < players.length; s++) {
-      seatIx.push(await this.m.joinHome(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: P.home(players[s]) }).instruction());
-    }
+    const { blockhash } = await this.c.base.getLatestBlockhash('confirmed');
+    const joins = await Promise.all(
+      players.map((owner, seat) => signedJoin(this.c, this.host, owner, { id, seat, blockhash }, grants[seat])),
+    );
+    // Only after all exact joins are co-signed do we reserve persistent rent.
+    await this.ensureProfiles(players, grants);
+    await this.ensureHomes(players, grants);
+    for (const tx of joins) log('room', id, 'signed join', await this.c.sendSignedBase(tx));
     for (const s of botSeats) {
       seatIx.push(await this.m.openBotHome(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: P.botHome(room, s) }).instruction());
     }
@@ -284,8 +290,12 @@ export class Host {
     }, 500);
     log(`room ${id}: secret seeded by the rollup VRF`);
     const cfg = await this.c.config();
+    await this.ensureWeeks();
+    const week = P.week(weekOf(Math.floor(Date.now() / 1000) + Number(cfg.matchSecs)));
+    if (!(await this.c.base.getAccountInfo(week, 'confirmed'))?.owner.equals(this.c.program.programId))
+      throw Error('Cannot start until the settlement Week is open.');
     const ix = await this.em.startRoom().accountsPartial({
-      host: this.host.publicKey, config: P.config, room, market: P.market, secret, keeper: P.keeper,
+      host: this.host.publicKey, config: P.config, week, room, market: P.market, secret, keeper: P.keeper,
       magicFeeVault: P.feeVault(cfg.erValidator), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
     }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
@@ -315,10 +325,11 @@ export class Host {
   /** Rebuilds a room's Prepared from chain state (for recovery after a server crash). */
   async preparedOf(id: number): Promise<Prepared> {
     const room = P.room(id);
-    const r = (await this.c.room(room, 'er')) ?? (await this.c.room(room, 'base'));
+    const base = await this.c.base.getAccountInfo(room, 'confirmed');
+    const r = await this.c.room(room, base?.owner.equals(this.c.program.programId) ? 'base' : 'er');
     if (!r) throw new Error(`room ${id} not found on the rollup or Solana`);
     const botSeats = Array.from({ length: SEATS }, (_, s) => s).filter((s) => r.bots & (1 << s));
-    return { id, room, homes: r.homes, botSeats };
+    return { id, room, homes: r.homes, botSeats: botSeats.filter((s) => !r.homes[s].equals(PublicKey.default)) };
   }
 
   /**
@@ -332,9 +343,18 @@ export class Host {
       const local = base?.owner.equals(this.c.program.programId);
       const state = local ? await this.c.room(p.room, 'base') : await this.phaseRoom(id, p.room);
       if (!state) throw Error('Room not visible during recovery');
-      if (state.status === 'settled') return !state.started;
-      if (state.status === 'live' || state.status === 'ended') return false;
-      if (local) throw Error('Room has not been delegated. Cannot abort on the rollup yet.');
+      const phase = recoveryPhase(!!local, state.status, state.started);
+      if (phase === 'close') return true;
+      if (phase === 'wrap') return false;
+      if (phase === 'base') {
+        // Settle first: even a half-delegated room must present a valid clock on the ER.
+        const ix = await this.m
+          .abortRoomBase()
+          .accountsPartial({ host: this.host.publicKey, config: P.config, room: p.room })
+          .instruction();
+        log('room', id, 'aborted on Solana', await this.base([ix]));
+        return true;
+      }
       const ix = await this.em.abortRoom().accountsPartial({
         host: this.host.publicKey, config: P.config, room: p.room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       }).instruction();
@@ -389,7 +409,8 @@ export class Host {
       const r = (await this.c.room(room, 'base'))!;
       if (r.status === 'ended') {
         const accounts = [...r.players.slice(0, r.humans).map((pl) => P.profile(pl)), P.week(weekOf(r.endsAt))];
-        const ix = await this.m.settleRoom().accountsPartial({ room }).remainingAccounts(metas(accounts)).instruction();
+        const ix = await this.m.settleRoom().accountsPartial({room,config:P.config,instructions:SYSVAR_INSTRUCTIONS_PUBKEY})
+          .remainingAccounts([...metas(accounts),{pubkey:this.host.publicKey,isSigner:true,isWritable:false}]).instruction();
         log(`room ${id} manual settlement confirmed`, await this.base([ix]));
         by = 'by hand';
       }
@@ -411,7 +432,10 @@ export class Host {
     const close = await this.m.closeRoom(new BN(id)).accountsPartial({
       host: this.host.publicKey, config: P.config, room, secret: P.secret(room),
       a0: av[0], a1: av[1], a2: av[2], a3: av[3], a4: av[4], a5: av[5], a6: av[6], a7: av[7],
-    }).remainingAccounts(metas(p.botSeats.map((s) => p.homes[s]))).instruction();
+    }).remainingAccounts([
+      ...metas(p.botSeats.map((s) => p.homes[s])),
+      ...metas(p.homes.filter((key,i) => !p.botSeats.includes(i) && !key.equals(PublicKey.default)),false),
+    ]).instruction();
     log('room', id, 'close confirmed', await this.base([close]));
   }
 
@@ -420,14 +444,26 @@ export class Host {
     // Check the actual binding too: ownership alone isn't proof of release.
     await retryPhase(p.id, 'release', async () => {
       await this.release(p);
-      const keys = [...p.homes, ...P.avatars(p.room), P.secret(p.room), p.room];
-      await until('confirmed release of all Homes, avatars, secret and room', 12_000, async () => {
-        const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
-        return infos.every((account, i) => account?.owner.equals(this.c.program.programId) &&
-          (i >= p.homes.length || decodeHome(this.c.program, keys[i], account.data).inRoom.equals(PublicKey.default)));
-      }, 750);
+      const homes = p.homes.filter((key) => !key.equals(PublicKey.default));
+      const keys = [...homes, ...P.avatars(p.room), p.room, P.secret(p.room)];
+      await until(
+        'confirmed release of all Homes, avatars, secret and room',
+        12_000,
+        async () => {
+          const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
+          return infos.every((account, i) => {
+            if (!account) return i === keys.length - 1;
+            if (i >= homes.length) return account.owner.equals(this.c.program.programId);
+            return (
+              (account.owner.equals(this.c.program.programId) || account.owner.equals(DELEGATION_PROGRAM)) &&
+              !decodeHome(this.c.program, keys[i], account.data).inRoom.equals(p.room)
+            );
+          });
+        },
+        750,
+      );
     }, observe, () => true);
-    log(`room ${p.id} release verified: eight unbound Homes`);
+    log(`room ${p.id} release verified: all recorded Homes clear of this room`);
     await retryPhase(p.id, 'close', async (attempt) => {
       if (attempt > 1 && !await this.c.base.getAccountInfo(p.room, 'confirmed')) return;
       await this.closeOut(p);
@@ -437,9 +473,28 @@ export class Host {
   async release(p: Prepared) {
     const { room } = p;
     // only what is still on the rollup (a recovery may run after a partial release)
-    const onBase = async (keys: PublicKey[]) => (await this.c.base.getMultipleAccountsInfo(keys, 'confirmed')).map((i) => !!i?.owner.equals(this.c.program.programId));
-    const away = async (keys: PublicKey[]) => { const b = await onBase(keys); return keys.filter((_, i) => !b[i]); };
-    const homes = await away(p.homes);
+    const away = async (keys: PublicKey[]) => {
+      const rows = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
+      return keys.filter((_, i) => rows[i]?.owner.equals(DELEGATION_PROGRAM));
+    };
+    const keys = p.homes.filter((k) => !k.equals(PublicKey.default));
+    const homes: PublicKey[] = [];
+    if (keys.length) {
+      const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
+      for (const [i, key] of keys.entries()) {
+        const info = infos[i];
+        if (!info) throw Error('Missing Home during release');
+        const plan = releasePlan(room, decodeHome(this.c.program, key, info.data).inRoom, info.owner);
+        if (plan === 'release') homes.push(key);
+        else if (plan === 'unjoin') {
+          const ix = await this.m
+            .unjoinHome()
+            .accountsPartial({ signer: this.host.publicKey, config: P.config, home: key, room })
+            .instruction();
+          log('room', p.id, 'local Home released', await this.base([ix]));
+        }
+      }
+    }
     for (const group of [homes.slice(0, 4), homes.slice(4)].filter((g) => g.length)) {
       const ix = await this.em.releaseHomes().accountsPartial({
         host: this.host.publicKey, config: P.config, room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,

@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src/lib.rs (backend/target/debug/deps/crasho-c9f485a7a38bc19f)
+
+running 1 test
+LOAD income 3 11541 19708
+LOAD income 12 21209 26500
+LOAD refill 3 203917 243667
+LOAD refill 12 202417 218417
+LOAD rain_siren 3 76583 84500
+LOAD rain_siren 12 86166 95625
+LOAD liquidations 3 14375 18167
+LOAD liquidations 12 24167 31000
+test game::tests::captured_market_tick_workload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.43s
+

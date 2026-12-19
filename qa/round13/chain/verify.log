@@ -1,0 +1,50 @@
+Baseline 0ceae8ebe0fb111aafc6d242a325caafe8a3ef63
+IDENTICAL schema and discriminator where applicable Home 33 fields 6d47535e0fcfafd75d353d1bba2c213361088739015309a19dc63eb5416a1114
+IDENTICAL schema and discriminator where applicable Profile 10 fields 59b144643201f7f6e07b3a71f1cd1822468cd72fff045a815de6f0abbf113d42
+IDENTICAL schema and discriminator where applicable Week 6 fields 251ffe8f4389b2121fe51bb8ac5a32140e67be9c7d0d1632f0cb67da3e4b2f1a
+IDENTICAL schema and discriminator where applicable Config 12 fields cfcb363cd8b1bb96638395160342c2eb84ac669b5e629198b26f880b9d61c70b
+IDENTICAL schema and discriminator where applicable Keeper 3 fields b6a0e38dda5954441dfba94c1ac78df6810b180ae31ba4a0cee4e7bd54d5cea4
+IDENTICAL schema and discriminator where applicable Market 9 fields ead392a7e2da09b7f1c83eb46e649c42536c7a3a350b064966688469f599c000
+IDENTICAL schema and discriminator where applicable Pad 11 fields e2bf6a23583aa23d8d21497f3b7f246286ac2b89aabe9e31106aaa907707eb45
+IDENTICAL schema and discriminator where applicable WeekEntry 2 fields 56ca93079d827869b6e8ac243050b79d8e267986c7f015e615e90cd07409fa5f
+SDK IDL == target IDL ae2502f69301da91565da4f674d37bb07d45ae7195693b0e18b45571c97250da
+SBPF v3 987728 bytes ceb1bc5cc30b29e33ab946633ae5dd30c3fd248d212b57b21d696c18a3b5779d
+{
+  cut_slot: 1089185000,
+  bell: false,
+  n: 1199,
+  failures: 0,
+  median: 161534,
+  p90: 233226,
+  p99: 293942,
+  max: 312276,
+  slot: 1089202291,
+  signature: '3X8Jtg4SddbbZUiiid5VKX5RgT4JdgnoSReMAp1GbaaJ2M62FssKuV8BwstsQ7uP1DViCfKhUWzqFj84hsihwQb9'
+}
+{
+  cut_slot: 1089185000,
+  bell: true,
+  n: 2,
+  failures: 0,
+  median: 125394,
+  p90: 136480,
+  p99: 136480,
+  max: 136480,
+  slot: 1089220291,
+  signature: '2kFDH2uaanVq7ooxrQ37tcodTye6smSyzjRbDtgckBwPC9tXAaoFk4vyv9BhNEdwCvtW3oXAecRxG64Pys8wqX1D'
+}
+┌─────────┬────────────────┬──────┬───────────┬────────┐
+│ (index) │ case           │ pads │ median_ns │ p95_ns │
+├─────────┼────────────────┼──────┼───────────┼────────┤
+│ 0       │ 'income'       │ 3    │ 11292     │ 12708  │
+│ 1       │ 'income'       │ 12   │ 20833     │ 22000  │
+│ 2       │ 'refill'       │ 3    │ 125459    │ 134875 │
+│ 3       │ 'refill'       │ 12   │ 128542    │ 136625 │
+│ 4       │ 'rain_siren'   │ 3    │ 77458     │ 82959  │
+│ 5       │ 'rain_siren'   │ 12   │ 87542     │ 94542  │
+│ 6       │ 'liquidations' │ 3    │ 14542     │ 14958  │
+│ 7       │ 'liquidations' │ 12   │ 24542     │ 28959  │
+│ 8       │ 'collision'    │ 3    │ 191291    │ 205458 │
+│ 9       │ 'collision'    │ 12   │ 193042    │ 205750 │
+└─────────┴────────────────┴──────┴───────────┴────────┘
+Heuristic only. Historical peak x worst native median ratio 193042 / 191291 => 315135 CU. +30% stress 409676 CU.

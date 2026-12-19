@@ -296,7 +296,8 @@ pub struct Room {
     pub dev_hour: u8,
     /// The live or last Crash's wave: 0 Slow, 1 Medium, 2 Fast (rolled at its siren).
     pub crash_kind: u8,
-    pub _tail: [u8; 7],
+    /// Little-endian 56-bit slot. Preserve the original Room length for recovery.
+    pub last_tick_slot: [u8; 7],
 }
 
 /// A room's hidden state on MagicBlock's TEE rollup: delegated with the room and made private by an access-control
@@ -392,6 +393,20 @@ pub struct Avatar {
     pub bump: u8,
     /// Banked running credit in decimetres (see logic::spend_stride).
     pub stride: i32,
+    pub swept_slot: u64,
+    pub grabbed_slot: u64,
+    pub tag_slots: [u64; SEATS],
+    /// Losses indexed by thief seat. Conditional insurance clears on a reciprocal raid.
+    pub losses: [Loss; SEATS],
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Default)]
+pub struct Loss {
+    pub at: i64,
+    pub pending: u64,
+    pub tier: u8,
+    pub insured: bool,
+    pub revenge_used: bool,
 }
 
 /// A week's season table (Monday 00:00 UTC to the next Monday): the top 20 players by session points summed over their

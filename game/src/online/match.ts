@@ -167,8 +167,21 @@ export class Game {
   get base() {
     return this.homes[this.seat]
   }
-  get intent() {
-    return context(this.r, this.av, this.seat, now(), this.homes, Date.now())
+  private grabReady = 0
+  private raidReady = new Map<number, number>()
+  get intent(): ReturnType<typeof context> {
+    const action = context(this.r, this.av, this.seat, now(), this.homes, Date.now())
+    const t = performance.now()
+    if (action.cmd === 'yoink' || action.cmd === 'grab' || action.cmd === 'runaway') {
+      if (t < this.stunnedUntil) return { cmd: '', label: 'Stunned' }
+      const ready = action.cmd === 'yoink' ? this.raidReady.get(action.id!) || 0 : this.grabReady
+      if (t < ready)
+        return {
+          cmd: '',
+          label: action.cmd === 'yoink' ? 'Tagged · ' + Math.ceil((ready - t) / 1000) + 's' : 'Wait',
+        }
+    }
+    return action
   }
   get stale() {
     return this.interrupted || Date.now() - this.lastUpdate > 4500
@@ -423,9 +436,14 @@ export class Game {
       return
     this.av[a.seat] = a
     if (a.seat !== this.seat) return
+    if ((a.grabbedSlot || 0) > (old.grabbedSlot || 0)) this.grabReady = performance.now() + 250
+    a.tagSlots?.forEach((slot, victim) => {
+      if (slot > (old.tagSlots?.[victim] || 0)) this.raidReady.set(victim, performance.now() + 8000)
+    })
     if (a.respawns !== old.respawns || a.level !== this.level || length(xy(a), xy(this.xy)) > 8) {
       this.reset()
-      if (a.respawns !== old.respawns) this.swept(a.respawns)
+      // A closed gate ejects visitors and also increments respawns. Only lava stuns.
+      if ((a.sweptSlot || 0) > (old.sweptSlot || 0)) this.swept(a.respawns)
       return
     }
     if (a.steps > old.steps) {
@@ -527,7 +545,7 @@ export class Game {
       v = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown') + this.stick[1]
     const l = Math.max(1, Math.hypot(h, v)),
       a = this.me
-    if (!this.stale && now() < this.r.endsAt) {
+    if (!this.stale && t >= this.stunnedUntil && now() < this.r.endsAt) {
       const speed = rules.runSpeed(this.base.upgrades[0], loot(a))
       const s = (0.8 * speed * dt) / l
       const { minX, maxX, minZ, maxZ } = MAP.bounds
@@ -620,8 +638,12 @@ export class Game {
   private rain(t: number) {
     this.once('rain' + t, () => this.toast('Green Candle Rain · Chase the gold!', 'gift'))
   }
+  private stunnedUntil = 0
   private swept(n: number) {
-    this.once('swept' + n, () => this.toast('Swept! Back to base.', 'hit'))
+    this.once('swept' + n, () => {
+      this.stunnedUntil = performance.now() + 1200
+      this.toast('Swept! Stunned for 1.2 s.', 'hit')
+    })
   }
   private liquidation(id: number, seat: number, creature: number) {
     this.once('liquidated' + id, () =>
@@ -650,7 +672,7 @@ export class Game {
       this.toast('Yoink interrupted!', 'deny')
     }
     if (name === 'listed') this.toast('Listed! Fresh bags on the street.', 'listed')
-    if (name === 'swept' && d.seat === i) this.swept(Math.max(this.me.respawns, this.r.swept[i], 1))
+    // The avatar update carries the exact sweep slot, even when a log arrives first.
     if (name === 'yoinked' && d.victim === i)
       this.toast('Catch ' + this.names[d.thief] + '! Tag to recover.', 'rug', k)
     if (name === 'rugged' && d.victim === i)
@@ -665,7 +687,7 @@ export class Game {
       )
     if (name === 'liquidated') this.liquidation(Number(d.runaway), Number(d.seat), k)
     if (name === 'sentIt' && d.seat === i)
-      this.toast('Sent It · ' + d.lev + '×. What could go wrong?', 'send')
+      this.toast('Send It · ' + d.lev + '× armed. Waiting for a new price.', 'send')
     if (name === 'gameOver')
       this.once('bell', () => {
         this.toast('GAME OVER', 'win')
@@ -730,7 +752,7 @@ export class Game {
           return
         const from = a.carryFrom[a.carrying - 1]
         icon = a.carry[a.carrying - 1]
-        tx = c.place(s, id, from ? r.homes[from - 1] : null)
+        tx = c.place(s, id, from ? r.homes[from - 1] : null, from ? from - 1 : undefined)
         label = id === 255 ? 'Stored on Bench' : 'Placed · Floor ' + a.level + ' · Spot ' + (id + 1)
         break
       }

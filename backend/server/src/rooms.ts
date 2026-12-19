@@ -4,9 +4,10 @@
  * wrap up after the bell (Homes home, settle, the Week, rent back).
  */
 import { PublicKey } from '@solana/web3.js';
-import { CATALOG, type CrashoClient, type HomeState, type RoomState } from '../../sdk/src/index.ts';
+import { CATALOG, type CrashoClient, type HomeState, type Pad, type RoomState } from '../../sdk/src/index.ts';
 import { BotSquad } from './bots.ts';
 import { Host, log, type Prepared } from './host.ts';
+import type { Consent } from './trust.ts';
 import { diagnostic, type Retry } from './reliability.ts';
 
 export type RoomInfo = {
@@ -17,6 +18,10 @@ export type RoomInfo = {
 };
 
 const LIQ_BPS: Record<number, number> = { 2: 50, 5: 20, 10: 10 };
+
+export function hasLiveEntry(pad: Pick<Pad, 'creature' | 'lev' | 'levEntry' | 'levUntil' | 'lifted'>, now: number) {
+  return !!(pad.creature && pad.lev && !pad.lifted && pad.levEntry && now < pad.levUntil);
+}
 
 export class RoomRunner {
   info: RoomInfo;
@@ -47,10 +52,10 @@ export class RoomRunner {
   };
 
   /** Solana half: open, VRF seed, Homes, secret, delegate. Resolves when players can be told their room. */
-  async prepare() {
+  async prepare(grants:Consent[]) {
     const t0 = Date.now();
     await this.host.ensureWeeks();
-    this.prepared = await this.host.prepare(this.players, this.mode, (id, room) => {
+    this.prepared = await this.host.prepare(this.players, this.mode, grants, (id, room) => {
       this.info.id = id;
       this.info.room = room.toBase58();
     });
@@ -131,7 +136,7 @@ export class RoomRunner {
     const r = this.room;
     if (!r || r.status !== 'live') return;
     const now = Math.floor(Date.now() / 1000);
-    const sent = this.homes.flatMap((h, seat) => (h?.pads ?? []).map((pad, i) => ({ seat, i, pad })).filter((x) => x.pad.creature && x.pad.lev && now < x.pad.levUntil));
+    const sent = this.homes.flatMap((h, seat) => (h?.pads ?? []).map((pad, i) => ({ seat, i, pad })).filter((x) => hasLiveEntry(x.pad, now)));
     if (!sent.length) return;
     const market = await this.c.market();
     for (const { seat, i, pad } of sent) {
@@ -144,7 +149,7 @@ export class RoomRunner {
         this.homes[seat] = current;
         const q = current?.pads[i];
         return q && q.creature === pad.creature && q.lev === pad.lev &&
-          q.levEntry === pad.levEntry && q.levUntil === pad.levUntil && !q.lifted;
+          q.levEntry === pad.levEntry && q.levUntil === pad.levUntil && hasLiveEntry(q, Math.floor(Date.now()/1000));
       };
       if (!await refresh()) continue;
       try {

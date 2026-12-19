@@ -108,6 +108,12 @@ export const P = {
 /** The season week of a unix time (weeks start Monday 00:00 UTC), as the program computes it. */
 export const weekOf = (ts: number) => Math.floor((ts - 4 * 86400) / 604800);
 
+/** Domain separated: never sign server-supplied bytes or an arbitrary transaction. */
+export function queueMessage(owner: PublicKey, signer: PublicKey, mode: 'bots' | 'pvp', nonce: string) {
+  if (!/^[0-9a-f]{64}$/.test(nonce)) throw Error('Invalid matchmaking challenge.');
+  return Buffer.from(['CRASHO queue v1', PROGRAM_ID, owner, signer, mode, nonce].join('\n'));
+}
+
 export type Session = { signer: Keypair; token: PublicKey; owner: PublicKey };
 /** Who acts: a seat in a room, that seat's Home (room.homes[seat]) and, for a human, their session key. */
 export type Seat = { room: PublicKey; seat: number; home: PublicKey; session?: Session };
@@ -167,6 +173,8 @@ export type AvatarState = {
   key: PublicKey; room: PublicKey; seat: number; authority: PublicKey; bot: boolean; x: number; z: number; level: number;
   respawns: number; carry: number[]; carryFrom: number[]; carryPad: number[]; carryFlags: number[]; carrying: number;
   yoinkSeat: number; yoinkPad: number; crashState: number; steps: number;
+  sweptSlot?: number; grabbedSlot?: number; tagSlots?: number[];
+  losses?: { at: number; pending: number; tier: number; insured: boolean; revengeUsed: boolean }[];
 };
 export type WeekState = { key: PublicKey; n: number; coinWen: number[]; top: { owner: PublicKey; points: number }[]; rooms: number };
 
@@ -435,19 +443,47 @@ export class CrashoClient {
   static async requestSponsoredSession(server: string, baseUrl: string, owner: PublicKey, secs = 3600) {
     const signer = Keypair.generate();
     const r = await fetch(`${server.replace(/\/$/, '')}/session`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
       body: JSON.stringify({ owner: owner.toBase58(), signer: signer.publicKey.toBase58(), secs }),
     });
     const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
     if (!r.ok) throw new Error(`session sponsor refused: ${j.error ?? r.status}`);
     const tx = Transaction.from(Buffer.from(j.tx, 'base64'));
+    const expected = createSessionIx(P.sessionToken(signer.publicKey, owner), signer.publicKey, tx.feePayer!, owner, secs);
+    const ix = tx.instructions[0];
+    if (
+      tx.instructions.length !== 1 ||
+      !ix.programId.equals(SESSION_PROGRAM) ||
+      ix.keys.length !== expected.keys.length ||
+      ix.keys.some((k, i) => !k.pubkey.equals(expected.keys[i].pubkey)) ||
+      ix.data.length !== 19 ||
+      !ix.data.subarray(0, 10).equals(expected.data.subarray(0, 10)) ||
+      ix.data[18] !== 0 ||
+      Math.abs(Number(ix.data.readBigInt64LE(10) - expected.data.readBigInt64LE(10))) > 60
+    )
+      throw Error('Unexpected session terms.');
     tx.partialSign(signer);
     return async (signOwner: (tx: Transaction) => Promise<Transaction>) => {
-      const signed = await signOwner(tx);
+      const message = tx.serializeMessage();
+      const partial = await signOwner(tx);
+      if (!message.equals(partial.serializeMessage()) || !partial.verifySignatures(false))
+        throw Error('Wallet changed the session transaction.');
+      const response = await fetch(server.replace(/\/$/, '') + '/session', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
+        body: JSON.stringify({ signed: partial.serialize({ requireAllSignatures: false }).toString('base64') }),
+      });
+      const receipt = await response.json();
+      if (!response.ok) throw Error(receipt.error || 'Session sponsorship refused.');
+      const signed = Transaction.from(Buffer.from(receipt.tx, 'base64'));
+      if (!message.equals(signed.serializeMessage()) || !signed.verifySignatures()) throw Error('Invalid sponsor signature.');
       const base = new Connection(baseUrl, { commitment: 'confirmed', fetch: timedFetch });
       const raw = signed.serialize();
       const sig = bs58.encode(signed.signature!);
-      return async (): Promise<Session> => {
+      const submit = async (): Promise<Session> => {
         try {
           await base.sendRawTransaction(raw);
         } catch (e) {
@@ -457,6 +493,7 @@ export class CrashoClient {
         await confirm(base, sig, 60_000);
         return { signer, token: P.sessionToken(signer.publicKey, owner), owner };
       };
+      return Object.assign(submit, { signature: sig });
     };
   }
 
@@ -476,6 +513,84 @@ export class CrashoClient {
     });
   }
 
+  /** Both peers independently assemble the one permissible join instruction. */
+  async joinTransaction(id: number, seat: number, owner: PublicKey, signer: PublicKey, host: PublicKey, blockhash: string) {
+    if (!Number.isSafeInteger(id) || id < 0 || !Number.isInteger(seat) || seat < 0 || seat >= SEATS)
+      throw Error('Invalid room or seat.');
+    const ix = await (this.program.methods as any)
+      .joinHome(new BN(id), seat)
+      .accountsPartial({
+        signer,
+        host,
+        config: P.config,
+        room: P.room(id),
+        home: P.home(owner),
+        sessionToken: P.sessionToken(signer, owner),
+      })
+      .instruction();
+    return new Transaction({ feePayer: host, recentBlockhash: blockhash }).add(ix);
+  }
+
+  async signJoin(
+    session: Session,
+    request: { id: number; seat: number; blockhash: string },
+    host: PublicKey,
+    mode: 'pvp' | 'bots',
+    players: string[],
+  ) {
+    const { id, seat, blockhash } = request;
+    const tx = await this.joinTransaction(id, seat, session.owner, session.signer.publicKey, host, blockhash);
+    const room = await this.room(P.room(id), 'base');
+    if (
+      !room ||
+      room.status !== 'seeded' ||
+      room.id !== id ||
+      room.mode !== mode ||
+      room.humans !== players.length ||
+      seat >= room.humans ||
+      !room.players[seat].equals(session.owner) ||
+      !players.every((p, i) => p === String(room.players[i])) ||
+      !room.homes[seat].equals(PublicKey.default)
+    )
+      throw Error('The room does not match your queue. No signature sent.');
+    tx.partialSign(session.signer);
+    return bs58.encode(tx.signatures.find((x) => x.publicKey.equals(session.signer.publicKey))!.signature!);
+  }
+
+  /** A session uses the normal gasless path. A disconnected host cannot prevent
+   * direct signature by the owner, even after the original session has expired. */
+  async ownerReleaseHome(
+    room: PublicKey,
+    session?: Session,
+    direct?: {
+      owner: PublicKey;
+      sign: (tx: Transaction) => Promise<Transaction>;
+    },
+  ) {
+    if (session && direct) throw Error('Choose one Home authority.');
+    const signer = session?.signer ?? this.wallet;
+    const owner = session?.owner ?? direct?.owner ?? signer.publicKey;
+    const ix = await (this.erProgram.methods as any)
+      .ownerReleaseHome()
+      .accountsPartial({
+        signer: direct?.owner ?? signer.publicKey,
+        home: P.home(owner),
+        room,
+        sessionToken: session?.token ?? null,
+        magicProgram: MAGIC_PROGRAM,
+        magicContext: MAGIC_CONTEXT,
+      })
+      .instruction();
+    if (!direct) return this.sendEr(new Transaction().add(ix), [signer]);
+    const tx = new Transaction({ feePayer: owner, recentBlockhash: await this.erBlockhash() }).add(ix);
+    const message = tx.serializeMessage();
+    const signed = await direct.sign(tx);
+    if (!message.equals(signed.serializeMessage()) || !signed.verifySignatures()) throw Error('Wallet did not sign the Home rescue.');
+    const sig = await this.er.sendRawTransaction(signed.serialize());
+    await confirm(this.er, sig);
+    return sig;
+  }
+
   /** Movement: fire-and-forget at ~10 Hz (the chain refuses anything faster than you can run). `level`: 0 street, 1-3
    * your home's floors, 4 on a green candle. */
   async step(me: Seat, x: number, z: number, level = 0) {
@@ -488,7 +603,11 @@ export class CrashoClient {
   grabRunaway(me: Seat, index: number) { return this.run(this.act('grabRunaway', me, [index]), me); }
   /** Place the last brainrot you carry on `spot` (255 = first free on your floor; overflow goes to the Bench). A yoinked
    * one needs the victim's Home. */
-  place(me: Seat, spot = 255, victimHome: PublicKey | null = null) { return this.run(this.act('place', me, [spot], { victimHome }), me); }
+  async place(me: Seat, spot = 255, victimHome: PublicKey | null = null, victimSeat?: number) {
+    const seat = victimHome ? (victimSeat ?? (await this.home(victimHome, 'er'))?.seat) : undefined;
+    const victimAvatar = seat === undefined ? null : P.avatar(me.room, seat);
+    return this.run(this.act('place', me, [spot], { victimHome, victimAvatar }), me);
+  }
   yoinkStart(me: Seat, victim: number, pad: number, victimHome: PublicKey) { return this.run(this.act('yoinkStart', me, [victim, pad], { victimHome }), me); }
   yoinkFinish(me: Seat, victimHome: PublicKey) { return this.run(this.act('yoinkFinish', me, [], { victimHome }), me); }
   yoinkCancel(me: Seat, victimHome: PublicKey) { return this.run(this.act('yoinkCancel', me, [], { victimHome }), me); }
@@ -590,6 +709,10 @@ export class CrashoClient {
     tx.feePayer = signers[0].publicKey;
     tx.recentBlockhash = (await this.base.getLatestBlockhash('confirmed')).blockhash;
     tx.sign(...signers);
+    return this.sendSignedBase(tx);
+  }
+
+  async sendSignedBase(tx: Transaction): Promise<string> {
     const raw = tx.serialize();
     const sig = await this.base.sendRawTransaction(raw).catch((e: any) => {
       throw new Error(`Solana rejected the transaction: ${e.message}\n${(e.logs ?? []).join('\n')}`);

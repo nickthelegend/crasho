@@ -2,7 +2,7 @@
  * CRASHO game server: real-time matchmaking (WebSocket), the bots, and a small read API.
  *
  *   ws  /mm        {type:'queue', mode:'pvp'|'bots', wallet, name?}  ->  queued ... match {room, seat, erUrl, baseUrl}
- *   POST /session {owner, signer, secs?} -> {tx}: a create-session transaction the host already paid for; the wallet signs
+ *   POST /session {owner, signer, secs?} -> {tx}: unsigned session quote; POST {signed} for the final sponsor signature
  *   GET /health    /rooms    /rooms/:id    /profile/:wallet    /home/:wallet    /week[/:n]    /leaderboard
  *
  * PvP: the queue waits up to CRASHO_PVP_WAIT_MS for more humans once two are in (up to 8), and a lone player gets bots
@@ -19,6 +19,8 @@ import { Transaction } from '@solana/web3.js';
 import { CrashoClient, P, createSessionIx, weekOf } from '../../sdk/src/index.ts';
 import { Host, log } from './host.ts';
 import { diagnostic, transportFailure } from './reliability.ts';
+import { Budget, Challenge, Journal, Offers, clientIp, rescueReady, verifySession, type Consent, type Mode } from './trust.ts';
+import { DELEGATION_PROGRAM } from '../../sdk/src/index.ts';
 import { RoomRunner, type RoomInfo } from './rooms.ts';
 
 const env = (k: string, d?: string) => {
@@ -40,10 +42,10 @@ const cfg = await c.config().catch(() => null);
 if (!cfg) throw new Error(`Setup required: CRASHO is not initialised on ${BASE_URL} (run scripts/setup.ts)`);
 if (!cfg.host.equals(hostKp.publicKey)) throw new Error(`Setup required: ${HOST_KEY} is not the configured host ${cfg.host.toBase58()}`);
 const host = new Host(c, hostKp);
+await host.checkProgramBuild();
 await host.ensureWeeks();
 log('market crank', await host.ensureMarketCrank());
 // the market crank is scheduled for 24 h at a time: top it up when SOL goes stale
-await host.checkProgramBuild();
 setInterval(() => host.checkProgramBuild().catch((e) => log(`PROGRAM BUILD: ${(e as Error).message}`)), 60_000);
 setInterval(() => host.ensureMarketCrank().catch((e) => log(`market crank: ${(e as Error).message.split('\n')[0]}`)), 60_000);
 // CRASHO_DEBUG: every 5 s, event-loop lag and rollup latency on the host's client vs a fresh one
@@ -60,12 +62,58 @@ if (process.env.CRASHO_DEBUG) {
 }
 setInterval(() => host.ensureWeeks().catch((e) => log(`weeks: ${(e as Error).message.split('\n')[0]}`)), 3_600_000);
 
-type Ticket = { ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
+const dir = env('CRASHO_DATA_DIR', './data');
+const cuts = new Budget(dir, Number(env('CRASHO_IP_LAMPORTS', '50000000')), Number(env('CRASHO_DAY_LAMPORTS', '500000000')));
+const offers = new Offers();
+const sessionRent = await c.base.getMinimumBalanceForRentExemption(144);
+const journal = new Journal<RoomInfo[]>(dir, 'recovering');
+const occupied = new Set<string>();
+type Ticket = { consent: Consent; ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
 const queue: Ticket[] = [];
 const rooms = new Map<number, RoomRunner>();
 const history: RoomInfo[] = [];
 // Keep unresolved releases addressable even after the 50-room history rolls over.
 const recovering = new Map<number, RoomInfo>();
+const persist = () => journal.save([...recovering.values()]);
+// Single host per config. Discover also the crash window between open_room and local registration.
+async function resume() {
+  for (const old of journal.read([])) recovering.set(old.id, old);
+  const count = await host.nextId();
+  for (let first = 0; first < count; first += 80) {
+    const keys = Array.from({ length: Math.min(80, count - first) }, (_, i) => P.room(first + i));
+    const accounts = await c.base.getMultipleAccountsInfo(keys, 'confirmed');
+    for (const [i, account] of accounts.entries()) {
+      const id = first + i;
+      if (!account) {
+        recovering.delete(id);
+        continue;
+      }
+      if (account.data.length !== 2160 || (!account.owner.equals(c.program.programId) && !account.owner.equals(DELEGATION_PROGRAM)))
+        continue;
+      if (!recovering.has(id))
+        recovering.set(id, { ...new RoomRunner(host, c, [], 'pvp').info, id, room: String(keys[i]), status: 'interrupted' });
+    }
+  }
+  persist();
+  for (const info of [...recovering.values()]) {
+    info.release = 'recovering';
+    persist();
+    try {
+      const by = await host.recover(info.id, (retry) => info.retries.push(retry));
+      info.release = 'released';
+      info.status = 'closed';
+      info.settledBy = by;
+      recovering.delete(info.id);
+      remember(info);
+      log('recovered at startup', info.id, by);
+    } catch (e) {
+      info.release = 'escalated';
+      info.recoveryError = diagnostic(e);
+      log('ALERT: startup release unverified', info.id, info.recoveryError);
+    }
+    persist();
+  }
+}
 function remember(info: RoomInfo) {
   history.unshift(info);
   history.splice(50);
@@ -84,7 +132,7 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
     type: 'over', roomId: info.id, winner: info.winner, points: info.points, ranks: info.ranks, settledBy: info.settledBy,
   }));
   try {
-    const { id, room } = await runner.prepare();
+    const { id, room } = await runner.prepare(tickets.map(t=>t.consent));
     rooms.set(id, runner);
     registered = true;
     starting--;
@@ -100,7 +148,7 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
     info.error = msg;
     if (id >= 0) {
       info.release = 'recovering';
-      recovering.set(id, info);
+      recovering.set(id, info);persist();
       rooms.delete(id);
     }
     remember(info);
@@ -112,7 +160,7 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
         try {
           const by = await host.recover(id, runner.observe, runner.snapshot);
           info.release = 'released';
-          recovering.delete(id);
+          recovering.delete(id);persist();
           if (by !== 'never started') {
             info.status = 'closed';
             info.settledBy = by;
@@ -123,18 +171,19 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
           break;
         } catch (err) {
           info.release = 'escalated';
-          info.recoveryError = diagnostic(err);
+          info.recoveryError = diagnostic(err);persist();
           const retry = pass === 0 && transportFailure(err);
           log(`ALERT: room ${id} RELEASE UNVERIFIED. ${retry ? 'Final recovery in 12 s' : 'Operator intervention required'}: ${info.recoveryError}`);
           tickets.forEach(t => send(t.ws, { type: 'error', roomId: id, release: info.release, message: info.recoveryError }));
           if (!retry) break;
           await new Promise(resolve => setTimeout(resolve, 12_000));
-          info.release = 'recovering';
+          info.release = 'recovering';persist();
           log('room', id, 'resuming recovery after escalation');
         }
       }
     }
   } finally {
+    for(const t of tickets)occupied.delete(String(t.wallet));
     if (!registered) starting--;
     rooms.delete(runner.info.id);
   }
@@ -164,14 +213,24 @@ const json = (res: import('node:http').ServerResponse, code: number, body: unkno
   res.end(JSON.stringify(body, (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
 };
 
-const readBody = (req: import('node:http').IncomingMessage) => new Promise<any>((resolve, reject) => {
-  let b = '';
-  req.on('data', (d) => { b += d; if (b.length > 4096) reject(new Error('body too large')); });
-  req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { reject(new Error('bad JSON')); } });
-});
-/** Session sponsorship: one per wallet per 10 minutes (the host pays ~0.002 SOL of devnet rent per token). */
-const sponsored = new Map<string, number>();
-
+const readBody = (req: import('node:http').IncomingMessage) =>
+  new Promise<any>((resolve, reject) => {
+    let b = '';
+    let size = 0;
+    req.on('data', (d) => {
+      size += d.length;
+      if (size > 4096) return reject(new Error('Session request too large.'));
+      b += d;
+    });
+    req.on('end', () => {
+      if (size > 4096) return;
+      try {
+        resolve(JSON.parse(b || '{}'));
+      } catch {
+        reject(new Error('bad JSON'));
+      }
+    });
+  });
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
   if (req.method === 'OPTIONS') {
@@ -181,17 +240,30 @@ const server = createServer(async (req, res) => {
   try {
     if (url.pathname === '/session' && req.method === 'POST') {
       const b = await readBody(req);
-      let owner: PublicKey, signer: PublicKey;
-      try { owner = new PublicKey(b.owner); signer = new PublicKey(b.signer); } catch { return json(res, 400, { error: 'owner and signer must be base58 public keys' }); }
-      const last = sponsored.get(owner.toBase58()) ?? 0;
-      if (Date.now() - last < 600_000) return json(res, 429, { error: 'one sponsored session per wallet per 10 minutes' });
-      sponsored.set(owner.toBase58(), Date.now());
-      const secs = Math.min(Math.max(Number(b.secs) || 3600, 300), 4 * 3600);
-      const tx = new Transaction().add(createSessionIx(P.sessionToken(signer, owner), signer, hostKp.publicKey, owner, secs));
-      tx.feePayer = hostKp.publicKey;
-      tx.recentBlockhash = (await c.base.getLatestBlockhash('confirmed')).blockhash;
-      tx.partialSign(hostKp);
-      return json(res, 200, { tx: tx.serialize({ requireAllSignatures: false }).toString('base64') });
+      try {
+        if (typeof b.signed === 'string') {
+          const tx = offers.approve(b.signed, hostKp, (owner) => cuts.reserve(clientIp(req), sessionRent + 15000, owner));
+          return json(res, 200, { tx });
+        }
+        const owner = new PublicKey(b.owner),
+          signer = new PublicKey(b.signer);
+        if (
+          owner.equals(signer) ||
+          owner.equals(hostKp.publicKey) ||
+          signer.equals(hostKp.publicKey) ||
+          !PublicKey.isOnCurve(owner.toBytes()) ||
+          !PublicKey.isOnCurve(signer.toBytes())
+        )
+          throw Error('Distinct wallet and session keys required.');
+        const secs = Math.trunc(Math.min(Math.max(Number(b.secs) || 3600, 300), 4 * 3600));
+        const tx = new Transaction().add(createSessionIx(P.sessionToken(signer, owner), signer, hostKp.publicKey, owner, secs));
+        tx.feePayer = hostKp.publicKey;
+        tx.recentBlockhash = (await c.base.getLatestBlockhash('confirmed')).blockhash;
+        return json(res, 200, { tx: offers.offer(tx, owner, signer) });
+      } catch (e) {
+        const message = diagnostic(e);
+        return json(res, /limit|sponsored session|busy/i.test(message) ? 429 : 400, { error: message });
+      }
     }
     if (url.pathname === '/health') return json(res, 200, { ok: true, host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
     if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history, recovering: [...recovering.values()] });
@@ -211,8 +283,14 @@ const server = createServer(async (req, res) => {
     }
     const hm = url.pathname.match(/^\/home\/(\w{32,44})$/);
     if (hm) {
-      const h = await c.home(P.home(new PublicKey(hm[1])));
-      return h ? json(res, 200, h) : json(res, 404, { error: 'no Home yet: it is created on first play' });
+      const key = P.home(new PublicKey(hm[1]));
+      const base = await c.base.getAccountInfo(key, 'confirmed');
+      const delegated = base?.owner.equals(DELEGATION_PROGRAM);
+      const h = base && (await c.home(key, delegated ? 'er' : 'base'));
+      if (!h) return json(res, 404, { error: 'no Home yet: it is created on first play' });
+      const r = delegated && !h.inRoom.equals(PublicKey.default) && (await c.room(h.inRoom, 'er'));
+      const rescue = !!r && rescueReady(r.status, r.created, r.endsAt, Math.floor(Date.now() / 1000));
+      return json(res, 200, { ...h, rescue });
     }
     const wm = url.pathname.match(/^\/week(?:\/(\d+))?$/);
     if (wm) {
@@ -232,27 +310,68 @@ const server = createServer(async (req, res) => {
   }
 });
 
-const wss = new WebSocketServer({ server, path: '/mm' });
-wss.on('connection', (ws) => {
-  ws.on('message', (raw) => {
-    let m: any;
-    try { m = JSON.parse(String(raw)); } catch { return send(ws, { type: 'error', message: 'bad JSON' }); }
-    if (m.type === 'queue') {
-      let wallet: PublicKey;
-      try { wallet = new PublicKey(m.wallet); } catch { return send(ws, { type: 'error', message: 'wallet must be a base58 public key' }); }
-      if (m.mode !== 'pvp' && m.mode !== 'bots') return send(ws, { type: 'error', message: "mode must be 'pvp' or 'bots'" });
-      if (queue.some((t) => t.wallet.equals(wallet))) return send(ws, { type: 'error', message: 'already queued' });
-      queue.push({ ws, wallet, name: String(m.name ?? 'degen').slice(0, 16), mode: m.mode, at: Date.now() });
-      send(ws, { type: 'queued', mode: m.mode, position: queue.filter((t) => t.mode === m.mode).length });
-    } else if (m.type === 'leave') {
-      const i = queue.findIndex((t) => t.ws === ws);
-      if (i >= 0) queue.splice(i, 1);
+const wss = new WebSocketServer({ server, path: '/mm', maxPayload: 4096 });
+wss.on('connection', (ws, req) => {
+  const ip = clientIp(req);
+  let challenge: Challenge | undefined;
+  let busy = false,
+    left = false;
+  let pending: ((sig?: string) => void) | undefined;
+  const leave = () => {
+    left = true;
+    challenge = undefined;
+    pending?.();
+    const i = queue.findIndex((t) => t.ws === ws);
+    if (i >= 0) occupied.delete(String(queue.splice(i, 1)[0].wallet));
+  };
+  ws.on('close', leave);
+  ws.on('error', leave);
+  ws.on('message', async (raw) => {
+    try {
+      const m = JSON.parse(String(raw));
+      if (m.type === 'leave') return leave();
+      if (left) return;
+      if (m.type === 'consent' && pending) return pending(m.signature);
+      if (busy) throw Error('Already queued.');
+      if (m.type === 'queue') {
+        const mode: Mode = m.mode;
+        if (mode !== 'bots' && mode !== 'pvp') throw Error('Choose PvP or Solo.');
+        challenge = new Challenge(new PublicKey(m.wallet), new PublicKey(m.signer), mode);
+        return send(ws, { type: 'challenge', nonce: challenge.nonce });
+      }
+      if (m.type !== 'proof' || !challenge) throw Error('Missing matchmaking challenge. Reconnect.');
+      const proof = challenge;
+      challenge = undefined;
+      proof.check(m.signature);
+      busy = true;
+      const { owner: wallet, signer, mode } = proof;
+      const token = await c.base.getAccountInfo(P.sessionToken(signer, wallet), 'confirmed');
+      verifySession(wallet, signer, token, Math.floor(Date.now() / 1000));
+      if (left || ws.readyState !== ws.OPEN) return;
+      if (occupied.has(String(wallet))) throw Error('Already queued or playing.');
+      const consent: Consent = {
+        signer,
+        charge: (amount) => cuts.reserve(ip, amount),
+        sign: (request) =>
+          new Promise((resolve, reject) => {
+            if (left || ws.readyState !== ws.OPEN) return reject(Error('Disconnected before seat approval.'));
+            const timer = setTimeout(() => pending?.(), 20000);
+            pending = (sig) => {
+              clearTimeout(timer);
+              pending = undefined;
+              if (sig) resolve(sig);
+              else reject(Error('Seat approval expired. No seat was signed.'));
+            };
+            send(ws, { type: 'join', ...request });
+          }),
+      };
+      occupied.add(String(wallet));
+      queue.push({ ws, wallet, consent, name: 'degen', mode, at: Date.now() });
+      send(ws, { type: 'queued', mode, position: queue.filter((t) => t.mode === mode).length });
+    } catch (e) {
+      send(ws, { type: 'error', message: diagnostic(e) });
     }
   });
-  ws.on('close', () => {
-    const i = queue.findIndex((t) => t.ws === ws);
-    if (i >= 0) queue.splice(i, 1);
-  });
 });
-
+await resume();
 server.listen(PORT, () => log(`CRASHO server on :${PORT} · host ${hostKp.publicKey.toBase58()} · rollup ${ER_URL.split('?')[0]}`));

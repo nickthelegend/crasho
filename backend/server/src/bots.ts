@@ -275,7 +275,7 @@ export class BotSquad {
       const self = await this.c.avatar(this.key, seat);
       if (!self.carrying || self.level !== floor + 1 || !rules.atBase([self.x, self.z], seat)) return;
       const from = self.carryFrom[self.carrying - 1];
-      return void (await this.act(b, 'place', () => this.c.place(b.me, 255, from ? r.homes[from - 1] : null)));
+      return void (await this.act(b, 'place', () => this.c.place(b.me, 255, from ? r.homes[from - 1] : null, from ? from - 1 : undefined)));
     }
     if (atHome && b.level > 1 && !me.yoinkSeat) return void (await this.walk(b, home, b.level - 1));
 

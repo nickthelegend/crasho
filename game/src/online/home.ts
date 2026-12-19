@@ -1,5 +1,6 @@
 import { rules, MAP, CATALOG, type HomeState, type WeekState } from '@crasho/sdk'
 import { address, now } from './network'
+import { rescueButton } from './rescue'
 import { face } from '../ui/hud'
 import { logo } from '../ui/format'
 import { btn } from '../ui/icons'
@@ -61,7 +62,14 @@ export function dashboard(h: HomeState, g?: Game) {
   const swap = g?.swap || [],
     picked = swap.map((i) => ids[i]),
     fee = rules.moonswapFee(picked)
+  const claims = g?.me.losses?.reduce((sum, loss) => sum + loss.pending, 0) || 0
   let content =
+    (!g ? rescueButton(h) : '') +
+    (claims
+      ? '<p>Insurance pending · ' +
+        n(claims) +
+        ' Wen at the bell. Raiding the thief back voids that claim.</p>'
+      : '') +
     '<div class="net-row">' +
     address(h.key, 'Home') +
     ' <b>' +
@@ -190,7 +198,9 @@ export function dashboard(h: HomeState, g?: Game) {
         c.symbol +
         ' · ' +
         (p.lev
-          ? p.lev + '× Liquidation ' + (g.decimals.has(c.coin) ? value(p.levEntry, p.lev) : '—')
+          ? !p.levEntry
+            ? 'Waiting for the next live price'
+            : p.lev + '× Liquidation ' + (g.decimals.has(c.coin) ? value(p.levEntry, p.lev) : '—')
           : live
             ? readyToSend
               ? 'Send It · Liquidation below'
@@ -245,6 +255,7 @@ export function dashboard(h: HomeState, g?: Game) {
     card = rules.cards[h.cycle]
   return (
     content +
+    '<small>Insurance pays up to 4× your premium at the bell. Raiding the thief back within 5 minutes voids the claim.</small>' +
     '<h3>Next Cycle</h3>' +
     (card
       ? n(card[0]) +

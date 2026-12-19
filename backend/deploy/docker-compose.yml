@@ -6,8 +6,14 @@ services:
   crasho:
     build: { context: .., dockerfile: deploy/Dockerfile }
     image: hk-crasho:latest
+    environment:
+      # Traefik's address on the coolify network (set in deploy/.env on the VPS): only its X-Forwarded-For is trusted
+      # for the per-IP sponsorship caps.
+      - CRASHO_TRUST_PROXY=${CRASHO_TRUST_PROXY:-}
     volumes:
       - ../../keys/host.json:/keys/host.json:ro
+      # Durable recovery journal (rooms being recovered survive restarts) and sponsorship budgets.
+      - crasho-data:/app/data
     mem_limit: 512m
     restart: unless-stopped
     networks: [coolify]
@@ -23,5 +29,7 @@ services:
       - traefik.http.routers.hk-crasho.tls=true
       - traefik.http.routers.hk-crasho.tls.certresolver=letsencrypt
       - traefik.http.services.hk-crasho.loadbalancer.server.port=8787
+volumes:
+  crasho-data: {}
 networks:
   coolify: { external: true }

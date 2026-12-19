@@ -1,0 +1,31 @@
++zsh:4> npx tsc --noEmit -p .
++zsh:4> npm test
+
+> test
+> tsx --test tests/*.test.ts
+
+(node:76628) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ room 68 dispatches during approach and meets the first legal street position (0.629542ms)
+✔ temporary RPC outages permit another state read, permanent program errors do not (0.265292ms)
+(node:76629) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ street sockets match the program (0.775125ms)
+✔ green candle decks match the program (0.131333ms)
+✔ GD upgrade curves match the program (0.083167ms)
+✔ the wave reaches the street when the program says (0.089416ms)
+✔ radii, the vault plate, insurance and the Moonswap fee match (0.110792ms)
+(node:76630) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ room 55 Airdrops must stop before the bell even when the subscription still says live (0.341875ms)
+✔ opening retries include the full room 45 preflight and VRF, but exclude unrelated simulation failures (0.360917ms)
+✔ runaway gate leg uses Rust signed truncation and excludes the exact street mouth (0.383375ms)
+✔ runaway matches the room 49 grab window, room 53 catch and return from the vault (0.066708ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503.699125

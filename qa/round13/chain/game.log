@@ -1,0 +1,90 @@
++zsh:8> npx tsc --noEmit -p .
++zsh:8> npm run build
+
+> build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1988 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/liveStrip.worker-BkLBehF7.js                    0.46 kB
+dist/index.html                                             2.49 kB │ gzip:   1.03 kB
+dist/assets/lilita-one-latin-400-normal-87r-Z-Re.woff2     10.67 kB
+dist/assets/lilita-one-latin-400-normal-DXkechA3.woff      13.52 kB
+dist/assets/nunito-latin-900-normal-BVB1fGs6.woff2         16.68 kB
+dist/assets/nunito-latin-900-normal-CVn49sIn.woff          20.47 kB
+dist/assets/opening-DivMQTtc.css                            8.77 kB │ gzip:   3.01 kB
+dist/assets/home-C6sTT8nt.css                              11.27 kB │ gzip:   3.48 kB
+dist/assets/toys-BJ8cfUGH.css                              31.68 kB │ gzip:   9.36 kB
+dist/assets/auth-BkTjSbW0.js                                1.89 kB │ gzip:   1.01 kB
+dist/assets/opening-4Zftjaa4.js                            14.12 kB │ gzip:   6.74 kB
+dist/assets/index-eftUU6U7.js                              30.63 kB │ gzip:   9.82 kB
+dist/assets/nacl-fast-B6zQe4nx.js                          33.35 kB │ gzip:  11.15 kB
+dist/assets/online-Ds0E2S7N.js                             55.69 kB │ gzip:  22.69 kB
+dist/assets/main-CCWIbQqR.js                               63.83 kB │ gzip:  27.81 kB
+dist/assets/lod-BZ6eY2fP.js                                81.23 kB │ gzip:  27.53 kB
+dist/assets/home-DhQU8wPv.js                              192.56 kB │ gzip:  62.99 kB
+dist/assets/toys-CMBKdCTC.js                            1,228.14 kB │ gzip: 356.30 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.16s
++zsh:8> npm test
+
+> test
+> tsx --test tests/*.test.ts
+
+✔ MagicBlock devnet slot 1081755042 · real SOL and BONK accounts (2.596333ms)
+✔ real live account sequence crosses fixed 10x liquidation line, never during outage (12.953458ms)
+✔ 2,000 normal draws keep special rules and all tier quotas when eligible (4.23825ms)
+✔ precise fee, upgrade, insurance, cold storage, sale and cycle reset (0.481167ms)
+✔ hold, lock beats lift, 90 ticks, tag, auto lock, bounty and insurance (12.271583ms)
+✔ timed vault opening and first wave shelter (66.117667ms)
+✔ 600-second shield, deterministic ten-minute sim, unique custody (427.830416ms)
+✔ exact ±20 bp boundaries and incomplete histories (0.153458ms)
+✔ only a real-window crossing qualifies, Mega doubles height and has one bonus (1.017458ms)
+✔ rain has exactly 20 bursts, one per block, and freezes on outage (0.503667ms)
+✔ gate activation, cooldown and owner cannot enter before expiry (56.113083ms)
+✔ ordinary Crash destroys riders and preserves pads and balances (17.21075ms)
+✔ robbed gate, insurance, bounty and revenge settle once, only on delivery (0.248ms)
+✔ all ten cards, including duplicate requirements, retain score, history and exact fractional production (0.611208ms)
+✔ scheduled unique editions retire, acquired editions stay with player (0.310459ms)
+✔ all portraits, tiers, visible marks and 33 accounts are represented (3.669833ms)
+✔ ownership counts active pads, survives a tag and prevents stealing even during a hold (0.442584ms)
+✔ season resets on UTC fortnight, bounty is net worth and not production (0.184334ms)
+✔ traditional markets preserve stale verified prints and rebuild neutral history on reopen (1.942166ms)
+✔ only Mega Crash or three Mythics unlock Whale, Genesis honors UTC SOL move or Dev hour (0.431833ms)
+✔ every level buys four spots and the complete stair bays fit inside a base (14.073459ms)
+✔ stairs require an approach at the correct landing, and work in both directions (0.157458ms)
+✔ floor 1 requires 90 uninterrupted Practice ticks (4.084375ms)
+✔ floor 2 requires 135 uninterrupted Practice ticks (3.970542ms)
+✔ floor 3 requires 180 uninterrupted Practice ticks (5.587583ms)
+✔ oracle display is fixed above one dollar and four significant digits below (0.494375ms)
+✔ Practice siren, surge, hold and clearance stay in phase with the SDK (54.651334ms)
+✔ the 64 online IDs use the same portraits, names and coin symbols as Practice (0.534417ms)
+✔ predicted steps respect speed, loot slowdown, stalls and arena bounds (0.943417ms)
+✔ Send It uses integer oracle units and rounds down to the liquidatable price (0.360708ms)
+✔ the moving bear band leaves each point dry after its 2.5 second tail (0.285125ms)
+✔ a full bank of stride is bounded, and loot slows credit accrual (0.107208ms)
+✔ Send It requires a complete 13-bucket window in addition to a live price (0.345208ms)
+✔ the bell uses points, then deliveries, then seat order (0.21225ms)
+✔ liquidated copies only become loose after crossing the street mouth (0.235958ms)
+✔ catch and sweep guards account for a rollup second crossing in flight (0.260417ms)
+✔ matchmaking retries transient failures with a finite, increasing delay (0.960125ms)
+✔ a stalled operation has a deadline and a completed operation retains its value (11.635041ms)
+✔ a missed settlement requires the same closed room, seat, owner and an explicit receipt (0.442292ms)
+✔ a failed opening is only attributed to the bound Home and its player (0.182041ms)
+✔ street batches retain whole indexed pieces as the camera moves through the fog (5.632084ms)
+✔ street instances restore hidden poses and avoid unchanged buffer uploads (1.61575ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 920.637958

@@ -1,0 +1,722 @@
+{
+  "utc": "2026-12-19T07:11:40.391Z",
+  "host": "BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx",
+  "rooms": 74,
+  "accounts": [
+    {
+      "id": 32,
+      "room": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+      "status": "settled",
+      "started": 1797603594,
+      "er": "settled",
+      "erOwner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+      "humans": 1,
+      "created": 1797603583,
+      "endsAt": 1797603894,
+      "baseSlot": 534702043,
+      "erSlot": 1090623457,
+      "delegated": 17,
+      "parts": [
+        {
+          "key": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+          "size": 2160,
+          "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+        },
+        {
+          "key": "HgKKFLyuAy2j4uD6wrt2EjTtrit8RnxQeVa3836v5VMe",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "owner": "4aEs77D7bLoXfr4gEAc4zLTE7HAd6B8avkLR9ayXDwAB",
+            "inRoom": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "cash": 369
+          }
+        },
+        {
+          "key": "B9JDPvpehZXDEi7wfXphp4RxwhydEHjEGYSytLGfdrfV",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "cash": 2330
+          }
+        },
+        {
+          "key": "4TstL455auNCezouYHFwkhNQWDQBYz7zoAesdwwPeoDo",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "cash": 3203
+          }
+        },
+        {
+          "key": "FS6fnkvgnBqiCjD3KHcdgNzTnVPDfoMjp5vR1U3hCSPF",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "cash": 1365
+          }
+        },
+        {
+          "key": "NQ4yo6RZgtqfu7HgSao9uJwFevF4UmT2HGucMcf82mh",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "cash": 25005
+          }
+        },
+        {
+          "key": "9ZQ1ts7jc1smX2ofZRrmdBVBx1tjn6JpqjJY2SPmNTrH",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "cash": 29285
+          }
+        },
+        {
+          "key": "J89yStmadqLiawhwxntDHxssJTagufeWuHiSWWxDLChh",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "cash": 78277
+          }
+        },
+        {
+          "key": "5SKVp6rmSqxUpHXMsAWPd9E2XjB5vbhEKKEMT8BR4FeB",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "Ftf2Zwtn4yPVPYyG2MSnyuESFxb4u2Hw1mbomFej5nhw",
+            "cash": 130330
+          }
+        },
+        {
+          "key": "97yyFqDXQHUiUngqSr3HLMzU6azjzK9tLasKSQYCsHBR",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "AMXsF7oaZyRZPjH9FkdoZLJypKUxMJTQw2bZFr5TwfH4",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "C7JgcktKhWZmUTdi3BeekPwdHiptQHKMPuNz5UYdh3Np",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "eo4M4UHnKignhbPWe6QnETT2cCTDVCeP3wmMNnVkYj2",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "F2HJbgTXRyTRe5M7X8C6mk9RNAUmwyNxhuKyzspJ3HTr",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "BsNCfjtRvdJ8vHy56L8D7yoVQQwXsmRkcnCQCNWXGD64",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "E4ixTdAQKoVspMQkGwkdFKTkstQiQQiS34W89RzzkuCa",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "Xu4wWEavJ1PfJALbaCdrvyehDjYy2SsbSJuvKiFygrc",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "5PbCDbTgo2CqRxinVgDQZYG4vqRj6Qv9VHcCbGqaWvWR",
+          "size": 248,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "room": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+      "status": "settled",
+      "started": 1797603648,
+      "er": "settled",
+      "erOwner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+      "humans": 2,
+      "created": 1797603637,
+      "endsAt": 1797603948,
+      "baseSlot": 534702045,
+      "erSlot": 1090623505,
+      "delegated": 17,
+      "parts": [
+        {
+          "key": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+          "size": 2160,
+          "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+        },
+        {
+          "key": "B5i4SxpVWwNMDCNd7z8Pxp6o6GkS27WYbssNTShe8PVW",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "owner": "AY7sCGaQB862vzm9H1BbL9Y9atri6amAYrGbCD2pPQxE",
+            "inRoom": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "cash": 0
+          }
+        },
+        {
+          "key": "CBRbvg1b5ghR7wvRjmPz6ZNoFzxsq8Psa7FB9Lnh9gCS",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "owner": "69eGky967meKdWnvkhkMNsdGiHticTcTnF6Mrpkh3myd",
+            "inRoom": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "cash": 0
+          }
+        },
+        {
+          "key": "3p7Udq4cNEhnnLjTHofsuQMfHGmafyUpWuGYPrgDXiEA",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "cash": 3180
+          }
+        },
+        {
+          "key": "7GHD3t1WgtoMnP3dKKUPoWfFFmu3R5AM6rPcFpewFLbJ",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "cash": 4821
+          }
+        },
+        {
+          "key": "Fm5j7uMof4j1ywCYVHoWYRqUr1xUuLZvHyZPmPPfYJcQ",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "cash": 1276
+          }
+        },
+        {
+          "key": "2UnogTvG32yrxY8CwaGZWy2wJieUY4UyR3b2sYjstPXB",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "cash": 2334
+          }
+        },
+        {
+          "key": "3rfgdsKVak7DLAAWncomP1KxeJz9mN3Zybx2ax8v7g55",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "cash": 1434
+          }
+        },
+        {
+          "key": "9jDPCd8zQotEkhtHWjGd9LRLK9B549VaFgEU5Z2KXsfr",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "3zztvyR8FtcwA1bvxhRCTbGhSb1AsLJ6iRE2QEFW6CX5",
+            "cash": 811
+          }
+        },
+        {
+          "key": "H6CdmqY99zbg1HL4YDVvWYGF7fhwfCDJSxN6fXc4S9oj",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "C1jwdemzoD8bAUn89J5D26rMyWhX3LRHgcMKAd78ra16",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "oRZMpwshVEBiTQJBE94dZeBXhfMkrmafg1Df91wrxix",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "Hqhqf7ewoJGLuJxRmQVKTkXjGCKHWPDLjNYjjZsNNFku",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "3XV75RzvVKZAKBSCbhq4KoPAify11v8HP9V41axxwTZi",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "48wHt7fXzKtiTaYVTwLh8pXQS3SkHziesCm41rNhwKEp",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "5qt5aQ9nXAD2uY7mRsoryQcScxxywGh1WpP67iRda5Nx",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "4CauN9KDsjizyiTu95CaZMBQEq6g3MSfUfocoegebnwL",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "HppjTy59sm7MGe3n2d74vWackcxud75DWRTeoYFZBASt",
+          "size": 248,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "room": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+      "status": "seeded",
+      "started": 0,
+      "er": "seeded",
+      "erOwner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+      "humans": 1,
+      "created": 1797604050,
+      "endsAt": 0,
+      "baseSlot": 534702047,
+      "erSlot": 1090623554,
+      "delegated": 17,
+      "parts": [
+        {
+          "key": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+          "size": 2160,
+          "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+        },
+        {
+          "key": "4STTXh281F69d5YFk4HbXETogYnGdfihPvGfhBsTG7gt",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "owner": "7Vi6E1qfYsNtH2tErgykVRMourRvpjMWoatpApaxnb79",
+            "inRoom": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "cash": 0
+          }
+        },
+        {
+          "key": "H6iwdEYyKMU1N4t8MoRtMWkqa2HdXY7FM6LgFJUKCt1W",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "cash": 0
+          }
+        },
+        {
+          "key": "DTmVXWX7Y3NhTRQ9iL24attCgyakAjWb5nXptRQzxyn2",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "cash": 0
+          }
+        },
+        {
+          "key": "EAWTmjx568qq8T7K8AZ2VAamJcQajtxP28XfNgGSzcEi",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "cash": 0
+          }
+        },
+        {
+          "key": "4UqhhrRxDQNdcHddETZbNLMFceYySfpHaL4ejuwG7h7V",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "cash": 0
+          }
+        },
+        {
+          "key": "5V9dpBMmYBSgLMHbYpC5H7APbBmpiFQ9hogTYg9o8nQW",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "cash": 0
+          }
+        },
+        {
+          "key": "Gs7w3HXRaDs11obEgYHahvTXzfUcnMgb63KLBeaNHJsH",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "cash": 0
+          }
+        },
+        {
+          "key": "EipqMjxSFw7Fjak2C1fHTT5oToVGJenqCDA3CPXQS4VJ",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "G937TXSqcD8X4JAe5SdnzghL5tiAz3nv82maeGCXMRDW",
+            "cash": 0
+          }
+        },
+        {
+          "key": "8c842kZicV19daxbCPGH1ujRLcy62A8dsNQUoCMunNFB",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "3rz2cG249hCjpVxmrpjRAHtSiEygmyQtKRzjTPB43phN",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "Ez4SCxUtERJFUqwUZFvokrctqpVBqPHn1HhLCeKtj7u4",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "DHzEDPp2Yz5GW8fRrjdKPEV8oupsRKk2UTrBc1Tft6st",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "QQsBBbPLAdT4ReLY2DdRKmiY9Hjwm9udTMfecfhcZ56",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "2fSxL77hMQ1ZWEaY9dm4ZXwxD4oSWpyp7E5fHd6zKDB9",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "EmbeMuTJyqNVZc7vSk9RpCGyfSjbLMR8jaLRmygpZEQU",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "3aQQ3CsG5wt2amerfbuPbwoM2UUTyrc47LnJd7XRmjtw",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "wRkxyznaiTve18iEfgjhTwig3PhM7o9U7NzfMQ2dhv9",
+          "size": 248,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "room": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+      "status": "seeded",
+      "started": 0,
+      "er": "seeded",
+      "erOwner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+      "humans": 2,
+      "created": 1797604156,
+      "endsAt": 0,
+      "baseSlot": 534702049,
+      "erSlot": 1090623616,
+      "delegated": 17,
+      "parts": [
+        {
+          "key": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+          "size": 2160,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "EPcXkE2j5deY1DRdaDmJDTY8GgZLfJtFyYTsDaajHzyH",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "owner": "4QK6U1xkKeP7aeFCKuV8H8eBufYKaHn22dTm2Zdevn1h",
+            "inRoom": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "cash": 0
+          }
+        },
+        {
+          "key": "7ejHyjXx1fFVB2Azaqgqm3BZjnucYRFs4ehT1JdvaC9d",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "owner": "4onJJbh9XpZc7VBvAjcVcjsckDop7DQZ2ggiLPoweD48",
+            "inRoom": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "cash": 0
+          }
+        },
+        {
+          "key": "Hmm2qVuCMfnyMyNL5ZoNuwgaUjL4uUXZVZgav5cX77to",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "cash": 0
+          }
+        },
+        {
+          "key": "GgccwCUKEX9DrF7t4QiSa9V8FDWmVQUcsMqDaYjfzYGj",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "cash": 0
+          }
+        },
+        {
+          "key": "74zHYjJH3t7UpTb4RKtbQX35Ufezbc7Qwt7nqeV3Fg2C",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "cash": 0
+          }
+        },
+        {
+          "key": "HCGWit9U5dRDjLpfkaXHtaTWDryNZQe9qrrqTMH4BAKS",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "cash": 0
+          }
+        },
+        {
+          "key": "H2uiHfJXrKvFwdzHXrk37WsCKwGyKjjQozQRqM5q5Hti",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "cash": 0
+          }
+        },
+        {
+          "key": "Dnuw5ki7dd2RKehcDCJGaunwArxEthaZJASXW2pYS25F",
+          "size": 912,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+          "home": {
+            "baseBinding": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "owner": "4H2h46CbM1TqEFwro6U3N2Dih7BiaZeqxf6LeJ32MFFg",
+            "inRoom": "C9tcCL5YxRuw87nVDBLhbQuUu9YFqG92JjsDQkhMcAJD",
+            "cash": 0
+          }
+        },
+        {
+          "key": "HiFLut9GUBPZVopL9C7c1GnM1LYhTZwqKaDaRvreDSx5",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "82K9HEW4nJ4Tm4wMA8sL8FKsRcPxHmj1AaGWHWZz51qM",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "2mKfTKQdsqYoCV2Md3pTuMC28MPbmtLSJB2rUr4oicYC",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "3o39gTvZYY26WhaJtaR5doENd2RWH5nZ4z35jR2A5ZnG",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "HA6Wv4bvfsuijBiLGtWvoxgJmSXMG52ZJKQDwZPpXtkw",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "BgZyN8Nd1aDY7dTDLfnuNvuGGDMJsm2GdzjBZeeJUcVf",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "81ZK7foEgktcCQpAHmDUcni4xX8j5RMwLpN1bYUXQemW",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "2Fhrir8cmZaTe3Qd2vJK75Z19C99MkC8rvJM33GqduRX",
+          "size": 130,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "key": "GDjgti7GCthAjTqf23KftY9MFHPhkW3ts9zEUMZ18Yrt",
+          "size": 248,
+          "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        }
+      ]
+    }
+  ],
+  "occupied": [
+    {
+      "id": 0,
+      "size": 4256,
+      "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+    },
+    {
+      "id": 1,
+      "size": 4256,
+      "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+    },
+    {
+      "id": 2,
+      "size": 4256,
+      "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+    },
+    {
+      "id": 3,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 4,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 5,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 6,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 7,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 8,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 9,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 10,
+      "size": 4256,
+      "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+    },
+    {
+      "id": 11,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 12,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 13,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 14,
+      "size": 4256,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "id": 32,
+      "size": 2160,
+      "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+    },
+    {
+      "id": 33,
+      "size": 2160,
+      "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+    },
+    {
+      "id": 35,
+      "size": 2160,
+      "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN"
+    },
+    {
+      "id": 38,
+      "size": 2160,
+      "owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    }
+  ],
+  "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+  "slotMs": 10
+}

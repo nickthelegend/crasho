@@ -181,6 +181,8 @@ pub fn deliver(
     flags: u8,
     spot: usize,
     now: i64,
+    prior: &mut Loss,
+    loss: &mut Loss,
 ) -> Result<u64> {
     let vp = victim.pads[from_pad as usize];
     require!(vp.lifted == thief_seat as u8 + 1 && vp.creature == id, CrashoError::NotYours);
@@ -188,10 +190,24 @@ pub fn deliver(
         // completed theft ends the contract (it never passes to the thief)
         victim.send_ready = now + SEND_IT_COOLDOWN;
     }
-    // Rug Insurance: a completed theft before expiry pays the former owner 40 x base rate, once
-    if vp.insured_until > now {
-        victim.cash += sell_value(id);
+    let insured = vp.insured_until > now;
+    let reverse = prior.at > 0 && now - prior.at <= economy::INSURE_SECS;
+    let revenge =
+        reverse && !prior.revenge_used && !prior.insured && !insured && now - prior.at <= REVENGE_WINDOW && prior.tier >= tier(id);
+    // A 32r payout less two 8r premiums still mints 16r on the first round trip.
+    // Keep the claim non-spendable until the bell. A counterraid voids it.
+    if reverse {
+        prior.pending = 0;
+        prior.revenge_used = true;
     }
+    if insured && !reverse {
+        loss.pending += sell_value(id).min(economy::premium(id) * 4);
+    }
+    loss.insured = insured;
+    loss.at = now;
+    loss.tier = tier(id);
+    // Never chain revenge tickets from a counterraid.
+    loss.revenge_used = reverse;
     victim.pads[from_pad as usize] = Pad::default();
     victim.robbed_at = now;
     victim.robbed_by = thief_seat as u8 + 1;
@@ -200,15 +216,18 @@ pub fn deliver(
         victim.times_yoinked[slot] = victim.times_yoinked[slot].saturating_add(1);
     }
     r.gate_until[victim_seat] = gate_until(victim);
-    let mut pts = tier_pts(&YOINK_PTS, id) + set_pad(thief, spot, id, now);
+    let mut pts = set_pad(thief, spot, id, now);
+    if !reverse || revenge {
+        pts += tier_pts(&YOINK_PTS, id);
+    }
     let mut bonus = 0;
-    if thief.robbed_by == victim_seat as u8 + 1 && now - thief.robbed_at <= REVENGE_WINDOW {
+    if revenge {
         bonus += sell_value(id) * 2;
         pts += REVENGE_PTS;
         // the revenge ticket is consumed
         thief.robbed_by = 0;
     }
-    if flags & FLAG_BOUNTY != 0 {
+    if flags & FLAG_BOUNTY != 0 && !insured && (!reverse || revenge) {
         bonus += sell_value(id) / 4;
         pts += BOUNTY_PTS;
     }
@@ -506,6 +525,7 @@ pub fn sweep(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], room: Pubkey
     a.x = BASES[seat].0;
     a.z = BASES[seat].1;
     a.level = 0;
+    a.swept_slot = crate::safety::last_slot(r);
     a.respawns += 1;
     r.swept[seat] += 1;
     emit!(Swept { room, seat: a.seat, lost });
@@ -540,7 +560,9 @@ pub fn run_tick(
     };
 
     // income onto each Home's pile: coin mood x any live Send It (paused while carried away or the coin isn't live)
-    let dt = (now - r.last_income).max(0);
+    let elapsed = (now - r.last_income).max(0);
+    let refresh = now >= r.next_listing && (elapsed == 0 || now > r.next_listing || r.ticks == 1);
+    let dt = if refresh { 0 } else { elapsed };
     if dt > 0 {
         for i in 0..SEATS {
             let h = &mut *homes[i];
@@ -551,7 +573,7 @@ pub fn run_tick(
                 }
                 let c = (coin(p.creature) as usize).min(COIN_COUNT - 1);
                 let (live, mood) = quote(c);
-                let boost = p.lev != 0 && now < p.lev_until && live.is_some();
+                let boost = crate::safety::can_liquidate(p,now) && live.is_some();
                 let w = economy::apply_cycle(pad_income(p.creature, dt, mood, p.lev, boost), h.cycle);
                 r.coin_wen[c] += w;
                 add += w;
@@ -576,29 +598,38 @@ pub fn run_tick(
         }
         r.last_income = now;
     }
-    // hold to own: unbroken tenure long enough makes a copy Owned (steal-proof)
-    for (i, h) in homes.iter_mut().enumerate() {
-        for id in economy::mature(h, now) {
-            emit!(Owned { room, seat: i as u8, creature: id });
+    // Bound simultaneous Owned logs. One half of the seats per tick, one new badge per Home.
+    // Keep the listing refresh separate from maturity and, at 2 Hz, from income.
+    if !refresh {
+        for (i,h) in homes.iter_mut().enumerate().skip((r.ticks & 1) as usize).step_by(2) {
+            if let Some(id) = economy::mature(h,now).next() {
+                emit!(Owned { room, seat:i as u8, creature:id });
+            }
         }
     }
 
     // Send It: every contract is checked against its fixed entry each tick
     for i in 0..SEATS {
         for pad in 0..pad_cap(homes[i].upgrades[2]) {
+            if homes[i].pads[pad].lev == 0 { continue; }
             let p = homes[i].pads[pad];
-            if p.creature == 0 || p.lev == 0 {
+            if p.creature == 0 {
                 continue;
             }
             let c = (coin(p.creature) as usize).min(COIN_COUNT - 1);
             let live = quote(c).0;
+            if p.lev_entry == 0 {
+                // No live fill within 120 s cancels without points or a leverage boost.
+                crate::safety::fill(&mut homes[i].pads[pad], live.unwrap_or(0), m.ts[c], now);
+                continue;
+            }
             if p.lifted != 0 || live.is_none() {
                 // paused: carried away or no live price; the clock stops
                 homes[i].pads[pad].lev_until += dt;
                 continue;
             }
             let px = live.unwrap_or(0);
-            if liquidated(p.lev_entry, px, p.lev) {
+            if now < p.lev_until && liquidated(p.lev_entry, px, p.lev) {
                 liquidate_pad(r, homes[i], i, pad, now, room, px);
             } else if now >= p.lev_until {
                 homes[i].pads[pad].lev = 0;
@@ -638,13 +669,14 @@ pub fn run_tick(
     }
 
     // auto-tag: an owner within 3.5 m of a thief carrying their brainrot takes it straight back
-    let pos: Vec<(i32, i32)> = avatars.iter().map(|a| (a.x, a.z)).collect();
+    let pos: [(i32, i32); SEATS] = core::array::from_fn(|i| (avatars[i].x, avatars[i].z));
     for t in avatars.iter_mut() {
         let mut k = 0;
         while k < t.carrying as usize {
             let from = t.carry_from[k];
             if from != 0 && from != t.seat + 1 && within((t.x, t.z), pos[from as usize - 1], TAG_RADIUS) {
                 let (id, _, pad, _) = take_carry(t, k);
+                t.tag_slots[from as usize - 1] = crate::safety::last_slot(r);
                 give_back(homes[from as usize - 1], pad, t.seat, now);
                 award(r, from as usize - 1, TAG_PTS);
                 emit!(Tagged { room, owner: from - 1, thief: t.seat, creature: id });
@@ -802,7 +834,7 @@ pub fn run_tick(
     }
 
     // listings: every minute, the next bag row (GD §3)
-    if now >= r.next_listing {
+    if refresh {
         refresh_listings(r, s, room, now, dev_hour);
         r.next_listing = now + LISTING_EVERY;
     }
@@ -829,6 +861,9 @@ pub fn spawn_rand(r: &mut Room, slot: usize) -> [u8; 32] {
 pub fn finish(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], homes: &mut [&mut Home], now: i64) {
     for a in avatars.iter_mut() {
         drop_all(r, a, homes, now, false);
+        for loss in &mut a.losses {
+            homes[a.seat as usize].cash += core::mem::take(&mut loss.pending);
+        }
     }
     for (i, h) in homes.iter_mut().enumerate() {
         h.season_points += r.points[i] as u64;
@@ -836,7 +871,12 @@ pub fn finish(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], homes: &mut [&
     let (pts, del) = (r.points, r.deliveries);
     r.winner = (0..SEATS).max_by_key(|&i| (pts[i], del[i], core::cmp::Reverse(i))).unwrap_or(0) as u8;
     r.status = room_status::ENDED;
-    emit!(GameOver { room, winner: r.winner, points: pts, wen: r.score });
+    emit!(GameOver {
+        room,
+        winner: r.winner,
+        points: pts,
+        wen: r.score
+    });
 }
 
 /// Whether a Home may be sent home from `room` (status, bell time) at `now`: after the bell, or the recovery path
@@ -893,6 +933,10 @@ mod tests {
             steps: 0,
             bump: 0,
             stride: 0,
+            losses: [Loss::default(); SEATS],
+            swept_slot: 0,
+            grabbed_slot: 0,
+            tag_slots: [0; SEATS],
         }
     }
 
@@ -948,7 +992,21 @@ mod tests {
         lift(&mut thief, 0, &mut hs[1], 2_003).unwrap();
         let (id, from, pad, flags) = take_carry(&mut thief, 0);
         let (a, b) = hs.split_at_mut(1);
-        deliver(&mut r, &mut a[0], 0, &mut b[0], 1, pad, id, flags, 0, 2_050).unwrap();
+        deliver(
+            &mut r,
+            &mut a[0],
+            0,
+            &mut b[0],
+            1,
+            pad,
+            id,
+            flags,
+            0,
+            2_050,
+            &mut Loss::default(),
+            &mut Loss::default(),
+        )
+        .unwrap();
         assert_eq!(from, 2);
         assert_eq!(hs[1].pads[4].creature, 0);
         assert_eq!(hs[0].pads[0].creature, 30);
@@ -1000,7 +1058,7 @@ mod tests {
         // a delivery to the wrong seat or of another brainrot is refused
         let mut r2 = room();
         let (a, b) = hs.split_at_mut(1);
-        assert!(deliver(&mut r2, &mut a[0], 0, &mut b[0], 1, 0, 5, 0, 0, 2_100).is_err(), "never lifted");
+        assert!(deliver(&mut r2, &mut a[0], 0, &mut b[0], 1, 0, 5, 0, 0, 2_100, &mut Loss::default(), &mut Loss::default()).is_err(), "never lifted");
     }
 
     #[test]
@@ -1300,7 +1358,25 @@ mod tests {
         lift(&mut thief, 0, &mut hs[1], 2_002).unwrap();
         let (id, _, pad, flags) = take_carry(&mut thief, 0);
         let (a, b) = hs.split_at_mut(1);
-        let bonus = deliver(&mut r, &mut a[0], 0, &mut b[0], 1, pad, id, flags, 0, 2_030).unwrap();
+        let bonus = deliver(
+            &mut r,
+            &mut a[0],
+            0,
+            &mut b[0],
+            1,
+            pad,
+            id,
+            flags,
+            0,
+            2_030,
+            &mut Loss {
+                at: 1990,
+                tier: tier(id),
+                ..Default::default()
+            },
+            &mut Loss::default(),
+        )
+        .unwrap();
         assert_eq!(bonus, sell_value(id) * 2 + sell_value(id) / 4, "revenge + bounty");
         assert_eq!(r.points[0], tier_pts(&YOINK_PTS, id) + 100 + REVENGE_PTS + BOUNTY_PTS);
         assert_eq!(hs[0].robbed_by, 0, "the revenge ticket is used up");
@@ -1463,6 +1539,7 @@ mod tests {
         let mut r = room();
         let mut hs = eight();
         set_pad(&mut hs[1], 0, 15, 0);
+        let mut loss = Loss::default();
         hs[1].pads[0].insured_until = 2_100;
         let mut thief = avatar(0, BASES[1], 1);
         r.prod[1] = 10;
@@ -1470,9 +1547,229 @@ mod tests {
         lift(&mut thief, 0, &mut hs[1], 2_002).unwrap();
         let (id, _, pad, flags) = take_carry(&mut thief, 0);
         let (a, b) = hs.split_at_mut(1);
-        deliver(&mut r, &mut a[0], 0, &mut b[0], 1, pad, id, flags, 0, 2_030).unwrap();
-        assert_eq!(hs[1].cash, sell_value(15), "40 x base to the former owner");
+        deliver(
+            &mut r,
+            &mut a[0],
+            0,
+            &mut b[0],
+            1,
+            pad,
+            id,
+            flags,
+            0,
+            2_030,
+            &mut Loss::default(),
+            &mut loss,
+        )
+        .unwrap();
+        assert_eq!(loss.pending, sell_value(15).min(4 * economy::premium(15)));
+        let before = hs[1].cash;
+        let mut players = crowd();
+        players[1].losses[0] = loss;
+        finish(&mut r, Pubkey::default(), &mut players, &mut refs(&mut hs), 2050);
+        assert_eq!(hs[1].cash, before + 4 * economy::premium(15));
+        assert_eq!(players[1].losses[0].pending, 0);
         assert_eq!(hs[0].pads[0].insured_until, 0, "the policy never passes to the thief");
+    }
+
+    #[test]
+    fn double_insured_round_trip_loses_both_premiums_even_with_bounty() {
+        let mut r = room();
+        let mut homes = eight();
+        let mut av = crowd();
+        let id = 42;
+        let premium = economy::premium(id);
+        set_pad(&mut homes[0], 0, id, 1000);
+        homes[0].cash = 100000;
+        homes[1].cash = 100000;
+        for (thief, victim, time) in [(1usize, 0usize, 1100), (0, 1, 1150)] {
+            let mut t = homes[thief];
+            let mut v = homes[victim];
+            v.cash -= premium;
+            v.pads[0].insured_until = time + 280;
+            v.pads[0].lifted = thief as u8 + 1;
+            let mut prev = av[thief].losses[victim];
+            let earned = deliver(
+                &mut r,
+                &mut t,
+                thief,
+                &mut v,
+                victim,
+                0,
+                id,
+                FLAG_BOUNTY,
+                0,
+                time,
+                &mut prev,
+                &mut av[victim].losses[thief],
+            )
+            .unwrap();
+            assert_eq!(earned, 0);
+            av[thief].losses[victim] = prev;
+            homes[thief] = t;
+            homes[victim] = v;
+        }
+        finish(&mut r, Pubkey::default(), &mut av, &mut refs(&mut homes), 1200);
+        assert_eq!(homes[0].pads[0].creature, id);
+        assert_eq!(homes[0].cash + homes[1].cash, 200000 - 2 * premium);
+        println!("round trip: premium {}, combined delta -{}", premium, premium * 2);
+    }
+
+    #[test]
+    fn reciprocal_insurance_window_includes_the_300_second_boundary() {
+        for (age, expected) in [(300, 0), (301, 4 * economy::premium(42))] {
+            let (mut thief, mut victim) = (home(0), home(1));
+            set_pad(&mut victim, 0, 42, 1000);
+            victim.pads[0].lifted = 1;
+            victim.pads[0].insured_until = 2100;
+            let mut prior = Loss {
+                at: 2000 - age,
+                ..Loss::default()
+            };
+            let mut loss = Loss::default();
+            deliver(&mut room(), &mut thief, 0, &mut victim, 1, 0, 42, 0, 0, 2000, &mut prior, &mut loss).unwrap();
+            assert_eq!(loss.pending, expected);
+        }
+    }
+
+    #[test]
+    fn no_revenge_for_lower_tier_expired_or_insured_loss() {
+        for (tier, insured, at) in [(1, false, 1980), (3, true, 1980), (3, false, 1900)] {
+            let mut v = home(1);
+            let mut t = home(0);
+            set_pad(&mut v, 0, 42, 1000);
+            v.pads[0].lifted = 1;
+            let mut prior = Loss {
+                tier,
+                insured,
+                at,
+                ..Loss::default()
+            };
+            assert_eq!(
+                deliver(
+                    &mut room(),
+                    &mut t,
+                    0,
+                    &mut v,
+                    1,
+                    0,
+                    42,
+                    0,
+                    0,
+                    2000,
+                    &mut prior,
+                    &mut Loss::default()
+                )
+                .unwrap(),
+                0
+            );
+        }
+    }
+
+    #[test]
+    fn sweep_grab_and_pair_specific_tag_boundaries() {
+        use crate::safety::*;
+        let mut a = avatar(0, BASES[0], 0);
+        let mut r = room();
+        tick_slot(&mut r, 500, 10).unwrap();
+        sweep(&mut r, &mut a, &mut refs(&mut eight()), Pubkey::default(), 1200);
+        assert!(mobile(&a, 619, 10).is_err());
+        assert!(mobile(&a, 620, 10).is_ok());
+        grab(&mut a, 620, 10).unwrap();
+        assert!(grab(&mut a, 644, 10).is_err());
+        grab(&mut a, 645, 10).unwrap();
+        a.tag_slots[1] = 650;
+        assert!(rehold(&a, 1, 1449, 10).is_err());
+        assert!(rehold(&a, 2, 1449, 10).is_ok());
+        assert!(rehold(&a, 1, 1450, 10).is_ok());
+    }
+
+    #[test]
+    fn heavy_tick_splits_refill_then_credits_all_96_pads() {
+        let mut r = room();
+        let mut hs = eight();
+        let mut av = crowd();
+        let mut sc = sec();
+        let mut m = mk();
+        market::record(&mut m, 0, 10000, 1001, 1001);
+        r.humans = 8;
+        r.next_listing = 1001;
+        for h in &mut hs {
+            h.upgrades[2] = 2;
+            for p in 0..12 {
+                set_pad(h, p, 42, 950);
+            }
+            h.pads[0].lev = 10;
+            h.pads[0].lev_entry = 10000;
+            h.pads[0].lev_until = 1100;
+        }
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sc, &m, 1001, false);
+        assert_eq!(r.last_income, 1000);
+        assert_eq!(r.next_listing, 1061);
+        run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sc, &m, 1001, false);
+        assert!(hs.iter().all(|h| h.pile == rate(42) * 21));
+    }
+
+    #[test]
+    #[ignore = "run explicitly with the devnet Market snapshot"]
+    fn captured_market_tick_workload() {
+        // A CPU sensitivity measurement, not a Solana CU counter. Optional public RPC snapshot.
+        let path = std::env::var("CRASHO_BENCH_MARKET").expect("supply a real Market account");
+        let bytes = std::fs::read(path).unwrap();
+        let market: Market = bytemuck::pod_read_unaligned(&bytes[8..]);
+        let now = market.ts[0];
+        for phase in ["income", "refill", "rain_siren", "liquidations", "collision"] {
+            for filled in [3, 12] {
+                let mut times = Vec::new();
+                for _ in 0..200 {
+                    let mut r = room();
+                    let mut av = crowd();
+                    let mut hs = eight();
+                    let mut sc = sec();
+                    r.humans = 8;
+                    r.ends_at = now + 80;
+                    r.crash_at = now + 3;
+                    r.last_income = now - 1;
+                    r.next_listing = now + 9;
+                    if phase == "refill" || phase == "collision" {
+                        r.next_listing = now;
+                    }
+                    if phase == "rain_siren" || phase == "collision" {
+                        r.rain_start = now - 4;
+                        r.crash_at = now;
+                    }
+                    for (i, h) in hs.iter_mut().enumerate() {
+                        h.upgrades[2] = 2;
+                        h.cycle = 4;
+                        for p in 0..filled {
+                            set_pad(h, p, ((12 * i + p) % 64 + 1) as u8, now - 50);
+                        }
+                        let pad = &mut h.pads[0];
+                        pad.creature = 42;
+                        pad.lev = 10;
+                        pad.lev_entry = market.px[0]
+                            + if phase == "liquidations" || phase == "collision" {
+                                market.px[0] / 10
+                            } else {
+                                0
+                            };
+                        pad.lev_until = now + 60;
+                    }
+                    let mut views = refs(&mut hs);
+                    let t = std::time::Instant::now();
+                    run_tick(&mut r, Pubkey::default(), &mut av, &mut views, &mut sc, &market, now, false);
+                    times.push(t.elapsed().as_nanos());
+                    if phase == "collision" {
+                        assert_eq!(r.runaway_ids, 8);
+                        assert_eq!(r.crashes, 1);
+                        assert!(r.street.iter().any(|p| p.creature != 0));
+                    }
+                    std::hint::black_box((&r, &av, &hs));
+                }
+                times.sort();
+                eprintln!("LOAD {phase} {filled} {} {}", times[99], times[189]);
+            }
+        }
     }
 
     #[test]

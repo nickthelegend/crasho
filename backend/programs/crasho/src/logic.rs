@@ -319,8 +319,19 @@ pub fn tier_members(t: u8) -> impl Iterator<Item = u8> {
     (1..=CREATURE_COUNT as u8).filter(move |&id| tier(id) == t)
 }
 
+// Each listing draw used to rescan all 64 entries for this immutable count.
+const TIER_COUNTS: [u8; 8] = {
+    let mut counts = [0; 8];
+    let mut i = 0;
+    while i < CREATURE_COUNT {
+        counts[CREATURES[i].0 as usize] += 1;
+        i += 1;
+    }
+    counts
+};
+
 pub fn tier_size(t: u8) -> u8 {
-    tier_members(t).count() as u8
+    TIER_COUNTS.get(t as usize).copied().unwrap_or_default()
 }
 
 /// Mood multiplier in basis points from the coin's real move over the last minute: pumping (> +0.2%) x1.5, dumping

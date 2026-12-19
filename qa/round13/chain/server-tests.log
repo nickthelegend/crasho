@@ -1,0 +1,20 @@
+(node:76646) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ queue proof binds owner, key, mode, nonce and expires after one use (23.335625ms)
+✔ real SessionTokenV2 account pairs its public owner and signer with the game and expiry (1.366041ms)
+✔ session signer approves one canonical join only, with no third signer or wallet prompt (146.904167ms)
+✔ only an issued session message signed by BOTH keys gets the host signature, exact retry is free (35.872458ms)
+✔ per-IP and aggregate lamport limits survive restart, owner cooldown crosses midnight (50.835333ms)
+✔ recovery journal survives restart, plans release for every actual 32/33/35/38 binding and skips changed owners (27.668666ms)
+✔ rescue respects elapsed time and fails closed on incomplete room clocks (0.129375ms)
+✔ actual IDL distinguishes read-only tick from commit and includes a compulsory start Week (0.452666ms)
+✔ captured settlement uses the configured validator and delegation CPI at depth two (11.871042ms)
+✔ liquidation scan skips armed, lifted and expired positions through the last pre-send check (0.106ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 539.398042
