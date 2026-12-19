@@ -426,6 +426,13 @@ export class CrashoClient {
 
   /** Keep the same signed bytes across RPC retries. The sponsor only permits one request per ten minutes. */
   static async prepareSponsoredSession(server: string, baseUrl: string, owner: PublicKey, signOwner: (tx: Transaction) => Promise<Transaction>, secs = 3600) {
+    const request = await this.requestSponsoredSession(server, baseUrl, owner, secs);
+    return request(signOwner);
+  }
+
+  /** A user who dismisses the prompt may explicitly sign the same still-valid
+   * sponsored transaction on Retry. No new sponsor request or signer. */
+  static async requestSponsoredSession(server: string, baseUrl: string, owner: PublicKey, secs = 3600) {
     const signer = Keypair.generate();
     const r = await fetch(`${server.replace(/\/$/, '')}/session`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
@@ -435,19 +442,21 @@ export class CrashoClient {
     if (!r.ok) throw new Error(`session sponsor refused: ${j.error ?? r.status}`);
     const tx = Transaction.from(Buffer.from(j.tx, 'base64'));
     tx.partialSign(signer);
-    const signed = await signOwner(tx);
-    const base = new Connection(baseUrl, { commitment: 'confirmed', fetch: timedFetch });
-    const raw = signed.serialize();
-    const sig = bs58.encode(signed.signature!);
-    return async (): Promise<Session> => {
-      try {
-        await base.sendRawTransaction(raw);
-      } catch (e) {
-        // A lost response can leave an already-landed signature, even after expiry.
-        if (!/already been processed/i.test(String(e)) && !(await base.getSignatureStatuses([sig])).value[0]) throw e;
-      }
-      await confirm(base, sig, 60_000);
-      return { signer, token: P.sessionToken(signer.publicKey, owner), owner };
+    return async (signOwner: (tx: Transaction) => Promise<Transaction>) => {
+      const signed = await signOwner(tx);
+      const base = new Connection(baseUrl, { commitment: 'confirmed', fetch: timedFetch });
+      const raw = signed.serialize();
+      const sig = bs58.encode(signed.signature!);
+      return async (): Promise<Session> => {
+        try {
+          await base.sendRawTransaction(raw);
+        } catch (e) {
+          // A lost response can leave an already-landed signature, even after expiry.
+          if (!/already been processed/i.test(String(e)) && !(await base.getSignatureStatuses([sig])).value[0]) throw e;
+        }
+        await confirm(base, sig, 60_000);
+        return { signer, token: P.sessionToken(signer.publicKey, owner), owner };
+      };
     };
   }
 

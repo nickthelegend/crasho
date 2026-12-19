@@ -1,7 +1,11 @@
 import { CrashoClient, PROGRAM_ID, P, SESSION_PROGRAM, createSessionIx, type Session } from '@crasho/sdk'
 import { Keypair, PublicKey, Transaction } from '@solana/web3.js'
 import { getWallets } from '@wallet-standard/app'
-import type { StandardConnectFeature } from '@wallet-standard/features'
+import type {
+  StandardConnectFeature,
+  StandardEventsFeature,
+  StandardDisconnectFeature,
+} from '@wallet-standard/features'
 import type { SolanaSignTransactionFeature } from '@solana/wallet-standard-features'
 import bs58 from 'bs58'
 import { deadline } from './retry'
@@ -38,7 +42,12 @@ export type Match = {
   mode: Mode
 }
 export type Over = { winner?: number; points?: number[]; roomId: number; settledBy?: string }
-export type Identity = { owner: PublicKey; sign: (tx: Transaction) => Promise<Transaction> }
+export type Identity = {
+  wallet?: string
+  valid?: () => boolean
+  owner: PublicKey
+  sign: (tx: Transaction) => Promise<Transaction>
+}
 export function reason(e: unknown) {
   const m = e instanceof Error ? e.message : String(e)
   const code = m.match(/custom program error: (0x[0-9a-f]+|\d+)|"Custom":(\d+)|Error Number: (\d+)/i)
@@ -49,7 +58,11 @@ export function reason(e: unknown) {
       a.code === Number(code?.[1] || code?.[2] || code?.[3]),
   )
   if (entry) return entry.msg
-  if (/reject(ed)? by user|user rejected|declin|cancelled/i.test(m)) return 'Wallet signature cancelled.'
+  if (
+    /reject(ed)? by user|user rejected|declin|cancelled|denied.*sign/i.test(m) ||
+    (e as { code?: number })?.code === 4001
+  )
+    return 'Wallet signature cancelled. Retry to review the same request.'
   if (/waiting for the room back on Solana/i.test(m))
     return 'Settlement timed out. The room has not returned to Solana.'
   if (/block\s*hash|block height/i.test(m)) return 'The transaction expired before Solana accepted it.'
@@ -86,34 +99,68 @@ export function guest(): Identity {
 }
 const registry = getWallets()
 export const wallets = () =>
-  registry
-    .get()
-    .filter(
-      (w) =>
-        /phantom|solflare/i.test(w.name) &&
-        w.features['standard:connect'] &&
-        w.features['solana:signTransaction'] &&
-        w.chains.includes('solana:devnet'),
-    )
-export async function connect(index: number): Promise<Identity> {
-  const w = wallets()[index]
-  if (!w) throw Error('Open Phantom or Solflare and enable devnet, then retry.')
-  const f = w.features as StandardConnectFeature & SolanaSignTransactionFeature
-  const account = (await f['standard:connect'].connect()).accounts.find((a) =>
-    a.chains.includes('solana:devnet'),
+  registry.get().filter((w) => w.features['standard:connect'] && w.features['solana:signTransaction'])
+type Wallet = ReturnType<typeof wallets>[number]
+let unsubscribe: (() => void) | undefined
+function forget() {
+  unsubscribe?.()
+  unsubscribe = undefined
+  sessionStorage.removeItem('crasho.wallet')
+  sessionStorage.removeItem('crasho.owner')
+}
+export async function disconnectWallet() {
+  const w = wallets().find((v) => v.name === sessionStorage.getItem('crasho.wallet'))
+  forget()
+  const f = w?.features as Partial<StandardDisconnectFeature> | undefined
+  await f?.['standard:disconnect']?.disconnect()
+}
+export async function connect(w: Wallet | undefined, onLost?: () => void): Promise<Identity> {
+  if (!w) throw Error('Wallet unavailable. Reopen your wallet, then reconnect.')
+  const wrongNetwork = 'Switch your wallet to Solana devnet, then reconnect. No funds are needed.'
+  if (!w.chains.includes('solana:devnet')) throw Error(wrongNetwork)
+  const f = w.features as StandardConnectFeature &
+    SolanaSignTransactionFeature &
+    Partial<StandardEventsFeature>
+  const { accounts } = await f['standard:connect'].connect()
+  const account = accounts.find(
+    (a) => a.chains.includes('solana:devnet') && a.features.includes('solana:signTransaction'),
   )
-  if (!account) throw Error('Select a devnet account in your wallet.')
+  if (!account) throw Error(accounts.length ? wrongNetwork : 'Wallet disconnected. Reconnect to play.')
+  const owner = new PublicKey(account.publicKey)
+  if (owner.toBase58() !== account.address) throw Error('Wallet address does not match its public key.')
+  unsubscribe?.()
+  let active = true
+  const valid = () =>
+    active &&
+    w.chains.includes('solana:devnet') &&
+    w.accounts.some((a) => a.address === account.address && a.chains.includes('solana:devnet'))
+  unsubscribe = f['standard:events']?.on('change', (e) => {
+    if (
+      e.accounts?.some((a) => a.address === account.address && a.chains.includes('solana:devnet')) !==
+        false &&
+      e.chains?.includes('solana:devnet') !== false &&
+      valid()
+    )
+      return
+    active = false
+    forget()
+    onLost?.()
+  })
   return {
-    owner: new PublicKey(account.publicKey),
+    owner,
+    wallet: w.name,
+    valid,
     sign: async (tx) => {
+      if (!valid()) throw Error('Wallet disconnected. Reconnect to play.')
       const [signed] = await f['solana:signTransaction'].signTransaction({
         account,
         chain: 'solana:devnet',
         transaction: tx.serialize({ requireAllSignatures: false }),
       })
+      if (!valid()) throw Error('Wallet disconnected. Reconnect to play.')
       const result = Transaction.from(signed.signedTransaction)
-      if (!result.serializeMessage().equals(tx.serializeMessage()))
-        throw Error('Wallet changed the session request.')
+      if (!result.serializeMessage().equals(tx.serializeMessage()) || !result.verifySignatures())
+        throw Error('Wallet changed or did not sign the session request.')
       return result
     },
   }
@@ -152,11 +199,16 @@ function validate(tx: Transaction, host: PublicKey, owner: PublicKey) {
     throw Error('Unexpected session instructions. Nothing signed.')
 }
 // Scoped to this wallet instance and tab. A failed RPC must not request a second signature.
+const unsigned = new WeakMap<
+  Identity,
+  { request: Awaited<ReturnType<typeof CrashoClient.requestSponsoredSession>>; baseUrl: string }
+>()
 const pending = new WeakMap<
   Identity,
   { submit: () => Promise<Session>; signature: string; expires: number; baseUrl: string }
 >()
 export async function authorize(user: Identity, step: (text: string) => void) {
+  if (user.valid && !user.valid()) throw Error('Wallet disconnected. Reconnect to play.')
   step('Checking the game server')
   const health = await read('/health').catch(() => {
     throw Error('Game server offline')
@@ -176,19 +228,23 @@ export async function authorize(user: Identity, step: (text: string) => void) {
   if (!session) {
     let request = pending.get(user)
     if (!request || request.expires <= now() + 360 || request.baseUrl !== health.baseUrl) {
-      step('Requesting a sponsored session')
-      const submit = await CrashoClient.prepareSponsoredSession(
-        server,
-        health.baseUrl,
-        owner,
-        async (tx) => {
-          validate(tx, new PublicKey(health.host), owner)
-          step('Waiting for your signature')
-          const signed = await user.sign(tx)
-          signature = bs58.encode(signed.signature!)
-          return signed
-        },
-      )
+      let offer = unsigned.get(user)
+      if (!offer || offer.baseUrl !== health.baseUrl) {
+        step('Requesting a sponsored session')
+        offer = {
+          request: await CrashoClient.requestSponsoredSession(server, health.baseUrl, owner),
+          baseUrl: health.baseUrl,
+        }
+        unsigned.set(user, offer)
+      }
+      const submit = await offer.request(async (tx) => {
+        validate(tx, new PublicKey(health.host), owner)
+        step('Waiting for your signature')
+        const signed = await user.sign(tx)
+        signature = bs58.encode(signed.signature!)
+        return signed
+      })
+      unsigned.delete(user)
       request = { submit, signature, expires: now() + 3500, baseUrl: health.baseUrl }
       pending.set(user, request)
     }

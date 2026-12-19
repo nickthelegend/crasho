@@ -41,7 +41,7 @@ import { snapshot } from './snapshot'
 
 export function start(mode: Mode) {
   restore()
-  const connected = sessionStorage.getItem('crasho.wallet')
+  let listed = wallets()
   let socket: WebSocket | undefined,
     game: Game | undefined,
     cancelled = false,
@@ -85,20 +85,21 @@ export function start(mode: Mode) {
   }
   const choose = () => {
     phase = 'wallet'
+    listed = wallets()
+    const connected = sessionStorage.getItem('crasho.wallet')
+    const selected = listed.findIndex((w) => w.name === connected)
     screen(
-      'Pick your wallet',
+      new URLSearchParams(location.search).has('disconnected')
+        ? 'Wallet disconnected'
+        : 'Pick your wallet',
       '<p>One signature. The server pays the fees.<br>Every move runs on MagicBlock.</p>' +
-        (connected
-          ? btn(
-              'wallet:' + wallets().findIndex((w) => w.name === connected),
-              'Continue with ' + escape(connected),
-              'yellow',
-            )
+        (connected && selected >= 0
+          ? btn('wallet:' + selected, 'Continue with ' + escape(connected), 'yellow')
           : '') +
         btn('guest', icon('Rocket') + 'Play as guest', 'lime') +
         '<small>Guest wallet - devnet, no real money</small>' +
         btn('connect', icon('Wallet') + 'Connect wallet') +
-        '<small>Phantom or Solflare · Solana devnet</small>',
+        '<small>Wallet Standard · Solana devnet</small>',
       1,
     )
   }
@@ -120,6 +121,7 @@ export function start(mode: Mode) {
         (navigator.onLine ? escape(reason(e)) : 'You’re offline. Reconnect, then choose Retry.') +
         '</p>' +
         btn('retry', icon('RotateCw') + 'Retry', 'lime') +
+        btn('back', 'Choose another wallet') +
         btn('cancel', 'Back to title'),
       2,
     )
@@ -130,13 +132,13 @@ export function start(mode: Mode) {
     if (a === 'cancel') back()
     if (a === 'retry' && phase === 'error') void begin()
     if (a === 'connect') {
-      const w = wallets()
+      const w = (listed = wallets())
       screen(
         'Connect wallet',
         w.length
           ? w.map((v, i) => btn('wallet:' + i, icon('Wallet') + escape(v.name), 'lime')).join('') +
               btn('back', 'Back')
-          : '<p>No devnet wallet found. Enable Phantom or Solflare, or use a guest wallet.</p>' +
+          : '<p>No compatible wallet found. Enable a Solana Wallet Standard wallet or play as guest.</p>' +
               btn('back', 'Back'),
       )
     }
@@ -144,6 +146,8 @@ export function start(mode: Mode) {
     if ((a === 'guest' || a?.startsWith('wallet:')) && phase === 'wallet') {
       sound.start()
       choice = a
+      identity = undefined
+      access = undefined
       void begin()
     }
   }
@@ -169,7 +173,15 @@ export function start(mode: Mode) {
       try {
         progress('Connecting your wallet')
         const index = Number(choice.split(':')[1])
-        identity ??= choice === 'guest' ? guest() : await connect(index)
+        identity ??=
+          choice === 'guest'
+            ? guest()
+            : await connect(listed[index], () => {
+                cancelled = true
+                closeTicket()
+                game?.stop()
+                location.replace('?online=' + mode + '&disconnected')
+              })
         if (cancelled) return
         access ??= await authorize(identity, progress)
         if (cancelled) return
@@ -178,7 +190,7 @@ export function start(mode: Mode) {
           sessionStorage.removeItem('crasho.wallet')
         } else {
           sessionStorage.setItem('crasho.owner', String(identity.owner))
-          sessionStorage.setItem('crasho.wallet', wallets()[index].name)
+          sessionStorage.setItem('crasho.wallet', identity.wallet!)
         }
         launchError = undefined
         const m = await findRoom(access)

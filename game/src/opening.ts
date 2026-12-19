@@ -14,6 +14,7 @@ import {
   guest,
   wallets,
   connect,
+  disconnectWallet,
   read,
   server,
   escape,
@@ -155,32 +156,56 @@ function controls() {
       document.querySelector('[data-go=sound]')!.innerHTML = icon(pref.mute ? 'VolumeX' : 'Volume2')
       if (key !== 'sound') settings()
     }
-    if (key === 'wallet')
+    if (key === 'wallet') {
+      const w = wallets()
       pop(
-        'Choose a wallet',
-        '<p>Guest wallet - devnet, no real money</p>' +
+        owner ? 'Wallet connected' : 'Choose a wallet',
+        (owner
+          ? '<p>' +
+            escape(sessionStorage.getItem('crasho.wallet')) +
+            ' · ' +
+            address(owner) +
+            '</p>' +
+            btn('disconnect', 'Disconnect wallet')
+          : '') +
+          '<p>Guest wallet - devnet, no real money</p>' +
           btn('guest', 'Play as guest', 'lime') +
           '<h3>Connect wallet</h3>' +
-          (wallets()
-            .map((w, i) => btn('connect:' + i, escape(w.name)))
-            .join('') || 'Enable Phantom or Solflare on Solana devnet to connect.'),
+          (w.map((item, i) => btn('connect:' + i, escape(item.name))).join('') ||
+            'Enable a Wallet Standard wallet on Solana devnet to connect.'),
       )
+    }
+    const lost = () => {
+      identity = undefined
+      owner = null
+      byId('identity').textContent = 'Guest'
+      pop(
+        'Wallet disconnected',
+        '<p>You’re back in guest mode.</p>' + btn('wallet', 'Reconnect wallet', 'lime'),
+      )
+    }
+    if (key === 'disconnect') {
+      await disconnectWallet().catch(() => {})
+      lost()
+    }
     if (key === 'guest' || key.startsWith('connect:')) {
       try {
         if (key === 'guest') {
-          sessionStorage.removeItem('crasho.wallet')
-          sessionStorage.removeItem('crasho.owner')
+          if (owner) await disconnectWallet()
           owner = null
-        }
-        identity = key === 'guest' ? guest() : await connect(+key.split(':')[1])
-        if (key !== 'guest') {
-          sessionStorage.setItem('crasho.wallet', wallets()[+key.split(':')[1]].name)
+          identity = guest()
+        } else {
+          identity = await connect(wallets()[+key.split(':')[1]], lost)
+          sessionStorage.setItem('crasho.wallet', identity.wallet!)
           sessionStorage.setItem('crasho.owner', (owner = String(identity.owner)))
         }
-        byId('identity').textContent = key === 'guest' ? 'Guest' : short(String(identity.owner))
+        byId('identity').textContent = owner ? short(owner) : 'Guest'
         byId('dialog').replaceChildren()
       } catch (e) {
-        pop('Wallet', escape(reason(e)))
+        pop(
+          'Wallet',
+          '<p role="alert">' + escape(reason(e)) + '</p>' + btn('wallet', 'Reconnect wallet', 'lime'),
+        )
       }
     }
     if (key === 'base' || key === 'leaders') {
