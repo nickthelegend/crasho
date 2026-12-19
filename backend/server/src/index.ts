@@ -64,7 +64,7 @@ if (process.env.CRASHO_DEBUG) {
 setInterval(() => host.ensureWeeks().catch((e) => log(`weeks: ${(e as Error).message.split('\n')[0]}`)), 3_600_000);
 
 const dir = env('CRASHO_DATA_DIR', './data');
-const cuts = new Budget(dir, Number(env('CRASHO_IP_LAMPORTS', '50000000')), Number(env('CRASHO_DAY_LAMPORTS', '500000000')));
+const cuts = new Budget(dir, Number(env('CRASHO_IP_LAMPORTS', '250000000')), Number(env('CRASHO_DAY_LAMPORTS', '1000000000')));
 const offers = new Offers();
 const sessionRent = await c.base.getMinimumBalanceForRentExemption(144);
 const journal = new Journal<RoomInfo[]>(dir, 'recovering');
