@@ -1,5 +1,5 @@
 import { pointToast, pointLane, rankGain } from './ui/points'
-import { announce, clearLane } from './ui/lane'
+import { announce, clearLane, notifyFeed } from './ui/lane'
 import { steering, followYaw } from './render/boom'
 import { placed } from './render/payoff'
 import { rate, ranking, names, radius } from './game/state'
@@ -285,6 +285,10 @@ function event(raw: string) {
 function keyAction(n: number) {
   if (n === 4) input.jump = true
   if (n === 5) {
+    if ($('interact')?.hasAttribute('data-travel')) {
+      travel = true
+      return
+    }
     input.press = true
     input.e = true
   }
@@ -605,7 +609,8 @@ function effects() {
       if (pad)
         placed(a.slot, s.promotion?.promoted === pad.uid ? s.promotion.gain : rate(s, p, pad), pf.reduce)
     }
-    if (
+    if (a.feed) notifyFeed(a.feed)
+    else if (
       !incoming(s, p) &&
       !['warning', 'crash', 'hold', 'rug', 'raid', 'swap'].includes(a.kind) &&
       (pf.captions || a.kind !== 'grab')

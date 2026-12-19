@@ -1,10 +1,11 @@
 import { rules } from '@crasho/sdk'
 
+export const houseWidth = 0.84
 export const storey = 3.7
 // Local metres. The two staircases alternate sides, each rising toward -Z.
 export const spotXZ = (j: number): [number, number] => [
-  (j % 2 ? 1 : -1) * 2.55,
-  (j % 4 < 2 ? -1 : 1) * 2.22,
+  (j % 2 ? 1 : -1) * 2.65,
+  (j % 4 < 2 ? -1 : 1) * 2.48,
 ]
 export function walkFloor(x: number, z: number, level: number, previous: number) {
   if (Math.abs(x) > 5.95 || Math.abs(z) > 4.35) return 0

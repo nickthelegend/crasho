@@ -62,6 +62,8 @@ import {
   Info,
   CalendarDays,
   Users,
+  DoorOpen,
+  Link2,
 } from 'lucide'
 const icons = {
   Play,
@@ -126,6 +128,8 @@ const icons = {
   Info,
   CalendarDays,
   Users,
+  DoorOpen,
+  Link2,
 }
 export type Icon = keyof typeof icons
 const svg = new Map<string, string>()

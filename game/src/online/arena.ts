@@ -4,6 +4,7 @@ import { dropBeam } from '../render/airdrop'
 import { holdView, keepRunnerInFrame, springArm, stackLift } from '../render/boom'
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
+import { fitSigns } from '../render/sightline'
 import { spotXZ, storey } from '../game/home'
 import { rainPositions, band, loot, runaway, sockets, mood, type Market } from './rules'
 import * as T from 'three'
@@ -186,6 +187,9 @@ export async function arena() {
   const sun = new T.DirectionalLight(0xffe2b7, 2.18)
   sun.position.set(-4, 8, 4)
   world.add(sun, new T.HemisphereLight(0xd8efff, 0xffd89a, 1.95))
+  if (new URLSearchParams(location.search).has('night')) {
+    await (await import('./bookingInvite')).installStreetBanner(world).catch(console.warn)
+  }
   const { door, lockGates, homes } = buildTown(world),
     glow = auras(world)
   const pillar = dropBeam(world)
@@ -431,7 +435,7 @@ export async function arena() {
     if (!overview) {
       subject.set(x, 1.3 + rise + stack * 0.32, z)
       const desired = subject.distanceTo(cam.position)
-      collision(subject, cam.position, dt, (i) => bases[i].upgrades[2])
+      collision(subject, cam.position, dt, (i) => bases[i].upgrades[2], phone)
       if (subject.distanceTo(cam.position) < desired - 0.1) cam.lookAt(subject)
     }
     const thief = av[seat]
@@ -450,17 +454,22 @@ export async function arena() {
         store.prefs.reduce ? 1 : Math.min(1, holdTime * 4),
       )
     } else holdTime = 0
+    measureLane()
     const reveal = framePad(
       cam,
       (j) => {
         const [px, pz] = spotXZ(j)
         return [ox + px, 1.25 + storey * rules.floorOf(j), oz + pz]
       },
-      store.prefs.reduce || overview,
+      store.prefs.reduce || overview || !!thief.yoinkSeat,
+      (j) =>
+        !!bases[seat].pads[j]?.creature &&
+        !bases[seat].pads[j].lifted &&
+        rules.floorOf(j) <= Math.floor(floor + 0.02),
     )
     cam.updateMatrixWorld()
     if (!thief.yoinkSeat && !overview && reveal < 0) keepRunnerInFrame(cam, x, high + 1.1, z)
-    measureLane()
+    fitSigns(world, cam)
     glow.reset()
     armFade(cam, x, 1.1 + rise, z, overview)
     frustum.setFromProjectionMatrix(
@@ -471,7 +480,7 @@ export async function arena() {
     used.length = 0
     pointer.position.set(x, high + 0.039, z)
     beam.visible = !!goal
-    if (goal) beam.position.set(goal[0] / 10, 0.22, goal[1] / 10)
+    if (goal) beam.position.set(goal[0] / 10, height(goal) + 0.12, goal[1] / 10)
     for (const [i, a] of av.entries()) {
       const b = team[i],
         own = i === seat
@@ -537,7 +546,7 @@ export async function arena() {
           ax,
           0.51 + house.height(f) + (i === seat && j === reveal ? dropHeight() : 0),
           az,
-          1.38,
+          1.15,
           t,
           overview ? 0 : -yaw,
           d,

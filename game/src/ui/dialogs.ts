@@ -1,3 +1,4 @@
+import { syncTitle } from './titleControls'
 import './round18.css'
 import './round26.css'
 
@@ -13,7 +14,11 @@ const controls = (el: HTMLElement) =>
   ).filter((x) => x.getClientRects().length)
 function enter(el: HTMLElement) {
   el.tabIndex = -1
-  ;(controls(el)[0] || el).focus({ preventScroll: true })
+  ;(
+    (el.querySelector<HTMLElement>('[data-go=leaveNow]') && el.querySelector<HTMLElement>('.lime')) ||
+    controls(el)[0] ||
+    el
+  ).focus({ preventScroll: true })
 }
 function currentDialog() {
   return (
@@ -22,6 +27,7 @@ function currentDialog() {
   )
 }
 function sync() {
+  if (document.getElementById('opening')) syncTitle()
   const next = currentDialog()
   if (next === active) {
     // Live updates can remove the focused button, e.g. opening a book detail.

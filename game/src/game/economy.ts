@@ -51,7 +51,15 @@ export function collect(s: State, p: Player, manual = false) {
   score(s, p, Number(p.remainder / (U * 5000n)), 'collected Wen')
   p.remainder %= U * 5000n
   if (manual)
-    note(s, 'coin', 'Collected ' + Math.floor(amt(p.pile)).toLocaleString('en-US') + ' Wen', 0, p.i)
+    note(
+      s,
+      'coin',
+      'Collected ' + Math.floor(amt(p.pile)).toLocaleString('en-US') + ' Wen',
+      0,
+      p.i,
+      undefined,
+      { kind: 'collected', amount: amt(p.pile) },
+    )
   p.pile = 0n
 }
 export function secure(s: State, p: Player) {

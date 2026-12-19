@@ -105,7 +105,9 @@ export function start(mode: Mode) {
       new URLSearchParams(location.search).has('disconnected')
         ? 'Wallet disconnected'
         : 'Pick your wallet',
-      '<p>Solana devnet</p>' +
+      '<p>' +
+        (mode === 'bots' ? 'Solo vs 7 bots' : 'PvP') +
+        ' · Solana devnet</p><small>Deliver or bank a heist for prizes</small>' +
         (connected && selected >= 0
           ? btn('wallet:' + selected, escape(walletLabel(connected)), 'yellow')
           : '') +

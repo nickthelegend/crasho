@@ -1055,3 +1055,177 @@ body:has(#modal article, .net-pop, #proof[open]) :is(.combat, #labels, #moment) 
   outline: 3px solid white;
   outline-offset: 3px;
 }
+
+#ui :is(#net-play, #hud) .combat {
+  & button.objective,
+  & #focusPrice {
+    min-height: 44px;
+  }
+  & .objective img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+  }
+  & .stickHint {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 61% 35%, #fff5d9 29%, #73588a 32%);
+    border: 1px solid #fff9;
+  }
+  & kbd {
+    font: 900 12px Nunito;
+    color: #321741;
+    background: #fff0c9;
+    border-radius: 6px;
+    padding: 1px 5px;
+  }
+  & .actions26 .steal span {
+    font-size: 16px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1;
+    max-width: 74px;
+  }
+  & .actions26 .steal::after {
+    background: conic-gradient(#ff368a var(--arc, 0deg), #47143c55 0);
+  }
+  & #placeRank time {
+    border-left: 1px solid #fff5;
+    padding-left: 5px;
+    font: 900 14px Nunito;
+    color: #91edff;
+  }
+  & #scoreLines [data-event='stolen'] {
+    color: #ffb3bb;
+  }
+  & #scoreLines [data-event='collected'] {
+    color: #baff55;
+  }
+  @media (max-width: 750px) {
+    & #placeRank:has(time) {
+      display: grid;
+      grid-template-columns: auto auto;
+      row-gap: 0;
+      line-height: 1;
+    }
+    & #placeRank time {
+      font-size: 12px;
+    }
+    & .countdown button:first-child {
+      font-size: 19px;
+      padding-inline: 7px;
+    }
+    & #focusPrice {
+      font-size: 12px;
+      padding-inline: 6px;
+      gap: 4px;
+    }
+  }
+}
+:is(#ui, #modal) .marketKey {
+  text-align: center;
+  font: 900 15px Nunito;
+  margin: 0 0 10px;
+}
+:is(#ui, #modal) .marketPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+:is(#ui, #modal) .marketPages button {
+  height: 46px;
+  min-width: 52px;
+  font-size: 26px;
+}
+:is(#ui, #modal) .prices26 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+:is(#ui, #modal) .priceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.25;
+}
+:is(#ui, #modal) .priceCard b {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 16px;
+}
+:is(#ui, #modal) .priceCard img.markCoin {
+  height: 26px;
+  width: 26px;
+}
+:is(#ui, #modal) .priceCard .impact {
+  background: #ffdd7a;
+  border-radius: 7px;
+  color: #391e43;
+  font: 900 13px Nunito;
+  padding: 2px 5px;
+}
+:is(#ui, #modal) .priceCard.closed {
+  opacity: 1;
+  background: #f2e9da;
+}
+:is(#ui, #modal) .priceCard .rise {
+  color: #006039;
+}
+:is(#ui, #modal) .reviewNumbers {
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #ffdf88;
+  font: 900 17px/1.55 Nunito;
+}
+@media (max-width: 600px) {
+  :is(#ui, #modal) .prices26 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+#opening #launch26 div.modeSwitch {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  padding: 0;
+  gap: 0;
+  border: 3px solid #291535;
+  box-shadow:
+    0 4px #291535,
+    inset 0 2px #fff3;
+}
+#opening #launch26 .modeSwitch button {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: inherit;
+  font: inherit;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+#opening #launch26 .modeSwitch button:active {
+  background: #ffffff24;
+}
+#dialog .hostHeist {
+  margin-block: 10px;
+}
+body:has(#moment) .combat:has(#scoreLines > div + div) kbd {
+  display: none;
+}
+#dialog .hostHeist[hidden] {
+  display: none;
+}
+/* Once the player selects a copy, keep its warning beside the only claim action. */
+#dialog .stage26:has(.stash details[open] [data-claim]) {
+  & > :not(details),
+  & > details > :not(summary, .stash:has(details[open] [data-claim])) {
+    display: none;
+  }
+}

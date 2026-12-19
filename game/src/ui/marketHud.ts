@@ -1,6 +1,6 @@
 import { coins, traditional } from '../market/accounts'
 import { change, formatPrice, type Quote } from '../market/oracle'
-import { logo, pct } from './format'
+import { logo, pct, short } from './format'
 
 type PadCoin = { coin: string; rate: number }
 type Price = { samples?: number; value?: number; move: number | null; closed?: boolean }
@@ -39,15 +39,15 @@ export function practicePrice(symbol: string, row: Quote[] = []): Price {
     closed: !!v?.closed && traditional.has(symbol),
   }
 }
-export function quote(symbol: string, q: Price, mobile = false, owned = false) {
+export function quote(symbol: string, q: Price, _mobile = false, impact = '') {
   const { move, value, closed } = q
   const delta = move && Math.abs(move) < 0.005 ? (move > 0 ? '↑' : '↓') + '&lt;0.01%' : pct(move)
   const tone = !move ? '' : move > 0 ? 'rise' : 'fall'
   const price = closed
-    ? '<span aria-label="Market closed">◷</span>'
+    ? '<span aria-label="Market closed">Closed</span>'
     : value
       ? '$' + formatPrice(value)
-      : '—'
+      : '— Missing'
   const chip = value && !closed && move !== null ? '<em class="' + tone + '">' + delta + '</em>' : ''
   return (
     '<div title="' +
@@ -55,9 +55,54 @@ export function quote(symbol: string, q: Price, mobile = false, owned = false) {
     '" class="priceCard ' +
     (closed ? 'closed' : '') +
     '">' +
+    '<b>' +
     logo(symbol) +
+    symbol +
+    '</b>' +
     price +
-    chip +
+    (chip ||
+      (value && !closed ? '<small>Preparing ' + Math.min(60, q.samples || 0) + '/60</small>' : '')) +
+    impact +
     '</div>'
+  )
+}
+
+export type Producer = PadCoin & { neutral: number }
+export function marketPage(
+  producers: Producer[],
+  carried: string[],
+  read: (coin: string) => Price,
+  page: number,
+) {
+  const { owned, other } = tickerCoins(producers)
+  const order = [...new Set([...carried, ...owned, ...other])]
+  const size = 6,
+    pages = Math.ceil(order.length / size)
+  const cards = order.slice(page * size, (page + 1) * size).map((symbol) => {
+    const list = producers.filter((p) => p.coin === symbol)
+    const total = list.reduce((n, p) => n + p.rate, 0)
+    const diff = total - list.reduce((n, p) => n + p.neutral, 0)
+    const detail = list.length
+      ? '<small class="impact">' +
+        short(total) +
+        '/s (' +
+        (diff > 0 ? '+' : '') +
+        short(diff) +
+        ')</small>'
+      : ''
+    return quote(symbol, read(symbol), false, detail)
+  })
+  return (
+    '<div class="marketKey">60s · Pad income (Δ)</div><div class="prices26">' +
+    cards.join('') +
+    '</div><nav class="marketPages"><button aria-label="Previous prices" data-go="prices:' +
+    ((page + pages - 1) % pages) +
+    '">‹</button>' +
+    (page + 1) +
+    ' / ' +
+    pages +
+    '<button aria-label="Next prices" data-go="prices:' +
+    ((page + 1) % pages) +
+    '">›</button></nav>'
   )
 }

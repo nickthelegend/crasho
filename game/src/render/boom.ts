@@ -1,6 +1,6 @@
 import type { PerspectiveCamera } from 'three'
 import { Box3, Ray, Vector3 } from 'three'
-import { storey } from '../game/home'
+import { houseWidth, storey } from '../game/home'
 
 export const stackLift = (bags: number) => (bags > 0 ? 1.1 + (bags - 1) * 0.78 : 0)
 
@@ -19,7 +19,14 @@ export function springArm(plots: readonly (readonly number[])[], practice = fals
   for (const [x, z] of plots) {
     for (const i of [-1, 1]) {
       for (const j of [-1, 1])
-        box(x + i * (practice ? 3.94 : 3.76), 5.5, z + j * (practice ? 2.9 : 3.94), 0.2, 5.5, 0.2)
+        box(
+          x + i * (practice ? 3.94 : 3.76),
+          5.5,
+          z + j * (practice ? 3.76 * houseWidth : 3.94),
+          0.2,
+          5.5,
+          0.2,
+        )
       if (!practice) for (const j of [-1, 1]) box(x + i * 5.45, 0.8, z + j * 5.45, 0.36, 0.85, 0.36)
       if (practice) {
         box(Math.sign(x) * 15, 0.5, z + i * 3.5, 0.2, 0.5, 1.5)
@@ -39,7 +46,7 @@ export function springArm(plots: readonly (readonly number[])[], practice = fals
     box(0, 7.55, z + 0.55, 4.5, 0.9, 0.12)
   }
   const slab = new Box3()
-  return (eye: Vector3, camera: Vector3, dt: number, built: (i: number) => number) => {
+  return (eye: Vector3, camera: Vector3, dt: number, built: (i: number) => number, portrait = false) => {
     ray.origin.copy(eye)
     ray.direction.subVectors(camera, eye)
     let limit = ray.direction.length()
@@ -52,12 +59,20 @@ export function springArm(plots: readonly (readonly number[])[], practice = fals
     for (const b of boxes) test(b)
     // Fade close posts and beams. A solid floor overhead still stops the lens.
     limit = Math.min(eye.distanceTo(camera), Math.max(3.25, limit))
+    // Keep the lens out of the runner's bag when a post cuts the arm short.
+    // Posts use the sightline fade, floors still cap the vertical offset.
+    if (limit < 4.6 && portrait) {
+      const lift = Math.min(1.25, Math.max(0, 4.6 - limit))
+      camera.y += lift
+      ray.direction.subVectors(camera, eye).normalize()
+      limit = Math.max(limit, Math.min(4.6, eye.distanceTo(camera)))
+    }
     plots.forEach(([x, z], i) => {
       if (Math.abs(x - eye.x) > 16 || Math.abs(z - eye.z) > 16) return
       for (let f = 1; f <= built(i); f++) {
         const y = f * storey
-        slab.min.set(x - 4.44, y - 0.4, z - (practice ? 3.3 : 4.45))
-        slab.max.set(x + 4.44, y + 0.45, z + (practice ? 3.3 : 4.45))
+        slab.min.set(x - 4.44, y - 0.4, z - (practice ? 4.45 * houseWidth : 4.45))
+        slab.max.set(x + 4.44, y + 0.45, z + (practice ? 4.45 * houseWidth : 4.45))
         test(slab)
       }
     })

@@ -5,7 +5,7 @@ import { art } from './format'
 export { moment } from './cues'
 export function celebrate(a: Notice) {
   const event = moment(a)
-  if (!event) return
+  if (!event || event === scores.crash) return
   const [label, , color] = event
   document.getElementById('moment')?.remove()
   const el = document.createElement('div')

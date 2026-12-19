@@ -1,3 +1,4 @@
+import { fitSigns } from './sightline'
 import { focusGoal } from '../ui/hud'
 import { auras, framePad, dropHeight, armFade } from './payoff'
 import { measureLane, fadeLabels } from '../ui/lane'
@@ -265,7 +266,7 @@ export function createView() {
     }
     stageTime.value = opt.reduce ? 0 : t
     for (const a of pools) a.mesh.count = 0
-    const dt = Math.min(0.1, t - lastTime)
+    const dt = clamp(t - lastTime, 0, 0.1)
     lastTime = t
     const dx = Math.sin(yaw),
       dz = -Math.cos(yaw),
@@ -324,7 +325,7 @@ export function createView() {
           ? clamp((82 - gap) / 32, 0, 1) * clamp(gap / 12, 0, 1) * clamp(-dz * 2, 0, 1)
           : 0
       cam.position.y += stack * 0.65
-      collision(focus, cam.position, dt, (i) => s.ps[i].up[2])
+      collision(focus, cam.position, dt, (i) => s.ps[i].up[2], phone)
       cam.lookAt(focus.x, focus.y + lift * (phone ? 1.65 : 1.4), focus.z)
       cam.fov = phone ? 65 : 58
     }
@@ -346,18 +347,23 @@ export function createView() {
         opt.reduce ? 1 : Math.min(1, (s.t - p.hold.start) / 14),
       )
     }
+    measureLane()
+    cam.updateProjectionMatrix()
     const reveal = framePad(
       cam,
       (j) => {
         const pt = pad(0, j)
         return [pt.x, 1.22 + storey * rules.floorOf(j), -pt.d]
       },
-      !!(opt.reduce || title || opt.overview),
+      !!(opt.reduce || title || opt.overview || held),
+      (j) =>
+        p.items.some((a) => a.slot === j) &&
+        (lot(p) !== 0 || rules.floorOf(j) <= Math.floor(p.floor + 0.02)),
     )
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
     if (!held && !title && !opt.overview && reveal < 0) keepRunnerInFrame(cam, p.x, p.y + 1.1, -p.d)
-    measureLane()
+    fitSigns(world, cam)
     glow.reset()
     armFade(cam, p.x, p.y + 1.1, -p.d, !!(title || opt.overview))
     sun.castShadow = !opt.low
@@ -502,7 +508,7 @@ export function createView() {
       aim = !title ? focusGoal(s)[0] : null
     if (alarm && !safe(s, p)) {
       const d = p.d > 240 ? 252 : Math.min(222, nearDeck(p.d))
-      for (const j of [-1, 1]) {
+      for (const j of [Math.sign(aim?.x || p.x || 1)]) {
         for (let n = 0; n < 10; n++) {
           const x = 4.2 + n * 0.63,
             y = groundedHeight(s, point(x, d)) + 0.52

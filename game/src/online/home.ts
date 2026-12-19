@@ -1,3 +1,4 @@
+import { review } from '../ui/review'
 import { bankBar, collection, badge, upgrades, nameOf, priceButton } from '../ui/shared'
 import { time, logo, short as n } from '../ui/format'
 import { rules, CATALOG, type HomeState, type WeekState } from '@crasho/sdk'
@@ -6,7 +7,17 @@ import { claimButton, claimedAssets, rescueButton } from './rescue'
 import { face } from '../ui/hud'
 
 import { btn, ico, icon } from '../ui/icons'
-import { discoveries, canRestore, sources, settled, xy, canSend, income } from './rules'
+import {
+  nextListing,
+  line,
+  discoveries,
+  canRestore,
+  sources,
+  settled,
+  xy,
+  canSend,
+  income,
+} from './rules'
 
 import type { Game } from './match'
 import { portrait } from '../render/runner'
@@ -64,10 +75,13 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
       face(best, 'heroFace') +
       '<div class="numbers">' +
       icon('Coins') +
+      'Game Wen ' +
       n(h.cash) +
       icon('Trophy') +
+      'Week points ' +
       n(h.seasonPoints) +
       '</div>' +
+      '<small>Devnet WEN · no cash value</small>' +
       rescueButton(h) +
       '<details><summary>Details</summary>' +
       address(h.key, 'Home') +
@@ -82,7 +96,7 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
               (i < 12
                 ? h.pads[i].owned || t >= h.pads[i].heldSince + rules.ownAfter(rules.tier(k))
                 : rules.stored([...h.bench, ...h.cold][i - 12]).owned)
-                ? claimButton(h, i, k)
+                ? claimReview(h, i, k)
                 : '') +
               '</div>'
             : '',
@@ -90,7 +104,7 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
         .join('') +
       album(h) +
       '</details>' +
-      btn('bots', 'START', 'lime wide') +
+      btn('bots', 'Start Solo', 'lime wide') +
       '</div>'
     )
   }
@@ -107,12 +121,12 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
   const art = (html: string) => '<div class="stage26">' + html + '</div>'
   switch (g.panel) {
     case 'gift': {
-      const next = g.r.started + 100 + 300 * Math.max(0, Math.ceil((t - g.r.started - 100) / 300))
+      const next = nextListing(g.r, t)
       return art(
         face(6, 'heroFace') +
           '<h3>' +
           icon('Clock3') +
-          time((next - t) * 60) +
+          (next === undefined ? 'No more drops' : next <= t ? 'Drop live' : time((next - t) * 60)) +
           '</h3>' +
           btn(
             'airdrop',
@@ -154,6 +168,48 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
             : icon('Check')) +
           btn('base', 'Back'),
       )
+    case 'review': {
+      const r = g.review
+      if (!r || ids[r.slot] !== r.k || (r.slot < 12 && h.pads[r.slot].placedAt !== r.at))
+        return art('<b>Copy changed</b>' + btn('inventory', 'Back'))
+      const p = h.pads[r.slot]
+      const base = {
+        k: r.k,
+        slot: r.slot,
+        rate: p ? income(g.market, p, t, h.cycle) : 0,
+        confirm: 'confirmTrade',
+        cancel: r.lev ? 'item:' + r.slot : 'pawn',
+      }
+      if (!r.lev)
+        return art(
+          review({
+            ...base,
+            sale: rules.sellValue(r.k),
+            blocked:
+              g.busy || g.stale
+                ? 'Updating'
+                : !shop
+                  ? 'Shop required'
+                  : !settled(h, r.slot)
+                    ? p.lev
+                      ? 'Order active'
+                      : 'Contested'
+                    : '',
+          }),
+        )
+      const c = rules.creature(r.k).coin
+      const price = g.market.px[c] || 0
+      const scale = 10 ** (g.decimals.get(c) || 0)
+      return art(
+        review({
+          ...base,
+          lev: r.lev,
+          entry: price / scale,
+          stop: Number(line(BigInt(price), r.lev)) / scale,
+          blocked: sendBlock(g, r.slot, t),
+        }),
+      )
+    }
     case 'item': {
       const j = g.itemSlot,
         k = ids[j],
@@ -174,19 +230,17 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
         icon('Coins') +
         n(rules.sellValue(k)) +
         '</div>'
-      const disabled =
-        !ready ||
-        !g.validPrice(c.coin) ||
-        !canSend(g.market, c.coin, t) ||
-        h.sendReady > t ||
-        h.pads.some((v) => v.lev)
+      const reason = p ? sendBlock(g, j, t) : ''
+      const disabled = !!reason
       const safe = !ready || !!p?.owned || p?.insuredUntil > t || h.cash < rules.premium(k)
       const cold = !ready || !h.cold.includes(0)
       return art(
         head +
           (!at ? btn('pinBase:' + g.seat, icon('Navigation') + 'Return home', 'blue') : '') +
           (p
-            ? '<h3>Send It</h3><div class="actions">' +
+            ? '<h3>Send It</h3>' +
+              (at && reason ? '<b>' + reason + '</b>' : '') +
+              '<div class="actions">' +
               [2, 5, 10]
                 .map((x) =>
                   btn(
@@ -205,7 +259,19 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
                 safe,
               ) +
               btn('cold:' + j, icon(cold ? 'LockKeyhole' : 'Wallet') + 'Cold Wallet', '', cold) +
-              '</div>'
+              '</div>' +
+              (ready
+                ? '<small>' +
+                  (p.owned
+                    ? 'Owned'
+                    : p.insuredUntil > t
+                      ? 'Covered ' + time((p.insuredUntil - t) * 60)
+                      : h.cash < rules.premium(k)
+                        ? 'Need ' + n(rules.premium(k) - h.cash)
+                        : '') +
+                  (cold ? ' · Storage full' : '') +
+                  '</small>'
+                : '')
             : '<div class="lootGrid">' +
               h.pads
                 .slice(0, rules.padCap(u[2]))
@@ -238,6 +304,22 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
             ico('swapShop', 'Moonswap', 'Orbit', swap ? 'active' : '') +
             '</nav>') +
         cash +
+        (!inv && !rules.atShop(xy(g.me))
+          ? btn('routeShop', icon('Navigation') + 'Go to shop', 'wide blue')
+          : !inv && !shop
+            ? '<b>Waiting for update</b>'
+            : swap && picked.length === 3 && h.cash < fee
+              ? '<b>Need ' + n(fee - h.cash) + ' Wen</b>'
+              : !inv && ids.some((k, i) => k && i < 12 && !settled(h, i))
+                ? '<b>Locked · ' +
+                  [
+                    h.pads.some((p) => p.claim || p.lifted) ? 'Contested' : '',
+                    h.pads.some((p) => p.lev && p.levUntil > t) ? 'Order active' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') +
+                  '</b>'
+                : '') +
         (!inv && !swap ? '<h3>' + icon('Store') + ' Sell</h3>' : '') +
         '<div class="lootGrid">' +
         ids
@@ -285,7 +367,7 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
         btn('cycleInfo', icon('Orbit') + 'Cycle ' + (h.cycle + 1), 'blue') +
         btn('gift', icon('Gift') + 'Welcome draw', 'yellow') +
         '</div>' +
-        btn('pawn', icon('Store') + 'Pawn Shop', 'wide lime')
+        btn('pawn', icon('Store') + 'Pawn Shop', shop ? 'wide lime' : 'wide')
       )
   }
 }
@@ -303,5 +385,34 @@ export function album(h: HomeState, filter?: number, detail = 0) {
       : '') +
     btn('detail:0', 'Back') +
     '</div>'
+  )
+}
+
+export function sendBlock(g: Game, j: number, t: number) {
+  const h = g.base,
+    p = h.pads[j]
+  if (g.stale || g.busy) return 'Updating'
+  if (!rules.atBase(xy(g.me), g.seat)) return 'Return home'
+  if (!p?.creature || p.lifted || p.claim) return 'Contested'
+  if (h.pads.some((v) => v.lev)) return 'Order active'
+  if (h.sendReady > t) return 'Cooldown ' + time((h.sendReady - t) * 60)
+  const c = rules.creature(p.creature).coin
+  if (!g.validPrice(c)) return 'Quote unavailable'
+  return canSend(g.market, c, t) ? '' : 'Warming up'
+}
+
+function claimReview(h: HomeState, i: number, k: number) {
+  const button = claimButton(h, i, k)
+  if (!button) return ''
+  return (
+    '<details><summary>Claim ' +
+    nameOf(k) +
+    '</summary>' +
+    (sessionStorage.getItem('crasho.wallet') ? '' : '<b>Guest · this browser only</b>') +
+    '<small>' +
+    (i < 12 ? 'Pad ' + (i + 1) + ' · −' + rules.rate(k) + '/s base' : 'Stored · 0/s') +
+    ' · Sponsored</small>' +
+    button +
+    '</details>'
   )
 }

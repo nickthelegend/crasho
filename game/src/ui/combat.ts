@@ -1,7 +1,7 @@
 import { formatPrice } from '../market/oracle'
 import { MAP } from '@crasho/sdk'
 import { icon, ico, type Icon } from './icons'
-import { short, logo } from './format'
+import { short, logo, art } from './format'
 import { store } from '../save'
 import type { Point } from '../game/state'
 import { touchUI } from './guide'
@@ -78,7 +78,7 @@ function radar(p: Point, goal: Point, yaw: number, bases: Point[], seat: number,
   get('radarGoal').setAttribute('transform', `translate(${u} ${v})`)
   get('radarRunner').setAttribute('transform', `translate(${x} ${y}) rotate(${(yaw * 180) / Math.PI})`)
 }
-function objective(text: string) {
+export function objective(text: string) {
   for (const [pattern, name] of [
     [/ride/i, 'Ride'],
     [/climb|candle|won’t/i, 'Climb'],
@@ -95,7 +95,7 @@ function objective(text: string) {
     [/airdrop/i, 'Airdrop'],
   ] as const)
     if (pattern.test(text)) return name
-  return 'Grab'
+  return 'Move to toy'
 }
 export function paint(
   net: boolean,
@@ -114,7 +114,10 @@ export function paint(
     bank: number
     pile: number
     rate: number
-    seconds: number
+    seconds?: number
+    phase?: 'Next' | 'Impact' | 'Clear'
+    matchTime?: string
+    toy?: number
     crash: boolean
     shield: Icon
     gift: number
@@ -137,22 +140,55 @@ export function paint(
   const { p, goal, step, bases, seat, yaw } = data
   radar(p, goal, yaw, bases, seat, net)
   const angle = Math.atan2(step.x - p.x, step.d - p.d) - yaw
+  const tip = id('guide', 'net-tip')
+  const assisted = get(tip).classList.contains('stuck')
+  const ready = !data.disabled && ['Place', 'Grab', 'Yoink', 'Tag', 'Catch'].includes(data.verb)
+  const move = objective(data.label)
+  const distance = Math.ceil(Math.hypot(p.x - goal.x, p.d - goal.d))
+  const target =
+    data.toy && !['Climb', 'Safe', 'Home', 'Ride'].includes(move)
+      ? '<img alt="" src="' + art(data.toy) + '">'
+      : ''
+  const keys = net ? 'WASD' : [0, 2, 1, 3].map((i) => store.prefs.keys[i].replace('Key', '')).join('')
+  const hint =
+    move === 'Move to toy' && !ready && !assisted && data.lesson
+      ? touchUI()
+        ? '<b class="stickHint"></b>'
+        : '<kbd>' + keys + '</kbd>'
+      : ''
+  const arrow =
+    ready || move === 'Safe' ? '' : `<i style="transform:rotate(${angle}rad)">${icon('ArrowUp', 20)}</i>`
+  const copy = assisted ? 'Guide me' : ready ? '' : move
   put(
-    id('guide', 'net-tip'),
-    `<i style="transform:rotate(${angle}rad)">${icon('ArrowUp', 20)}</i>${objective(data.label)} · ${Math.ceil(Math.hypot(p.x - goal.x, p.d - goal.d))} m`,
+    tip,
+    arrow +
+      target +
+      copy +
+      hint +
+      (!ready && move !== 'Safe' && !hint && !assisted && move !== 'Move to toy'
+        ? ' · ' + distance + ' m'
+        : ''),
+  )
+  get(tip).hidden = !get(tip).innerHTML
+  get(tip).setAttribute(
+    'aria-label',
+    assisted ? 'Guide me' : net ? 'Recenter toward ' + move : 'Help · ' + move,
   )
   const clock = id('pClock', 'net-clock')
-  get(clock).classList.toggle('danger', data.crash)
+  get(clock).hidden = data.seconds === undefined
+  get(clock).classList.toggle('danger', data.crash && data.phase === 'Impact')
   put(
     clock,
-    icon(data.shield, 18) +
-      (data.crash ? 'CRASH ' : icon('Waves', 20)) +
-      Math.max(0, Math.ceil(data.seconds)),
+    icon(data.shield, 18) + (data.phase || 'Next') + ' ' + Math.max(0, Math.ceil(data.seconds || 0)),
   )
-  put('focusPrice', logo(data.coin) + (data.price ? '$' + formatPrice(data.price) : '—'))
+  put(
+    'focusPrice',
+    logo(data.coin) + data.coin + ' ' + (data.price ? '$' + formatPrice(data.price) : '—'),
+  )
   put(
     'placeRank',
-    icon('Trophy', 20) + `<strong>#${data.rank}/8</strong><span>${short(data.score)}</span>`,
+    icon('Trophy', 20) +
+      `<strong>#${data.rank}/8</strong><span>${short(data.score)}</span>${data.matchTime ? '<time>' + data.matchTime + '</time>' : ''}`,
   )
   const wallet = id('pBank', 'net-bank')
   get(wallet).classList.toggle('claim', data.pile > 0)
@@ -182,11 +218,23 @@ export function paint(
     Place: 'ArrowDownToLine',
     Ride: 'Waves',
     Yoink: 'ShoppingBag',
+    Climb: 'ChevronsUp',
+    Safe: 'ShieldCheck',
     Inspect: 'Eye',
     Sell: 'Store',
     Tag: 'Target',
   }
-  put(hand, icon(glyph[data.verb] || 'Hand', 32) + '<span>' + data.verb + '</span>')
+  const action = data.verb === 'Yoink' ? 'Hold to steal' : data.verb
+  const key = net ? 'E' : store.prefs.keys[5].replace('Key', '')
+  put(
+    hand,
+    icon(glyph[data.verb] || 'Hand', 32) +
+      (data.disabled && action !== 'Safe'
+        ? ''
+        : '<span>' + action + '</span>' + (touchUI() || data.disabled ? '' : '<kbd>' + key + '</kbd>')),
+  )
+  button('use').classList.toggle('steal', data.verb === 'Yoink')
+  button('use').setAttribute('aria-label', action)
   button('use').disabled = data.disabled
   put(id('jump', 'net-jump'), icon(data.juke ? 'Rocket' : 'ChevronsUp', 30))
   button('leap').setAttribute('aria-label', data.juke ? 'Juke' : 'Jump')

@@ -7,7 +7,8 @@ import { createServer } from 'node:http'
 import { resolve, extname } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
-const capture = process.argv.includes('--capture'),
+const evidence = process.env.ROUND28_DIR
+const capture = !!evidence || process.argv.includes('--capture'),
   before = process.env.ROUND26_BEFORE
 const root = mkdtempSync(tmpdir() + '/round26-')
 const server = createServer((req, res) => {
@@ -56,6 +57,31 @@ try {
           }
         },
         transform(code, id) {
+          if (evidence && id.endsWith('/round26-page.js'))
+            return code
+              .replace('        7,', '        tick28+=0.1,')
+              .replace(
+                'window.show =',
+                readFileSync('tests/round28-fixture.js', 'utf8') + '\nwindow.show =',
+              )
+          if (evidence && id.endsWith('/replay/history.ts'))
+            return code
+              .replace(
+                'export async function currentBuild() {',
+                'export async function currentBuild() {return null;',
+              )
+              .replace(
+                'export async function history(id: number, progress: (s: string) => void) {',
+                `export async function history(id: number, progress: (s: string) => void) {
+            return {version:3,waves:[],drops:[],checks:[{label:'Refresh 1 · Slot 1',expected:'#1',ok:true},{label:'Refresh 3 · Insider',expected:'#59 @ -35, -1459',actual:'#59 @ -35, -626',ok:false},{label:'SHA-256 blocks',expected:'4',ok:true},{label:'Final seed',expected:'0011',ok:true}],count:3,outputs:['0011'],crashes:1,signature:'1'.repeat(88),receipts:[],links:[]};`,
+              )
+          if (evidence && id.endsWith('/online/sheet.ts'))
+            return code.replace(
+              '  if (node.dataset.phase',
+              `  node.innerHTML=sheetHTML(id,[{label:'Hydra · tick',value:'1'.repeat(88),kind:'er'},{label:'Rollup VRF callback',value:'6'.repeat(88),kind:'er'},{label:'Rollup VRF callback',value:'2'.repeat(88),kind:'er'},{label:'Host settlement',value:'3'.repeat(88),kind:'tx'}],{id,links:[{label:'Prize',value:'4'.repeat(88),kind:'tx'}]});return
+  if (node.dataset.phase`,
+            )
+
           if (id.endsWith('/replay/history.ts'))
             return code
               .replace(
@@ -65,7 +91,7 @@ try {
               .replace(
                 'export async function history(id: number, progress: (s: string) => void) {',
                 `export async function history(id: number, progress: (s: string) => void) {
-      return {checks:[{label:'Slot 1',expected:'1',ok:true},{label:'Slot 2',expected:'2',ok:true}],count:2,outputs:[],crashes:0,signature:'',receipts:[],links:[]};`,
+      return {version:3,waves:[],drops:[],checks:[{label:'Slot 1',expected:'1',ok:true},{label:'Slot 2',expected:'2',ok:true}],count:2,outputs:[],crashes:0,signature:'',receipts:[],links:[]};`,
               )
           if (id.endsWith('/online/index.ts'))
             return code
@@ -86,6 +112,7 @@ try {
               .replace(
                 'export async function read(path: string) {',
                 `export async function read(path: string) {
+      if(path.startsWith('/proof/'))return window.proofFixture
       if(path.startsWith('/home/'))return window.fixtureHome
       if(path==='/leaderboard')return Array.from({length:8},(_,i)=>({owner:'P'+(i+1)+'xyz',wins:60-i,best:3210}))
       if(path.startsWith('/week'))return {n:2911,key:'Week',coinWen:[1000,500],soar:{board:'Board',rows:[{owner:'Runner1',points:230,entry:'Entry'}]}}
@@ -130,6 +157,12 @@ try {
     await p.clock.setFixedTime(new Date(1100000))
     await p.goto(base + '/?' + (capture ? 'capture' : 'test'))
     await p.waitForFunction(() => !!window.show, null, { timeout: 30000 })
+    if (evidence) {
+      await (await import('./round28.mjs')).capture(p, base, evidence, prefix, !!before)
+      await browser.close()
+      browser = undefined
+      continue
+    }
     async function shot(name, selector, limit = 25) {
       const words = await p.evaluate((selector) => {
         const roots = document.querySelectorAll(selector)
@@ -184,6 +217,22 @@ try {
     for (const name of ['street', 'gate', 'lane', 'crash', 'base-play', 'busy']) {
       await show(name)
       await shot(name, '#hud,#moment,#toast', 12)
+      if (name === 'street' && !before) {
+        for (const selector of ['#guide', '#focusPrice']) {
+          const bounds = await p.locator(selector).boundingBox()
+          assert.ok(bounds && bounds.height >= 44, selector + ' touch target')
+        }
+        const feed = p.locator('#scoreLines>div')
+        await p.evaluate(() => {
+          window.feedEvent({ kind: 'collected', amount: 476 })
+          window.feedEvent({ kind: 'drop', seconds: 9.8 })
+        })
+        assert.deepEqual(await feed.allTextContents(), ['Drop 10s', 'Collected +476'])
+        await shot('credit', '#hud,#moment,#toast', 12)
+        await p.evaluate(() => window.feedEvent({ kind: 'stolen', rate: 6 }))
+        assert.deepEqual(await feed.allTextContents(), ['Stolen −6/s', 'Drop 10s'])
+        await shot('loss', '#hud,#moment,#toast', 12)
+      }
       if (name === 'busy' && !before) {
         assert.equal(await p.locator('#scoreLines>div').count(), 2)
         assert.equal(await p.locator('#moment').count(), 1)
@@ -254,6 +303,30 @@ try {
         .first()
         .evaluate((el) => el.click())
       if (n) await shot(n, '#dialog article')
+      if (k === 'base' && !before) {
+        await p.evaluate(() => {
+          const h = window.fixtureHome
+          h.inRoom = '11111111111111111111111111111111'
+          h.claimSeq = 0
+          h.pads.find((a) => a.creature).owned = true
+          sessionStorage.removeItem('crasho.wallet')
+          document.querySelector('#hero [data-go=base]').click()
+        })
+        const claim = p.locator('#dialog [data-claim]').first()
+        await claim.evaluate((el) => {
+          for (let parent = el.parentElement; parent; parent = parent.parentElement)
+            if (parent instanceof HTMLDetailsElement) parent.open = true
+        })
+        assert.match(await p.locator('#dialog').innerText(), /Guest · this browser only/)
+        await shot('guest-claim', '#dialog article')
+      }
+      if (k === 'weekly' && !before && existsSync('src/online/booking.ts')) {
+        await p.locator('#dialog .hostHeist').click()
+        await p.locator('#dialog [data-go=dismissNight]').waitFor({ timeout: 5000 })
+        await shot('booking', '#dialog article')
+        await p.locator('#dialog [data-go=dismissNight]').click()
+        await p.locator('#hero [data-go=leaders]').evaluate((el) => el.click())
+      }
     }
     {
       await p.locator('#dialog [data-go=disconnect]').evaluate((el) => el.click())
@@ -284,14 +357,16 @@ try {
     await browser.close()
     browser = undefined
   }
-  if (capture || before)
+  if (!evidence && (capture || before))
     writeFileSync(before ? '/tmp/before26.json' : '/tmp/after26.json', JSON.stringify(counts))
   assert.deepEqual(errors, [])
-  console.log(
-    before ? 'Baseline measured' : 'Word budgets passed',
-    Object.keys(counts).length,
-    'screens × 2',
-  )
+  if (evidence) console.log('Round 28 captured at both sizes')
+  else
+    console.log(
+      before ? 'Baseline measured' : 'Word budgets passed',
+      Object.keys(counts).length,
+      'screens × 2',
+    )
 } finally {
   await browser?.close()
   server.closeAllConnections()

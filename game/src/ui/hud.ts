@@ -67,7 +67,7 @@ export function focusGoal(s: State): [Point, string, number, number?] {
     b = incoming(s, p),
     h = home(0)
   const coached = destination(s)
-  if (coached && escapeTimes(s)) return coached
+  if (coached && (escapeTimes(s) || /^(Climb|Safe)/.test(coached[1]))) return coached
   if (p.hold && !s.lesson) {
     const victim = s.ps[p.hold.victim]
     const target = victim.items.find((a) => a.uid === p.hold?.uid)
@@ -168,7 +168,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
   const p = s.ps[0],
     t = s.t,
     c = context(s, p),
-    [goal, label] = focusGoal(s),
+    [goal, label, toy] = focusGoal(s),
     step = waypoint(s, goal),
     hold = p.hold
   const duration = hold
@@ -190,27 +190,36 @@ export function updateHud(s: State, yaw: number, overview = false) {
       : ''
   $('guide').classList.toggle(
     'stuck',
-    progress(phase, dist(p, step), performance.now(), !!phase && label === 'Hold to steal'),
+    progress(hold ? '' : phase, dist(p, step), performance.now(), !!phase && label === 'Hold to steal'),
   )
+  const escape = /^(Climb|You won’t|Safe|Ride)/.test(label)
   const active =
+    !escape &&
     !c.verb.startsWith('Need Speed') &&
     !(s.lesson && c.verb === 'Home') &&
     (!!c.id || !['Full stack', 'Protected', 'Grab', 'Washed'].includes(c.verb))
-  const verb = active
-    ? c.verb === 'Pawn Shop'
-      ? 'Sell'
-      : c.verb.split(' ')[0]
-    : p.bag.length
-      ? 'Home'
-      : s.wave.active
+  const verb = escape
+    ? label.startsWith('Safe')
+      ? 'Safe'
+      : label.startsWith('Ride')
         ? 'Ride'
+        : 'Climb'
+    : active
+      ? c.verb === 'Pawn Shop'
+        ? 'Sell'
+        : c.verb.split(' ')[0]
+      : p.bag.length
+        ? 'Home'
         : 'Grab'
   const travel =
-    !active && c.verb !== 'Washed' && (verb === 'Home' || verb === 'Ride') && dist(p, step) > 0.7
+    !active && c.verb !== 'Washed' && ['Home', 'Ride', 'Climb'].includes(verb) && dist(p, step) > 0.7
   $('interact').toggleAttribute('data-travel', travel)
   const coin = p.bag.length ? cast[p.bag.at(-1)!.k].coin : 'SOL'
   const lock = locked(s, p)
   ;($('pLock') as HTMLButtonElement).disabled = !atHome(p) || lock || t < p.ready || amt(p.bank) < 500
+  const arrival = eta(s, p)
+  const clear = p.d < 0 || label.startsWith('Safe') || arrival <= 0
+  const remaining = p.d < 0 ? clearIn(s) : arrival + (clear ? MAP.crash.tailMs / 1000 : 0)
   paint(false, {
     p,
     goal,
@@ -219,6 +228,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
     seat: 0,
     yaw,
     label,
+    toy,
     rank: ranking(s).indexOf(p) + 1,
     score: p.score,
     coin,
@@ -226,7 +236,14 @@ export function updateHud(s: State, yaw: number, overview = false) {
     bank: amt(p.bank),
     pile: amt(p.pile),
     rate: income(s, p),
-    seconds: s.wave.active ? clearIn(s) : (s.wave.launch - t) / 60,
+    phase: !s.wave.active ? 'Next' : clear ? 'Clear' : 'Impact',
+    seconds: s.wave.active
+      ? remaining > 0
+        ? remaining
+        : undefined
+      : s.lesson
+        ? undefined
+        : (s.wave.launch - t) / 60,
     crash: s.wave.active,
     shield: t < 36000 || lock ? 'ShieldCheck' : 'ShieldAlert',
     gift: (s.nextDrop - t) / 60,

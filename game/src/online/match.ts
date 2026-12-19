@@ -1,7 +1,7 @@
 import { attestRoom } from './attest'
 import { store } from '../save'
 import { pointLane, bankMessage, rankGain, pointToast, scoreLines } from '../ui/points'
-import { announce } from '../ui/lane'
+import { announce, notifyFeed } from '../ui/lane'
 import { steering, followYaw } from '../render/boom'
 import { placed } from '../render/payoff'
 
@@ -23,6 +23,7 @@ import { decode, sensible } from '../market/oracle'
 import { escape, now, runnerName, reason, type Access, type Match, type Over } from './network'
 import {
   mood,
+  collectedCredit,
   income,
   refuges,
   sockets,
@@ -69,6 +70,7 @@ export class Game {
   av: AvatarState[] = []
   seat: number
   names: string[]
+  grabReceipt = ''
   sigs: { name: string; sig: string }[] = []
   xy = { x: 0, z: 0 }
   yaw = 0
@@ -161,7 +163,10 @@ export class Game {
   decimals = new Map<number, number>()
   auto = false
   expanded = -1
+  marketPage = 0
   itemSlot = 0
+  routeShop = false
+  review?: { slot: number; k: number; lev: number; at?: number }
   panel = ''
   dirty = true
   private watch?: () => Promise<void>
@@ -174,6 +179,19 @@ export class Game {
   private sent: XY = [0, 0]
   private pendingPad?: { id: number; slot: number; at: number }
   private previous?: Snapshot
+  private pendingCredit?: { cash: number; collectRem: number; until: number }
+  private lostRates = new Map<number, number>()
+  private checkCredit() {
+    const pending = this.pendingCredit
+    if (!pending) return
+    const amount = collectedCredit(pending, this.base)
+    if (performance.now() > pending.until) this.pendingCredit = undefined
+    else if (amount > 0) {
+      this.pendingCredit = undefined
+      notifyFeed({ kind: 'collected', amount })
+      this.sound.event({ kind: 'coin', msg: 'Collected', i: this.seat, k: 0 })
+    }
+  }
   private readonly ledger = new EventLedger()
   private accountEvents() {
     // Decoded records are immutable. Copy just the seat arrays, which are patched in place.
@@ -181,6 +199,12 @@ export class Game {
     const prev = this.previous
     this.previous = next
     if (prev && prev.homes[this.seat] !== this.base) {
+      this.checkCredit()
+      prev.homes[this.seat].pads.forEach((pad, j) => {
+        const next = this.base.pads[j]
+        if (pad.creature && !pad.lifted && (next.lifted || next.creature !== pad.creature))
+          this.lostRates.set(pad.creature, income(this.market, pad, now(), this.base.cycle))
+      })
       const u = promotion(prev.homes[this.seat], this.base)
       const pending = this.pendingPad
       if (pending) {
@@ -215,7 +239,7 @@ export class Game {
       }
     if (prev) for (const { name, data } of deriveEvents(this.seat, prev, next)) this.event(name, data)
   }
-  attestation?: string | false
+  attestation?: Awaited<ReturnType<typeof attestRoom>> | false
   private drawUI = () => {}
   private async verifyStreet() {
     const client = this.access.client
@@ -307,6 +331,13 @@ export class Game {
   get stale() {
     return this.interrupted || Date.now() - this.lastUpdate > 4500
   }
+  get refugeAction() {
+    const label = this.destination?.label || ''
+    if (label.startsWith('High ground')) return 'Safe'
+    if (/^(Nearest green|You won’t)/.test(label)) return 'Climb'
+    if (label.startsWith('Ride the Crash')) return 'Ride'
+    return ''
+  }
   get goal() {
     const goal = this.destination
     if (!goal) return null
@@ -379,6 +410,10 @@ export class Game {
           : 'Bring it home',
         id: a.carry[a.carrying - 1],
       }
+    if (this.routeShop) {
+      if (!rules.atShop(xy(a))) return { at: MAP.pawnShop, label: 'Pawn Shop', priority: true }
+      this.routeShop = false
+    }
     if (this.pinnedBase >= 0) {
       const at = MAP.bases[this.pinnedBase]
       if (this.pinnedBase === this.seat ? !rules.atBase(xy(a), this.seat) : length(pos, at) > 65)
@@ -401,7 +436,7 @@ export class Game {
         label: 'Steal it back · Touch ' + this.names[courier.seat],
       }
     const prize = r.street.find((o) => o.airdrop && o.creature)
-    if (prize)
+    if (prize && prize.listedAt < r.endsAt)
       return {
         priority: true,
         at: sockets[prize.socket],
@@ -742,11 +777,10 @@ export class Game {
     if (this.live && this.r) {
       const drop = r.street.find((o) => o.airdrop && o.creature)
       if (drop && !this.r.street.some((o) => o.airdrop && o.creature))
-        this.toast(
-          'Airdrop in ' + Math.max(0, drop.listedAt - now()) + 's · Race to the beam!',
-          'incoming',
-          drop.creature,
-        )
+        if (drop.listedAt < r.endsAt) {
+          notifyFeed({ kind: 'drop', seconds: drop.listedAt - now() })
+          this.sound.event({ kind: 'incoming', msg: 'Drop', k: drop.creature, i: this.seat })
+        }
       for (const o of r.runaways) {
         if (o.creature && !this.r.runaways.some((old) => old.id === o.id && old.creature))
           this.liquidation(o.id, o.from - 1, o.creature)
@@ -839,6 +873,7 @@ export class Game {
   }
   private transaction(name: string, sig: string) {
     if (name === 'Step') this.unchecked.add(sig)
+    if (name === 'grab') this.grabReceipt = sig
     this.sigs.unshift({ name, sig })
     this.sigs.length = Math.min(this.sigs.length, 5)
     this.dirty = true
@@ -924,6 +959,7 @@ export class Game {
     if (h || v || this.panel || this.held || this.stale || document.querySelector('#proof[open]'))
       this.auto = false
     // Assist movement only. The player still chooses every interaction.
+    if (this.auto && this.refugeAction === 'Safe') this.auto = false
     const target = this.auto ? this.goal?.at : null
     if (target) {
       const dx = target[0] - this.xy.x,
@@ -1080,8 +1116,15 @@ export class Game {
     // The avatar update carries the exact sweep slot, even when a log arrives first.
     if (name === 'yoinked' && d.victim === i)
       this.toast('Catch ' + this.names[d.thief] + '! Tag to recover.', 'rug', k)
-    if (name === 'rugged' && d.victim === i)
-      this.toast('YOU GOT RUGGED! ' + this.names[d.thief] + ' got away.', 'rug', k)
+    if (name === 'rugged' && d.victim === i) {
+      const pad = this.base.pads.find((p) => p.creature === k && p.lifted === d.thief + 1)
+      const rate = pad
+        ? income(this.market, { ...pad, lifted: 0 }, now(), this.base.cycle)
+        : this.lostRates.get(k)
+      notifyFeed({ kind: 'stolen', rate })
+      this.lostRates.delete(k)
+      this.sound.event({ kind: 'rug', msg: 'Stolen', i, k })
+    }
     if (name === 'rugged' && d.thief === i) this.toast(bankMessage(d.bonus), 'win', k)
     if (name === 'tagged' && d.owner === i) this.defended++
     if (name === 'tagged' && (d.owner === i || d.thief === i))
@@ -1119,6 +1162,10 @@ export class Game {
   interact() {
     if (this.stale || this.held || this.busy || this.panel || this.ended) return
     const c = this.intent
+    if (this.refugeAction || (!c.cmd && this.me.carrying)) {
+      this.auto = this.refugeAction !== 'Safe'
+      return
+    }
     if (!c.cmd) return
     this.held = performance.now()
     void this.act(c.cmd, c.cmd === 'place' ? this.preferred : c.id, c.pad)
@@ -1173,7 +1220,7 @@ export class Game {
         if (this.intent.cmd !== cmd || this.intent.pad !== arg || this.intent.id !== id) return
         this.holdMs = rules.yoinkHoldMs(arg)
         tx = c.yoinkStart(s, id, arg, r.homes[id])
-        label = 'Keep holding to Yoink'
+
         kind = 'hold'
         break
       case 'finish':
@@ -1191,8 +1238,7 @@ export class Game {
       case 'collect':
         if (!b.pile) return
         tx = c.collect(s)
-        label = 'Pile collected · Check your bank'
-        kind = 'coin'
+
         break
       case 'sell':
         if (!shop || !k || id >= 20 || arg !== k || !settled(b, id)) return
@@ -1246,6 +1292,9 @@ export class Game {
         break
       case 'send':
         if (
+          !home ||
+          !p ||
+          !settled(b, id) ||
           !k ||
           p.lifted ||
           b.pads.some((x) => x.lev) ||
@@ -1281,6 +1330,10 @@ export class Game {
       }
       this.confirmedActions.add(sig)
       this.transaction(cmd, sig)
+      if (cmd === 'collect') {
+        this.pendingCredit = { cash: b.cash, collectRem: b.collectRem, until: performance.now() + 4500 }
+        this.checkCredit()
+      } else this.pendingCredit = undefined
       if (cmd === 'upgrade' && id === 2) {
         this.changePanel('')
         this.overview = true
@@ -1340,6 +1393,22 @@ export class Game {
     const abort = new AbortController(),
       o = { signal: abort.signal }
     this.cleanup = () => abort.abort()
+    // Android Back dismisses the open surface. Only the explicit Leave
+    // confirmation should navigate out of a running room.
+    history.pushState({ room: this.r.id }, '')
+    window.addEventListener(
+      'popstate',
+      () => {
+        if (this.ended) return
+        history.pushState({ room: this.r.id }, '')
+        const proof = document.querySelector<HTMLDetailsElement>('#proof[open]')
+        const settings = document.querySelector<HTMLButtonElement>('#modal [data-go=close]')
+        if (proof) proof.open = false
+        else if (settings) settings.click()
+        else this.changePanel(this.panel ? '' : 'exit')
+      },
+      o,
+    )
     document.getElementById('labels')?.addEventListener(
       'click',
       (event) => {
@@ -1420,7 +1489,8 @@ export class Game {
         const el = e.target as HTMLElement
         if (this.panel) return
         if (el.closest('#net-action')) {
-          if (!this.intent.cmd && !el.closest('button:disabled')) {
+          if (el.closest('button:disabled')) return
+          if (!this.intent.cmd) {
             this.auto = true
             this.dirty = true
             return

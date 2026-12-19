@@ -1,5 +1,8 @@
+import { lessonCard } from './lesson'
+import { review } from './review'
 import { clearLane } from './lane'
-import { practicePrice, quote } from './marketHud'
+import { mood } from '../market/oracle'
+import { practicePrice, marketPage } from './marketHud'
 import {
   moonReveal,
   row,
@@ -266,19 +269,9 @@ export function panels(
       )
     switch (page) {
       case 'help': {
-        const [k, label] = (
-          [
-            [1, 'Grab'],
-            [6, 'Bring home'],
-            [12, 'Hold to steal'],
-            [15, 'Climb candles'],
-          ] as const
-        )[step]
         return center(
-          face(k, 'heroFace') +
-            '<h3>' +
-            label +
-            '</h3><div class="actions">' +
+          lessonCard(step) +
+            '<div class="actions">' +
             ico('backHelp', 'Back', 'ChevronLeft') +
             btn('nextHelp', step + 1 + '/4 ' + icon(step === 3 ? 'Play' : 'ChevronRight'), 'lime') +
             '</div>',
@@ -505,24 +498,34 @@ export function panels(
               ) +
               btn('item:' + id, 'Back'),
           )
+        const reason = !at
+          ? 'Return home'
+          : contested(s, a)
+            ? 'Contested'
+            : o
+              ? 'Order active'
+              : p.sendReady > s.t
+                ? 'Cooldown ' + time(p.sendReady - s.t)
+                : last?.closed
+                  ? 'Market closed'
+                  : !last
+                    ? 'No quote'
+                    : send
+                      ? 'Warming up'
+                      : ''
         if (page === 'send')
           return center(
-            head +
-              '<div class="numbers">' +
-              icon('TrendingUp') +
-              '$' +
-              (last ? precisePrice(last.price) : '—') +
-              icon('TrendingDown') +
-              '$' +
-              (last ? precisePrice(last.price * (1 - 0.01 / level)) : '—') +
-              '</div>' +
-              btn(
-                'sendNow:' + id,
-                icon(send ? 'LockKeyhole' : 'Rocket') + 'Confirm ' + level + '×',
-                'red wide',
-                send,
-              ) +
-              btn('item:' + id, 'Cancel'),
+            review({
+              k: a.k,
+              slot: a.slot,
+              rate: rate(s, p, a),
+              lev: level,
+              entry: last?.price || 0,
+              stop: (last?.price || 0) * (1 - 0.01 / level),
+              blocked: reason,
+              confirm: 'sendNow:' + id,
+              cancel: 'item:' + id,
+            }),
           )
         if (a.slot < 0)
           return center(
@@ -565,7 +568,9 @@ export function panels(
                 precisePrice(o.entry.price * (1 - 0.01 / o.lev))
               : '<h3>' +
                 icon('Rocket') +
-                ' Send It</h3><div class="actions">' +
+                ' Send It</h3>' +
+                (at && reason ? '<b>' + reason + '</b>' : '') +
+                '<div class="actions">' +
                 [2, 5, 10]
                   .map((l) =>
                     btn(
@@ -671,6 +676,21 @@ export function panels(
           icon('Coins', 18) +
           (trade ? short(amt(cost)) : chosen.length ? short(sale(chosen[0])) : 0)
         const warn = !!affected(p, chosen)
+        if (page === 'confirm' && !trade && chosen.length === 1) {
+          const v = chosen[0]
+          return center(
+            review({
+              k: v.k,
+              slot: v.slot,
+              rate: v.slot < 0 ? 0 : rate(s, p, v),
+              sale: sale(v),
+              blocked: blocked ? (shopOpen ? 'Contested' : 'Visit shop') : '',
+              warning: warn ? '<b>★ Cycle ingredient</b>' : '',
+              confirm: 'commit',
+              cancel: 'backTrade',
+            }),
+          )
+        }
         if (page === 'confirm')
           return center(
             '<div class="tradeArt">' +
@@ -684,7 +704,11 @@ export function panels(
           )
         return (
           (!shopOpen
-            ? btn('goShop', icon('Navigation') + Math.ceil(dist(p, shop)) + ' m', 'wide blue')
+            ? btn(
+                'goShop',
+                icon('Navigation') + 'Go to shop · ' + Math.ceil(dist(p, shop)) + ' m',
+                'wide blue',
+              )
             : '') +
           cards(items, true) +
           '<div class="sticky">' +
@@ -767,10 +791,17 @@ export function panels(
             .join('') || center(icon('Coins', 70) + '—')
         )
       case 'market':
-        return (
-          '<div class="prices26">' +
-          coins.map((c) => quote(c, practicePrice(c, s.feed[c]))).join('') +
-          '</div>'
+        return marketPage(
+          p.items
+            .filter((v) => v.slot >= 0)
+            .map((v) => {
+              const coin = cast[v.k].coin,
+                amount = rate(s, p, v)
+              return { coin, rate: amount, neutral: amount / mood(s.feed[coin]) }
+            }),
+          p.bag.map((v) => cast[v.k].coin),
+          (c) => practicePrice(c, s.feed[c]),
+          id,
         )
       case 'receipt':
         return (
@@ -869,6 +900,7 @@ export function panels(
   async function run(raw: string) {
     const [cmd, key] = raw.split(':'),
       n = Number(key)
+    if (cmd === 'prices') return open('market', n)
     if (cmd === 'lockNow') {
       if (action(s, p, 'lock')) close()
       return

@@ -1,11 +1,28 @@
 import { short } from './format'
 
+export type FeedEvent =
+  | { kind: 'collected'; amount: number }
+  | { kind: 'drop'; seconds: number }
+  | { kind: 'stolen'; rate?: number }
+export function feedText(event: FeedEvent) {
+  switch (event.kind) {
+    case 'collected':
+      return 'Collected +' + event.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
+    case 'drop':
+      return 'Drop ' + Math.max(0, Math.ceil(event.seconds)) + 's'
+    case 'stolen':
+      return event.rate == null ? 'Stolen' : 'Stolen −' + short(event.rate) + '/s'
+  }
+}
+export function notifyFeed(event: FeedEvent) {
+  announce('', 2500, false, event)
+}
 export function clearLane() {
   document.getElementById('toast')?.replaceChildren()
   document.getElementById('scoreLines')?.replaceChildren()
   document.getElementById('moment')?.remove()
 }
-export function announce(html: string, _ms = 2500, priority = false) {
+export function announce(html: string, _ms = 2500, priority = false, event?: FeedEvent) {
   const el = document.getElementById('scoreLines') ?? document.getElementById('toast')
   if (!el) return
   if (priority) el.replaceChildren()
@@ -13,7 +30,10 @@ export function announce(html: string, _ms = 2500, priority = false) {
   line.innerHTML = html
   const raw = line.textContent || ''
   const passed = raw.match(/passed (.+) → (#\d+)/i)
-  if (passed)
+  if (event) {
+    line.textContent = feedText(event)
+    line.dataset.event = event.kind
+  } else if (passed)
     line.textContent =
       'Passed ' +
       (passed[1]
@@ -32,10 +52,10 @@ export function announce(html: string, _ms = 2500, priority = false) {
       [/grabbed the Airdrop/i, 'Airdrop claimed'],
       [/yoink banked/i, 'Heist banked'],
       [/plate|vault door/i, 'Vault'],
-      [/check your|expired|try again|failed/i, 'Retry'],
+      [/try again|retryable/i, 'Retry'],
       [/home only|at home|return home/i, 'Return home'],
       [/liquidated/i, 'Liquidated'],
-      [/^you got/i, 'Loot'],
+      [/rugged/i, 'Stolen'],
       [/is coming/i, 'Incoming'],
       [/green candle rain/i, 'Candle rain'],
     ] as const

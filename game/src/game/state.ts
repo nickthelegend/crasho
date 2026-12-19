@@ -1,5 +1,5 @@
 import { MAP, rules } from '@crasho/sdk'
-import { spotXZ, nearestSpot } from './home'
+import { houseWidth, spotXZ, nearestSpot } from './home'
 import { cast as roster } from './cast'
 import { mood, type Feed, type Quote } from '../market/oracle'
 export const cast = roster.map((c, id) => (c.tier < 3 ? c : { ...c, base: rules.rate(id) }))
@@ -70,11 +70,11 @@ export const point = (x = 0, d = 0) => ({ x, d }),
 export const home = (i: number) => point(side(i) * 14.5, -6 - 12 * Math.floor(i / 2)),
   shop = point(0, -18)
 export const houseLocal = (i: number, p: Point): [number, number] => [
-  ((home(i).d - p.d) * side(i)) / 0.77,
+  ((home(i).d - p.d) * side(i)) / houseWidth,
   23 - p.x * side(i),
 ]
 export const housePoint = (i: number, x: number, z: number) =>
-  point(side(i) * (23 - z), home(i).d - 0.77 * x * side(i))
+  point(side(i) * (23 - z), home(i).d - houseWidth * x * side(i))
 export const pad = (i: number, j: number) => housePoint(i, ...spotXZ(j))
 export const reserved = (s: State, p: Player, j: number) =>
   p.items.some((a) => a.slot === j) ||
@@ -202,7 +202,14 @@ export const player = (i: number) => ({
 })
 export type Player = ReturnType<typeof player>
 export type Receipt = { i: number; k: number; rate: number; pay: number; tick: number }
-export type Notice = { slot?: number; kind: string; msg: string; k: number; i: number }
+export type Notice = {
+  feed?: import('../ui/lane').FeedEvent
+  slot?: number
+  kind: string
+  msg: string
+  k: number
+  i: number
+}
 export type War = { sum: bigint; mine: bigint; seats: number; by: Record<number, bigint> }
 export function initial(seed: number, utc: number) {
   return {
@@ -273,8 +280,16 @@ export function initial(seed: number, utc: number) {
   }
 }
 export type State = ReturnType<typeof initial>
-export function note(s: State, kind: string, msg: string, k = 0, i = 0, slot?: number) {
-  s.notices.push({ kind, msg, k, i, slot })
+export function note(
+  s: State,
+  kind: string,
+  msg: string,
+  k = 0,
+  i = 0,
+  slot?: number,
+  feed?: Notice['feed'],
+) {
+  s.notices.push({ kind, msg, k, i, slot, feed })
   s.dirty = true
 }
 export function roll(s: State, key: string, n: number) {
@@ -513,7 +528,10 @@ export function airdrop(s: State) {
   const o = drop(point(0, 17.5), item)
   o.landing = s.t + 600
   s.stock.push(o)
-  note(s, 'incoming', 'Airdrop in 10s · Race to the beam!', item.k)
+  note(s, 'incoming', 'Airdrop in 10s · Race to the beam!', item.k, 0, undefined, {
+    kind: 'drop',
+    seconds: (o.landing - s.t) / 60,
+  })
 }
 export function gift(s: State, p: Player) {
   const key = 'gift' + p.i,

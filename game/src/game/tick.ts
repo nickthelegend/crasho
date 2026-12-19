@@ -266,7 +266,10 @@ function interact(s: State, p: Player, i: Input) {
     v.items.splice(v.items.indexOf(a), 1)
     p.hold = null
     p.raid = -1
-    note(s, 'rug', 'YOU GOT RUGGED! ' + names[p.i], a.k, v.i)
+    note(s, 'rug', 'YOU GOT RUGGED! ' + names[p.i], a.k, v.i, undefined, {
+      kind: 'stolen',
+      rate: a.lostRate,
+    })
     note(s, 'lift', 'Get home · −25% speed', a.k, p.i)
   }
 }

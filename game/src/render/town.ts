@@ -1,3 +1,5 @@
+import { registerSign } from './sightline'
+import { houseWidth } from '../game/home'
 import { MAP } from '@crasho/sdk'
 import { fadeMaterial } from './payoff'
 import { makeHouse } from './homes'
@@ -274,6 +276,7 @@ export function floatSign(
     z,
   )
   sign.rotation.y = a
+  if (p instanceof T.Scene) registerSign(p, sign, w, title.startsWith('BASE'))
   return sign
 }
 export const sectionColors = [0x9bdc65, 0xffda61, 0xff994e, 0xe05d4f, 0x9261ee]
@@ -443,7 +446,7 @@ export function town(world: T.Scene) {
   )
   const houses = roofs.map((c, i) => {
     const house = makeHouse(world, side(i) * 23, -home(i).d, i ? c : sky, (-side(i) * PI) / 2)
-    house.root.scale.x = 0.77
+    house.root.scale.x = houseWidth
     return house
   })
   const bases = roofs.map((c, i) => {

@@ -103,6 +103,7 @@ export function upgrades(
 export const bankBar = (balance: string, pile: string, empty: boolean) =>
   '<div class="headcash"><div class="money">' +
   icon('Coins') +
+  '<small>Game Wen</small>' +
   balance +
   '</div>' +
   btn('collect', icon(empty ? 'LockKeyhole' : 'ShoppingBag', 19) + 'Collect ' + pile, 'yellow', empty) +

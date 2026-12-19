@@ -451,3 +451,20 @@ export function discoveries(h: Pick<HomeState, 'discoveredBits' | 'discovered'>)
   const mask = BigInt(h.discoveredBits ?? h.discovered)
   return Array.from({ length: 64 }, (_, i) => i + 1).filter((k) => (mask & (1n << BigInt(k - 1))) !== 0n)
 }
+
+export function nextListing(room: Pick<RoomState, 'street' | 'started' | 'endsAt'>, t: number) {
+  const listed = room.street.find((o) => o.airdrop && o.creature)?.listedAt
+  const first = room.started + 100
+  const deadline = listed ?? first + 300 * Math.max(0, Math.floor((t - first) / 300) + 1)
+  return deadline < room.endsAt ? deadline : undefined
+}
+
+// The collection remainder increments only for banked pile income (5,000 Wen/point).
+// An unrelated deposit, e.g. a rain coin, must not trigger a collection toast.
+export function collectedCredit(
+  before: Pick<HomeState, 'cash' | 'collectRem'>,
+  after: Pick<HomeState, 'cash' | 'collectRem'>,
+) {
+  const amount = after.cash - before.cash
+  return amount > 0 && (before.collectRem + amount) % 5000 === after.collectRem ? amount : 0
+}

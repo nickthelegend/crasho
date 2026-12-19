@@ -61,7 +61,8 @@ export function requireValidator(identity: PublicKey, config: Account, room: Acc
 // service key. Verify the same DCAP quote whose MRTD we show, with a fresh
 // room- and identity-specific challenge. Never forward an auth token to Proof.
 export async function attestRoom(endpoint: string, room: PublicKey) {
-  let proof = ''
+  let validator = '',
+    measurement = ''
   const time = await attest(endpoint, async (origin) => {
     const readIdentity = async () => {
       const r = await fetch(endpoint, {
@@ -105,7 +106,14 @@ export async function attestRoom(endpoint: string, room: PublicKey) {
     ])
     if (!(await readIdentity()).equals(identity)) throw Error('TEE identity changed')
     requireValidator(identity, config, r, secret)
-    proof = 'Validator ' + identity + ' · MRTD ' + Buffer.from(td.mrTd).toString('hex')
+    validator = String(identity)
+    measurement = Buffer.from(td.mrTd).toString('hex')
   })
-  return time + ' · ' + proof
+  return {
+    time,
+    validator,
+    measurement,
+    room: String(record(room)),
+    secret: String(record(P.secret(room))),
+  }
 }

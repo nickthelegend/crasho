@@ -23,7 +23,7 @@ export const clock = (s: State, p: Player) =>
 export const usd = (n?: number) => (n ? 'USD ' + formatPrice(n) : 'Market closed')
 export const pct = (n: number | null) => (n === null ? '—' : (n > 0 ? '+' : '') + n.toFixed(2) + '%')
 
-export const logo = (coin: string) => '<img class="markCoin" alt="" src="./art/logos/' + coin + '.png">'
+export const logo = (coin: string) => '<img class="markCoin" alt="" src="/art/logos/' + coin + '.png">'
 export const coinOf = (k: number) => logo(cast[k].coin)
 export function progress(a: Item) {
   if (owned(a)) return '<span class="ownDone">✓ Owned</span>'

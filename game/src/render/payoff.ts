@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { short } from '../ui/format'
-import { announce } from '../ui/lane'
+import { behindLane, announce } from '../ui/lane'
 import { solid } from './kit'
 
 export const moodChip = (m: number) =>
@@ -58,7 +58,8 @@ fadeMaterial.onBeforeCompile = (shader) => {
     )
 }
 export function armFade(cam: T.Camera, x: number, y: number, z: number, off: boolean) {
-  if (off) target.setScalar(0)
+  if (revealing) target.copy(aim).applyMatrix4(cam.matrixWorldInverse)
+  else if (off) target.setScalar(0)
   else target.set(x, y, z).applyMatrix4(cam.matrixWorldInverse)
 }
 
@@ -86,22 +87,63 @@ export function placed(index: number, rate: number, reduce: boolean) {
   }
   requestAnimationFrame(roll)
 }
+let revealing = false
+const savedPosition = new T.Vector3(),
+  screen = new T.Vector3()
 const aim = new T.Vector3(),
   original = new T.Quaternion(),
   offset = new T.Vector3()
-export function framePad(cam: T.Camera, at: (j: number) => [number, number, number], skip: boolean) {
+export function framePad(
+  cam: T.Camera,
+  at: (j: number) => [number, number, number],
+  skip: boolean,
+  visible: (j: number) => boolean = () => true,
+) {
+  revealing = false
   const p = (performance.now() - start) / 1000
   if (skip || p >= 1) return -1
+  if (!visible(slot)) {
+    start = -Infinity
+    return -1
+  }
   aim.set(...at(slot))
+  savedPosition.copy(cam.position)
+  const fits = () => {
+    cam.updateMatrixWorld()
+    screen.copy(aim).project(cam)
+    const x = ((1 + screen.x) * innerWidth) / 2,
+      y = ((1 - screen.y) * innerHeight) / 2
+    const margin = Math.min(innerWidth * 0.14, 92)
+    return (
+      Math.abs(screen.z) < 1 &&
+      x > margin &&
+      x < innerWidth - margin &&
+      y > margin &&
+      y < innerHeight - margin &&
+      !behindLane({ left: x - margin, right: x + margin, top: y - margin, bottom: y + margin })
+    )
+  }
+  if (!fits()) {
+    start = -Infinity
+    return -1
+  }
   const a = Math.sin(Math.PI * p) ** 2
   original.copy(cam.quaternion)
   offset.subVectors(cam.position, aim)
   if (offset.length() > 4) cam.position.lerp(offset.setLength(4).add(aim), a * 0.72)
   cam.lookAt(aim)
   cam.quaternion.slerp(original, 1 - a)
+  if (!fits()) {
+    cam.position.copy(savedPosition)
+    cam.quaternion.copy(original)
+    cam.updateMatrixWorld()
+    start = -Infinity
+    return -1
+  }
+  revealing = true
   return slot
 }
 export function dropHeight() {
   const p = (performance.now() - start) / 1000
-  return p < 0.5 ? 1.85 * (1 - 4 * p * p) : 0.19 * Math.sin(Math.min(1, (p - 0.5) * 4) * Math.PI)
+  return p < 0.5 ? 0.72 * (1 - 4 * p * p) : 0.19 * Math.sin(Math.min(1, (p - 0.5) * 4) * Math.PI)
 }

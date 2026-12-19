@@ -1,11 +1,12 @@
+import { lessonProgress } from '../game/guide'
 import { proof, updateProof } from './proof'
 import { moonReveal, rankRow, scoreInfo, row } from '../ui/shared'
 import { portrait } from '../render/runner'
 import { clearLane } from '../ui/lane'
 import { controls, paint } from '../ui/combat'
-import { quote } from '../ui/marketHud'
+import { marketPage } from '../ui/marketHud'
 import { traditional } from '../market/accounts'
-import { dashboard, season, album } from './home'
+import { sendBlock, dashboard, season, album } from './home'
 
 import { picker } from '../ui/floors'
 import { rules, CATALOG, MAP, weekOf } from '@crasho/sdk'
@@ -14,7 +15,7 @@ import { short as amount } from '../ui/format'
 import { store } from '../save'
 import type { Game } from './match'
 import { address, now, escape, read } from './network'
-import { minuteChange, ranks, homeRate, xy } from './rules'
+import { nextListing, income, settled, sources, minuteChange, ranks, homeRate, xy } from './rules'
 
 export function phoneSeal(attestation: Game['attestation']) {
   if (attestation === undefined) return 'Checking TEE…'
@@ -62,7 +63,14 @@ function standings(g: Game) {
   return win(g)
     .map(
       ({ i, worth, points }, j) =>
-        rankRow(j, i, escape(g.names[i]), money(points), i === g.seat, 'expand:' + i) +
+        rankRow(
+          j,
+          i,
+          escape(g.ended ? g.names[i].split(' ').at(-1) : g.names[i]),
+          money(points),
+          i === g.seat,
+          'expand:' + i,
+        ) +
         (g.expanded === i
           ? row(icon('Coins') + money(worth), g.ended ? '' : ico('pinBase:' + i, 'Pin base', 'MapPin'))
           : ''),
@@ -72,6 +80,7 @@ function standings(g: Game) {
 function panel(g: Game) {
   if (!g.panel) return ''
   const titles: Record<string, string> = {
+    review: g.review?.lev ? 'Send It' : 'Review sale',
     reveal: 'Moonswap',
     base: 'Your base',
     inventory: 'Inventory',
@@ -86,6 +95,7 @@ function panel(g: Game) {
     scores: 'Match points',
     rules: 'Match points',
     exit: 'Match in progress',
+    leave: 'Leave this match?',
   }
   let body = ''
   switch (g.panel) {
@@ -95,17 +105,43 @@ function panel(g: Game) {
     case 'book':
       body = album(g.base, g.bookFilter, g.bookDetail)
       break
-    case 'market':
-      body =
-        '<div class="prices26">' +
-        CATALOG.coins.map((c, i) => quote(c.symbol, marketPrice(g, i))).join('') +
-        '</div>'
+    case 'market': {
+      const t = now()
+      const producers = g.base.pads
+        .filter((p) => p.creature && !p.lifted)
+        .map((p) => {
+          const c = rules.creature(p.creature)
+          const mult = p.lev && p.levEntry && p.levUntil > t && g.validPrice(c.coin) ? p.lev : 1
+          return {
+            coin: c.symbol,
+            rate: income(g.market, p, t, g.base.cycle),
+            neutral: Math.floor(c.rate * mult * rules.cycleMult(g.base.cycle)),
+          }
+        })
+      body = marketPage(
+        producers,
+        g.me.carry.slice(0, g.me.carrying).map((k) => rules.creature(k).symbol),
+        (c) => marketPrice(g, feedIndex.get(c)!, t),
+        g.marketPage,
+      )
       break
+    }
     case 'scores':
       body = standings(g)
       break
     case 'rules':
       body = scoreInfo() + btn('scores', 'Back', 'wide')
+      break
+    case 'leave':
+      body =
+        '<div class="stage26">' +
+        icon('DoorOpen', 58) +
+        '<h3>' +
+        time(Math.max(0, g.r.endsAt - now())) +
+        '</h3>' +
+        btn('dismiss', 'Resume', 'wide lime') +
+        btn('leaveNow', icon('DoorOpen') + 'Leave match', 'wide') +
+        '</div>'
       break
     case 'exit':
       body =
@@ -114,15 +150,16 @@ function panel(g: Game) {
         '<h3>' +
         time(Math.max(0, g.r.endsAt - now())) +
         '</h3><div class="menuGrid">' +
-        ico('base', 'Base & shop', 'House') +
-        ico('book', 'Collection', 'BookOpen') +
-        ico('pawn', 'Pawn Shop', 'Store') +
-        ico('market', 'Live market', 'TrendingUp') +
-        ico('recenter', 'Recenter', 'Compass') +
-        ico('scores', 'Standings', 'Trophy') +
-        ico('preferences', 'Settings', 'Settings') +
-        ico('home', 'Leave match', 'ArrowLeft') +
+        btn('base', icon('House') + 'Base') +
+        btn('book', icon('BookOpen') + 'Collection') +
+        btn('pawn', icon('Store') + 'Pawn Shop') +
+        btn('market', icon('TrendingUp') + 'Market') +
+        btn('recenter', icon('Compass') + 'Recenter') +
+        btn('scores', icon('Trophy') + 'Standings') +
+        btn('preferences', icon('Settings') + 'Settings') +
+        btn('proof', icon('ShieldCheck') + 'Proof') +
         '</div>' +
+        btn('leave', icon('DoorOpen') + 'Leave match', 'wide') +
         btn('dismiss', 'Resume', 'wide lime') +
         '</div>'
       break
@@ -146,16 +183,24 @@ export function hud(g: Game) {
   ui.innerHTML =
     '<main id="net-play">' + controls(true) + proof(g) + '<div id="net-overlay"></div></main>'
   const lock = get('net-lock') as HTMLButtonElement
+  const stalled = lessonProgress()
   let lastPanel = '',
     lastPage = ''
   ui.onclick = (e) => {
     const a = (e.target as Element).closest<HTMLButtonElement>('button')?.dataset.go
     if (!a) return
     const [k, j, v, id] = a.split(':')
+    if (k === 'prices') {
+      g.marketPage = +j
+      g.dirty = true
+      return
+    }
+    if (k === 'market') g.marketPage = 0
     if (k === 'auto') {
       g.auto = !g.auto
       g.dirty = true
     } else if (k === 'proof') {
+      if (g.panel) g.changePanel('')
       const el = get('proof') as HTMLDetailsElement
       el.open = !el.open
     } else if (k === 'expand') {
@@ -177,8 +222,11 @@ export function hud(g: Game) {
     } else if (k === 'spot') void g.act('place', +j)
     else if (k === 'view') g.overview = !g.overview
     else if (k === 'preferences') g.changePanel('')
-    else if (k === 'home') location.replace(location.pathname)
-    else if (k === 'recenter') {
+    else if (k === 'leaveNow' && g.panel === 'leave') location.replace(location.pathname)
+    else if (k === 'guideMe') {
+      g.auto = true
+      g.dirty = true
+    } else if (k === 'recenter') {
       g.overview = false
       g.yaw = 0
       if (g.panel) g.changePanel('')
@@ -194,6 +242,7 @@ export function hud(g: Game) {
         'market',
         'book',
         'exit',
+        'leave',
         'inventory',
         'pawn',
         'gift',
@@ -204,9 +253,31 @@ export function hud(g: Game) {
       ].includes(k)
     )
       g.changePanel(k)
-    else if (k === 'send' && g.base.pads[+j]?.creature !== +id)
-      g.toast('Pad changed. Review the new price.', 'deny')
-    else if (k === 'pick') {
+    else if (k === 'routeShop') {
+      g.routeShop = true
+      g.changePanel('')
+      g.auto = true
+    } else if (k === 'send' || k === 'sell') {
+      const slot = +j,
+        creature = +(k === 'send' ? id : v)
+      if (!creature || sources(g.base)[slot] !== creature) return
+      g.review = { slot, k: creature, lev: k === 'send' ? +v : 0, at: g.base.pads[slot]?.placedAt }
+      g.changePanel('review')
+    } else if (k === 'confirmTrade' && g.panel === 'review' && g.review) {
+      const { slot, k: creature, lev, at } = g.review
+      if (
+        g.stale ||
+        g.busy ||
+        sources(g.base)[slot] !== creature ||
+        g.base.pads[slot]?.placedAt !== at ||
+        !settled(g.base, slot) ||
+        (lev ? sendBlock(g, slot, now()) : !rules.atShop(xy(g.me)) || g.me.level)
+      )
+        return
+      g.review = undefined
+      g.changePanel(lev ? 'item' : 'pawn')
+      void g.act(lev ? 'send' : 'sell', slot, lev || creature)
+    } else if (k === 'pick') {
       g.swap = g.swap.includes(+j) ? g.swap.filter((x) => x !== +j) : [...g.swap, +j]
       g.dirty = true
     } else void g.act(k, Number(j || 0), Number(v || 0))
@@ -236,26 +307,40 @@ export function hud(g: Game) {
     const p = toPoint(xy(g.xy)),
       target = goal ? toPoint(goal.at) : p
     const coin = a.carrying ? rules.creature(a.carry[a.carrying - 1]).symbol : 'SOL'
-    const prize = r.street.find((o) => o.airdrop && o.creature)
-    const nextGift = r.started + 100 + 300 * Math.max(0, Math.ceil((t - r.started - 100) / 300))
+    const nextGift = nextListing(r, t)
     lock.disabled = !home || b.cash < 500 || b.lockReady > t || b.lockUntil > t || g.busy || g.stale
-    const verb = g.holdStart
-      ? 'Yoink'
-      : c.cmd === 'place'
-        ? 'Place'
-        : c.cmd === 'grab'
-          ? 'Grab'
-          : c.cmd === 'runaway'
-            ? 'Catch'
-            : c.cmd === 'tag'
-              ? 'Tag'
-              : c.cmd === 'yoink'
-                ? 'Yoink'
-                : alarm && /candle|high ground|climb/i.test(goal?.label || '')
-                  ? 'Ride'
+    const arrival = rules.arrivalMs(a.z, r.crashKind)
+    const impact =
+      arrival === null ? null : r.crashAt + MAP.crash.warn + arrival / 1000 - Date.now() / 1000
+    const clear = impact === null || impact <= 0 || a.level === 4
+    const remaining = impact === null ? r.crashEnd - t : impact + (clear ? MAP.crash.tailMs / 1000 : 0)
+    const refuge = g.refugeAction
+    const verb =
+      refuge ||
+      (g.holdStart || (g.held && c.cmd === 'yoink')
+        ? 'Yoink'
+        : c.cmd === 'place'
+          ? 'Place'
+          : c.cmd === 'grab'
+            ? 'Grab'
+            : c.cmd === 'runaway'
+              ? 'Catch'
+              : c.cmd === 'tag'
+                ? 'Tag'
+                : c.cmd === 'yoink'
+                  ? 'Yoink'
                   : a.carrying
                     ? 'Home'
-                    : 'Grab'
+                    : 'Grab')
+    const tip = get('net-tip')
+    const offer = stalled(
+      g.coaching && !g.auto && !g.panel && !refuge && !g.held && !c.cmd && goal ? goal.label : '',
+      Math.hypot(p.x - target.x, p.d - target.d),
+      performance.now(),
+      false,
+    )
+    tip.classList.toggle('stuck', offer)
+    tip.dataset.go = offer ? 'guideMe' : 'recenter'
     paint(true, {
       p,
       goal: target,
@@ -264,6 +349,8 @@ export function hud(g: Game) {
       seat: g.seat,
       yaw: g.yaw,
       label: goal?.label || 'Grab',
+      toy: goal?.id,
+      matchTime: time(sec),
       rank: ranks(r).findIndex((x) => x.i === g.seat) + 1,
       score: r.points[g.seat],
       coin,
@@ -271,17 +358,25 @@ export function hud(g: Game) {
       bank: b.cash,
       pile: b.pile,
       rate: homeRate(g.market, b, t),
-      seconds: alarm ? r.crashEnd - t : r.crashAt > t ? Math.min(sec, r.crashAt - t) : sec,
+      phase: alarm ? (clear ? 'Clear' : 'Impact') : 'Next',
+      seconds: alarm
+        ? remaining > 0
+          ? remaining
+          : undefined
+        : r.crashAt > t && r.crashAt < r.endsAt
+          ? r.crashAt - t
+          : undefined,
       crash: alarm,
       shield: g.attestation ? 'ShieldCheck' : g.attestation === undefined ? 'Clock3' : 'ShieldAlert',
-      gift: (prize?.listedAt ?? nextGift) - t,
+      gift: nextGift === undefined ? 0 : nextGift - t,
       lock: (b.lockUntil > t ? b.lockUntil : b.lockReady) - t,
       lockMax: b.lockUntil > t ? rules.lockSecs(b.upgrades[2], b.upgrades[3]) : 120,
       auto: g.auto,
       verb,
-      disabled:
-        !g.held &&
-        ((!c.cmd && (!goal || (!(a.carrying && !home) && verb !== 'Ride'))) || g.busy || g.stale),
+      disabled: refuge
+        ? refuge === 'Safe' || g.stale || g.busy
+        : !g.held &&
+          ((!c.cmd && (!goal || (!(a.carrying && !home) && verb !== 'Ride'))) || g.busy || g.stale),
       hold: g.holdStart ? (performance.now() - g.holdStart) / g.holdMs : 0,
       juke: g.canJuke,
       home,
@@ -290,6 +385,7 @@ export function hud(g: Game) {
     })
     if (g.stale || g.offline) {
       const el = get('net-tip')
+      el.hidden = false
       delete el.dataset.last
       el.innerHTML = icon('RotateCw') + (g.stale ? 'Reconnecting' : 'Offline')
     }
@@ -303,6 +399,7 @@ export function hud(g: Game) {
         lastPage = g.panel
         overlay.innerHTML = next
         lastPanel = ''
+        if (g.panel === 'leave') overlay.querySelector<HTMLButtonElement>('.lime')?.focus()
       } else {
         const template = document.createElement('template')
         template.innerHTML = next
@@ -339,7 +436,9 @@ export function results(g: Game) {
     get('labels').replaceChildren()
     clearLane()
     ui.innerHTML =
-      '<div class="net-screen final"><section id="net-results" class="net-card"><h2 id="winner"></h2><div id="podium"></div><div id="personal"></div><div id="prize"></div><div class="recap"><details><summary>Details</summary><div id="settlement"></div><div id="replay-link"></div><div id="net-ranks"></div><div id="week"></div><div id="net-profile"></div><div id="net-leaders"></div></details></div><div class="net-actions">' +
+      '<div class="net-screen final"><section id="net-results" class="net-card"><h2 id="winner"></h2><div id="podium"></div><div id="personal"></div><div id="prize"></div><div id="settlement"></div><div class="proofBar"><div id="replay-link"></div>' +
+      btn('proof', icon('ShieldCheck', 18) + 'Proof') +
+      '</div><div class="recap"><details><summary>Details</summary><div id="net-ranks"></div><details class="extraStats"><summary>Season</summary><div id="week"></div><div id="net-profile"></div><div id="net-leaders"></div></details></details></div><div class="net-actions">' +
       btn('again', icon('RotateCw') + 'Play again', 'lime') +
       btn('home', 'Home') +
       '</div></section>' +
@@ -352,6 +451,7 @@ export function results(g: Game) {
         g.expanded = g.expanded === seat ? -1 : seat
         fill('net-ranks', standings(g))
       }
+      if (a === 'proof') (get('proof') as HTMLDetailsElement).open = true
       if (a === 'again') location.reload()
       if (a === 'home') location.replace(location.pathname)
     }
@@ -359,7 +459,10 @@ export function results(g: Game) {
   updateProof(g, fill)
   const rows = win(g),
     rank = rows.findIndex((row) => row.i === g.seat) + 1,
-    steals = g.r.yoinks[g.seat],
+    humans = rows
+      .filter((row) => row.i < g.r.humans && !(g.r.bots & (1 << row.i)))
+      .sort((a, b) => b.points - a.points || g.r.deliveries[b.i] - g.r.deliveries[a.i] || a.i - b.i),
+    humanRank = humans.findIndex((row) => row.i === g.seat) + 1,
     drops = g.r.deliveries[g.seat]
   fill(
     'winner',
@@ -368,12 +471,13 @@ export function results(g: Game) {
   fill(
     'personal',
     '<div class="numbers">' +
-      icon('Trophy') +
+      (humanRank ? 'Human #' + humanRank + '/' + humans.length : 'Unranked') +
+      ' · ' +
       rows[rank - 1].points +
-      icon('ShoppingBag') +
-      steals +
-      icon('House') +
+      ' points · ' +
       drops +
+      (drops === 1 ? ' delivery' : ' deliveries') +
+      (!drops && (g.r.badges?.[g.seat] || 0) & 8 ? ' · Heist banked' : '') +
       '</div>',
   )
   fill(
@@ -393,13 +497,19 @@ export function results(g: Game) {
   )
   fill(
     'net-ranks',
-    (!authoritative && g.ended && !g.over?.points ? '<small>Last known scores</small>' : '') +
-      standings(g),
+    (!authoritative && g.ended && !g.over?.points ? '<small>Provisional</small>' : '') + standings(g),
   )
-  fill('settlement', g.over?.settledBy ? 'Settled' : g.offline ? 'Unconfirmed' : 'Pending')
+  fill(
+    'settlement',
+    g.r.status === 'settled' || g.over?.settledBy ? 'Settled' : g.offline ? 'Unconfirmed' : 'Pending',
+  )
   fill(
     'replay-link',
-    '<a href="/replay/' + g.r.id + '" target="_blank" rel="noopener">Verify #' + g.r.id + ' ↗</a>',
+    '<a href="/replay/' +
+      g.r.id +
+      '" target="_blank" rel="noopener">Draw verification #' +
+      g.r.id +
+      ' ↗</a>',
   )
   const final = g.over
   const weekPath = g.r.endsAt ? '/week/' + weekOf(g.r.endsAt) : '/week'
@@ -452,9 +562,33 @@ export function results(g: Game) {
             x.seat === g.seat && x.owner === String(g.me.authority),
         )
       if (!prize.isConnected) return
-      if (seat && (!seat.prize || seat.paid) && seat.ranked) {
-        fill('prize', seat.paid ? '+' + Number(seat.prize) + ' WEN ✓' : '')
-        refreshWeek()
+      if (seat && (!seat.prize || seat.paid)) {
+        const withdrawal = proof.links?.find(
+          (link: { kind: string; label: string; value: string }) =>
+            link.kind === 'tx' &&
+            link.label === 'WEN · seat ' + g.seat + ' · ' + Number(seat.prize) + ' withdrawal' &&
+            /^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(link.value),
+        )
+        const amount = '+' + Number(seat.prize) + ' Devnet WEN · no cash value'
+        fill(
+          'prize',
+          seat.paid && seat.prize
+            ? withdrawal
+              ? '<a target="_blank" rel="noopener" href="https://explorer.solana.com/tx/' +
+                withdrawal.value +
+                '?cluster=devnet">' +
+                amount +
+                ' ↗</a>'
+              : amount
+            : seat.qualified === false
+              ? 'Deliver or bank a heist'
+              : 'No prize',
+        )
+        if (seat.ranked) {
+          refreshWeek()
+          return
+        }
+        if (attempt < 36) setTimeout(() => void showPrize(attempt + 1), 5000)
         return
       }
       const message = proof?.errors?.find((s: string) => s.includes('seat ' + g.seat))
