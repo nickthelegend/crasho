@@ -1,3 +1,5 @@
+import { auras, framePad, dropHeight, armFade, moodChip } from './payoff'
+import { measureLane, behindLane } from '../ui/lane'
 import { springArm } from './boom'
 import { rules } from '@crasho/sdk'
 import { store } from '../save'
@@ -83,7 +85,8 @@ export function createView() {
   world.environmentIntensity = 0.62
   pm.dispose()
   env.dispose()
-  const updateTown = town(world)
+  const updateTown = town(world),
+    glow = auras(world)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   sun.castShadow = true
@@ -212,6 +215,7 @@ export function createView() {
     html +=
       '<div class="float ' +
       cls +
+      (behindLane(x, h) ? ' dimLabel' : '') +
       '" style="left:' +
       x +
       'px;top:' +
@@ -327,8 +331,19 @@ export function createView() {
       cam.position.set(phone ? 1 : -5, phone ? 12 : 11.8, 13.8)
       cam.lookAt(-23, phone ? 6.5 : 5.8, 6)
     }
+    const reveal = framePad(
+      cam,
+      (j) => {
+        const pt = pad(0, j)
+        return [pt.x, 1.22 + storey * rules.floorOf(j), -pt.d]
+      },
+      !!(opt.reduce || title || opt.overview),
+    )
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
+    measureLane()
+    glow.reset()
+    armFade(cam, p.x, p.y + 1.1, -p.d, !!(title || opt.overview))
     sun.castShadow = !opt.low
     renderer.shadowMap.enabled = !opt.low
     const px = title ? cam.position.x : p.x,
@@ -574,12 +589,27 @@ export function createView() {
         const q = pad(i, a.slot),
           lift = houses[i].height(rules.floorOf(a.slot))
         if (dist(q, centre) > range || !inside(q.x, lift + 0.8, -q.d)) continue
-        toyAt(a, q.x, 0.5 + lift, q.d, (-side(i) * PI) / 2, 1)
+        const mult = mood(s.feed[cast[a.k].coin])
+        glow.add(q.x, 0.51 + lift, -q.d, mult)
+        toyAt(
+          a,
+          q.x,
+          0.5 + lift + (own && a.slot === reveal ? dropHeight() : 0),
+          q.d,
+          (-side(i) * PI) / 2,
+          1,
+        )
         if (dist(p, q) < 13)
           label(
             q,
             2.14 + lift,
-            coinOf(a.k) + ' $' + short(rate(s, b, a)) + '/s<small>' + progress(a) + '</small>',
+            moodChip(mult) +
+              coinOf(a.k) +
+              ' $' +
+              short(rate(s, b, a)) +
+              '/s<small>' +
+              progress(a) +
+              '</small>',
             'cash',
             own ? 'item:' + a.uid : 'base:' + i,
             87,
@@ -608,12 +638,19 @@ export function createView() {
         const size = 1.72 + (opt.reduce ? 0 : 0.12 * Math.sin(t * 8))
         halo.add(o.x, 0.209, -o.d, 0, size, size, 1, PI / 2, 0, 0xfff039)
       }
+      const mult = mood(s.feed[cast[a.k].coin])
+      glow.add(o.x, y, -o.d, mult)
       toyAt(a, o.x, y, o.d, Math.atan2(centre.x - o.x, o.d - centre.d), 1)
       if (l < (alarm ? 4 : phone ? 7 : 11) && !title && (!loose || l > 2.6))
         label(
           o,
           y + 1.55,
-          coinOf(a.k) + cast[a.k].name + '<small>$' + short(cast[a.k].base) + '/s</small>',
+          moodChip(mult) +
+            coinOf(a.k) +
+            cast[a.k].name +
+            '<small>$' +
+            short(cast[a.k].base) +
+            '/s</small>',
           loose ? 'bad' : 'drop',
           'pin:' + a.k,
           163,

@@ -1,3 +1,7 @@
+import { store } from '../save'
+import { announce } from '../ui/lane'
+import { placed } from '../render/payoff'
+
 import { celebrate } from '../ui/moments'
 import {
   MAP,
@@ -16,6 +20,8 @@ import { nearestSpot, walkFloor } from '../game/home'
 import { decode, sensible } from '../market/oracle'
 import { escape, now, short, reason, type Access, type Match, type Over } from './network'
 import {
+  mood,
+  income,
   refuges,
   sockets,
   stride,
@@ -49,6 +55,8 @@ import { snapshot } from './snapshot'
 import { deadline } from './retry'
 
 export class Game {
+  bookFilter = -1
+  bookDetail = 0
   key: PublicKey
   r!: RoomState
   av: AvatarState[] = []
@@ -149,6 +157,7 @@ export class Game {
   private lastAck = 0
   private pending: XY[] = []
   private sent: XY = [0, 0]
+  private pendingPad?: { id: number; slot: number; at: number }
   private previous?: Snapshot
   private readonly ledger = new EventLedger()
   private accountEvents() {
@@ -158,6 +167,26 @@ export class Game {
     this.previous = next
     if (prev && prev.homes[this.seat] !== this.base) {
       const u = promotion(prev.homes[this.seat], this.base)
+      const pending = this.pendingPad
+      if (pending) {
+        const slot = this.base.pads.findIndex(
+          (p, i) =>
+            p.creature === pending.id &&
+            (pending.slot === 255 || pending.slot === i) &&
+            (!prev.homes[this.seat].pads[i].creature || u?.pad === i),
+        )
+        if (slot >= 0) {
+          if (performance.now() - pending.at < 15000)
+            placed(
+              slot,
+              u?.pad === slot
+                ? u.gain
+                : income(this.market, this.base.pads[slot], now(), this.base.cycle),
+              store.prefs.reduce,
+            )
+          this.pendingPad = undefined
+        }
+      }
       if (u)
         this.once('promotion:' + u.pad + ':' + u.at, () => {
           this.promoted = { ...u, expires: performance.now() + 15000 }
@@ -365,11 +394,19 @@ export class Game {
     const near = listings.filter((o) => length(pos, o.at) < 300)
     const target = (near.length ? near : listings).sort((a, b) => {
       const cost = (o: typeof a) =>
-        (length(pos, o.at) + 35) / Math.pow(rules.rate(o.id), r.deliveries[this.seat] ? 0.38 : 0.1)
+        (length(pos, o.at) + 35) /
+        Math.pow(
+          (rules.rate(o.id) * mood(this.market, rules.creature(o.id).coin, now())) / 10000,
+          r.deliveries[this.seat] ? 0.38 : 0.1,
+        )
       return cost(a) - cost(b)
     })[0]
     if (target && target.at[1] <= MAP.vaultWallZ && now() >= r.vaultOpenUntil)
       return { at: [MAP.vaultPlate[0], MAP.vaultPlate[1]], label: 'Open the vault' }
+    if (target && !this.coaching) {
+      const c = rules.creature(target.id)
+      if (mood(this.market, c.coin, now()) > 10000) target.label = 'Hot ' + c.symbol
+    }
     return target || null
   }
   private interrupted = false
@@ -787,18 +824,11 @@ export class Game {
   }
   toast(msg: string, kind = '', id = 0) {
     if (this.ended || (this.pendingEnd && msg !== 'GAME OVER')) return
-    if (!this.panel && (kind !== 'liquid' || msg.endsWith(this.names[this.seat])))
+    if (kind === 'gift' || (!this.panel && (kind !== 'liquid' || msg.endsWith(this.names[this.seat]))))
       celebrate({ kind, msg, k: id, i: this.seat })
     this.sound.event({ kind, msg, k: id, i: this.seat })
     if (this.panel && kind === 'liquid' && !msg.endsWith(this.names[this.seat])) return
-    const el = document.getElementById('toast')!
-    // A single tick can resolve a lift and a tag together. Give each its own lifetime.
-    const line = document.createElement('div')
-    line.innerHTML = (id ? face(id) : '') + escape(msg)
-    if (msg === 'GAME OVER') el.replaceChildren()
-    el.append(line)
-    while (el.childElementCount > 3) el.firstElementChild?.remove()
-    window.setTimeout(() => line.remove(), 2250)
+    announce((id ? face(id) : '') + escape(msg), 2250, msg === 'GAME OVER' || kind === 'warning')
   }
   private once(k: string, f: () => void) {
     if (this.ledger.once(k)) f()
@@ -933,6 +963,7 @@ export class Game {
           return
         const from = a.carryFrom[a.carrying - 1]
         icon = a.carry[a.carrying - 1]
+        this.pendingPad = { id: icon, slot: id, at: performance.now() }
         tx = c.place(s, id, from ? r.homes[from - 1] : null, from ? from - 1 : undefined)
         if (!from)
           label =
@@ -1076,6 +1107,7 @@ export class Game {
       void this.poll()
     } catch (e) {
       this.toast(reason(e), 'deny')
+      if (cmd === 'place') this.pendingPad = undefined
       if (cmd === 'finish') this.cancelRaid()
       if (cmd === 'yoink') this.release()
     } finally {

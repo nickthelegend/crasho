@@ -1,0 +1,77 @@
+{
+ "1440-online-collection": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ },
+ "390-online-collection": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ },
+ "375-online-collection": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ },
+ "1440-online-base": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [
+   "Home ↗ 66 24"
+  ],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ },
+ "390-online-base": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [
+   "Home ↗ 58 21"
+  ],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ },
+ "375-online-base": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [
+   "Home ↗ 58 21"
+  ],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ },
+ "1440-online-prices": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [
+   "Price source 135 24"
+  ],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ },
+ "390-online-prices": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [
+   "Price source 118 21"
+  ],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ },
+ "375-online-prices": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [
+   "Price source 118 21"
+  ],
+  "focus": "<body>\n    \n    <main id=\"world\"></main>\n    <div id=\"labels\"></d"
+ }
+}

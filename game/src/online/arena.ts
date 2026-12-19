@@ -1,3 +1,5 @@
+import { auras, framePad, dropHeight, armFade, moodChip } from '../render/payoff'
+import { measureLane, behindLane } from '../ui/lane'
 import { springArm } from '../render/boom'
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
@@ -191,7 +193,8 @@ export async function arena() {
   const sun = new T.DirectionalLight(0xffe2b7, 2.18)
   sun.position.set(-4, 8, 4)
   world.add(sun, new T.HemisphereLight(0xd8efff, 0xffd89a, 1.95))
-  const { door, lockGates, homes } = buildTown(world)
+  const { door, lockGates, homes } = buildTown(world),
+    glow = auras(world)
   const lava = bearWave(world, 120)
   const team = MAP.bases.map((pt, i) => {
     const model = runner(i)
@@ -332,7 +335,7 @@ export async function arena() {
       delete item.dataset.seat
       delete item.dataset.pos
     }
-    const className = 'net-label ' + cls
+    const className = 'net-label ' + cls + (behindLane(sx, sy) ? ' dimLabel' : '')
     if (item.className !== className) item.className = className
     const transform =
       'translate(' +
@@ -430,7 +433,18 @@ export async function arena() {
       subject.set(x, 1.3 + rise, z)
       collision(subject, cam.position, dt, (i) => bases[i].upgrades[2])
     }
+    const reveal = framePad(
+      cam,
+      (j) => {
+        const [px, pz] = spotXZ(j)
+        return [ox + px, 1.25 + storey * rules.floorOf(j), oz + pz]
+      },
+      store.prefs.reduce || overview,
+    )
     cam.updateMatrixWorld()
+    measureLane()
+    glow.reset()
+    armFade(cam, x, 1.1 + rise, z, overview)
     frustum.setFromProjectionMatrix(
       clipMatrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
     )
@@ -510,14 +524,25 @@ export async function arena() {
         const [px, pz] = spotXZ(j),
           ax = bx / 10 + px,
           az = bz / 10 + pz
-        show(p.creature, ax, 0.51 + house.height(f), az, 1.38, t, overview ? 0 : -yaw, d)
+        const mult = mood(prices, rules.creature(p.creature).coin, sec) / 10000
+        glow.add(ax, 0.51 + house.height(f), az, mult)
+        show(
+          p.creature,
+          ax,
+          0.51 + house.height(f) + (i === seat && j === reveal ? dropHeight() : 0),
+          az,
+          1.38,
+          t,
+          overview ? 0 : -yaw,
+          d,
+        )
         if (d < 16) {
           const c = rules.creature(p.creature)
           label(
             ax,
             2.52 + house.height(f),
             az,
-            logo(c.symbol) + ' $' + income(prices, p, sec, b.cycle) + '/s',
+            moodChip(mult) + logo(c.symbol) + ' $' + income(prices, p, sec, b.cycle) + '/s',
             'spot',
           )
         }
@@ -546,6 +571,8 @@ export async function arena() {
         d = id ? length(pos, pt) / 10 : 0
       if (!id || (pt[1] <= MAP.vaultWallZ && room.vaultOpenUntil <= sec && pos[1] > MAP.vaultWallZ))
         continue
+      const mult = mood(prices, rules.creature(id).coin, sec) / 10000
+      glow.add(pt[0] / 10, 0.45, pt[1] / 10, mult)
       show(id, pt[0] / 10, 0.45, pt[1] / 10, 1.25, t, -yaw, d)
       if (
         !(alarm && phone) &&
@@ -558,7 +585,7 @@ export async function arena() {
           pt[0] / 10,
           2.91,
           pt[1] / 10,
-          logo(c.symbol) + c.name + '<small>' + c.rate + ' Wen/s</small>',
+          moodChip(mult) + logo(c.symbol) + c.name + '<small>' + c.rate + ' Wen/s</small>',
           'listing',
         )
       }

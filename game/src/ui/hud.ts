@@ -1,3 +1,5 @@
+import { pumpWatcher } from './lane'
+
 import { escapeTimes, destination, stockGoal, waypoint } from '../game/guide'
 import { touchUI } from './guide'
 import { contested, atHome, price, caps, tracks } from '../game/state'
@@ -5,8 +7,8 @@ import { WAVE, rules } from '@crasho/sdk'
 import { picker, crashChart } from './floors'
 import { reserved, preferred } from '../game/state'
 import { holdTicks } from '../game/home'
-import { marketHud, updateMarket } from './marketHud'
-import { change, formatPrice } from '../market/oracle'
+import { practicePrice, marketHud, updateMarket } from './marketHud'
+import { mood } from '../market/oracle'
 import {
   cast,
   ranking,
@@ -25,10 +27,10 @@ import {
   type State,
 } from '../game/state'
 import { canCycle } from '../game/economy'
-import { loaded, context, eta, safe } from '../game/physics'
-import { logo } from './format'
+import { loaded, context, eta, safe, refuge } from '../game/physics'
+
 import { store } from '../save'
-import { art, short, time, clock } from './format'
+import { logo, precisePrice, art, short, time, clock } from './format'
 import { icon, btn, ico } from './icons'
 export const face = (k: number, c = '') =>
   '<img draggable="false" class="face ' +
@@ -98,11 +100,13 @@ export function focusGoal(s: State): [Point, string, number] {
       a,
       nav.pin
         ? cast[nav.pin].name
-        : p.d < 0
-          ? 'Run to Green'
-          : dist(p, a) < 2.08
-            ? 'Grab now!'
-            : 'Grab · +' + short(cast[a.item.k].base) + '/s',
+        : mood(s.feed[cast[a.item.k].coin]) > 1
+          ? 'Hot ' + cast[a.item.k].coin
+          : p.d < 0
+            ? 'Run to Green'
+            : dist(p, a) < 2.08
+              ? 'Grab now!'
+              : 'Grab · +' + short(cast[a.item.k].base) + '/s',
       a.item.k,
     ]
   if (nav.pin)
@@ -137,6 +141,7 @@ export function fill(id: string, t: string) {
     el.dataset.txt = t
   }
 }
+const watchPumps = pumpWatcher()
 export function updateHud(s: State, yaw: number, overview = false) {
   const p = s.ps[0],
     t = s.t,
@@ -185,6 +190,11 @@ export function updateHud(s: State, yaw: number, overview = false) {
     !p.items.some((a) => a.slot >= 0 && !contested(s, a) && s.feed[cast[a.k].coin]?.length >= 61)
   const shield = 36000 - t
   $('skipLesson').hidden = !s.lesson
+  watchPumps(
+    p.items
+      .filter((a) => a.slot >= 0)
+      .map((a) => ({ coin: cast[a.k].coin, rate: rate(s, p, a), mood: mood(s.feed[cast[a.k].coin]) })),
+  )
   updateMarket($('hud'), !!s.lesson, () => ({
     rank: ranking(s).indexOf(p) + 1,
     points: p.score,
@@ -192,11 +202,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
     mute: store.prefs.mute,
     auto: s.auto,
     pads: p.items.filter((a) => a.slot >= 0).map((a) => ({ coin: cast[a.k].coin, rate: rate(s, p, a) })),
-    quote: (coin) => {
-      const samples = s.feed[coin],
-        q = samples?.at(-1)
-      return { samples: samples?.length, value: q?.price, move: change(samples), closed: q?.closed }
-    },
+    quote: (coin) => practicePrice(coin, s.feed[coin]),
   }))
   if (view) view.hidden = !overview && (touch || !!s.lesson || !atHome(p))
   fill(
@@ -297,7 +303,27 @@ export function updateHud(s: State, yaw: number, overview = false) {
               : s.dev
                 ? 'Dev is doing something'
                 : ''
-  fill('pAlert', store.error || store.bad ? btn('retry', 'Save failed · Retry') : alert)
+  const compactWave = innerWidth < 475 && (warn || hot) && !store.error && !store.bad
+  $('hud').classList.toggle('shortWave', compactWave)
+  const climb = compactWave && p.d >= 0 && !safe(s, p)
+  const roof = refuge(p),
+    bearing = Math.atan2(roof.x - p.x, roof.d - p.d) - yaw
+  const waveLine =
+    (s.wave.mega ? 'Mega Crash' : WAVE.names[s.wave.kind] + ' bear wave') +
+    ' · ' +
+    (climb
+      ? 'Climb <i style="display:inline-flex;transform:rotate(' +
+        bearing +
+        'rad)">' +
+        icon('ArrowUp', 18) +
+        '</i> ' +
+        Math.ceil(dist(p, roof)) +
+        ' m'
+      : 'Safe')
+  fill(
+    'pAlert',
+    compactWave ? waveLine : store.error || store.bad ? btn('retry', 'Save failed · Retry') : alert,
+  )
   const lock = $('pLock') as HTMLButtonElement
   lock.disabled = !atHome(p) || lockedNow || t < p.ready || amt(p.bank) < 500
   fill(
@@ -308,7 +334,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
         : !atHome(p)
           ? 'Lock at home'
           : amt(p.bank) < 500
-            ? 'Need ' + Math.ceil(500 - amt(p.bank))
+            ? 'Lock · Need ' + Math.ceil(500 - amt(p.bank)) + ' Wen'
             : 'Lock ' + time(rules.lockSecs(p.up[2], p.up[3]) * 60) + ' · 500'),
   )
   const o = p.order
@@ -326,7 +352,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
               ? 'Waiting for entry'
               : !s.feed[o.coin]?.length
                 ? 'Waiting for prices'
-                : o.left + 's · Out at $' + formatPrice(o.entry.price * (1 - 0.01 / o.lev))),
+                : o.left + 's · Out at $' + precisePrice(o.entry.price * (1 - 0.01 / o.lev))),
           'glass',
         ),
   )

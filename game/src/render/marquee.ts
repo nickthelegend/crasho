@@ -172,15 +172,17 @@ export function marquee() {
     camera.lookAt(0, 3.55 + focus * (phone ? -1.84 : 1.12) - dive * 2, -27 + focus * 26 - dive * 30)
     leads.forEach(({ side, base, mesh }, i) => {
       const far = i > 1
-      const z = far ? -10 : phone ? 7.72 : 1
-      const x = side * (far ? 3.4 : phone ? 1.73 : Math.min(6.3, 3.48 * camera.aspect))
+      const compact = phone && h <= 735 && camera.aspect < 0.8
+      const z = far ? -10 : compact ? 4.0 : phone ? 7.72 : 1
+      const x = side * (far ? 3.4 : compact ? 2.05 : phone ? 1.73 : Math.min(6.3, 3.48 * camera.aspect))
       const jump = Math.max(0, Math.min(1, (q - 7.26 + i * 0.08) / 1.17, (11.9 - q) / 0.92))
-      const size = far ? 1.85 : phone ? 1.2 : 3.05
-      base.position.set(x, 0, z)
+      const size = far ? 1.85 : compact ? 1.45 : phone ? 1.2 : 3.05
+      const pedestal = compact && !far ? 3.78 : 0
+      base.position.set(x, pedestal, z)
       base.scale.setScalar(size / 3.05)
       mesh.position.set(
         T.MathUtils.lerp(x, side * (phone ? 4.57 : 5.62), jump),
-        ((0.54 * size) / 3.05) * (1 - jump) +
+        ((0.54 * size) / 3.05 + pedestal) * (1 - jump) +
           0.135 * Math.sin(t * 3 + i) +
           jump * (far ? 5.61 : 4.61) +
           Math.sin(jump * Math.PI) * 2,

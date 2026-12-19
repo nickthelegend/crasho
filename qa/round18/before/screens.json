@@ -1,0 +1,232 @@
+{
+ "1440-title": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"dusk\">\n    \n    <main id=\"world\"><canvas data-engine"
+ },
+ "1440-leaders": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [
+   "6oa1…cFLr ↗ 105 22",
+   "57oF…TwKp ↗ 114 22",
+   "DYxZ…ZtpK ↗ 112 22",
+   "9YkJ…yR4P ↗ 108 22",
+   "HVCD…6NJD ↗ 121 22",
+   "4zUN…WXwB ↗ 128 22",
+   "2tXM…CZ9r ↗ 112 22",
+   "BvMV…u6Xr ↗ 116 22",
+   "cVRG…KzqQ ↗ 118 22",
+   "EDsh…Vi68 ↗ 109 22"
+  ],
+  "focus": "<button data-go=\"leaders\" class=\"\"><svg xmlns=\"http://www.w3.org/"
+ },
+ "1440-hud": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "1440-home": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "1440-upgrade": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "1440-pawn": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "1440-book": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "1440-market": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "1440-scores": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "390-title": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"dusk\">\n    \n    <main id=\"world\"><canvas data-engine"
+ },
+ "390-leaders": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [
+   "6oa1…cFLr ↗ 85 18",
+   "57oF…TwKp ↗ 93 18",
+   "DYxZ…ZtpK ↗ 91 18",
+   "9YkJ…yR4P ↗ 88 18",
+   "HVCD…6NJD ↗ 99 18",
+   "4zUN…WXwB ↗ 104 18",
+   "2tXM…CZ9r ↗ 91 18",
+   "BvMV…u6Xr ↗ 94 18",
+   "cVRG…KzqQ ↗ 96 18",
+   "EDsh…Vi68 ↗ 89 18"
+  ],
+  "focus": "<button data-go=\"leaders\" class=\"\"><svg xmlns=\"http://www.w3.org/"
+ },
+ "390-hud": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "390-home": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "390-upgrade": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "390-pawn": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "390-book": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "390-market": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "390-scores": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "375-title": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"dusk\">\n    \n    <main id=\"world\"><canvas data-engine"
+ },
+ "375-leaders": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [
+   "6oa1…cFLr ↗ 85 18",
+   "57oF…TwKp ↗ 93 18",
+   "DYxZ…ZtpK ↗ 91 18",
+   "9YkJ…yR4P ↗ 88 18",
+   "HVCD…6NJD ↗ 99 18",
+   "4zUN…WXwB ↗ 104 18",
+   "2tXM…CZ9r ↗ 91 18",
+   "BvMV…u6Xr ↗ 94 18",
+   "cVRG…KzqQ ↗ 96 18",
+   "EDsh…Vi68 ↗ 89 18"
+  ],
+  "focus": "<button data-go=\"leaders\" class=\"\"><svg xmlns=\"http://www.w3.org/"
+ },
+ "375-hud": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "375-home": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [
+   "close 44 44",
+   "home 167 44",
+   "upgrade 167 44",
+   "skins 167 44",
+   "receipt 167 44",
+   "collect 123 44",
+   "shareBase 89 44"
+  ],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "375-upgrade": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "375-pawn": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "375-book": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "375-market": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "375-scores": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ }
+}

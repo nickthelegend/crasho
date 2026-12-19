@@ -199,7 +199,7 @@ export const player = (i: number) => ({
 })
 export type Player = ReturnType<typeof player>
 export type Receipt = { i: number; k: number; rate: number; pay: number; tick: number }
-export type Notice = { kind: string; msg: string; k: number; i: number }
+export type Notice = { slot?: number; kind: string; msg: string; k: number; i: number }
 export type War = { sum: bigint; mine: bigint; seats: number; by: Record<number, bigint> }
 export function initial(seed: number, utc: number) {
   return {
@@ -263,8 +263,8 @@ export function initial(seed: number, utc: number) {
   }
 }
 export type State = ReturnType<typeof initial>
-export function note(s: State, kind: string, msg: string, k = 0, i = 0) {
-  s.notices.push({ kind, msg, k, i })
+export function note(s: State, kind: string, msg: string, k = 0, i = 0, slot?: number) {
+  s.notices.push({ kind, msg, k, i, slot })
   s.dirty = true
 }
 export function roll(s: State, key: string, n: number) {

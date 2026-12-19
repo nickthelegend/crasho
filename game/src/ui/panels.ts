@@ -1,5 +1,9 @@
+import { clearLane } from './lane'
+import { practicePrice, quote } from './marketHud'
+import { row, badge, collection, bankBar } from './shared'
+
 import { touchUI, controlsCopy } from './guide'
-import { formatPrice } from '../market/oracle'
+
 import { rules } from '@crasho/sdk'
 import { floorTitle } from './floors'
 import {
@@ -41,13 +45,13 @@ import {
   type State,
 } from '../game/state'
 import { action, canCycle, fee } from '../game/economy'
-import { change, mood } from '../market/oracle'
+
 import { coins } from '../market/accounts'
 import { store, save, defaults } from '../save'
 import { btn, ico, icon } from './icons'
 import { face, coin, nav, practice, $, alias } from './hud'
 import { owned as isOwned, seasonPoints, seasonLength, seasonStart } from '../game/state'
-import { progress, coinOf, logo, art, clock, pct, short, time, usd } from './format'
+import { precisePrice, progress, coinOf, logo, art, clock, short, time } from './format'
 import { card } from './cards'
 const heads: Record<string, string> = {
   help: 'How to play',
@@ -100,28 +104,8 @@ const settingsLabels = [
   'Menu',
 ]
 const date = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-function row(a: string, b = '', small = '') {
-  return (
-    '<div class="line"><div class="grow">' +
-    a +
-    (small ? '<small>' + small + '</small>' : '') +
-    '</div>' +
-    b +
-    '</div>'
-  )
-}
 const tabs = (list: string[], id: string) =>
   '<nav class="tabs">' + list.map((k) => btn(k, heads[k], k === id ? 'active' : '')).join('') + '</nav>'
-const badge = (k: number) =>
-  '<span class="rarity r' +
-  cast[k].tier +
-  '" style="--tier:var(--t' +
-  cast[k].tier +
-  ')">' +
-  icon('Star', 12) +
-  ' ' +
-  tiers[cast[k].tier] +
-  '</span>'
 const source = (a: Item) =>
   a.slot === -1 ? 'Bench' : a.slot === -2 ? 'Cold Wallet' : 'Pad ' + (a.slot + 1)
 const cash = (n: bigint) => short(Math.floor(amt(n))) + ' Wen'
@@ -188,7 +172,7 @@ export function panels(
     h.close()
   }
   function open(name: string, n = 0, keep = false) {
-    $('toast').replaceChildren()
+    clearLane()
     h.reset()
     hold = 0
     listen = -1
@@ -252,7 +236,7 @@ export function panels(
   }
   function buy(label: string, n: bigint, cmd: string, off = false) {
     return p.bank < n && p.bank + p.pile >= n
-      ? btn('collect', 'Collect ' + cash(p.pile), 'yellow')
+      ? btn(cmd, label + ' · Collect first', 'lime', true)
       : btn(
           cmd,
           off ? label + ' · Go home' : p.bank < n ? 'Need ' + cash(n - p.bank) + ' more' : label,
@@ -606,9 +590,9 @@ export function panels(
             ' Wen/s. It can leave. It has legs.</p><div class="tip">' +
             coinOf(a.k) +
             'Entry USD ' +
-            (last ? formatPrice(last.price) : '—') +
+            (last ? precisePrice(last.price) : '—') +
             '<br>LIQUIDATED at or below USD ' +
-            (last ? formatPrice(last.price * (1 - 0.01 / level)) : '—') +
+            (last ? precisePrice(last.price * (1 - 0.01 / level)) : '—') +
             ' (−' +
             1 / level +
             '%). Anyone can catch it.</div><div class="actions">' +
@@ -653,11 +637,11 @@ export function panels(
             's<br>' +
             coinOf(a.k) +
             'Entry USD ' +
-            formatPrice(order.entry.price) +
+            precisePrice(order.entry.price) +
             '<br>Now USD ' +
-            (last ? formatPrice(last.price) : '—') +
+            (last ? precisePrice(last.price) : '—') +
             ' · Liquidation USD ' +
-            formatPrice(line) +
+            precisePrice(line) +
             '<br>' +
             (q?.length >= 61
               ? ((last!.price / line - 1) * 100).toFixed(3) + '% above line'
@@ -676,7 +660,7 @@ export function panels(
                     ? 'One active contract at a time'
                     : p.sendReady > s.t
                       ? 'Cooldown ' + time(p.sendReady - s.t)
-                      : coinOf(a.k) + 'USD ' + formatPrice(last.price) + ' · earn more or run for it') +
+                      : coinOf(a.k) + 'USD ' + precisePrice(last.price) + ' · earn more or run for it') +
             '</small><div class="actions">' +
             [2, 5, 10]
               .map((n) => btn('leverage:' + n, n + '× · −' + 1 / n + '%', 'yellow', !eligible))
@@ -759,29 +743,8 @@ export function panels(
         )
       case 'book':
         return (
-          '<h3>' +
-          p.seen.length +
-          '/64 discovered · Choose a tier</h3><div class="tabs bookTabs">' +
-          ['All', ...tiers]
-            .map((v, i) => btn('filter:' + (i - 1), v, filter === i - 1 ? 'active' : ''))
-            .join('') +
-          '</div><div class="grid">' +
-          cast
-            .map((c, k) =>
-              !k || (filter >= 0 && filter !== c.tier)
-                ? ''
-                : btn(
-                    'detail:' + k,
-                    (c.tier === 6 && !p.seen.includes(k) ? face(k).replace(c.name, '???') : face(k)) +
-                      '<b>' +
-                      (p.seen.includes(k) || c.tier !== 6 ? c.name : '???') +
-                      '</b>' +
-                      badge(k),
-                    'tile ' + (p.seen.includes(k) ? 'found' : c.tier === 6 ? 'unknown' : 'preview'),
-                  ),
-            )
-            .join('') +
-          '</div><h3>Limited editions</h3>' +
+          collection(p.seen, filter) +
+          '<h3>Limited editions</h3>' +
           [16, 17]
             .map((k, j) =>
               row(
@@ -1103,31 +1066,7 @@ export function panels(
           '</div>' +
           coins
             .map((c) => {
-              const q = s.feed[c] || [],
-                delta = change(q),
-                x = mood(q),
-                v = q.at(-1)
-              return row(
-                logo(c) + ' ' + c,
-                '<span>' +
-                  usd(v?.price) +
-                  ' <b class="' +
-                  (x < 1 ? 'down' : x > 1 ? 'up' : '') +
-                  '">' +
-                  (v?.closed ? 'market closed' : pct(delta)) +
-                  '</b></span>',
-                v?.closed
-                  ? 'Closed · Normal income'
-                  : !v
-                    ? 'Waiting for a price'
-                    : delta === null
-                      ? 'Warming up · ' + Math.max(1, 61 - q.length) + 's to go'
-                      : x > 1
-                        ? 'Pumping · +50% income'
-                        : x < 1
-                          ? 'Dumping · −30% income'
-                          : 'Steady · Normal income',
-              )
+              return '<div class="quoteRow">' + quote(c, practicePrice(c, s.feed[c])) + '</div>'
             })
             .join('')
         )
@@ -1202,14 +1141,7 @@ export function panels(
       (page === 'pause' || page === 'restore' ? '' : ico('close', 'Close', 'X')) +
       '</header>' +
       top +
-      (cashBar
-        ? '<div class="headcash"><div class="money">' +
-          coin +
-          cash(p.bank) +
-          '</div>' +
-          btn('collect', 'Collect ' + cash(p.pile), 'yellow') +
-          '</div>'
-        : '') +
+      (cashBar ? bankBar(coin + cash(p.bank), cash(p.pile), !p.pile) : '') +
       '<div class="scroll">' +
       contents() +
       '</div></article>'

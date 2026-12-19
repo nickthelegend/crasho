@@ -1,3 +1,4 @@
+import { mood } from '../market/oracle'
 import {
   atHome,
   lot,
@@ -17,7 +18,8 @@ export type Destination = [Point, string, number]
 export function stockGoal(s: State, pin = 0) {
   const p = s.ps[0]
   const score = (o: State['stock'][number]) =>
-    (dist(p, o) + 4) / Math.pow(cast[o.item.k].base, s.lesson ? 0.08 : 0.43)
+    (dist(p, o) + 4) /
+    Math.pow(cast[o.item.k].base * mood(s.feed[cast[o.item.k].coin]), s.lesson ? 0.08 : 0.43)
   const pool = s.stock.filter((o) => visibleTo(p, o) && (!pin || o.item.k === pin))
   // Avoid sending a new runner through an oncoming wall for a marginal upgrade.
   const reachable = pool.filter(

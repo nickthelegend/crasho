@@ -1,0 +1,121 @@
+npx tsc --noEmit passed
+
+> test
+> tsx --test tests/*.test.ts
+
+✔ listing tick, not grab, ordinary refresh or initial baseline (3.136458ms)
+✔ split deliveries of claim, hold, lift and tag on the second floor (0.559ms)
+✔ only ejection proves a broken hold, not a cancel, sweep or lift (0.133125ms)
+✔ robbery receipt works for victim and thief even when avatar arrived first (0.177625ms)
+✔ VRF counter, bench ownership bit, full inventory and release reset (6.534167ms)
+✔ Send It arms once, filling or rebasing entry is not another arm (0.446416ms)
+✔ rain uses both exact bit words and refuses ambiguous recipients (0.43875ms)
+✔ bell even if polling skips ended, never twice at settlement (0.309375ms)
+✔ banking bonus needs the original carry flags, insurance and revenge history (0.494666ms)
+✔ same thief, pad and victim in another slot is a new hold even across an unseen cancellation (0.407083ms)
+✔ release and sale cannot look like recovery, a new listing or a VRF callback (0.195542ms)
+✔ VRF promotion identifies the stronger arrival rather than the displaced Bench copy (0.294ms)
+✔ MagicBlock devnet slot 1081755042 · real SOL and BONK accounts (3.494792ms)
+✔ real live account sequence crosses fixed 10x liquidation line, never during outage (14.300792ms)
+✔ 2,000 normal draws keep special rules and all tier quotas when eligible (150.681208ms)
+✔ precise fee, upgrade, insurance, cold storage, sale and cycle reset (1.66175ms)
+✔ hold, lock beats lift, 90 ticks, tag, auto lock, bounty and insurance (38.814792ms)
+✔ timed vault opening and first wave shelter (207.005208ms)
+✔ 600-second shield, deterministic ten-minute sim, unique custody (1744.282167ms)
+✔ exact ±20 bp boundaries and incomplete histories (0.308625ms)
+✔ only a real-window crossing qualifies, Mega doubles height and has one bonus (4.814334ms)
+✔ rain has exactly 20 bursts, one per block, and freezes on outage (1.086583ms)
+✔ gate activation, cooldown and owner cannot enter before expiry (149.027417ms)
+✔ ordinary Crash destroys riders and preserves pads and balances (77.332625ms)
+✔ robbed gate, insurance, bounty and revenge settle once, only on delivery (0.533792ms)
+✔ all ten cards, including duplicate requirements, retain score, history and exact fractional production (1.472333ms)
+✔ scheduled unique editions retire, acquired editions stay with player (6.358458ms)
+✔ all portraits, tiers, visible marks and 33 accounts are represented (49.493042ms)
+✔ ownership counts active pads, survives a tag and prevents stealing even during a hold (0.510333ms)
+✔ season resets on UTC fortnight, bounty is net worth and not production (0.193667ms)
+✔ traditional markets preserve stale verified prints and rebuild neutral history on reopen (2.194167ms)
+✔ only Mega Crash or three Mythics unlock Whale, Genesis honors UTC SOL move or Dev hour (0.954166ms)
+✔ every level buys four spots and the complete stair bays fit inside a base (43.453625ms)
+✔ stairs require an approach at the correct landing, and work in both directions (0.15825ms)
+✔ floor 1 requires 90 uninterrupted Practice ticks (3.720458ms)
+✔ floor 2 requires 135 uninterrupted Practice ticks (3.311791ms)
+✔ floor 3 requires 180 uninterrupted Practice ticks (4.489625ms)
+✔ oracle display is fixed above one dollar and four significant digits below (0.577ms)
+✔ Practice siren, surge, hold and clearance stay in phase with the SDK (244.055583ms)
+✔ the 64 online IDs use the same portraits, names and coin symbols as Practice (1.007542ms)
+✔ predicted steps respect speed, loot slowdown, stalls and arena bounds (3.102083ms)
+✔ Send It uses integer oracle units and rounds down to the liquidatable price (2.601791ms)
+✔ the moving bear band leaves each point dry after its 2.5 second tail (0.439ms)
+✔ a full bank of stride is bounded, and loot slows credit accrual (0.249666ms)
+✔ Send It requires a complete 13-bucket window in addition to a live price (0.616375ms)
+✔ the bell uses points, then deliveries, then seat order (0.095833ms)
+✔ liquidated copies only become loose after crossing the street mouth (0.345125ms)
+✔ catch and sweep guards account for a rollup second crossing in flight (10.579416ms)
+✔ matchmaking retries transient failures with a finite, increasing delay (2.794959ms)
+✔ a stalled operation has a deadline and a completed operation retains its value (10.252042ms)
+✔ a missed settlement requires the same closed room, seat, owner and an explicit receipt (0.202959ms)
+✔ a failed opening is only attributed to the bound Home and its player (0.078375ms)
+✔ the playable guide really delivers, raids and saves a carried brainrot within one minute (314.480583ms)
+✔ Practice owners cannot remote lock, including bots (0.314709ms)
+✔ waypoints lead through gates, out of the street, and around locked circles (0.470041ms)
+✔ spring arm stops short of a post and a built ceiling and releases smoothly (0.4065ms)
+✔ the raid lesson waits for a bank, even after 30 seconds and a street grab (11.952417ms)
+✔ Space boosts a stolen bag once and rearms only after the loot is gone (1.340791ms)
+✔ early bag warning beats the fixed seven-second warning in both maps (1.378ms)
+✔ auto-promotion increases production, keeps the displaced copy, and undo is reversible only once (0.368ms)
+✔ single missed poll retains history, a long gap isolates history, 60 seconds unlocks the minute quote (0.344208ms)
+✔ Solo protection is capped on the HUD and first-raid routing skips close owners and shut gates (0.382167ms)
+✔ 24 fresh Practice seeds bank a guided steal in at most two holds without a guaranteed tag exemption (703.6625ms)
+✔ Practice delays the challenge through a lock and selects a legal pad only when open (2.43325ms)
+✔ a swept street copy survives an immediate stock reroll and can actually be picked up (12.7555ms)
+✔ phone and desktop render the same quote, including sign and time left (20.816917ms)
+✔ invalid crypto never claims market closure (0.349667ms)
+✔ 10x stop remains visibly different across prices (0.793333ms)
+✔ a draw request never reveals a prize (0.364292ms)
+✔ lossless discovery mask keeps Common and Genesis even at bit 63 (0.906625ms)
+✔ street batches retain whole indexed pieces as the camera moves through the fog (6.889375ms)
+✔ street instances restore hidden poses and avoid unchanged buffer uploads (2.161709ms)
+✔ ticker puts the player's pad coins first, by best producer, without duplicates (5.812584ms)
+✔ phone rotates only through pad coins and uses SOL with no occupied pads (0.247459ms)
+ℹ tests 74
+ℹ suites 0
+ℹ pass 74
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3686.083208
+
+> build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2003 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/liveStrip.worker-BkLBehF7.js                    0.46 kB
+dist/index.html                                             2.45 kB │ gzip:   1.01 kB
+dist/assets/lilita-one-latin-400-normal-87r-Z-Re.woff2     10.67 kB
+dist/assets/lilita-one-latin-400-normal-DXkechA3.woff      13.52 kB
+dist/assets/nunito-latin-900-normal-BVB1fGs6.woff2         16.68 kB
+dist/assets/nunito-latin-900-normal-CVn49sIn.woff          20.47 kB
+dist/assets/lod-B_VGrin0.css                                5.84 kB │ gzip:   1.86 kB
+dist/assets/opening-DivMQTtc.css                            8.77 kB │ gzip:   3.01 kB
+dist/assets/home-C6sTT8nt.css                              11.27 kB │ gzip:   3.48 kB
+dist/assets/toys-B4TpHAu-.css                              46.24 kB │ gzip:  12.68 kB
+dist/assets/auth-BVi4ph22.js                                1.89 kB │ gzip:   1.01 kB
+dist/assets/opening-D9pJvwgM.js                            15.09 kB │ gzip:   7.10 kB
+dist/assets/index-D7GwdGrX.js                              30.65 kB │ gzip:   9.83 kB
+dist/assets/nacl-fast-Bw0TnvdK.js                          33.35 kB │ gzip:  11.15 kB
+dist/assets/main-CsGhVxjR.js                               41.70 kB │ gzip:  18.45 kB
+dist/assets/online-CuHQ1Fer.js                             69.02 kB │ gzip:  27.74 kB
+dist/assets/lod-BUIMJTbS.js                                80.65 kB │ gzip:  27.25 kB
+dist/assets/home-zZfAjlcg.js                              196.55 kB │ gzip:  64.74 kB
+dist/assets/toys-CxoyuYIy.js                            1,269.90 kB │ gzip: 372.51 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.08s

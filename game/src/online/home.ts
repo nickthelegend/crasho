@@ -1,14 +1,14 @@
-import { touchUI } from '../ui/guide'
-import { time } from '../ui/format'
+import { bankBar, collection, row, badge } from '../ui/shared'
+import { time, logo, precisePrice } from '../ui/format'
 import { rules, MAP, CATALOG, type HomeState, type WeekState } from '@crasho/sdk'
 import { address, now } from './network'
 import { rescueButton } from './rescue'
 import { face } from '../ui/hud'
-import { logo } from '../ui/format'
+
 import { btn } from '../ui/icons'
 import { floorTitle } from '../ui/floors'
-import { canRestore, sources, settled, xy, fresh, canSend, line, income } from './rules'
-import { formatPrice } from '../market/oracle'
+import { discoveries, canRestore, sources, settled, xy, fresh, canSend, line, income } from './rules'
+
 import type { Game } from './match'
 const n = (a: number) => a.toLocaleString('en-US')
 /** weekOf() counts Monday-00:00-UTC weeks since the epoch; show the Monday's date, not the raw counter. */
@@ -72,23 +72,18 @@ export function dashboard(h: HomeState, g?: Game) {
         n(claims) +
         ' Wen at the bell. Raiding the thief back voids that claim.</p>'
       : '') +
+    bankBar(n(h.cash) + ' Wen', n(h.pile), !h.pile || !!g?.busy || !!g?.stale, !g) +
     '<div class="net-row">' +
     address(h.key, 'Home') +
-    ' <b>' +
-    n(h.cash) +
-    ' Wen</b> · ' +
-    n(h.seasonPoints) +
-    ' pts</div><div class="net-row">Pile ' +
-    n(h.pile) +
-    ' · Earned ' +
+    '<span>' +
     n(h.earned) +
-    button('collect', touchUI() ? 'Collect' : 'Collect · F', !!h.pile, 'lime') +
-    '</div>' +
+    ' earned · ' +
+    n(h.seasonPoints) +
+    ' pts</span></div>' +
     '<div class="net-row">Cycle ' +
     h.cycle +
     ' · Lock: ' +
-    duration +
-    ' s' +
+    time(duration * 60) +
     (g
       ? ''
       : h.vrfKind
@@ -107,40 +102,40 @@ export function dashboard(h: HomeState, g?: Game) {
       'yellow',
     ) +
     '</div>' +
-    '<small>' +
+    '<h3>Upgrades</h3><small>' +
     (at
       ? 'Home · Upgrades available'
       : g
         ? 'Return home for upgrades and storage'
         : 'Join a match to make changes') +
-    '</small><div class="net-up">' +
+    '</small><div class="upList">' +
     ['Run speed', 'Carry', 'Build', 'Lock time']
       .map((name, i) => {
         const max = u[i] >= rules.upgradeMax[i],
           cost = rules.upgradeCost(i, u[i]),
-          text =
-            i === 2
-              ? floorTitle(u[i])
-              : name +
-                ' · ' +
-                u[i] +
-                '<small>' +
-                (max ? 'Max' : ' +1 · ' + n(cost) + ' Wen') +
-                '</small>'
-        return g
-          ? button(
-              'upgrade:' + i,
-              text +
-                (max
-                  ? ''
-                  : !at
-                    ? '<small>Go home</small>'
-                    : h.cash < cost
-                      ? '<small>Need ' + n(cost - h.cash) + ' more</small>'
-                      : ''),
-              at && !max && h.cash >= cost,
-            )
-          : '<div>' + text + '</div>'
+          label = i === 2 ? floorTitle(u[i]).split(' · ')[0] : name,
+          hint = max
+            ? 'Max level'
+            : !at && g
+              ? 'Go home'
+              : h.cash < cost
+                ? h.cash + h.pile >= cost
+                  ? 'Collect first'
+                  : 'Need ' + n(cost - h.cash) + ' more'
+                : '',
+          price = n(cost) + ' Wen'
+        return row(
+          label + ' · ' + u[i] + '/' + rules.upgradeMax[i],
+          !g || max
+            ? '<b>' + (max ? 'MAX' : price) + '</b>'
+            : button('upgrade:' + i, hint || price, at && h.cash >= cost, 'lime'),
+          [
+            (rules.runSpeed(u[0], false) / 10).toFixed(1) + ' m/s',
+            rules.carryCap(u[1]) + (u[1] ? ' riders' : ' rider'),
+            cap + ' spots',
+            time(duration * 60),
+          ][i] + (hint && !max ? ' · ' + price : ''),
+        )
       })
       .join('') +
     '</div>'
@@ -172,7 +167,7 @@ export function dashboard(h: HomeState, g?: Game) {
       (owned
         ? ' · Owned'
         : p
-          ? ' · Own in ' + Math.max(0, p.heldSince + rules.ownAfter(c.tier) - t) + ' s'
+          ? ' · Own in ' + time((p.heldSince + rules.ownAfter(c.tier) - t) * 60)
           : '') +
       '</small>'
     if (j < 20)
@@ -214,7 +209,7 @@ export function dashboard(h: HomeState, g?: Game) {
           at && ready && !owned && p.insuredUntil <= t && h.cash >= rules.premium(id),
         )
       const value = (px: number, l: number) =>
-        '$' + formatPrice(Number(line(BigInt(px || 0), l)) / 10 ** (g.decimals.get(c.coin) ?? 0))
+        '$' + precisePrice(Number(line(BigInt(px || 0), l)) / 10 ** (g.decimals.get(c.coin) ?? 0))
       const live = g.validPrice(c.coin) && fresh(g.market, c.coin, t)
       const readyToSend = live && canSend(g.market, c.coin, t)
       out +=
@@ -225,7 +220,14 @@ export function dashboard(h: HomeState, g?: Game) {
         (p.lev
           ? !p.levEntry
             ? 'Waiting for the next live price'
-            : p.lev + '× Liquidation ' + (g.decimals.has(c.coin) ? value(p.levEntry, p.lev) : '—')
+            : p.lev +
+              '× ' +
+              (g.decimals.has(c.coin)
+                ? 'Entry $' +
+                  precisePrice(p.levEntry / 10 ** g.decimals.get(c.coin)!) +
+                  ' · Liquidation ' +
+                  value(p.levEntry, p.lev)
+                : 'Waiting for price precision')
           : h.sendReady > t
             ? 'Cooldown · ' + time((h.sendReady - t) * 60)
             : h.pads.some((p) => p.lev)
@@ -307,20 +309,33 @@ export function dashboard(h: HomeState, g?: Game) {
         card[1].map((id) => rules.creature(id).name).join(' + ') +
         button('cycle', 'Next Cycle', at && !!g?.canCycle, 'lime')
       : 'Max cycle') +
-    '<h3>Collection</h3>' +
-    album(h)
+    (g ? btn('book', 'Collection', 'cream') : '<h3>Collection</h3>' + album(h))
   )
 }
-export function album(h: HomeState) {
-  const bits = BigInt(h.discoveredBits ?? h.discovered)
-  return (
-    '<div class="album">' +
-    CATALOG.creatures
-      .map(
-        (c, i) =>
-          '<span title="' + c.name + '">' + ((bits >> BigInt(i)) & 1n ? face(i + 1) : i + 1) + '</span>',
-      )
-      .join('') +
-    '</div>'
-  )
+export function album(h: HomeState, filter?: number, detail = 0) {
+  const seen = discoveries(h)
+  if (detail) {
+    const c = rules.creature(detail),
+      found = seen.includes(detail)
+    return (
+      btn('detail:0', '← Collection', 'cream') +
+      '<div class="bookDetail ' +
+      (found ? '' : 'silhouette') +
+      '">' +
+      face(detail) +
+      '<h3>' +
+      (!found && c.tier === 6 ? '???' : c.name) +
+      '</h3>' +
+      badge(detail) +
+      '<p>' +
+      logo(c.symbol) +
+      c.symbol +
+      ' · ' +
+      n(c.rate) +
+      ' Wen/s</p>' +
+      (found ? 'Discovered' : 'Bring one home to discover it') +
+      '</div>'
+    )
+  }
+  return collection(seen, filter, filter !== undefined, true)
 }

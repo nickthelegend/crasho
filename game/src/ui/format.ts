@@ -39,3 +39,7 @@ export function progress(a: Item) {
     '</span>'
   )
 }
+
+// The tightest Send It stop is 0.1% away. Keep five significant digits even on micro-priced assets.
+export const precisePrice = (price: number) =>
+  price.toLocaleString('en-US', { minimumSignificantDigits: 5, maximumSignificantDigits: 8 })

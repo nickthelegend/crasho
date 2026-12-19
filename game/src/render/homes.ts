@@ -1,3 +1,4 @@
+import { fadeMaterial } from './payoff'
 import * as T from 'three'
 import { rules } from '@crasho/sdk'
 import { spotXZ, storey, buildText } from '../game/home'
@@ -87,8 +88,8 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
       box(slab, hue, 1.01, 5.27, -3.92, 2.02, 1.05, 0.11, 0.04)
       box(slab, white, 0.36, 5.27, -3.85, 0.15, 1.04, 0.025)
     }
-    const mesh = bake(slab, solid),
-      wire = bake(frame, solid)
+    const mesh = bake(slab, fadeMaterial),
+      wire = bake(frame, fadeMaterial)
     const banner = f ? sign(f - 1) : undefined
     root.add(mesh, wire)
     if (banner) root.add(banner)

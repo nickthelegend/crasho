@@ -332,7 +332,14 @@ export function deliver(s: State, p: Player) {
     own(s, p, a)
     secure(s, v)
     note(s, 'stolen', names[p.i] + ' got away! ' + (pay ? pay + ' covered.' : 'Get revenge.'), a.k, v.i)
-    note(s, 'win', 'Yoink banked! ' + (bonus ? '+' + bonus + ' Wen' : 'Hostile acquisition.'), a.k, p.i)
+    note(
+      s,
+      'win',
+      'Yoink banked! ' + (bonus ? '+' + bonus + ' Wen' : 'Hostile acquisition.'),
+      a.k,
+      p.i,
+      a.slot,
+    )
   }
 }
 export function award(s: State, p: Player, key: string, n: number) {

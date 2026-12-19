@@ -209,7 +209,14 @@ function interact(s: State, p: Player, i: Input) {
         own(s, p, a, slot)
         score(p, a.rescued ? 25 : [20, 45, 95, 190, 400, 550, 700, 1000][cast[k].tier])
         if (!a.rescued) p.deliveries++
-        note(s, 'place', cast[k].name + (a.slot < 0 ? ' · On the Bench' : ' · Printing Wen'), k, p.i)
+        note(
+          s,
+          'place',
+          cast[k].name + (a.slot < 0 ? ' · On the Bench' : ' · Printing Wen'),
+          k,
+          p.i,
+          a.slot,
+        )
       }
       p.bag = []
     } else if (!p.i && ['Home', 'Inspect', 'Pawn Shop', 'Standings'].includes(c.verb))

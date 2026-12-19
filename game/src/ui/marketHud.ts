@@ -1,5 +1,5 @@
-import { coins } from '../market/accounts'
-import { formatPrice } from '../market/oracle'
+import { coins, traditional } from '../market/accounts'
+import { change, formatPrice, type Quote } from '../market/oracle'
 import { logo, pct, short } from './format'
 import { btn, ico, icon } from './icons'
 
@@ -37,17 +37,28 @@ export function marketHud(online: boolean) {
   </section>`
 }
 
-function quote(symbol: string, q: Price, mobile: boolean, owned: boolean) {
+export function practicePrice(symbol: string, row: Quote[] = []): Price {
+  const v = row.at(-1)
+  return {
+    samples: row.length,
+    value: v?.closed ? undefined : v?.price,
+    move: v?.closed ? null : change(row),
+    closed: !!v?.closed && traditional.has(symbol),
+  }
+}
+export function quote(symbol: string, q: Price, mobile = false, owned = false) {
   const { move, value, closed } = q
-  const change =
+  const warming = 'Warming' + (value ? ' ' + Math.max(1, 61 - (q.samples ?? 1)) + 's' : '')
+  const delta =
     move === null
-      ? '…'
+      ? warming
       : move && Math.abs(move) < 0.005
         ? (move > 0 ? '↑' : '↓') + '&lt;0.01%'
         : pct(move)
-  const tone = move === null || move === 0 ? '' : move > 0 ? 'rise' : 'fall'
-  const price = closed ? 'Market closed' : value ? '$' + formatPrice(value) : 'Waiting…'
-  if (mobile) return logo(symbol) + '<span>' + symbol + '<small>' + price + '</small></span>'
+  const tone = !move ? '' : move > 0 ? 'rise' : 'fall'
+  const price = closed ? 'Market closed' : value ? '$' + formatPrice(value) : 'Warming'
+  const chip = value && !closed ? '<em class="' + tone + '">' + delta + '</em>' : ''
+  if (mobile) return logo(symbol) + '<span>' + symbol + '<small>' + price + '</small>' + chip + '</span>'
   return (
     '<span class="marketCoin' +
     (owned ? ' onPad' : '') +
@@ -57,11 +68,10 @@ function quote(symbol: string, q: Price, mobile: boolean, owned: boolean) {
     symbol +
     '</b> ' +
     price +
-    (value && !closed ? ' <em class="' + tone + '">' + change + '</em>' : '') +
+    chip +
     '</span>'
   )
 }
-
 type Options = {
   pads: PadCoin[]
   quote: (symbol: string) => Price
@@ -92,7 +102,7 @@ export function updateMarket(root: HTMLElement, guided: boolean, read: () => Opt
     host.dataset.start = String(now)
   }
   const page = Math.floor((now - Number(host.dataset.start)) / (mobile ? 4000 : 6000))
-  const symbols = tickerPage(data.pads, page, mobile ? 1 : Math.max(3, Math.floor((width - 140) / 216)))
+  const symbols = tickerPage(data.pads, page, mobile ? 1 : Math.max(3, Math.floor((width - 175) / 233)))
   const quotes = symbols.map((s) => data.quote(s))
   const live = quotes.some((q) => q.value && !q.closed && q.move !== null)
   const warming = Math.max(0, ...quotes.filter((q) => !q.closed).map((q) => q.samples ?? 0))
@@ -119,11 +129,7 @@ export function updateMarket(root: HTMLElement, guided: boolean, read: () => Opt
       '.marketStrip',
       '<strong>' +
         icon('ChartNoAxesCombined', 19) +
-        (live
-          ? 'Live · 1m'
-          : warming
-            ? 'Market warming · 0:' + String(Math.min(59, warming - 1)).padStart(2, '0')
-            : 'Market') +
+        (live ? 'Live · 1m' : warming ? 'Warming' : 'Market') +
         '</strong>' +
         cells,
     )

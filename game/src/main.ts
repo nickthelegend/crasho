@@ -1,3 +1,6 @@
+import { announce, clearLane } from './ui/lane'
+import { placed } from './render/payoff'
+import { rate } from './game/state'
 import { celebrate } from './ui/moments'
 import { disconnect, undoPromotion } from './game/state'
 import '@fontsource/lilita-one/latin-400.css'
@@ -5,6 +8,7 @@ import '@fontsource/nunito/latin-900.css'
 import './style.css'
 import './ui/round14.css'
 import './ui/marketHud.css'
+import './ui/dialogs'
 import { dist, empty, home, incoming, point, shop } from './game/state'
 import { loaded, clamp } from './game/physics'
 import { action } from './game/economy'
@@ -39,7 +43,6 @@ let yaw = p.yaw,
 let last = performance.now(),
   elapsed = 0,
   lastUi = -1,
-  timer = 0,
   frameTime = 0,
   lowUntil = 0
 let input = empty(),
@@ -57,9 +60,7 @@ let input = empty(),
 let view: ReturnType<typeof createView>
 const now = () => performance.now() / 1000
 function toast(text: string, k?: number, ms = 2450) {
-  clearTimeout(timer)
-  $('toast').innerHTML = (k !== undefined ? face(k) : '') + text
-  timer = window.setTimeout(() => ($('toast').innerHTML = ''), ms)
+  announce((k !== undefined ? face(k) : '') + text, ms)
 }
 function reset() {
   keys.clear()
@@ -290,7 +291,7 @@ window.addEventListener('keydown', (e) => {
       return
     }
     if (
-      ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) &&
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) &&
       !(document.activeElement instanceof HTMLInputElement)
     ) {
       const a = [...$('modal').querySelectorAll<HTMLElement>('button:enabled,input')],
@@ -525,7 +526,12 @@ function effects() {
         a.kind === 'cycle' ? 0 : a.kind === 'hit' ? 0xff3030 : 0xffcb13,
         now(),
       )
-    if (['rug', 'hold', 'swap', 'warning'].includes(a.kind)) $('toast').innerHTML = ''
+    if (['rug', 'hold', 'warning'].includes(a.kind)) clearLane()
+    if (a.slot !== undefined && a.slot >= 0) {
+      const pad = p.items.find((v) => v.slot === a.slot && v.k === a.k)
+      if (pad)
+        placed(a.slot, s.promotion?.promoted === pad.uid ? s.promotion.gain : rate(s, p, pad), pf.reduce)
+    }
     if (
       !incoming(s, p) &&
       !['warning', 'crash', 'hold', 'rug', 'raid', 'swap'].includes(a.kind) &&

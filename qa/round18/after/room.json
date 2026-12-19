@@ -1,0 +1,236 @@
+[
+  {
+    "at": "2026-12-19T14:16:27.064Z",
+    "event": "health",
+    "data": {
+      "live": 0,
+      "queue": 0,
+      "ok": true
+    }
+  },
+  {
+    "at": "2026-12-19T14:16:27.373Z",
+    "event": "health",
+    "data": {
+      "live": 0,
+      "queue": 0,
+      "ok": true
+    }
+  },
+  {
+    "at": "2026-12-19T14:16:49.381Z",
+    "event": "match",
+    "data": {
+      "roomId": 88,
+      "room": "EqiVbg3ymKGYWxpMgaFpnzr2WteZC44zro1ACfNGQ75Q",
+      "seat": 0
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:07.559Z",
+    "event": "hud",
+    "data": {
+      "w": 390,
+      "text": "0 Wen\n+0/s · Collect 0\n4:44\nCrash 0:24\nProof\nSOL\n$60.37\n+0.05%\n#8/8\n0 pts\nReady\nBest nearby income\nShield 1:14\n12 m\nFind\nLock · Need 500 Wen\nBase & shop"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:09.411Z",
+    "event": "hud",
+    "data": {
+      "w": 375,
+      "text": "0 Wen\n+0/s · Collect 0\n4:42\nCrash 0:22\nProof\nSOL\n$60.37\n+0.05%\n#8/8\n0 pts\nReady\nBest nearby income\nShield 1:12\n12 m\nFind\nLock · Need 500 Wen\nBase & shop"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:12.066Z",
+    "event": "hud",
+    "data": {
+      "w": 1440,
+      "text": "Apple Polish Pro\n9 Wen/s\n0 Wen\n+0/s · Collect 0\n4:40\nCrash 0:20\n Proof\nLive · 1m\nADA\n$0.1338\n↓<0.01%\nAVAX\n$6.15\n↓<0.01%\nBNB\n$455.31\n+0.02%\nBONK\n$0.000002045\n↑<0.01%\nDOGE\n$0.05012\n+0.06%\n#8/8 0 pts\nAirdrop Ready\nCollection\nPrices\nView home\nBest nearby income\nShield 1:10\n12 m\nFind\nLock · Need 500 Wen\nBase & shop"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:33.015Z",
+    "event": "alarm",
+    "data": {
+      "w": 390,
+      "text": "Slow bear wave · Safe"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:34.332Z",
+    "event": "alarm",
+    "data": {
+      "w": 375,
+      "text": "Slow bear wave · Safe"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:36.100Z",
+    "event": "alarm",
+    "data": {
+      "w": 1440,
+      "text": "MARGIN CALL!\nSLOW BEAR WAVE\nPlaza · Safe"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:38.809Z",
+    "event": "tab",
+    "data": true
+  },
+  {
+    "at": "2026-12-19T14:17:40.804Z",
+    "event": "collection",
+    "data": {
+      "w": 1440,
+      "text": "Apple Polish Pro\n9 Wen/s\n↑ Green candle\n↑ Green candle\n0 Wen\n+0/s · Collect 0\n4:11\nCrash LIVE\nLive · 1m\nXAU\nMarket closed\nXRP\n$0.7962\n-0.07%\nZEC\n$668.05\n-0.10%\nSOL\n$60.33\n-0.09%\nBTC\n$47,277.64\n-0.05%\n#8/8 0 pts\nAirdrop Ready\nCollection\nPrices\nBest nearby income\nShield 0:41\n12 m\nSLOW BEAR WAVE\nPlaza · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nCollection\n0/64 discovered\nAll\nCommon\nRare\nEpic\nLegendar"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:42.215Z",
+    "event": "collection",
+    "data": {
+      "w": 390,
+      "text": "0 Wen\n+0/s · Collect 0\n4:09\nCrash LIVE\n#8/8\n0 pts\nSlow bear wave · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nCollection\n0/64 discovered\nAll\nCommon\nRare\nEpic\nLegendary\nMythic\nWhale\nInsider\nGenesis\nBONKcussion\n Common\nHat Wif No Dog\n Common\nFartcoin Rear Force One\n Common\nUltra Rare Pepe Pepper\n Common\nUseless Chocolate Teapot\n Common\nSolana Outage Otter\n Common\nXRP Army Ant\n Common\nCardano Roadmap "
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:43.469Z",
+    "event": "collection",
+    "data": {
+      "w": 375,
+      "text": "↑ Green candle\n↑ Green candle\n0 Wen\n+0/s · Collect 0\n4:08\nCrash LIVE\n#8/8\n0 pts\nSlow bear wave · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nCollection\n0/64 discovered\nAll\nCommon\nRare\nEpic\nLegendary\nMythic\nWhale\nInsider\nGenesis\nBONKcussion\n Common\nHat Wif No Dog\n Common\nFartcoin Rear Force One\n Common\nUltra Rare Pepe Pepper\n Common\nUseless Chocolate Teapot\n Common\nSolana Outage Otter\n Common\nXRP Arm"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:47.059Z",
+    "event": "tab",
+    "data": true
+  },
+  {
+    "at": "2026-12-19T14:17:49.120Z",
+    "event": "base",
+    "data": {
+      "w": 1440,
+      "text": "Airdrop Andy\nApple Polish Pro\n9 Wen/s\n↑ Green candle\n↑ Green candle\n0 Wen\n+0/s · Collect 0\n4:02\nCrash LIVE\nLive · 1m\nETH\n$1,562.75\n-0.08%\nAAPL\nMarket closed\nAAVE\n$96.11\n-0.08%\nADA\n$0.1338\n-0.08%\nAVAX\n$6.15\n-0.05%\n#8/8 0 pts\nAirdrop Ready\nCollection\nPrices\nBest nearby income\nShield 0:32\n12 m\nSLOW BEAR WAVE\nPlaza · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nYour base\n0 Wen\nCollect 0\nHome ↗\n0 earned ·"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:50.397Z",
+    "event": "base",
+    "data": {
+      "w": 390,
+      "text": "0 Wen\n+0/s · Collect 0\n4:01\nCrash LIVE\n#8/8\n0 pts\nSlow bear wave · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nYour base\n0 Wen\nCollect 0\nHome ↗\n0 earned · 0 pts\nCycle 0 · Lock: 1:00\nClaim Airdrop\nUpgrades\nHome · Upgrades available\nRun speed · 0/68.0 m/s · 400 Wen\nNeed 400 more\nCarry · 0/21 rider · 8,000 Wen\nNeed 8,000 more\nBuild floor 2 · 0/24 spots · 46,280 Wen\nNeed 46,280 more\nLock time · 0/41:00 "
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:52.057Z",
+    "event": "base",
+    "data": {
+      "w": 375,
+      "text": "↑ Green candle\n↑ Green candle\n0 Wen\n+0/s · Collect 0\n3:59\nCrash LIVE\n#8/8\n0 pts\nSlow bear wave · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nYour base\n0 Wen\nCollect 0\nHome ↗\n0 earned · 0 pts\nCycle 0 · Lock: 1:00\nClaim Airdrop\nUpgrades\nHome · Upgrades available\nRun speed · 0/68.0 m/s · 400 Wen\nNeed 400 more\nCarry · 0/21 rider · 8,000 Wen\nNeed 8,000 more\nBuild floor 2 · 0/24 spots · 46,280 Wen\nNeed 46"
+    }
+  },
+  {
+    "at": "2026-12-19T14:17:56.709Z",
+    "event": "tab",
+    "data": true
+  },
+  {
+    "at": "2026-12-19T14:17:59.114Z",
+    "event": "prices",
+    "data": {
+      "w": 1440,
+      "text": "Airdrop Andy\n↑ Green candle\n↑ Green candle\n0 Wen\n+0/s · Collect 0\n3:52\nCrash LIVE\nLive · 1m\nHYPE\n$66.02\n-0.04%\nJUP\n$0.2027\n↑<0.01%\nLINK\n$8.00\n↓<0.01%\nLTC\n$43.09\n-0.04%\nNEAR\n$2.39\n+0.01%\n#8/8 0 pts\nAirdrop Ready\nCollection\nPrices\nBest nearby income\nShield 0:22\n12 m\nSLOW BEAR WAVE\nPlaza · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nLive market\n\nRising coins earn 50% more. Falling coins earn 30% less. "
+    }
+  },
+  {
+    "at": "2026-12-19T14:18:00.528Z",
+    "event": "prices",
+    "data": {
+      "w": 390,
+      "text": "↑ Green candle\n↑ Green candle\n0 Wen\n+0/s · Collect 0\n3:51\nCrash LIVE\n#8/8\n0 pts\nSlow bear wave · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nLive market\n\nRising coins earn 50% more. Falling coins earn 30% less. Send It needs a minute of fresh prices. If updates stop, boosts pause and your base keeps earning.\n\nSOL\n$60.33\n-0.08%\nSource ↗\nBTC\n$47,284.78\n-0.01%\nSource ↗\nETH\n$1,562.51\n-0.04%\nSource ↗\nAAP"
+    }
+  },
+  {
+    "at": "2026-12-19T14:18:01.929Z",
+    "event": "prices",
+    "data": {
+      "w": 375,
+      "text": "↑ Green candle\n↑ Green candle\n0 Wen\n+0/s · Collect 0\n3:50\nCrash LIVE\n#8/8\n0 pts\nSlow bear wave · Safe\nFind\nLock · Need 500 Wen\nBase & shop\nLive market\n\nRising coins earn 50% more. Falling coins earn 30% less. Send It needs a minute of fresh prices. If updates stop, boosts pause and your base keeps earning.\n\nSOL\n$60.33\n-0.08%\nSource ↗\nBTC\n$47,284.11\n-0.01%\nSource ↗\nETH\n$1,562.33\n-0.04%\nSource ↗\nAAP"
+    }
+  },
+  {
+    "at": "2026-12-19T14:18:06.170Z",
+    "event": "tab",
+    "data": true
+  },
+  {
+    "at": "2026-12-19T14:18:08.624Z",
+    "event": "scores",
+    "data": {
+      "w": 1440,
+      "text": "Ultra Rare Pepe Pepper\n6 Wen/s\n0 Wen\n+0/s · Collect 0\n3:43\nCrash 0:43\nLive · 1m\nNVDA\nMarket closed\nONDO\n$0.2215\n-0.03%\nPENGU\n$0.003414\n-0.01%\nPEPE\n$0.000004174\n+0.07%\nRENDER\n$1.09\n-0.09%\n#8/8 0 pts\nAirdrop Ready\nCollection\nPrices\nView home\nBest nearby income\nShield 0:13\n12 m\nShield ends in 13s · Protect your pads!\nFind\nLock · Need 500 Wen\nBase & shop\nMatch points\n\nMost points wins. Deliveries brea"
+    }
+  },
+  {
+    "at": "2026-12-19T14:18:10.097Z",
+    "event": "scores",
+    "data": {
+      "w": 390,
+      "text": "0 Wen\n+0/s · Collect 0\n3:42\nCrash 0:42\nSOL\n$60.33\n-0.07%\n#8/8\n0 pts\nReady\nBest nearby income\nShield 0:12\n12 m\nShield ends in 12s · Protect your pads!\nFind\nLock · Need 500 Wen\nBase & shop\nMatch points\n\nMost points wins. Deliveries break ties. Wen includes bank, pile and pads. Bounties follow production.\n\n Short Sally ↗ · Bounty\n505 pts · 23,354 Wen\n#2 Copy Cat Carl ↗\n345 pts · 19,915 Wen\n#3 Stable "
+    }
+  },
+  {
+    "at": "2026-12-19T14:18:11.305Z",
+    "event": "scores",
+    "data": {
+      "w": 375,
+      "text": "0 Wen\n+0/s · Collect 0\n3:40\nCrash 0:40\nSOL\n$60.32\n-0.08%\n#8/8\n0 pts\nReady\nBest nearby income\nShield 0:10\n12 m\nShield ends in 10s · Protect your pads!\nFind\nLock · Need 500 Wen\nBase & shop\nMatch points\n\nMost points wins. Deliveries break ties. Wen includes bank, pile and pads. Bounties follow production.\n\n Short Sally ↗ · Bounty\n505 pts · 23,604 Wen\n#2 Copy Cat Carl ↗\n345 pts · 20,140 Wen\n#3 Stable "
+    }
+  },
+  {
+    "at": "2026-12-19T14:22:08.704Z",
+    "event": "over",
+    "data": {
+      "roomId": 88,
+      "points": [
+        0,
+        378,
+        483,
+        896,
+        593,
+        1143,
+        869,
+        599
+      ],
+      "winner": 5,
+      "settledBy": "magic action"
+    }
+  },
+  {
+    "at": "2026-12-19T14:22:09.691Z",
+    "event": "results",
+    "data": {
+      "w": 1440,
+      "text": "GAME OVER · ROOM 88\nYou · #8 of 8\nStill bullish.\nNet worth · 0 Wen · 0 steals\nNext heist · Bring a brainrot home\nCandle rides 0 · +35 pts each · +15 per bag · +50 Mega\nNext time · Grab a street toy and bring it home early.\n#2\nForever Bag Benny\n#1\nDiamond Dan\n#3\nAirdrop Andy\nSettled on Solana by a MagicBlock Magic Action\n Diamond Dan ↗\n1,143 pts · 206,657 Wen\n#2 Forever Bag Benny ↗\n896 pts · 49,533"
+    }
+  },
+  {
+    "at": "2026-12-19T14:22:10.589Z",
+    "event": "results",
+    "data": {
+      "w": 390,
+      "text": "GAME OVER · ROOM 88\nYou · #8 of 8\nStill bullish.\nNet worth · 0 Wen · 0 steals\nNext heist · Bring a brainrot home\nCandle rides 0 · +35 pts each · +15 per bag · +50 Mega\nNext time · Grab a street toy and bring it home early.\n#2\nForever Bag Benny\n#1\nDiamond Dan\n#3\nAirdrop Andy\nSettled on Solana by a MagicBlock Magic Action\n Diamond Dan ↗\n1,143 pts · 206,657 Wen\n#2 Forever Bag Benny ↗\n896 pts · 49,533"
+    }
+  },
+  {
+    "at": "2026-12-19T14:22:11.477Z",
+    "event": "results",
+    "data": {
+      "w": 375,
+      "text": "GAME OVER · ROOM 88\nYou · #8 of 8\nStill bullish.\nNet worth · 0 Wen · 0 steals\nNext heist · Bring a brainrot home\nCandle rides 0 · +35 pts each · +15 per bag · +50 Mega\nNext time · Grab a street toy and bring it home early.\n#2\nForever Bag Benny\n#1\nDiamond Dan\n#3\nAirdrop Andy\nSettled on Solana by a MagicBlock Magic Action\n Diamond Dan ↗\n1,143 pts · 206,657 Wen\n#2 Forever Bag Benny ↗\n896 pts · 49,533"
+    }
+  }
+]

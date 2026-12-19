@@ -1,0 +1,191 @@
+{
+ "1440-title": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"dusk\">\n    \n    <main id=\"world\"><canvas data-engine"
+ },
+ "1440-leaders": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "1440-hud": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "1440-home": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "1440-upgrade": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "1440-pawn": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "1440-book": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "1440-market": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "1440-scores": {
+  "w": 1440,
+  "h": 900,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "390-title": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"dusk\">\n    \n    <main id=\"world\"><canvas data-engine"
+ },
+ "390-leaders": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "390-hud": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "390-home": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "390-upgrade": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "390-pawn": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "390-book": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "390-market": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "390-scores": {
+  "w": 390,
+  "h": 844,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "375-title": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"dusk\">\n    \n    <main id=\"world\"><canvas data-engine"
+ },
+ "375-leaders": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "375-hud": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<body class=\"   \">\n    \n    <main id=\"world\"><canvas data-engine="
+ },
+ "375-home": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "375-upgrade": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "375-pawn": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "375-book": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "375-market": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ },
+ "375-scores": {
+  "w": 375,
+  "h": 667,
+  "overflow": [],
+  "small": [],
+  "focus": "<button data-go=\"close\" aria-label=\"Close\" title=\"Close\" class=\"i"
+ }
+}

@@ -1,8 +1,10 @@
+import { portrait } from '../render/runner'
+import { pumpWatcher, clearLane } from '../ui/lane'
 import { touchUI, controlsCopy } from '../ui/guide'
-import { marketHud, updateMarket } from '../ui/marketHud'
+import { marketHud, updateMarket, quote } from '../ui/marketHud'
 import { traditional } from '../market/accounts'
 import { dashboard, season, album } from './home'
-import { formatPrice } from '../market/oracle'
+
 import { picker, crashChart } from '../ui/floors'
 import { rules, WAVE, P, PROGRAM_ID, CATALOG, MAP } from '@crasho/sdk'
 import { icon, btn, ico } from '../ui/icons'
@@ -19,7 +21,7 @@ import {
   ranks,
   loot,
   band,
-  fresh,
+  refuges,
   homeRate,
   length,
   xy,
@@ -99,34 +101,25 @@ function updateProof(g: Game) {
   )
 }
 const feedIndex = new Map<string, number>(CATALOG.coins.map((c, i) => [c.symbol, i]))
-function price(g: Game, c: number, v = g.market.px[c]) {
-  const exp = g.decimals.get(c)
-  if (!v || exp == null || !g.validPrice(c)) return '—'
-  return '$' + formatPrice(Number(v) / 10 ** exp)
-}
-function quote(g: Game, c: number) {
-  const { symbol } = CATALOG.coins[c],
-    r = g.market,
-    t = now(),
-    m = mood(r, c, t)
-  if (!g.validPrice(c)) return logo(symbol) + symbol + ' · Market closed'
-  return (
-    logo(symbol) +
-    symbol +
-    ' ' +
-    price(g, c) +
-    ' <em>' +
-    (fresh(r, c, t)
-      ? m === 15000
-        ? '↑ 1.5×'
-        : m === 7000
-          ? '↓ 0.7×'
-          : '1×'
-      : r.px[c]
-        ? 'Waiting for live prices'
-        : 'Waiting') +
-    '</em>'
+function marketPrice(g: Game, c: number, t = now()) {
+  const m = g.market,
+    symbol = CATALOG.coins[c].symbol
+  if (!g.validPrice(c))
+    return { move: null, closed: traditional.has(symbol) && m.ts[c] > 0 && t - m.ts[c] > 3 }
+  const bucket = Math.floor(t / 5)
+  let start = bucket
+  // A boundary can fall between oracle cranks. Count complete adjacent five-second buckets.
+  for (
+    let j = bucket - 1;
+    j >= bucket - 12 && m.bucketNo[c][j % 13] === j && m.bucket[c][j % 13] > 0;
+    j--
   )
+    start = j
+  return {
+    value: m.px[c] / 10 ** g.decimals.get(c)!,
+    move: minuteChange(m, c, t),
+    samples: Math.min(60, t - start * 5 + 1),
+  }
 }
 function standings(g: Game) {
   return win(g)
@@ -159,7 +152,7 @@ function panel(g: Game) {
     body = dashboard(b, g)
   } else if (g.panel === 'book') {
     title = 'Collection'
-    body = album(b)
+    body = album(b, g.bookFilter, g.bookDetail)
   } else if (g.panel === 'market') {
     title = 'Live market'
     body =
@@ -167,10 +160,9 @@ function panel(g: Game) {
       CATALOG.coins
         .map(
           (c, i) =>
-            '<div class="net-row"><span>' +
-            quote(g, i) +
-            '</span>' +
-            address(c.feed, 'Price source ↗') +
+            '<div class="quoteRow">' +
+            quote(c.symbol, marketPrice(g, i)) +
+            address(c.feed, 'Source') +
             '</div>',
         )
         .join('')
@@ -196,7 +188,9 @@ function panel(g: Game) {
       '</div>'
   }
   return (
-    '<section class="net-pop"><article><header>' +
+    '<section class="net-pop"><article role="dialog" aria-modal="true" aria-label="' +
+    title +
+    '"><header>' +
     title +
     ico('dismiss', 'Close', 'X') +
     '</header><div class="net-scroll">' +
@@ -241,6 +235,7 @@ export function hud(g: Game) {
   )
   const hand = get('net-action') as HTMLButtonElement,
     lock = get('net-lock') as HTMLButtonElement
+  const watchPumps = pumpWatcher()
   let lastPanel = ''
   ui.onclick = (e) => {
     const a = (e.target as Element).closest<HTMLButtonElement>('button')?.dataset.go
@@ -248,7 +243,12 @@ export function hud(g: Game) {
     const [k, j, v, id] = a.split(':')
     if (k === 'skip') g.coaching = false
     else if (k === 'undoPromotion') g.undoPromotion()
-    else if (k === 'spot') void g.act('place', +j)
+    else if (k === 'filter' || k === 'detail') {
+      if (k === 'filter') g.bookFilter = +j
+      g.bookDetail = k === 'detail' ? +j : 0
+      get('net-overlay').querySelector('.net-scroll')?.scrollTo(0, 0)
+      g.dirty = true
+    } else if (k === 'spot') void g.act('place', +j)
     else if (k === 'view') g.overview = !g.overview
     else if (k === 'preferences') g.changePanel('')
     else if (k === 'home') location.replace(location.pathname)
@@ -258,8 +258,10 @@ export function hud(g: Game) {
       if (g.panel) g.changePanel('')
     } else if (k === 'mute')
       return // Shared preference is saved by the online shell.
-    else if (k === 'dismiss') g.changePanel('')
-    else if (['scores', 'base', 'market', 'book', 'exit'].includes(k)) g.changePanel(k)
+    else if (k === 'dismiss') {
+      g.bookDetail = 0
+      g.changePanel('')
+    } else if (['scores', 'base', 'market', 'book', 'exit'].includes(k)) g.changePanel(k)
     else if (k === 'send' && g.base.pads[+j]?.creature !== +id)
       g.toast('Pad changed. Review the new price.', 'deny')
     else if (k === 'pick') {
@@ -290,6 +292,18 @@ export function hud(g: Game) {
         : home && !r.crashEnd && !g.coaching
           ? btn('view', 'View home')
           : '',
+    )
+    watchPumps(
+      b.pads
+        .filter((p) => p.creature && !p.lifted)
+        .map((p) => {
+          const c = rules.creature(p.creature)
+          return {
+            coin: c.symbol,
+            rate: income(g.market, p, t, b.cycle),
+            mood: mood(g.market, c.coin, t) / 10000,
+          }
+        }),
     )
     const alarm = !!r.crashEnd && t < r.crashEnd
     const eta = r.crashAt + MAP.crash.warn + (rules.arrivalMs(a.z, r.crashKind) ?? 0) / 1000 - t
@@ -358,46 +372,40 @@ export function hud(g: Game) {
           coin: CATALOG.coins[rules.creature(p.creature).coin].symbol,
           rate: income(g.market, p, t, b.cycle),
         })),
-      quote: (symbol) => {
-        const c = feedIndex.get(symbol)!
-        const m = g.market
-        if (!g.validPrice(c))
-          return { move: null, closed: traditional.has(symbol) && m.ts[c] != null && t - m.ts[c] > 3 }
-        const value = m.px[c] / 10 ** g.decimals.get(c)!
-        return { value, move: minuteChange(m, c, t) }
-      },
+      quote: (symbol) => marketPrice(g, feedIndex.get(symbol)!, t),
     }))
     get('net-alarm').classList.toggle('mega', alarm && !!r.crashMega)
-    fill(
-      'net-alarm',
-      g.stale
-        ? 'Rollup interrupted · Reconnecting…'
-        : g.offline
-          ? 'Game server offline · Rollup still live'
-          : !sec
-            ? 'Waiting for the final crank…'
-            : alarm
-              ? '<img class="siren-face" src="./brand/favicon-64.png" alt="Mertpooh"><span>' +
-                (t < r.crashAt + MAP.crash.warn ? 'MARGIN CALL!<br>' : '') +
-                (r.crashMega ? 'MEGA CRASH · ' : '') +
-                WAVE.names[r.crashKind].toUpperCase() +
-                ' BEAR WAVE<br>' +
-                (a.level === 4
-                  ? 'Green candle · Safe'
-                  : a.z > MAP.streetTop
-                    ? 'Plaza · Safe'
-                    : eta < -MAP.crash.tailMs / 1000
-                      ? 'Clear · Keep running'
-                      : eta > 7
-                        ? 'Arrives in ' + Math.ceil(eta) + 's'
-                        : 'Climb a green candle!') +
-                '</span>'
-              : r.rainStart + 20 > t
-                ? 'Green Candle Rain · Catch the coins!'
-                : shield > 0 && shield <= 15
-                  ? 'Shield ends in ' + shield + 's · Protect your pads!'
-                  : '',
-    )
+    if (!alarm || innerWidth >= 475 || !sec || g.stale || g.offline)
+      fill(
+        'net-alarm',
+        g.stale
+          ? 'Rollup interrupted · Reconnecting…'
+          : g.offline
+            ? 'Game server offline · Rollup still live'
+            : !sec
+              ? 'Waiting for the final crank…'
+              : alarm
+                ? '<img class="siren-face" src="./brand/favicon-64.png" alt="Mertpooh"><span>' +
+                  (t < r.crashAt + MAP.crash.warn ? 'MARGIN CALL!<br>' : '') +
+                  (r.crashMega ? 'MEGA CRASH · ' : '') +
+                  WAVE.names[r.crashKind].toUpperCase() +
+                  ' BEAR WAVE<br>' +
+                  (a.level === 4
+                    ? 'Green candle · Safe'
+                    : a.z > MAP.streetTop
+                      ? 'Plaza · Safe'
+                      : eta < -MAP.crash.tailMs / 1000
+                        ? 'Clear · Keep running'
+                        : eta > 7
+                          ? 'Arrives in ' + Math.ceil(eta) + 's'
+                          : 'Climb a green candle!') +
+                  '</span>'
+                : r.rainStart + 20 > t
+                  ? 'Green Candle Rain · Catch the coins!'
+                  : shield > 0 && shield <= 15
+                    ? 'Shield ends in ' + shield + 's · Protect your pads!'
+                    : '',
+      )
     let tip = ''
     if (goal) {
       const priority = goal.priority
@@ -443,6 +451,35 @@ export function hud(g: Game) {
           : '')
     }
     fill('net-tip', tip)
+    if (alarm && innerWidth < 475 && sec && !g.stale && !g.offline) {
+      const pos = xy(g.xy)
+      const nearest = refuges
+        .map(([x, z]) => ({ x, z, d: length(pos, [x, z]) }))
+        .sort((a, b) => a.d - b.d)[0]
+      const d = nearest.d,
+        angle = Math.atan2(nearest.x - g.xy.x, g.xy.z - nearest.z) - g.yaw
+      const safe = a.level === 4 || a.z > MAP.streetTop
+      fill(
+        'net-alarm',
+        '<img class="siren-face" src="./brand/favicon-64.png" alt="Mertpooh">' +
+          (r.crashMega ? 'Mega Crash' : WAVE.names[r.crashKind] + ' bear wave') +
+          ' · ' +
+          (safe
+            ? 'Safe'
+            : eta < -MAP.crash.tailMs / 1000
+              ? 'Clear'
+              : 'Climb' +
+                (d
+                  ? '<i style="transform:rotate(' +
+                    angle +
+                    'rad)">' +
+                    icon('ArrowUp', 19) +
+                    '</i>' +
+                    Math.ceil(d / 10) +
+                    ' m'
+                  : '')),
+      )
+    }
     lock.disabled = !home || b.cash < 500 || b.lockReady > t || g.busy || g.stale
     fill(
       'net-lock',
@@ -454,7 +491,7 @@ export function hud(g: Game) {
             : !home
               ? 'Lock at home'
               : b.cash < 500
-                ? 'Lock · Need ' + (500 - b.cash)
+                ? 'Lock · Need ' + (500 - b.cash) + ' Wen'
                 : 'Lock ' + time(rules.lockSecs(b.upgrades[2], b.upgrades[3])) + ' · 500'),
     )
     hand.disabled = !g.held && (!c.cmd || g.busy || g.stale)
@@ -495,14 +532,16 @@ export function hud(g: Game) {
               book: 'Collection',
             } as Record<string, string>
           )[g.panel]
-      )
+      ) {
         overlay.innerHTML = next
-      else {
+        lastPanel = ''
+      } else {
         const template = document.createElement('template')
         template.innerHTML = next
         patch(overlay.firstChild!, template.content.firstChild!)
       }
-      if (overlay.querySelector('.net-scroll')) overlay.querySelector('.net-scroll')!.scrollTop = scroll
+      if (overlay.querySelector('.net-scroll'))
+        overlay.querySelector('.net-scroll')!.scrollTop = lastPanel ? scroll : 0
       lastPanel = next
     }
   }
@@ -530,7 +569,7 @@ export function results(g: Game) {
   if (!get('net-results')) {
     get('modal').replaceChildren()
     get('labels').replaceChildren()
-    if (get('toast').textContent !== 'GAME OVER') get('toast').replaceChildren()
+    clearLane()
     ui.innerHTML =
       '<div class="net-screen final"><section id="net-results" class="net-card"><div class="net-eyebrow">GAME OVER · ROOM ' +
       g.r.id +
@@ -559,7 +598,7 @@ export function results(g: Game) {
       ? 'Surfed the Crash'
       : drops
         ? drops + ' safe ' + (drops === 1 ? 'delivery' : 'deliveries')
-        : 'Next heist · Bring a brainrot home'
+        : 'No deliveries this round'
   fill(
     'winner',
     winner === g.seat
@@ -568,7 +607,11 @@ export function results(g: Game) {
   )
   fill(
     'personal',
-    'Net worth · ' +
+    '<div class="reaction">' +
+      face(15) +
+      '<div><b>' +
+      (winner === g.seat ? 'Bears in shambles!' : rank <= 3 ? 'Podium secured!' : 'Still bullish.') +
+      '</b><br>Net worth · ' +
       money(rows[rank - 1].worth) +
       ' Wen · ' +
       steals +
@@ -577,12 +620,30 @@ export function results(g: Game) {
       best +
       '<br>Candle rides ' +
       g.rides +
-      ' · +35 pts each · +15 per bag · +50 Mega',
+      ' · +35 pts each · +15 per bag · +50 Mega</div></div>' +
+      '<div class="nextTip">Next time · ' +
+      (!drops
+        ? 'Grab a street toy and bring it home early.'
+        : !steals
+          ? 'Raid a pad while its owner is away.'
+          : !g.rides
+            ? 'Ride a green candle for bonus points.'
+            : 'Carry a bag onto the candle for +15 pts.') +
+      '</div>',
   )
   fill(
     'podium',
     [1, 0, 2]
-      .map((j) => '<div><b>#' + (j + 1) + '</b>' + escape(g.names[rows[j].i]) + '</div>')
+      .map(
+        (j) =>
+          '<div>' +
+          portrait(rows[j].i) +
+          '<b>#' +
+          (j + 1) +
+          '</b>' +
+          escape(g.names[rows[j].i]) +
+          '</div>',
+      )
       .join(''),
   )
   fill(

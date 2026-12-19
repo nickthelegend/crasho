@@ -5,6 +5,7 @@ import './style.css'
 import './online/online.css'
 import './opening.css'
 import './ui/round14.css'
+import './ui/dialogs'
 import { CATALOG } from '@crasho/sdk'
 import { restore, store, save } from './save'
 import { Sound } from './audio'
@@ -52,7 +53,7 @@ const ui = () =>
 <div class="motto">Steal brainrots. <em>Dodge the lava.</em></div>
 <nav>${mode('pvp', 'Play online (PvP)', 'Users')}${mode('bots', 'Solo vs 7 bots', 'Rocket')}${mode('practice', 'Practice', 'Play')}</nav>
 <div class="shortcuts">${link('base', 'My Base', 'House')}${link('leaders', 'Leaderboard', 'Trophy')}${link('settings', 'Settings', 'Settings')}</div>
-<small>Practice mode: no real money</small></section>
+<small>Solana devnet · no real money</small></section>
 <footer id="live">Checking Degen Street…</footer></div><div id="dialog"></div>`)
 function pop(title: string, html: string) {
   byId('dialog').innerHTML =
@@ -244,10 +245,10 @@ function controls() {
             btn('allTime', 'All time', 'active') +
             btn('weekly', 'This week') +
             '</nav><section id="allTime">' +
-            '<p>' +
-            (rank >= 0 ? 'Your rank · #' + (rank + 1) : 'Complete a heist to join the board.') +
+            '<p class="rankPin">' +
+            (rank >= 0 ? 'You · #' + (rank + 1) : 'You · Complete a heist to rank.') +
             '</p>' +
-            '<div class="rankLine headings"><span>Runner</span><span>Wins</span><span>Best Wen</span></div>' +
+            '<div class="rankLine headings"><span>Runner</span><span>Wins ↓</span><span>Best Wen</span></div>' +
             rows
               .slice(0, 10)
               .map(

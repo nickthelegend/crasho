@@ -1,3 +1,4 @@
+import { fadeMaterial } from './payoff'
 import { makeHouse } from './homes'
 import { formatPrice } from '../market/oracle'
 import * as T from 'three'
@@ -139,7 +140,7 @@ export function tree() {
     [0, 2.45, -0.67, 1.76],
   ])
     ball(p, y > 3 ? 0x98d832 : 0x58b333, x, y, z, r, r * 1.04, r, 8)
-  return bake(p, solid)
+  return bake(p, fadeMaterial)
 }
 export function tower() {
   const p = new T.Group()

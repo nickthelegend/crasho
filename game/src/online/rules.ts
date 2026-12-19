@@ -340,3 +340,10 @@ export function promotion(old: HomeState, h: HomeState) {
       return { pad, src: 12 + j, benched: before.creature, id: p.creature, gain, at: p.placedAt }
   }
 }
+
+// Prefer the SDK's lossless decimal representation. A JS number cannot encode
+// a Genesis discovery and the low Common bits at the same time.
+export function discoveries(h: Pick<HomeState, 'discoveredBits' | 'discovered'>) {
+  const mask = BigInt(h.discoveredBits ?? h.discovered)
+  return Array.from({ length: 64 }, (_, i) => i + 1).filter((k) => (mask & (1n << BigInt(k - 1))) !== 0n)
+}

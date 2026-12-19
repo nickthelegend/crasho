@@ -1,14 +1,24 @@
 import * as T from 'three'
 import { C, ball, bake, box, cyl, group, lathe, ring, tube } from './kit'
 export const coats = [C.sky, C.orange, 0x32dcbb, C.violet, 0x4169df, 0x29303c, C.yellow, C.red]
+const complexions = [C.skin, 0x9b5529, 0xffc59a, 0xe88953]
+const hats = [C.yellow, 0xd22017, 0x299e7e, 0x9222ab, C.cream, C.sky, C.red, 0xff74b4]
+const hex = (c: number) => '#' + c.toString(16).padStart(6, '0')
+export function portrait(i: number) {
+  return `<svg aria-hidden="true" class="runnerFace" viewBox="0 0 56 52" stroke="#241833" stroke-width="2.4">
+ <path fill="${hex(coats[i])}" d="M6 52Q7 38 28 38T50 52"/>
+ <circle fill="${hex(complexions[i % 4])}" cx="28" cy="25" r="19"/>
+ <path fill="${hex(hats[i])}" d="M8 19Q9 2 28 2T48 19Z"/><path fill="${hex(hats[i])}" d="M6 17Q28 12 50 17L52 21Q28 18 5 21Z"/>
+ <g fill="white"><ellipse cx="21" cy="27" rx="5" ry="6"/><ellipse cx="35" cy="27" rx="5" ry="6"/></g><path stroke-width="5" stroke-linecap="round" d="M22 26v3m12-3v3"/><path fill="white" d="M21 35q7 3 14 0q-6 11-14 0Z"/></svg>`
+}
 export function runner(i: number) {
   const root = new T.Group(),
     body = group(root),
     m = new T.Group(),
     c = coats[i],
-    skin = [C.skin, 0x9b5529, 0xffc59a, 0xe88953][i % 4]
+    skin = complexions[i % 4]
   const hair = 0x492530,
-    cap = [C.yellow, 0xd22017, 0x299e7e, 0x9222ab, C.cream, C.sky, C.red, 0xff74b4][i]
+    cap = hats[i]
   ball(m, c, 0, 0.824, 0, 0.638, 0.694, 0.478, 14)
   cyl(m, c, 0, 0.592, 0, 0.276, 0.12, 0.25)
   ball(m, C.ink, 0, 0.511, 0, 0.537, 0.254, 0.387)
