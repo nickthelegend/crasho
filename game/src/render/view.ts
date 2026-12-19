@@ -1,7 +1,7 @@
 import { auras, framePad, dropHeight, armFade, moodChip } from './payoff'
 import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
-import { keepRunnerInFrame, springArm, stackLift } from './boom'
+import { holdView, keepRunnerInFrame, springArm, stackLift } from './boom'
 import { rules } from '@crasho/sdk'
 import { store } from '../save'
 import { bearWave } from './candles'
@@ -334,6 +334,20 @@ export function createView() {
       cam.position.set(phone ? 1 : -5, phone ? 12 : 11.8, 13.8)
       cam.lookAt(-23, phone ? 6.5 : 5.8, 6)
     }
+    const held = p.hold && s.ps[p.hold.victim].items.find((a) => a.uid === p.hold?.uid)
+    let hideThief = false
+    if (held && p.hold && !title && !opt.overview) {
+      const q = pad(p.hold.victim, held.slot)
+      hideThief = holdView(
+        cam,
+        p.x,
+        -p.d,
+        q.x,
+        -q.d,
+        p.y,
+        opt.reduce ? 1 : Math.min(1, (s.t - p.hold.start) / 14),
+      )
+    }
     const reveal = framePad(
       cam,
       (j) => {
@@ -344,7 +358,7 @@ export function createView() {
     )
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
-    if (!title && !opt.overview && reveal < 0) keepRunnerInFrame(cam, p.x, p.y + 1.1, -p.d)
+    if (!held && !title && !opt.overview && reveal < 0) keepRunnerInFrame(cam, p.x, p.y + 1.1, -p.d)
     measureLane()
     glow.reset()
     armFade(cam, p.x, p.y + 1.1, -p.d, !!(title || opt.overview))
@@ -524,6 +538,7 @@ export function createView() {
         h = home(i)
       m.root.visible =
         (!i && falling) || (distB < range && b.stun <= s.t && (!i || distB > 1.18 || title))
+      if (!i && hideThief) m.root.visible = false
       m.root.rotation.z = 0
       if (i && !inside(b.x, b.y + 1.1, -b.d)) m.root.visible = false
       if (m.root.visible) {
@@ -543,7 +558,7 @@ export function createView() {
         shadow.add(b.x, b.ground ? b.y + 0.061 : 0.042, -b.d, 0, 1.29, 0.94, 1, -PI / 2)
         if (!i && !falling) halo.add(b.x, b.y + 0.075, -b.d, 0, 0.97, 0.97, 1, PI / 2, 0, 0xffffff)
         b.bag.forEach((a, j) =>
-          toyAt(a, b.x, b.y + 1.9 + 0.78 * j, -m.root.position.z, Math.PI - b.yaw + PI, 0.58, i),
+          toyAt(a, b.x, b.y + 2.28 + 0.78 * j, -m.root.position.z, Math.PI - b.yaw + PI, 0.58, i),
         )
         if (i && distB < 20)
           label(
@@ -560,7 +575,7 @@ export function createView() {
       if (opt.overview && !own) continue
       const cut =
         !opt.overview && side(i) * p.x > 18 && Math.abs(p.d - h.d) < 5 ? Math.floor(p.floor + 0.02) : 2
-      if (!opt.overview)
+      if (!opt.overview && dist(h, p) > 8)
         label(
           h,
           3.43,
@@ -612,14 +627,18 @@ export function createView() {
             2.14 + lift,
             moodChip(mult) +
               coinOf(a.k) +
-              ' $' +
-              short(rate(s, b, a)) +
-              '/s<small>' +
+              ' ' +
+              short(rate(s, p, own ? a : { ...a, slot: 0 })) +
+              ' Wen/s' +
+              (b.order?.uid === a.uid && !b.order.armedAt
+                ? '<small>' + b.order.lev + '× Send It</small>'
+                : '') +
+              '<small>' +
               progress(a) +
               '</small>',
             'cash',
             own ? 'item:' + a.uid : 'base:' + i,
-            87,
+            126,
           )
         const k = ((t + a.uid * 0.215) % 1) / 0.65
         if (k < 1 && dist(q, centre) < 24 && (dist(h, p) > 1 || k < 0.68))
@@ -663,9 +682,9 @@ export function createView() {
           moodChip(mult) +
             coinOf(a.k) +
             cast[a.k].name +
-            '<small>$' +
+            '<small>' +
             short(cast[a.k].base) +
-            '/s</small>',
+            ' Wen/s</small>',
           loose ? 'bad' : 'drop',
           'pin:' + a.k,
           163,

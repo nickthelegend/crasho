@@ -38,6 +38,10 @@ pub fn bounty_on(r: &Room, victim: usize) -> bool {
     top > 0 && r.prod[victim] == top
 }
 
+pub fn can_carry_tier(h: &Home, id: u8) -> bool {
+    tier(id) as u16 <= 1 + h.cycle.min(7) + h.upgrades[0] as u16 + h.upgrades[1] as u16
+}
+
 /// Whether thief `a` (carry level `carry_lvl`) may hold, or keep holding, a yoink on `victim`'s pad `pad` at `now`.
 pub fn check_yoink(a: &Avatar, carry_lvl: u8, victim: usize, v: &Home, pad: usize, now: i64, starting: bool) -> Result<()> {
     require!(victim < SEATS && pad < MAX_PADS, CrashoError::Empty);
@@ -196,6 +200,12 @@ pub fn set_pad(h: &mut Home, p: usize, id: u8, now: i64) -> u32 {
     economy::discover(h, id)
 }
 
+// Bot loot beyond the daily Home allowance is settled in Room only.
+// Pay one minute of base production immediately, without creating an item.
+pub fn room_only(h: &Home, bots: u8, from: u8, now: i64) -> bool {
+    from > 0 && bots & (1 << (from - 1)) != 0 && h.bot == 0 && h.bot_count(now) >= crate::ownership::BOT_LIMIT
+}
+
 /// Confirmed loss: a yoinked brainrot is placed at the thief's Home. The victim's pad is cleared, its gate auto-locks
 /// for 20 s, and the thief gets revenge (+2x sell value) and Bounty (+25%) bonuses. Returns the bonus.
 #[allow(clippy::too_many_arguments)]
@@ -213,6 +223,7 @@ pub fn deliver(
     prior: &mut Loss,
     loss: &mut Loss,
 ) -> Result<u64> {
+    let leader = (0..SEATS).max_by_key(|&i| (r.points[i], r.deliveries[i], core::cmp::Reverse(i)));
     let vp = victim.pads[from_pad as usize];
     require!(vp.lifted == thief_seat as u8 + 1 && vp.creature == id, CrashoError::NotYours);
     if vp.lev != 0 {
@@ -232,7 +243,8 @@ pub fn deliver(
     if insured && !reverse && !thief.reverse(victim.owner, now) {
         loss.pending += sell_value(id).min(economy::premium(id) * 4);
     }
-    if thief.bot == 0 {
+    let temporary = room_only(thief, r.bots, victim_seat as u8 + 1, now);
+    if thief.bot == 0 && !temporary {
         if victim.bot != 0 {
             thief.bank_bot(now)?;
         } else {
@@ -252,10 +264,19 @@ pub fn deliver(
         victim.times_yoinked[slot] = victim.times_yoinked[slot].saturating_add(1);
     }
     r.gate_until[victim_seat] = gate_until(victim);
-    let discovery = set_pad(thief, spot, id, now);
-    award(r, thief_seat, discovery, Source::Discovery);
+    if temporary {
+        r.score[thief_seat] += 60 * rate(id);
+    } else {
+        r.runaways[thief_seat]._pad[0] |= 8; // permanent bank, excluding room-only bot loot
+        let discovery = set_pad(thief, spot, id, now);
+        award(r, thief_seat, discovery, Source::Discovery);
+    }
     if !reverse || revenge {
-        award(r, thief_seat, tier_pts(&YOINK_PTS, id), Source::Heist);
+        let value = (rate(id) / 10).min(300) as u32;
+        award(r, thief_seat, tier_pts(&YOINK_PTS, id) + value, Source::Heist);
+        if leader == Some(victim_seat) {
+            award(r, thief_seat, 100, Source::Leader);
+        }
     }
     let mut bonus = 0;
     if revenge {
@@ -269,8 +290,10 @@ pub fn deliver(
         award(r, thief_seat, BOUNTY_PTS, Source::Bounty);
     }
     award(r, thief_seat, 25, Source::Bank);
-    thief.cash += bonus;
-    thief.earned += bonus;
+    if !temporary {
+        thief.cash += bonus;
+        thief.earned += bonus;
+    }
     r.score[thief_seat] += bonus;
     r.yoinks[thief_seat] += 1;
     r.rugged[victim_seat] += 1;
@@ -330,8 +353,8 @@ pub fn drop_all(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], now: i64,
 }
 
 /// GD §11 session points.
-pub const YOINK_PTS: [u32; 5] = [50, 90, 150, 250, 450];
-pub const STREET_PTS: [u32; 5] = [20, 45, 95, 190, 400];
+pub const YOINK_PTS: [u32; 5] = [220, 255, 300, 350, 400];
+pub const STREET_PTS: [u32; 5] = [20, 45, 80, 115, 150];
 pub const PICKUP_PTS: u32 = 5;
 pub const TAG_PTS: u32 = 80;
 pub const LOCK_PTS: u32 = 20;
@@ -355,7 +378,7 @@ pub const SEND_IT_COOLDOWN: i64 = 120;
 #[repr(u8)]
 pub enum Source {
     Grab = 1, Place, Heist, Bank, Tag, Lock, Collect, Sale, Swap, Discovery,
-    Welcome, Insure, Cold, Cycle, Rescue, Upgrade, Send, Ride, Income, Rain, Vault, Revenge, Bounty,
+    Welcome, Insure, Cold, Cycle, Rescue, Upgrade, Send, Ride, Income, Rain, Vault, Revenge, Bounty, Leader,
 }
 
 pub fn replace_listing(r: &mut Room, k: usize, mut listing: Listing) {
@@ -365,6 +388,11 @@ pub fn replace_listing(r: &mut Room, k: usize, mut listing: Listing) {
 
 pub fn award(r: &mut Room, seat: usize, pts: u32, source: Source) {
     if seat < SEATS && pts > 0 {
+        r.runaways[seat]._pad[0] |= match source {
+            Source::Ride => 1,
+            Source::Tag => 2,
+            _ => 0,
+        };
         r.points[seat] = r.points[seat].saturating_add(pts);
         let k = 5 * seat;
         for j in (1..5).rev() {
@@ -400,7 +428,7 @@ pub fn liquidate_pad(r: &mut Room, h: &mut Home, seat: usize, pad: usize, now: i
         // all 8 running: the oldest one gives up
         (0..r.runaways.len()).min_by_key(|&i| r.runaways[i].start).unwrap_or(0)
     });
-    r.runaways[slot] = Runaway { start: now, x: land.0, z: land.1, id: r.runaway_ids, creature: p.creature, from: seat as u8 + 1, _pad: [0; 2] };
+    r.replace_runaway(slot, Runaway { start: now, x: land.0, z: land.1, id: r.runaway_ids, creature: p.creature, from: seat as u8 + 1, _pad: [0; 2] });
     emit!(Liquidated { room, seat: seat as u8, creature: p.creature, lev: p.lev, entry: p.lev_entry, price, runaway: r.runaway_ids });
 }
 
@@ -627,11 +655,49 @@ fn street_drop(r: &mut Room, homes: &[&mut Home], s: &mut RoomSecret, now: i64) 
     let cycle = homes.iter().take(r.humans as usize).map(|h| h.cycle).min().unwrap_or(0);
     // A separate draw leaves the audited listing decks and replay nonce untouched.
     let dice = solana_sha256_hasher::hashv(&[b"street drop", &s.seed, &now.to_le_bytes()]).to_bytes();
-    let tier = economy::airdrop_tier(false, u64::from_le_bytes(dice[..8].try_into().unwrap())).min((cycle.min(2) + 1) as u8);
+    let weakest = homes.iter().take(r.humans as usize).flat_map(|h| h.pads.iter())
+        .filter(|p| p.creature != 0 && p.lifted == 0).map(|p| tier(p.creature)).min().unwrap_or(0);
+    let tier = (weakest + 1).min((cycle.min(4) as u8 + 1).max(3));
     let socket = 6 + dice[8] % 2;
     let slot = prize_slot(&r.street, socket);
     let creature = species_of(tier, u64::from_le_bytes(dice[9..17].try_into().unwrap()));
     replace_listing(r, slot, Listing { listed_at: now + 10, creature, socket, _pad: [1,0,0,0,0,0] });
+}
+
+// A market-triggered Mega can move the siren during the countdown.
+fn space_drop(r: &mut Room, now: i64) {
+    let launch = r.crash_at + CRASH_WARN;
+    for l in &mut r.street {
+        if l._pad[0] != 1 || l.listed_at < now { continue; }
+        // Slow Solo waves can take 32 s to clear. Leave time for the
+        // runners to reach the beam, and 20 s before the next launch.
+        let interval = crash_interval(r.mode, r.crash_mega != 0, r.crash_v);
+        let clear = if r.crash_end > 0 { r.crash_end - launch } else { 0 };
+        let gap = (clear + 6).max(25).min(interval - 20);
+        if l.listed_at > launch - 20 && l.listed_at < launch + gap {
+            l.listed_at = launch + gap;
+        }
+    }
+}
+
+pub const AIR_BAG: u8 = 255; // carry_pad is otherwise unused for street grabs.
+fn intercept_drop(r: &Room, avatars: &mut [Avatar], homes: &[&mut Home], changes: &mut crate::replay::Changes) {
+    let (humans, bots) = avatars.split_at_mut(r.humans as usize);
+    for bot in bots {
+        let Some(k) = (0..bot.carrying as usize).find(|&k| bot.carry_from[k] == 0 && bot.carry_pad[k] == AIR_BAG) else { continue };
+        if let Some(a) = humans.iter_mut().find(|a| a.level == bot.level && a.level == 0 &&
+            (a.carrying as usize) < carry_cap(homes[a.seat as usize].upgrades[1]) &&
+            within((a.x,a.z),(bot.x,bot.z), GRAB_RADIUS)) {
+            changes.touch(bot);
+            changes.touch(a);
+            let j = a.carrying as usize;
+            a.carry[j] = take_carry(bot,k).0;
+            a.carry_pad[j] = AIR_BAG;
+            a.carry_from[j] = 0;
+            a.carry_flags[j] = 0;
+            a.carrying += 1;
+        }
+    }
 }
 
 /// Where street listing `slot` (or the revealed Insider, slot STREET_SLOTS) stands.
@@ -737,6 +803,7 @@ pub fn run_tick(
     if r.ticks & 1 == 0 {
         for (i, h) in homes.iter_mut().enumerate() {
             if let Some(id) = economy::mature(h, now).next() {
+                r.runaways[i]._pad[0] |= 4;
                 emit!(Owned { room, seat: i as u8, creature: id });
             }
         }
@@ -804,6 +871,7 @@ pub fn run_tick(
         }
     }
 
+    intercept_drop(r, avatars, homes, changes);
     // auto-tag: an owner within 3.5 m of a thief carrying their brainrot takes it straight back
     let pos: [(i32, i32); SEATS] = core::array::from_fn(|i| (avatars[i].x, avatars[i].z));
     for t in avatars.iter_mut() {
@@ -847,7 +915,8 @@ pub fn run_tick(
     }
 
     // the Crash: siren (v frozen now), launch 5 s later, the band runs the street; saves pay when it clears
-    if r.crash_end == 0 && now >= r.crash_at {
+    let siren = r.crash_end == 0 && now >= r.crash_at;
+    if siren {
         let v = market::sol_v_bp(m, now).unwrap_or(0);
         let mega = r.mega_pending != 0;
         r.mega_pending = 0;
@@ -898,7 +967,7 @@ pub fn run_tick(
             for i in 0..r.runaways.len() {
                 let rw = r.runaways[i];
                 if rw.creature != 0 && in_band(runaway_pos((rw.x, rw.z), now - rw.start).0 .1, kind, t_ms) {
-                    r.runaways[i] = Runaway::default();
+                    r.replace_runaway(i, Runaway::default());
                 }
             }
         }
@@ -950,7 +1019,7 @@ pub fn run_tick(
     // runaways give up after 60 s on the run
     for i in 0..r.runaways.len() {
         if r.runaways[i].creature != 0 && now - r.runaways[i].start > RUNAWAY_LIFE {
-            r.runaways[i] = Runaway::default();
+            r.replace_runaway(i, Runaway::default());
         }
     }
 
@@ -986,6 +1055,9 @@ pub fn run_tick(
         r.next_listing = now + LISTING_EVERY;
     }
     if drop_due { street_drop(r, homes, s, now); }
+    if drop_due || siren {
+        space_drop(r, now);
+    }
     reveal(r, s, avatars, room, now);
     false
 }
@@ -1199,6 +1271,7 @@ mod tests {
         assert_eq!(gate_until(&hs[1]), 2_050 + ROBBED_LOCK, "the robbed lock starts at delivery");
         assert_eq!(hs[1].times_yoinked[29], 1);
         assert_eq!(r.yoinks[0], 1);
+        assert_eq!(r.runaways[0]._pad[0] & 8, 8);
         assert_eq!(r.rugged[1], 1);
     }
 
@@ -1275,6 +1348,7 @@ mod tests {
         assert_eq!(av[3].carrying, 0);
         assert_eq!(hs[2].pads[0].lifted, 0);
         assert_eq!(hs[2].pads[0].creature, 9);
+        assert_eq!(r.runaways[2]._pad[0] & 2, 2);
         // seat 4 inside seat 5's base when seat 5 locks: put outside on the apron
         av[4] = avatar(4, BASES[5], 1);
         hs[5].lock_until = 3_000;
@@ -1350,6 +1424,136 @@ mod tests {
     }
 
     #[test]
+    fn round25_ladder_and_insider_yield() {
+        let mut h = home(0);
+        assert!(can_carry_tier(&h, 19));
+        assert!(!can_carry_tier(&h, 48));
+        h.upgrades[0] = 1;
+        h.upgrades[1] = 1;
+        assert!(!can_carry_tier(&h, 48));
+        h.cycle = 1;
+        assert!(can_carry_tier(&h, 48));
+        for id in 1..=64 {
+            if matches!(tier(id), 5 | 6) {
+                assert!(pad_income(id, 300, 10_000, 0, false) <= 147_000);
+                assert!(pad_income(id, 300, 15_000, 0, false) <= 220_500);
+                assert_eq!(sell_value(id), rate(id) * 40);
+            }
+        }
+        assert!(rate(59) > rate(55));
+        assert!(rate(62) < rate(48) * 2);
+    }
+
+    #[test]
+    fn round25_drop_spacing_and_single_interception() {
+        let (mut r, mut hs, mut s, mut av) = (room(), eight(), sec(), crowd());
+        r.humans = 1;
+        set_pad(&mut hs[0],0,48,980);
+        set_pad(&mut hs[0],1,19,980);
+        street_drop(&mut r, &refs(&mut hs), &mut s, 1090);
+        r.crash_at = 1095;
+        space_drop(&mut r,1095);
+        let slot = r.street.iter().position(|l| l._pad[0] == 1).unwrap();
+        let id = r.street[slot].creature;
+        assert_eq!(tier(id), 2);
+        assert_eq!(r.street[slot].listed_at,1125);
+        let mut slow = room();
+        slow.mode = 1;
+        slow.crash_at = 1095;
+        slow.crash_end = 1132;
+        slow.street[0] = r.street[slot];
+        space_drop(&mut slow,1095);
+        assert_eq!(slow.street[0].listed_at,1138);
+        assert!(grabbable(&r,slot,1124).is_none());
+        let (_, at) = grabbable(&r,slot,1125).unwrap();
+        av[1] = avatar(1, at, 0);
+        av[1].carrying = 1;
+        av[1].carry[0] = id;
+        av[1].carry_pad[0] = AIR_BAG;
+        replace_listing(&mut r,slot,Listing::default());
+        intercept_drop(&r, &mut av, &refs(&mut hs), &mut Default::default());
+        assert_eq!(av[0].carrying,0);
+        av[0] = avatar(0, at, 0);
+        for _ in 0..2 {
+            intercept_drop(&r, &mut av, &refs(&mut hs), &mut Default::default());
+        }
+        assert_eq!((av[0].carrying,av[0].carry[0],av[1].carrying),(1,id,0));
+        assert_eq!(av[0].carry_pad[0],AIR_BAG);
+    }
+
+    #[test]
+    fn round25_three_heists_beat_four_top_tier_placements_and_fourth_is_temporary() {
+        let (mut r, mut hs, mut av, mut s) = (room(), eight(), crowd(), sec());
+        r.humans = 1;
+        r.mode = 1;
+        r.bots = 254;
+        r.ends_at = 1300;
+        r.crash_at = 1100;
+        for i in 1..8 {
+            av[i].bot = true;
+            hs[i].bot = 1;
+            for j in 0..4 {
+                let id = 48 + j as u8;
+                let discovery = set_pad(&mut hs[i], j, id, 930);
+                award(&mut r, i, PICKUP_PTS, Source::Grab);
+                award(&mut r, i, discovery, Source::Discovery);
+                award(&mut r, i, tier_pts(&STREET_PTS, id), Source::Place);
+                r.deliveries[i] += 1;
+            }
+        }
+        for i in 1..=4 {
+            let id = if i == 4 { 19 } else { i as u8 };
+            set_pad(&mut hs[i],0,id,930);
+            hs[i].pads[0].lifted = 1;
+            let (human, bots) = hs.split_at_mut(1);
+            let h = &mut human[0];
+            let before = h.discovered;
+            let now = 1000 + i as i64 * 22;
+            let spot = if i == 4 { 255 } else { i-1 };
+            if i == 4 {
+                set_pad(h,3,1,1000);
+                h.bench.fill(1);
+                assert!(pick_spot(h,1,255).is_err());
+                assert!(room_only(h,r.bots,5,now));
+                assert!(!room_only(h,r.bots,1,now));
+                assert!(!room_only(h,r.bots,5,86400));
+            }
+            deliver(&mut r,h,0,&mut bots[i-1],i,0,id,0,spot,now,
+                &mut Loss::default(), &mut Loss::default()).unwrap();
+            if i == 1 {
+                assert_eq!(r.street[1]._pad[1],Source::Leader as u8);
+                assert_eq!(r.street[1]._pad[2],100);
+            }
+            if i == 3 {
+                assert_eq!(r.points[0], 3 * (220 + 25 + 100) + 100);
+                assert_eq!(r.points[1..], [4 * (150 + 100 + 5); 7]);
+            }
+            if i == 4 {
+                assert_eq!(h.discovered,before);
+                assert_eq!(h.bot_count(now),3);
+                assert_eq!(r.score[0],60*rate(id));
+                assert_eq!(h.earned+h.pile+h.cash,0);
+            }
+        }
+        // Optional local UI fixture. Export only the test's public account
+        // bytes via stdout, with their actual Anchor discriminators.
+        if std::env::var_os("CRASHO_QA_FRAME").is_some() {
+            use anchor_lang::{AccountSerialize, Discriminator};
+            run_tick(&mut r,Pubkey::default(),&mut av,&mut refs(&mut hs),&mut s,&mk(),1100,false);
+            let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            println!("FRAME room {}{}",hex(Room::DISCRIMINATOR),hex(bytemuck::bytes_of(&r)));
+            for h in &hs {
+                println!("FRAME home {}{}",hex(Home::DISCRIMINATOR),hex(bytemuck::bytes_of(h)));
+            }
+            for a in &av {
+                let mut buf = Vec::new();
+                a.try_serialize(&mut buf).unwrap();
+                println!("FRAME avatar {}",hex(&buf));
+            }
+        }
+    }
+
+    #[test]
     fn shared_drop_and_score_receipts_survive_pickup_and_refresh() {
         let mut r = room();
         r.humans = 1;
@@ -1411,6 +1615,7 @@ mod tests {
         assert_eq!(r.points[3], (rate(42)/100).min(100) as u32);
         assert!(r.points[3]>0);
         assert_eq!(r.points[2], SURVIVE_PTS + RIDER_PTS, "saved with one rider, paid when it cleared");
+        assert_eq!(r.runaways[2]._pad[0] & 1, 1);
         assert_eq!(r.points[0], 0);
         assert_eq!(r.crash_end, 0);
         assert_eq!(r.crash_at, 2_000 + CRASH_EVERY, "the next siren 48 s later");
@@ -1737,6 +1942,7 @@ mod tests {
         r.last_income = 3_600;
         run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &mk(), 3_600, false);
         assert_eq!(hs[0].pads[0].owned, 1);
+        assert_eq!(r.runaways[0]._pad[0] & 4, 4);
         assert_eq!(hs[1].pads[0].owned, 0, "a Rare needs 3 h");
         // the bell adds session points to each Home's season
         r.points[1] = 77;
@@ -1800,13 +2006,14 @@ mod tests {
     }
 
     #[test]
-    fn bot_quota_counts_reserved_copies_and_refuses_fourth_delivery_before_scoring() {
+    fn bot_quota_persists_three_then_banks_fourth_in_room_only() {
         let (mut player, mut bot) = (home(0), home(1));
         bot.bot = 1;
         let mut a = avatar(0, BASES[1], 1);
         a.carrying = 2;
         a.carry_from = [2, 0, 0];
         let mut r = room();
+        r.bots = 2;
         for i in 0..4 {
             set_pad(&mut bot, 0, 1, 900);
             bot.pads[0].lifted = 1;
@@ -1826,11 +2033,16 @@ mod tests {
                 &mut Loss::default(),
                 &mut Loss::default(),
             );
-            assert_eq!(placed.is_ok(), i < 3);
+            assert!(placed.is_ok());
             if i == 3 {
-                assert_eq!(r.points[0], points);
+                assert!(r.points[0] > points);
+                assert_eq!(r.yoinks[0], 4);
+                assert_eq!(r.score[0], 60 * rate(1));
+                assert_eq!(player.bot_count(1000), 3);
+                assert_eq!(player.cash + player.pile, 0);
+                assert_eq!(player.bench, [0; 8]);
                 assert_eq!(player.pads[i].creature, 0);
-                assert_eq!(bot.pads[0].creature, 1);
+                assert_eq!(bot.pads[0].creature, 0);
             }
         }
         assert!(player.check_bot_quota(&a, 2, 86_400).is_ok());

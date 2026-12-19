@@ -18,7 +18,8 @@ export const weekLabel = (w: number) =>
     day: 'numeric',
     timeZone: 'UTC',
   })
-export function season(w: WeekState) {
+type Rankings = { board: string; rows: {owner:string;entry:string;points:number}[] }
+export function season(w: WeekState & {soar?: Rankings}) {
   const wars = w.coinWen
     .map((value, i) => ({ value, s: CATALOG.coins[i].symbol }))
     .filter((x) => x.value)
@@ -27,19 +28,11 @@ export function season(w: WeekState) {
     '<h3>' +
     address(w.key, weekLabel(w.n)) +
     '</h3>' +
-    [...w.top]
-      .sort((a, b) => b.points - a.points)
-      .map(
-        (p, i) =>
-          '<div class="net-row">#' +
-          (i + 1) +
-          ' ' +
-          address(p.owner) +
-          '<b>' +
-          n(p.points) +
-          ' pts</b></div>',
-      )
-      .join('') +
+    (w.soar?.board
+      ? '<p>'+address(w.soar.board,'SOAR leaderboard')+'</p>'+
+        (w.soar.rows.map((p,i)=>'<div class="net-row"><span>#'+(i+1)+' '+address(p.owner)+
+          '</span><b>'+address(p.entry,n(p.points)+' pts')+'</b></div>').join('') || 'Waiting for the first score')
+      : '<p role="alert">SOAR leaderboard unavailable</p>') +
     '<h3>Coin Wars</h3>' +
     (wars
       .slice(0, 8)
@@ -49,7 +42,15 @@ export function season(w: WeekState) {
       .join('') || 'Waiting for the first score')
   )
 }
-export function dashboard(h: HomeState, g?: Game) {
+type WenBalance = {mint:string;ata:string;amount:string|null}
+function prizeBalance(w?:WenBalance) {
+  if (!w?.mint || !w.ata || (w.amount!==null && !/^\d+$/.test(w.amount)))
+    return '<p role="alert">WEN token balance unavailable</p>'
+  return '<div class="net-row"><span>'+address(w.mint,'WEN · devnet')+'</span><b>'+
+    (w.amount===null?'No token account yet':address(w.ata,BigInt(w.amount).toLocaleString('en-US')+' WEN'))+
+    '</b></div><small>Human podium · 5 / 3 / 1 tokens for positive scores. Separate from in-game Wen. No cash value.</small>'
+}
+export function dashboard(h: HomeState & {wen?:WenBalance}, g?: Game) {
   const u = h.upgrades,
     t = now(),
     ids = sources(h),
@@ -65,12 +66,12 @@ export function dashboard(h: HomeState, g?: Game) {
     fee = rules.moonswapFee(picked)
   const claims = g?.me.losses?.reduce((sum, loss) => sum + loss.pending, 0) || 0
   let content =
-    (!g ? rescueButton(h) + claimedAssets(h) : '') +
+    (!g ? rescueButton(h) + prizeBalance(h.wen) + claimedAssets(h) : '') +
     (h.botDay === undefined
       ? ''
-      : '<small>Bot steals banked today · ' +
+      : '<small>Bot copies kept today · ' +
         (h.botDay === Math.floor(t / 86400) ? h.botCount : 0) +
-        ' / 3 · Resets at midnight UTC</small>') +
+        ' / 3 · Resets at midnight UTC. Further bot steals earn points and 60s of Wen in this room only.</small>') +
     (claims
       ? '<p>Insurance pending · ' +
         n(claims) +
@@ -96,7 +97,7 @@ export function dashboard(h: HomeState, g?: Game) {
     (at
       ? 'Home · Upgrades available'
       : g
-        ? 'Return home for upgrades and storage'
+        ? 'At home only · Upgrades, Send It, insurance and storage'
         : 'Join a match to make changes') +
     '</small><div class="upList">' +
     ['Run speed', 'Carry', 'Build', 'Lock time']
@@ -237,7 +238,7 @@ export function dashboard(h: HomeState, g?: Game) {
             button(
               'send:' + j + ':' + x + ':' + id,
               x + '×' + (live ? ' ↓ ' + value(g.market.px[c.coin], x) : ''),
-              readyToSend && !p.lifted && h.sendReady <= t && !h.pads.some((q) => q.lev),
+              at && readyToSend && !p.claim && !p.lifted && h.sendReady <= t && !h.pads.some((q) => q.lev),
               'lime',
             ),
           )

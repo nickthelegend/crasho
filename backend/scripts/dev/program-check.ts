@@ -16,5 +16,5 @@ console.log('devnet: deployed slot', info!.data.readBigUInt64LE(4).toString(), '
 const kp = Keypair.generate();
 const c = await CrashoClient.connect({ baseUrl: 'https://rpc.magicblock.app/devnet', erUrl: 'https://devnet-tee.magicblock.app', wallet: kp });
 await new Host(c, kp).checkProgramBuild();
-console.log('rollup: recognizes CrankReseed');
+console.log('rollup: recognizes SpawnRunners');
 if (!info || !info.data.subarray(45,45+local.length).equals(local)) process.exitCode = 1;

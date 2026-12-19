@@ -23,6 +23,7 @@ import {
   price,
   printed,
   ranking,
+  rate,
   shop,
   wen,
   zone,
@@ -121,38 +122,48 @@ function shopBot(s: State, p: Player) {
   if (list.length && [2, 4, 6, 7].includes(p.i))
     action(s, p, 'sell', (p.i === 7 ? list[0] : list.at(-1)!).uid)
 }
-// One visible challenge after the tutorial shield. It uses the same movement,
-// hold, lock, return and tag checks as every other raid.
+// Schedule real runners, with a second, distinct target after minute fifteen.
 export function planDefence(s: State) {
-  if (s.t < defenceAt || s.defended || s.t % 12) return
-  const victim = s.ps[0],
-    raid = s.defence
-  if (raid) {
+  if (s.t < defenceAt || s.t % 12) return
+  const victim = s.ps[0]
+  for (const side of ['defence', 'flank'] as const) {
+    const raid = s[side]
+    if (!raid) continue
     const b = s.ps[raid.thief]
-    if (locked(s, victim) || b.ban[0] > s.t) {
-      s.defended = true
-      s.defence = null
-      b.raid = -1
-      return
-    }
-    if (b.hold?.victim === 0 || b.bag.some((a) => a.from === 0)) return
-    // A sold, moved or newly Owned copy can no longer be the target.
-    if (victim.items.some((a) => a.uid === raid.uid && eligible(s, b, victim, a))) {
+    const saved = b.ban[0] > s.t || (victim.manual > s.t && !b.bag.some((a) => a.from === 0))
+    if (!saved && (b.hold?.victim === 0 || b.bag.some((a) => a.from === 0))) continue
+    if (
+      !saved &&
+      s.t < raid.start + 3600 &&
+      victim.items.some((a) => a.uid === raid.uid && eligible(s, b, victim, a))
+    ) {
       b.raid = raid.uid
-      return
+      continue
     }
+    if (saved) s.saves = (s.saves || 0) + 1
     b.raid = -1
-    s.defence = null
+    s[side] = null
+    s.defended = true
   }
-  if (s.wave.active || incoming(s, victim)) return
-  const bots = s.ps.slice(1).sort((a, b) => dist(a, home(0)) - dist(b, home(0)))
-  for (const b of bots) {
-    const a = victim.items.filter((a) => eligible(s, b, victim, a)).sort((x, y) => x.slot - y.slot)[0]
-    if (!a) continue
+  if (!s.defence && s.flank) {
+    s.defence = s.flank
+    s.flank = null
+  }
+  if (s.defence || s.t < (s.nextRaid || 0) || s.wave.active || incoming(s, victim)) return
+  const bots = s.ps
+    .slice(1)
+    .filter((b) => dist(b, home(0)) >= 20 && !b.hold && !loaded(b))
+    .sort((a, b) => dist(a, home(0)) - dist(b, home(0)))
+  for (const a of [...victim.items].sort((a, b) => rate(s, victim, b) - rate(s, victim, a))) {
+    const b = bots.find((b) => eligible(s, b, victim, a))
+    if (!b) continue
+    bots.splice(bots.indexOf(b), 1)
     b.raid = a.uid
-    s.defence = { thief: b.i, uid: a.uid, start: s.t + 300 }
+    s[s.defence ? 'flank' : 'defence'] = { thief: b.i, uid: a.uid, start: s.t + 300 }
+    s.nextRaid = s.t + 7200
+    s.attempts = (s.attempts || 0) + 1
     note(s, 'raid', names[b.i] + ' is coming for pad ' + (a.slot + 1) + '!', a.k)
-    break
+    if (s.t < 54000 || s.flank) break
   }
 }
 export function ai(s: State, p: Player) {
@@ -234,9 +245,9 @@ export function ai(s: State, p: Player) {
     }
     return go(h, 'Get home')
   }
-  const assigned = s.defence?.thief === i
+  const assigned = s.defence?.thief === i ? s.defence : s.flank?.thief === i ? s.flank : null
   if (assigned && p.bag.length && !atHome(p)) return go(h, 'Place all')
-  if (assigned && t < s.defence!.start && !p.bag.length) return input
+  if (assigned && t < assigned.start && !p.bag.length) return input
   if (!assigned && b && !b.hold) {
     if ((p.lessonPad && !b.i) || t < p.pursueAt) return input
     return go(b, 'Chase ' + b.i)
@@ -309,7 +320,7 @@ export function ai(s: State, p: Player) {
       for (const a of v.items) {
         if (
           (s.lesson && v.i === 2) ||
-          (i && !v.i && !s.defended) ||
+          (i && !v.i && (!s.defended || s.defence)) ||
           !eligible(s, p, v, a) ||
           dist(v, pad(v.i, a.slot)) < 2.5 ||
           (i === 1 && cast[a.k].tier < 3) ||

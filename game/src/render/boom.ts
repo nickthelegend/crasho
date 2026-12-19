@@ -75,3 +75,48 @@ export function keepRunnerInFrame(cam: PerspectiveCamera, x: number, y: number, 
   cam.lookAt(x, y, z)
   cam.updateMatrixWorld()
 }
+
+// Capture the camera basis once per uninterrupted movement gesture. Feeding
+// follow yaw back into held S/A/D would turn straight runs into circles.
+export function steering() {
+  let basis = 0,
+    last = NaN
+  return (x: number, forward: number, yaw: number, manual = false) => {
+    const angle = Math.atan2(x, forward)
+    if (manual || !Number.isFinite(last) || Math.abs(angle - last) > 0.5) basis = yaw
+    last = x || forward ? angle : NaN
+    return basis
+  }
+}
+export function followYaw(yaw: number, heading: number, dt: number) {
+  const diff = heading - yaw
+  return yaw + Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 4.8))
+}
+
+// Look across the line from the thief to the toy. Hide the local mesh when
+// the two occupy the same spot, where no orbit can separate them.
+export function holdView(
+  cam: PerspectiveCamera,
+  x: number,
+  z: number,
+  px: number,
+  pz: number,
+  y: number,
+  weight: number,
+) {
+  const angle = Math.atan2(px - x, pz - z)
+  const aim = new Vector3(px, y + 1.15, pz)
+  const side = new Vector3(Math.cos(angle), 0, -Math.sin(angle))
+  if (side.dot(cam.position.clone().sub(aim)) < 0) side.negate()
+  const old = cam.quaternion.clone()
+  cam.position.lerp(
+    aim
+      .clone()
+      .addScaledVector(side, 4.6)
+      .add(new Vector3(0, 2.1, 0)),
+    weight,
+  )
+  cam.lookAt(aim)
+  cam.quaternion.slerp(old, 1 - weight)
+  return Math.hypot(px - x, pz - z) < 1.2
+}

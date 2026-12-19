@@ -289,7 +289,12 @@ pub fn creature(id: u8) -> Option<(u8, u8, u32)> {
 }
 
 pub fn rate(id: u8) -> u64 {
-    creature(id).map(|c| c.2 as u64).unwrap_or(0)
+    // Keep roster metadata immutable. Above Epic, space match payouts by 10 Wen/s.
+    match id {
+        15 => 240, // Mertpooh is the first Legendary
+        38..=64 => 250 + 10 * (id as u64 - 38),
+        _ => creature(id).map(|c| c.2 as u64).unwrap_or(0),
+    }
 }
 
 pub fn tier(id: u8) -> u8 {

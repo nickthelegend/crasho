@@ -19,19 +19,48 @@ season points. The Home is delegated into each match and comes back afterwards.
  ws /mm {queue pvp|bots} ──────────▶ matchmaker ─▶ RoomRunner             Solana  create_home / create_profile (first play)
                                                   │                               open_room + request_seed ─▶ VRF
                                                   │                               join_home (humans) / open_bot_home
-                                                  │                               open_secret; delegate 8 avatars, 8 Homes,
+                                                  │                               open_secret, delegate 8 Homes,
  match {room, seat, home} ◀─────────              │                               the RoomSecret, then the room
- session key (1 signature)                        │                      Rollup  seal_secret (private, no members)
+ session key (1 signature)                        │                      Rollup  spawn_runners, seal_secret (private)
  step/grab/place/... on the rollup ───────────────┼──────────────────▶           request_reseed ─▶ rollup VRF (+ each Crash)
  watch room, avatars, Homes ◀─────────────────────┼──────────────────            start_room ─▶ crank: tick every 500 ms
                                                   ├─ BotSquad: 7 personas         market crank: market_tick 1 Hz (33 feeds)
                                                   │  real seats, same rules       moonswap / claim_airdrop ─▶ VRF callback
                                                   ├─ liquidator (market history)  bell: commit + undelegate the room
                                                   └─ wrapUp                         + settle Magic Action (Profiles + Week)
-                                                                                  release_homes / release_avatars /
+                                                                                  release_homes / despawn_runners /
                                                                                   release_secret (4 accounts per commit)
                                                                          Solana  close_room (receipt, rent recovery)
 ```
+
+## Built on MagicBlock
+
+Open **Proof** in a match or visit [the replay for room 91](https://crasho.vercel.app/replay/91). The table uses [room 91’s archived transactions](../qa/round24/replay-read.txt) and public devnet accounts. Round 24 is awaiting operator release. Program, keeper and collection links identify infrastructure only. New room receipts appear after release. TEE explorer links omit auth tokens and may require authenticated RPC access.
+
+| Product | What CRASHO does | Code | Devnet evidence |
+|---|---|---|---|
+| Private Ephemeral Rollup | Delegates a room, seals its hidden street and checks a fresh TDX challenge against the configured validator. | [`programs/crasho/src/lib.rs`](programs/crasho/src/lib.rs) · `seal_secret`, [`game/src/online/attest.ts`](../game/src/online/attest.ts) | [Room 91 delegation](https://explorer.solana.com/tx/tLfXmGgc3QMRngGDhpXvNMDKNAHhhd4gP81Vyf3ZQtepsLxB1tw9SMs1dx5JVRqENxCrY78aAPs3HaK4s1ZHaT2?cluster=devnet) · [validator](https://explorer.solana.com/address/MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo?cluster=devnet) |
+| Session Keys | The owner authorizes a session. Its signer co-signs the seat and plays on the ER. | [`sdk/src/index.ts`](sdk/src/index.ts) · `createSessionIx`, [`server/src/trust.ts`](server/src/trust.ts) | [Seat join](https://explorer.solana.com/tx/34zWedf8KnPRzxaybbk7srnNty8g6NCwHB3CEDgGpMGqhBBypghACMVwRu8k1fbJWgzJKw6o2ezFnigc8WcZpJta?cluster=devnet) |
+| VRF on Solana | Seeds the room before delegation. | [`programs/crasho/src/lib.rs`](programs/crasho/src/lib.rs) · `request_seed`, `seed_callback` | [Request](https://explorer.solana.com/tx/32ZJSDbLsCbkK7rZtKSyvJG5seyGeZ18gmT42RWFQWUegWbFvxSrmmC4X6yjD8paAaU5Tw9AQEn3TLTrcHNmyEA8?cluster=devnet) · [callback](https://explorer.solana.com/tx/7aqM6EGacu5yMd9rHuk2qLP1jzfrYiCLUWVNNj2Y3YsqiHYEtpxoVhJBLdVy62GgQMg7EWnNYeZukYCPMmDVQYY?cluster=devnet) |
+| VRF on the rollup | Seeds the sealed street and reseeds each Crash. Replay verifies the signed outputs. | [`programs/crasho/src/lib.rs`](programs/crasho/src/lib.rs) · `crank_reseed`, [`game/src/replay/oracle.ts`](../game/src/replay/oracle.ts) | [Request](https://explorer.solana.com/tx/3aja6Vrbwo4P8rP9vuUsizc491pyvqZQQQDotKoo9u9XvdqMDhyYU5gm9Sv58ATiq3azT5qBms6urP4pUi83fgiR?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) · [callback](https://explorer.solana.com/tx/3shgbN7vSAC8rh9Z4bYLyMuq4zh57C8J7MvqfKwWKbhuDt44QV1bpsfHhZ7W5a4w5xvmfBCKdgPLYUBDkkfKP5XT?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| Hydra cranks | Schedules the room clock, Crash tasks and Market updates. | [`programs/crasho/src/lib.rs`](programs/crasho/src/lib.rs) · `start_room`, `tick`, `market_tick` | [Schedule](https://explorer.solana.com/tx/5NjCusb9FtDFbkcyqFmtFr7fWvgg2cqPoLkGRssE7uXEbou1NMZa72J98jzX7gXHhcV4KKtsn11K7yMGbWMjrL6v?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) · [tick](https://explorer.solana.com/tx/3731p6v9oJSUy8eqryZG4KokNNTnQbC1C4LEhe7E2UZYPZt4jixA684USqEWpyr5EgQ8EFw3i8g51kwh8siPtdzN?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| Pricing Oracle | The Market uses Pyth Lazer prices for the wave and coin income. | [`programs/crasho/src/lib.rs`](programs/crasho/src/lib.rs) · `market_tick`, [`sdk/src/index.ts`](sdk/src/index.ts) · `FEEDS` | [SOL feed](https://explorer.solana.com/address/ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| Magic Actions | The bell commits the room and calls settlement on Solana for profiles and the Week. | [`programs/crasho/src/lib.rs`](programs/crasho/src/lib.rs) · `MagicIntentBundleBuilder`, `settle_room` | [Settlement CPI](https://explorer.solana.com/tx/52DcHuSshrw2v1wxVvG1GGvhfgYKfih2EfPX5983UJeqCXqpZwiBYFW7TBeaVYnmHs7i58es3a9nwaTn9mgLfyH9?cluster=devnet) |
+| Ephemeral Accounts | Creates eight playable Avatars on the ER. Closing them returns the keeper’s deposit. | [`programs/crasho/src/lib.rs`](programs/crasho/src/lib.rs) · `RoomRunners`, [`server/src/host.ts`](server/src/host.ts) | [Keeper](https://explorer.solana.com/address/EPTcnKzcv82sgUk6Az1NQFhraeWMx7GBAS9SyUEsfDUi?cluster=devnet) · spawn pending upgrade |
+| Ephemeral SPL | Pays positive human podium scores 5, 3 and 1 WEN via private ER transfers and withdrawals to player ATAs. | [`server/src/wen.ts`](server/src/wen.ts), [`server/src/products.ts`](server/src/products.ts), [`game/src/online/home.ts`](../game/src/online/home.ts) | [eSPL program](https://explorer.solana.com/address/SPLxh1LVZzEkX99H6rqYizhytLWPZVV296zyYDPagv2?cluster=devnet) · payouts pending setup |
+| SOAR | Ranks cumulative Week points and unlocks five achievements from settled results and confirmed claims. | [`server/src/soar.ts`](server/src/soar.ts), [`sdk/src/enrollment.ts`](sdk/src/enrollment.ts), [`server/src/products.ts`](server/src/products.ts) | [SOAR program](https://explorer.solana.com/address/SoarNNzwQHMwcfdkdLc6kvbkoMSxcHy89gTHrjhJYkk?cluster=devnet) · game pending setup |
+| Magic Router | Reads public Week, profile and Home data. The proof sheet checks the room’s Week via the router. | [`sdk/src/index.ts`](sdk/src/index.ts) · `publicAccount`, [`game/src/online/sheet.ts`](../game/src/online/sheet.ts) | [Week 2971](https://explorer.solana.com/address/3BoxXempt3F3nmN1oR3gZgNHncnzCscBbaPkNUP3zAyL?cluster=devnet) · [read trace](../qa/round24/devnet-read.txt) |
+| Metaplex Core | An owner can claim an Owned copy on Solana. The server confirms the claim before awarding SOAR credit. | [`programs/crasho/src/lib.rs`](programs/crasho/src/lib.rs) · `claim_owned`, [`server/src/products.ts`](server/src/products.ts) | [Collection](https://explorer.solana.com/address/3UesDz4mYq2g5Xnb1jCAazQgz4Fzgc4F9zLBwdU9h2QJ?cluster=devnet) |
+
+[Magic Router](https://docs.magicblock.gg/pages/ephemeral-rollups-ers/introduction/magic-router) served the public Week. Its [route list](../qa/round24/routes.json) omitted the TEE validator, and the keeper read failed through the router while direct authenticated TEE access worked. CRASHO sends no TEE tokens to the router. Public reads fall back to Solana. Gameplay, oracle and private token transactions use the authenticated TEE. Solana sponsorship, delegation, settlement, SOAR and withdrawals need base state, specific signers and a base blockhash.
+
+See the [Round 24 report](../qa/round24/REPORT.md) for local receipts, rent measurements and the ordered release checklist.
+
+### Settlement products
+
+Run `npx tsx scripts/setup-products.ts "$HOST_KEY_PATH"` once on the devnet host after Config and Core exist. The script checks the cluster and Config host, creates the zero-decimal WEN mint and delegates its 1,000,000-token supply to a private treasury. It creates the SOAR game, five achievements and this Week’s and next Week’s boards. Re-running checks existing accounts. The server extends the boards hourly. Keep one writer, the same host and the persistent `CRASHO_DATA_DIR` volume across restarts.
+
+The session quote includes any required SOAR player and board registrations. The SDK reconstructs the allowed instructions before signing. The server journals the confirmed Room before closing it. It retries score submission, unlocks and prize payments independently. Each prize uses a single-use relay because the withdrawal requires its owner’s signature. Withdrawal and forwarding to the winner’s ATA share one Solana transaction. The transfer inside the TEE is private. Final token balances and withdrawals are public.
 
 ## Layout
 | Path | What |
@@ -54,7 +83,7 @@ season points. The Home is delegated into each match and comes back afterwards.
 | `Home` (per wallet, persistent) | 12 pads on 3 floors, bank and pile, Bench (8), Cold Wallet (2), upgrades, Cycle R, Collection, Airdrop clock, season points, hold-to-own tenure. Delegated into a match and released after it. |
 | `Room` (zero-copy) | status, 8 seats and their Homes, the visible street (40 listings + the revealed Insider), Crash, rain, vault, runaways, session points, Coin Wars totals |
 | `RoomSecret` (per room) | the seed stream, the listing bags and species decks, the hidden Insider, the vault's contents. Private on the TEE rollup during the match; committed back for audit afterwards. |
-| `Avatar` x8 per room | position, height, carry, yoink in progress. **Moves only write the avatar**, so eight players move in parallel. |
+| `Avatar` x8 per room | ER only, sponsored by the keeper. Position, height, carry, yoink in progress. **Moves only write the avatar**, so eight players move in parallel. |
 | `Market` (one, delegated) | MagicBlock oracle observations for 33 feeds: a 301 s SOL ring and 13 five-second buckets per coin |
 | `Week` (per season week) | top 20 by session points and Coin Wars totals, written by the settle Magic Action |
 | `Profile` (per wallet) | games, wins, best worth, yoinks |
@@ -177,9 +206,10 @@ npm run test:unit                  # program rules (cargo); also writes target/r
 npm test                           # SDK rule mirrors vs the program, capacity, journal, claim and rescue
 scripts/build-v3.sh                # SBPF v3 build (Agave 4.5 CLI)
 CRASHO_KEYS=.keys scripts/deploy-devnet.sh
-CRASHO_HOST_KEY=.keys/devnet-host.json npm run setup:devnet
-CRASHO_HOST_KEY=.keys/devnet-host.json npm run server
-CRASHO_HOST_KEY=.keys/devnet-host.json npm run e2e:devnet
+CRASHO_HOST_KEY="$HOST_KEY_PATH" npm run setup:devnet
+npx tsx scripts/setup-products.ts "$HOST_KEY_PATH"
+CRASHO_HOST_KEY="$HOST_KEY_PATH" npm run server
+CRASHO_HOST_KEY="$HOST_KEY_PATH" npm run e2e:devnet
 ```
 Server env:
 - `CRASHO_BASE_URL` (default: MagicBlock's devnet RPC)
@@ -203,7 +233,7 @@ Dev tools in `scripts/dev/`:
 - `escrow.ts [--top-up SOL]`: the keeper's and host's Magic Action escrows (they pay for the settle action on
   Solana; `setup.ts` funds them).
 - `peek-rooms.ts <from> [to]`: each room's status on Solana and on the rollup.
-- `program-check.ts`: does devnet run `target/deploy/crasho.so`, and does the rollup know v2's instructions? The server
+- `program-check.ts`: does devnet run `target/deploy/crasho.so`, and does the rollup know the ER-only Avatar instructions? The server
   runs the rollup check at startup and every minute, and refuses to start rooms on a wrong build (any deploy from
   another checkout to the same program id replaces this one).
 - `tx-logs.ts <address>`: recent Solana transactions and logs for an account, including Magic Action settlements.
@@ -240,8 +270,9 @@ Dev tools in `scripts/dev/`:
 | `/rooms` | live and recent rooms |
 | `/rooms/:id` | live state, Homes, bots' stats, last events |
 | `/profile/:wallet` | the wallet's profile |
-| `/home/:wallet` | the wallet's persistent Home |
-| `/week` (or `/week/:n`) | the season table and Coin Wars totals |
+| `/home/:wallet` | the wallet's persistent Home and confirmed WEN ATA balance or explicit unavailable state |
+| `/week` (or `/week/:n`) | the SOAR board, linked scores and Coin Wars totals |
+| `/proof/:id` | room-specific receipts, attestation status and pending rewards |
 | `/leaderboard` | top profiles |
 
 ## Hosting (devnet)

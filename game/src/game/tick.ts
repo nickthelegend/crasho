@@ -65,6 +65,10 @@ function hit(s: State, p: Player) {
 function waves(s: State) {
   const w = s.wave
   const hero = s.ps[0]
+  if (!w.active && !s.lesson && s.t + 300 < s.lastDrop + 1200) {
+    w.launch = Math.max(w.launch, s.lastDrop + 1200)
+    return
+  }
   if (s.lesson && !w.active) {
     if (s.lesson === 1 && hero.bag.length) s.lesson = 2
     if (s.lesson === 2 && !hero.bag.length) {
@@ -203,6 +207,7 @@ function interact(s: State, p: Player, i: Input) {
       if (prize) {
         p.lastGift = a.k
         p.airBag = a.uid
+        note(s, 'incoming', names[p.i] + ' grabbed the Airdrop!', a.k)
       }
       p.bag.push(a)
       p.lastE = s.t + 15
@@ -219,7 +224,7 @@ function interact(s: State, p: Player, i: Input) {
         score(
           s,
           p,
-          a.rescued ? 25 : [20, 45, 95, 190, 400, 550, 700, 1000][cast[k].tier],
+          a.rescued ? 25 : [20, 45, 80, 115, 150][Math.min(4, cast[k].tier)],
           a.rescued ? 'rescue' : 'delivery',
         )
         if (!a.rescued) p.deliveries++
@@ -290,6 +295,15 @@ function tags(s: State, p: Player) {
       v.season[1]++
       const before = v.score
       award(s, v, 'tag' + p.i, 80)
+      if (!v.i) {
+        for (const side of ['defence', 'flank'] as const) {
+          if (s[side]?.thief !== p.i) continue
+          s.saves = (s.saves || 0) + 1
+          s[side] = null
+          s.defended = true
+          p.raid = -1
+        }
+      }
       if (!v.i) note(s, 'return', 'Tagged! Bag recovered.' + (v.score > before ? ' +80 pts' : ''), a.k)
       note(s, 'tag', 'Tagged! Bags returned.', a.k, p.i)
     }
@@ -304,9 +318,21 @@ export function tick(s: State, input: Input = empty(), feed?: Feed, utc?: number
     s.lastRank = Object.keys(s.wars).sort((a, b) => Number(s.wars[b].sum - s.wars[a].sum))
     refresh(s)
   }
-  if (s.t % 18000 === 17400) airdrop(s)
-  if (!(s.t % 18000)) note(s, 'gift', 'Airdrop landed! Grab it!')
+  s.nextDrop ??= (Math.floor(s.t / 18000) + 1) * 18000
   waves(s)
+  if (s.t >= s.nextDrop - 600 && !s.stock.some((o) => o.landing && o.landing >= s.t)) {
+    if (!s.lesson && (s.wave.active || Math.abs(s.wave.launch - (s.t + 600)) < 1200))
+      s.nextDrop = Math.max(s.t + 601, s.wave.launch + 2100)
+    else {
+      s.nextDrop = s.t + 600
+      s.lastDrop = s.nextDrop
+      airdrop(s)
+    }
+  }
+  if (s.t === s.nextDrop) {
+    note(s, 'gift', 'Airdrop landed! Grab it!')
+    s.nextDrop = (Math.floor(s.t / 18000) + 1) * 18000
+  }
   if (s.gate === s.t)
     for (const p of s.ps) if (Math.abs(p.d - 240) <= 0.4) p.d = p.d > 240 ? 240.41 : 239.59
   planDefence(s)
@@ -344,6 +370,19 @@ export function tick(s: State, input: Input = empty(), feed?: Feed, utc?: number
     }
   }
   hazards(s)
+  const runner = s.ps[0]
+  for (const bot of s.ps.slice(1)) {
+    if (!bot.airBag || runner.bag.length > runner.up[1] || runner.stun > s.t || !canTag(runner, bot))
+      continue
+    const index = bot.bag.findIndex((a) => a.uid === bot.airBag && a.from < 0)
+    if (index < 0) continue
+    const [prize] = bot.bag.splice(index, 1)
+    bot.airBag = 0
+    runner.airBag = prize.uid
+    runner.lastGift = prize.k
+    runner.bag.push(prize)
+    note(s, 'grab', 'Airdrop intercepted! Run home.', prize.k)
+  }
   for (const p of order) {
     tags(s, p)
     if (loaded(p) && atHome(p)) deliver(s, p)

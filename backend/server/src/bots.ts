@@ -26,10 +26,17 @@ export const patrolPoint = (seat: number, now: number): P2 => {
   const angle = (seat + Math.floor(now / 6)) * Math.PI / 4;
   return [Math.round(82 * Math.cos(angle)), 900 + Math.round(82 * Math.sin(angle))];
 };
-export function lessonPad(h: HomeState, now: number) {
+export const canRaid = (h: HomeState, id: number) =>
+  rules.tier(id) <= 1 + (h.cycle || 0) + (h.upgrades?.[0] || 0) + (h.upgrades?.[1] || 0);
+export function lessonPad(h: HomeState, now: number, thief?: HomeState) {
   if (now < opensAt(h)) return -1;
-  return h.pads.slice(0, rules.padCap(h.upgrades[2])).findIndex(p =>
-    p.creature && !p.lifted && !p.claim && !p.owned && now >= p.placedAt + 30);
+  let best = -1;
+  h.pads.slice(0, rules.padCap(h.upgrades[2])).forEach((p, j) => {
+    if (p.creature && !p.lifted && !p.claim && !p.owned && now >= p.placedAt + 30 &&
+        (!thief || canRaid(thief, p.creature)) &&
+        (best < 0 || rules.rate(p.creature) > rules.rate(h.pads[best].creature))) best = j;
+  });
+  return best;
 }
 export function raidWindow(r: Pick<RoomState,'mode'|'started'>, now: number) {
   return r.mode === 'bots' && now >= r.started + 112;
@@ -219,10 +226,11 @@ export class BotSquad {
 
   private challenge?: { seat: number; pad: number; start: number; tag: number };
   private challenged = false;
+  private nextChallenge = 0;
   onRaid?: (seat: number, pad: number, start: number) => void;
   private challengeTarget(r: RoomState, now: number, crash: boolean) {
     const v = this.homes[0];
-    if (this.challenged || !raidWindow(r, now) || !v || shielded(r, v, now)) return;
+    if ((!this.challenge && now < this.nextChallenge) || !raidWindow(r, now) || !v || shielded(r, v, now)) return;
     const old = this.challenge;
     if (old) {
       const a = this.avatars[old.seat];
@@ -237,7 +245,7 @@ export class BotSquad {
       if (copy?.claim === old.seat + 1 || copy?.lifted === old.seat + 1 ||
           (a && (a.yoinkSeat === 1 || stolenFrom(a, 0)))) return old;
     }
-    const pad = lessonPad(v, now);
+    let pad = lessonPad(v, now, old ? this.homes[old.seat]! : undefined);
     if (pad < 0 || now < r.gateUntil[0]) {
       if (old) {
         this.challenge = undefined;
@@ -245,17 +253,31 @@ export class BotSquad {
       }
       return;
     }
-    if (old && old.pad === pad) return old;
+    if (old) {
+      const copy = v.pads[old.pad];
+      if (copy?.creature && !copy.owned && !copy.claim && !copy.lifted &&
+          now >= copy.placedAt + 30 && canRaid(this.homes[old.seat]!, copy.creature)) return old;
+    }
+    if (old) {
+      this.challenge = undefined;
+      this.onRaid?.(-1, -1, 0);
+      return;
+    }
     if (crash) return;
     const distance = (b: Bot) => Math.hypot(b.pos[0]-MAP.bases[0][0], b.pos[1]-MAP.bases[0][1]);
     const thief = this.bots.filter(b => {
       const home = this.homes[b.me.seat];
-      return this.avatars[b.me.seat] && home && (home.bench.includes(0) ||
+      return distance(b) >= 200 && this.avatars[b.me.seat] && home && lessonPad(v, now, home) >= 0 && (home.bench.includes(0) ||
         home.pads.slice(0, rules.padCap(home.upgrades[2])).some(p => !p.creature));
     })
-      .sort((x,y) => distance(x)-distance(y))[0];
+      .sort((x,y) => {
+        const value = (b: Bot) => rules.rate(v.pads[lessonPad(v,now,this.homes[b.me.seat]!)].creature);
+        return value(y)-value(x) || distance(x)-distance(y);
+      })[0];
     if (!thief) return;
     const seat = thief.me.seat, start = Date.now() + 5000;
+    pad = lessonPad(v, now, this.homes[seat]!);
+    this.nextChallenge = now + 120;
     this.onRaid?.(seat, pad, start);
     return this.challenge = { seat, pad, start, tag: this.avatars[seat]!.tagSlots?.[0] ?? 0 };
   }
@@ -549,9 +571,10 @@ export class BotSquad {
     const options: { victim: number; pad: number; v: number }[] = [];
     this.homes.forEach((h, victim) => {
       if (!h || victim === b.me.seat || shielded(r, h, now) || now < Math.max(opensAt(h), r.gateUntil[victim])) return;
-      if (r.mode === 'bots' && victim === 0 && (!this.challenged || now - r.started < 160)) return;
+      if (r.mode === 'bots' && victim === 0 && (!this.challenged || this.challenge || now - r.started < 160)) return;
       h.pads.slice(0, rules.padCap(h.upgrades[2])).forEach((p, pad) => {
         if (!p.creature || p.lifted || p.owned || (p.claim && p.claim !== b.me.seat + 1) || now < p.placedAt + 30) return;
+        if (!canRaid(this.homes[b.me.seat]!, p.creature)) return;
         if (victim < r.humans && now - r.started < 120 && rules.rate(p.creature) * 2 > r.prod[victim]) return;
         // upstairs spots take longer to rob, so they are worth less to a thief in a hurry
         options.push({ victim, pad, v: rules.sellValue(p.creature) / (1 + 0.5 * rules.floorOf(pad)) });

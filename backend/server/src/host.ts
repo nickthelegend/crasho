@@ -1,13 +1,14 @@
 /**
  * The matchmaker's host key runs a room's whole life on MagicBlock:
  *   Solana   open_room + request_seed (VRF) -> seat signatures -> profiles + persistent Homes -> join_home / open_bot_home -> open_secret
- *            -> delegate the 8 avatars, 8 Homes and the RoomSecret, then the room
- *   Rollup   seal_secret (private TEE permission, no members) -> request_reseed (rollup VRF seeds the hidden street)
+ *            -> delegate 8 Homes and the RoomSecret, then the room
+ *   Rollup   spawn_runners -> seal_secret (private TEE permission, no members) -> request_reseed (rollup VRF seeds the hidden street)
  *            -> start_room (schedules the room crank) ... the crank ticks, bots play, the market crank records prices ...
  *   Rollup   the bell: the crank commits + undelegates the room with the settle Magic Action (profiles + the Week)
- *            -> release_homes, release_avatars (4 per commit), release_secret
- *   Solana   close_room: bot Homes, the secret and the avatars' rent back to the host
+ *            -> despawn_runners, release_homes (4 per commit), release_secret
+ *   Solana   close_room: bot Homes and the secret's rent back to the host
  */
+import type { Products } from './products.ts';
 import { BN } from '@coral-xyz/anchor';
 import { ComputeBudgetProgram, Keypair, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, Transaction, TransactionInstruction } from '@solana/web3.js';
 import { randomBytes } from 'node:crypto';
@@ -42,7 +43,19 @@ export const MARKET_PARTS = [FEEDS.slice(0, 11), FEEDS.slice(11, 22), FEEDS.slic
 export type Prepared = { id: number; room: PublicKey; homes: PublicKey[]; botSeats: number[] };
 
 export class Host {
-  constructor(readonly c: CrashoClient, readonly host: Keypair) {}
+  constructor(readonly c: CrashoClient, readonly host: Keypair, readonly products?: Products) {}
+
+  private runners(room: PublicKey, close=false) {
+    const keys=Object.fromEntries(P.avatars(room).map((key,i)=>['a'+i,key]));
+    return this.em[close?'despawnRunners':'spawnRunners']().accountsPartial({
+      host:this.host.publicKey, config:P.config, room, keeper:P.keeper, ...keys,
+    }).instruction() as Promise<TransactionInstruction>;
+  }
+
+  private receipt(id:number, label:string, sig:string, er=false) {
+    this.products?.record(id)(label,sig,er?'er':'tx');
+    return sig;
+  }
 
   // Devnet drill only. Route the real pre-write status RPC to a closed
   // loopback port for 45 s. Never redirect signing, keys or transactions.
@@ -152,33 +165,18 @@ export class Host {
 
 /**
    * Guard: the rollup must run a program build that knows this server's instructions (another checkout deploying an
-   * older build to the same program id silently breaks every live room). Simulates crank_reseed against an empty
+   * older build to the same program id silently breaks every live room). Simulates spawn_runners against an empty
    * address: a matching build fails on the accounts, an older one doesn't recognise the instruction at all.
    */
   async checkProgramBuild() {
     const room = Keypair.generate().publicKey;
-    // Probe the newest instructions: a rollup still serving an older binary runs start_room against the wrong
-    // account layout (round 23 rooms failed that way while an upgrade propagated).
-    const cfg = await this.c.config();
-    const ix = await this.em.crankReseed(1).accountsPartial({
-      keeper: P.keeper, config: P.config, room, secret: P.secret(room),
-      instructions: SYSVAR_INSTRUCTIONS_PUBKEY, oracleQueue: ER_VRF_QUEUE,
-    }).instruction();
-    const bell = await this.em.armBell().accountsPartial({
-      host: this.host.publicKey, config: P.config, room, secret: P.secret(room), keeper: P.keeper,
-      magicFeeVault: P.feeVault(cfg.erValidator), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
-      instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
-    }).instruction();
-    for (const [probe, name] of [[ix, 'CrankReseed'], [bell, 'ArmBell']] as const) await this.knows(probe, name);
-  }
-
-  private async knows(ix: TransactionInstruction, name: string) {
+    const ix = await this.runners(room);
     const tx = new Transaction().add(ix);
     tx.feePayer = this.host.publicKey;
     tx.recentBlockhash = (await this.c.er.getLatestBlockhash()).blockhash;
     tx.sign(this.host);
     const sim = await this.c.er.simulateTransaction(tx);
-    if (!sim.value.logs?.some(l => l.endsWith(`Instruction: ${name}`))) {
+    if (!sim.value.logs?.some(l => l.endsWith('Instruction: SpawnRunners'))) {
       throw new Error('Setup required: the rollup runs a program build without this server\'s instructions (an older deploy replaced it). Redeploy this build: scripts/build-v3.sh && scripts/deploy-devnet.sh');
     }
   }
@@ -211,17 +209,15 @@ export class Host {
     const id = await retryPhase(-1, 'base-room-id', () => this.nextId(), observe);
     if (await retryPhase(id, 'base-room-check', () => this.c.base.getAccountInfo(P.room(id)), observe)) throw Error("Room counter changed. Retry matchmaking.");
     const room = P.room(id);
-    const av = P.avatars(room);
     const open = await this.m.openRoom(new BN(id), mode === 'bots' ? 1 : 0, players).accountsPartial({
       host: this.host.publicKey, config: P.config, room,
-      a0: av[0], a1: av[1], a2: av[2], a3: av[3], a4: av[4], a5: av[5], a6: av[6], a7: av[7],
     }).instruction();
     const seed = await this.m.requestSeed([...randomBytes(32)]).accountsPartial({
       host: this.host.publicKey, config: P.config, room, oracleQueue: VRF_QUEUE,
     }).instruction();
     const t0 = Date.now();
     // openings are serialised (this.opening), so a room account at this id after a lost confirmation is ours
-    await landOnce(id, 'base-open', async () => !!(await this.c.base.getAccountInfo(room, 'confirmed')), () => this.base([open, seed]), observe);
+    await landOnce(id, 'base-open', async () => !!(await this.c.base.getAccountInfo(room, 'confirmed')), async () => this.receipt(id,'Base VRF request',await this.base([open, seed])), observe);
     log(`room ${id} opened on Solana, VRF requested`);
     return { id, room, t0 };
   }
@@ -244,12 +240,16 @@ export class Host {
     const joins = await Promise.all(
       players.map((owner, seat) => signedJoin(this.c, this.host, owner, { id, seat, blockhash }, grants[seat])),
     );
+    if(this.products){
+      const reserve=await this.products.rewardReserve();
+      for(const grant of grants)grant.charge(reserve);
+    }
     // Only after all exact joins are co-signed do we reserve persistent rent (both steps skip what already exists).
     await retryPhase(id, 'base-profiles', () => this.ensureProfiles(players, grants), observe);
     await retryPhase(id, 'base-homes', () => this.ensureHomes(players, grants), observe);
     for (let s = 0; s < joins.length; s++) {
       await landOnce(id, `base-join-${s}`, async () => !!(await this.c.home(P.home(players[s]), 'base'))?.inRoom.equals(room),
-        async () => log('room', id, 'signed join', await this.c.sendSignedBase(joins[s])), observe);
+        async () => log('room', id, 'signed join', this.receipt(id,'Session join · seat '+s,await this.c.sendSignedBase(joins[s]))), observe);
     }
     const seatKeys: PublicKey[] = [];
     for (const s of botSeats) {
@@ -266,11 +266,8 @@ export class Host {
     const homes = Array.from({ length: SEATS }, (_, s) => (s < players.length ? P.home(players[s]) : P.botHome(room, s)));
     log(`room ${id}: ${players.length} Homes joined, ${botSeats.length} bot Homes opened, RoomSecret opened`);
 
-    // delegate: avatars, Homes and the secret first (they read the room, which must still be ours), the room last
+    // delegate: Homes and the secret first (they read the room, which must still be ours), the room last
     const del: { ix: TransactionInstruction; key: PublicKey }[] = [];
-    for (let s = 0; s < SEATS; s++) {
-      del.push({ key: av[s], ix: await this.m.delegateAvatar(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, avatar: av[s] }).instruction() });
-    }
     for (let s = 0; s < players.length; s++) {
       del.push({ key: homes[s], ix: await this.m.delegateHome(new BN(id), players[s]).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: homes[s] }).instruction() });
     }
@@ -283,12 +280,20 @@ export class Host {
     await Promise.all(batches.map((b, n) => landOnce(id, `base-delegate-${n}`, () => this.delegated(b.map((d) => d.key)),
       () => this.base(b.map((d) => d.ix)), observe)));
     const delRoom = await this.m.delegateRoom(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room }).instruction();
-    await landOnce(id, 'base-delegate-room', () => this.delegated([room]), () => this.base([delRoom]), observe);
-    const all = [room, ...av, ...homes, P.secret(room)];
-    await until('the rollup to see the room, avatars, Homes and RoomSecret', 45_000, async () => {
+    await landOnce(id, 'base-delegate-room', () => this.delegated([room]), async () => this.receipt(id,'Rollup delegation',await this.base([delRoom])), observe);
+    const all = [room, ...homes, P.secret(room)];
+    await until('the rollup to see the room, Homes and RoomSecret', 45_000, async () => {
       const infos = await this.c.er.getMultipleAccountsInfo(all, 'confirmed');
       return infos.every((i) => i && i.owner.equals(this.c.program.programId));
     });
+    const spawn = await this.runners(room);
+    await landOnce(id, 'spawn-runners', async () =>
+      (await this.c.er.getMultipleAccountsInfo(av)).every(a=>a?.owner.equals(this.c.program.programId)),
+      async () => this.receipt(id,'Ephemeral Accounts · 8 Avatars',await this.er([spawn]),true),observe);
+    await until('eight ER-only Avatars',15000,async ()=>
+      (await this.c.avatars(room)).every((a,i)=>a.room.equals(room)&&a.seat===i));
+    void this.products?.attest(id).catch(()=>log('TEE evidence unavailable',id));
+    this.playersProof(id,players,grants);
     log(`room ${id} delegated to the rollup (${Date.now() - t0} ms since open)`);
     return { id, room, homes, botSeats };
   }
@@ -314,12 +319,12 @@ export class Host {
       // A sealed secret is private. Only positive permission evidence can
       // establish a previous seal, never a missing RPC response.
       if (attempt > 1 && await this.c.er.getAccountInfo(P.permission(secret), 'confirmed')) return;
-      log(`room ${id} seal confirmed`, await this.er([seal]));
+      log(`room ${id} seal confirmed`, this.receipt(id,'Private rollup · seal',await this.er([seal]),true));
     }, observe);
     await retryPhase(id, 'reseed', async () => {
       const r = await read();
       if (r.status === 'live' || r.reseeds || r.vrfPending) return;
-      log(`room ${id} reseed requested`, await this.reseed(room));
+      log(`room ${id} reseed requested`, this.receipt(id,'Rollup VRF request',await this.reseed(room),true));
     }, observe);
     await until('the rollup VRF to seed the secret', 45_000, async () => {
       const r = await read();
@@ -346,7 +351,7 @@ export class Host {
       if (r.status === 'live') return;
       if (r.vrfPending || !r.reseeds) throw Error('VRF pending');
       // start_room schedules the tick crank and the per-Crash reseed task: past the default 200k units on 8 seats
-      log(`room ${id} start confirmed`, await this.er([ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }), ix]));
+      log(`room ${id} start confirmed`, this.receipt(id,'Hydra · schedule and start',await this.er([ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }), ix]),true));
     }, observe);
     const live = await until('confirmed live room', 15_000, async () => {
       const r = await read();
@@ -359,6 +364,10 @@ export class Host {
     }, observe);
     log(`room ${id} started on the rollup; crank and bell scheduled`);
     return live;
+  }
+
+  private playersProof(id:number, players:PublicKey[], grants:Consent[]) {
+    players.forEach((owner,i)=>this.products?.record(id)('Session key · seat '+i,String(P.sessionToken(grants[i].signer,owner)),'account'));
   }
 
   /** Rollup VRF re-roll of the hidden seed stream (at start and at each Crash siren). Fails loudly. */
@@ -442,7 +451,7 @@ export class Host {
   /**
    * After the bell: waits for the room to come home and for the settle Magic Action (profiles + the Week); settles by
    * hand only if the action never lands (Magic Actions are not atomic with the undelegation). Then sends the Homes,
-   * avatars and secret home and reclaims the rent. Returns who settled it.
+   * and secret home, closes the ER Avatars and reclaims the rent. Returns who settled it.
    */
   async wrapUp(p: Prepared, snapshot?: (room: RoomState) => void, observe?: Observer): Promise<'magic action' | 'by hand'> {
     const { room, id } = p;
@@ -466,8 +475,10 @@ export class Host {
       const r = await this.c.room(room, 'base');
       return r?.status === 'settled' && r;
     });
+    this.products?.enqueue(final);
     snapshot?.(final);
     await this.releaseAndClose(p, observe);
+    void this.products?.flush().catch(()=>log('Rewards pending',id));
     log(`room ${id} settled (${by}) and closed; Homes home, rent back to the host`);
     return by;
   }
@@ -483,7 +494,7 @@ export class Host {
       ...metas(p.botSeats.map((s) => p.homes[s])),
       ...metas(p.homes.filter((key,i) => !p.botSeats.includes(i) && !key.equals(PublicKey.default)),false),
     ]).instruction();
-    log('room', id, 'close confirmed', await this.base([close]));
+    log('room', id, 'close confirmed', this.receipt(id,'Solana close receipt',await this.base([close])));
   }
 
   private async releaseAndClose(p: Prepared, observe?: Observer) {
@@ -499,7 +510,7 @@ export class Host {
         async () => {
           const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
           return infos.every((account, i) => {
-            if (!account) return i === keys.length - 1;
+            if (!account) return i === keys.length - 1 || (i >= homes.length && i < homes.length + SEATS);
             if (i >= homes.length) return account.owner.equals(this.c.program.programId);
             return (
               (account.owner.equals(this.c.program.programId) || account.owner.equals(DELEGATION_PROGRAM)) &&
@@ -547,6 +558,15 @@ export class Host {
         host: this.host.publicKey, config: P.config, room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       }).remainingAccounts(metas(group)).instruction();
       log('room', p.id, 'release Homes', group.map(String).join(','), await this.er([ix]));
+    }
+    // Old rooms may still have base Avatars. Never send an ephemeral
+    // account to the delegation program or wait for it to exist on Solana.
+    const baseRunners = await this.c.base.getMultipleAccountsInfo(P.avatars(room));
+    if (baseRunners.every(a=>!a?.data.length)) {
+      const avatars = await this.c.er.getMultipleAccountsInfo(P.avatars(room));
+      if (avatars.some(a=>a?.owner.equals(this.c.program.programId))) {
+        this.receipt(p.id,'Ephemeral Accounts · close',await this.er([await this.runners(room,true)]),true);
+      }
     }
     const av = await away(P.avatars(room));
     for (const group of [av.slice(0, 4), av.slice(4)].filter((g) => g.length)) {

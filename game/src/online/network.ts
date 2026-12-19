@@ -5,6 +5,7 @@ import {
   P,
   SESSION_PROGRAM,
   createSessionIx,
+  validateEnrollment,
   type Session,
 } from '@crasho/sdk'
 import { Keypair, PublicKey, Transaction } from '@solana/web3.js'
@@ -122,7 +123,7 @@ export async function read(path: string) {
 export async function homeForOwner(owner: PublicKey) {
   let client = await rescueClient()
   const key = P.home(owner)
-  const base = await client.base.getAccountInfo(key, 'confirmed')
+  const base = await client.publicAccount(key)
   const delegated = base?.owner.equals(DELEGATION_PROGRAM) ?? false
   if (!delegated && !base?.owner.equals(PROGRAM_ID)) throw Error('Home unavailable.')
   if (delegated) client = await rescueClient(true)
@@ -248,7 +249,6 @@ function validate(tx: Transaction, host: PublicKey, owner: PublicKey) {
   const ix = tx.instructions[0],
     signer = ix?.keys[1]?.pubkey
   if (
-    tx.instructions.length !== 1 ||
     !signer ||
     !ix.programId.equals(SESSION_PROGRAM) ||
     !tx.feePayer?.equals(host) ||
@@ -256,6 +256,7 @@ function validate(tx: Transaction, host: PublicKey, owner: PublicKey) {
     !tx.verifySignatures(false)
   )
     throw Error('Invalid session sponsor.')
+  validateEnrollment(tx, owner)
   const expected = createSessionIx(P.sessionToken(signer, owner), signer, host, owner, 3600)
   const expiry = Number(
     new DataView(ix.data.buffer, ix.data.byteOffset, ix.data.byteLength).getBigInt64(10, true),
@@ -296,7 +297,7 @@ export async function authorize(user: Identity, step: (text: string) => void) {
   if (!health.ok || health.program !== String(PROGRAM_ID))
     throw Error('Game server program does not match CRASHO.')
   const { owner } = user
-  const cache = 'crasho.session.' + owner
+  const cache = 'crasho.session.soar.' + owner
   let session: Session | undefined
   let signature = ''
   const previous = JSON.parse(sessionStorage.getItem(cache) || 'null')
@@ -320,7 +321,7 @@ export async function authorize(user: Identity, step: (text: string) => void) {
       const submit = await offer
         .request(async (tx) => {
           validate(tx, new PublicKey(health.host), owner)
-          step('Waiting for your signature')
+          step('Approve session and SOAR registration')
           return user.sign(tx)
         })
         .catch((e) => {

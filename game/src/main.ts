@@ -1,7 +1,8 @@
-import { pointToast } from './ui/points'
+import { pointToast, pointLane, rankGain } from './ui/points'
 import { announce, clearLane } from './ui/lane'
+import { steering, followYaw } from './render/boom'
 import { placed } from './render/payoff'
-import { rate } from './game/state'
+import { rate, ranking, names, radius } from './game/state'
 import { celebrate } from './ui/moments'
 import { disconnect, undoPromotion } from './game/state'
 import '@fontsource/lilita-one/latin-400.css'
@@ -411,6 +412,7 @@ document.addEventListener('pointermove', (e) => {
   }
   if (e.pointerId === look) {
     const d = (pf.sens * (e.pointerType === 'touch' ? 0.24 : 0.18) * Math.PI) / 180
+    manualUntil = performance.now() + 900
     yaw += (e.clientX - lx) * d
     pitch = clamp(pitch + (e.clientY - ly) * d * (pf.invert ? -1 : 1), 0.14, 1.012)
     lx = e.clientX
@@ -476,17 +478,21 @@ function padInputs(dt: number) {
   padAxis = point(val(0), -val(1))
   if (!ui.page && (padAxis.x || padAxis.d || val(2) || val(3))) {
     autoOff()
+    if (val(2)) manualUntil = performance.now() + 900
     yaw += dt * val(2) * 2.88
     pitch = clamp(pitch + dt * val(3) * 2.88, 0.14, 1.012)
   }
 }
 window.addEventListener('gamepaddisconnected', suspend)
+const steeringYaw = steering()
+let manualUntil = 0
 function step(utc: number) {
   const x = +keys.has(3) - +keys.has(2) + axis.x + padAxis.x,
     d = +keys.has(0) - +keys.has(1) + axis.d + padAxis.d
   if (x || d || s.auto) overview = false
-  input.x = x * Math.cos(yaw) + d * Math.sin(yaw)
-  input.d = d * Math.cos(yaw) - x * Math.sin(yaw)
+  const basis = steeringYaw(x, d, yaw, look !== -1 || performance.now() < manualUntil)
+  input.x = x * Math.cos(basis) + d * Math.sin(basis)
+  input.d = d * Math.cos(basis) - x * Math.sin(basis)
   if (ui.page) {
     input = empty()
     if (feed) s.feed = feed
@@ -510,7 +516,20 @@ function step(utc: number) {
   if (nav.base >= 0 && dist(p, home(nav.base)) < 2) nav.base = -1
   if (nav.pin && p.bag.some((a) => a.k === nav.pin)) nav.pin = 0
 }
+const points = pointLane(pointToast)
+let lastRanks: number[] = []
+let lastScore = 0
 function effects() {
+  const stripe = Math.abs(p.x - home(0).x) <= 0.55 && Math.abs(p.d - home(0).d) <= 2
+  const ms = (s.t * 1000) / 60
+  points(ms, stripe || dist(p, home(0)) <= radius[p.up[4]])
+  if (p.score !== lastScore || s.t % 12 === 0) {
+    const order = ranking(s).map((b) => b.i)
+    const gain = rankGain(lastRanks, order, 0, names)
+    if (gain && p.score > lastScore && !s.lesson) pointToast(gain)
+    lastRanks = order
+    lastScore = p.score
+  }
   if (s.dirty || s.t % 300 === 0) save(s)
   for (const a of s.notices.splice(0)) {
     if (a.i) {
@@ -518,7 +537,7 @@ function effects() {
       continue
     }
     if (a.kind === 'points') {
-      pointToast(a.msg)
+      points(ms, true, a.msg)
       continue
     }
     if (a.kind === 'upgrade' && a.msg.startsWith('Home floors') && !a.i) {
@@ -562,7 +581,7 @@ function effects() {
         a.kind === 'cycle' ? 0 : a.kind === 'hit' ? 0xff3030 : 0xffcb13,
         now(),
       )
-    if (['rug', 'hold', 'warning'].includes(a.kind)) clearLane()
+    if (['rug', 'hold', 'warning', 'incoming'].includes(a.kind)) clearLane()
     if (a.slot !== undefined && a.slot >= 0) {
       const pad = p.items.find((v) => v.slot === a.slot && v.k === a.k)
       if (pad)
@@ -629,9 +648,8 @@ function loop(t: number) {
     Math.hypot(p.vx, p.vd) < 1
   ) {
     yaw += Math.atan2(-Math.sin(yaw), Math.cos(yaw)) * Math.min(1, dt * 4)
-  } else if (s.auto && !pf.reduce && look === -1 && Math.hypot(p.vx, p.vd) > 1.5) {
-    const diff = p.yaw - yaw
-    yaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * Math.min(1, dt * 4.8)
+  } else if (!pf.reduce && !ui.page && look === -1 && t > manualUntil && Math.hypot(p.vx, p.vd) > 1.5) {
+    yaw = followYaw(yaw, p.yaw, dt)
   }
   padInputs(dt)
   if (center > t) {

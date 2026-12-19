@@ -35,7 +35,7 @@ import {
   type State,
 } from '../game/state'
 import { canCycle } from '../game/economy'
-import { loaded, context, eta, safe, refuge } from '../game/physics'
+import { loaded, context, eta, safe, refuge, rideCandle } from '../game/physics'
 
 import { store } from '../save'
 import { logo, precisePrice, art, short, time, clock } from './format'
@@ -80,6 +80,11 @@ export function focusGoal(s: State): [Point, string, number, number?] {
     h = home(0)
   const coached = destination(s)
   if (coached && escapeTimes(s)) return coached
+  if (p.hold && !s.lesson) {
+    const victim = s.ps[p.hold.victim]
+    const target = victim.items.find((a) => a.uid === p.hold?.uid)
+    if (target) return [p, 'Hold to steal · ' + names[victim.i], target.k]
+  }
   const raid = s.defence
   if (raid && !b)
     return [
@@ -102,9 +107,15 @@ export function focusGoal(s: State): [Point, string, number, number?] {
         : 'Grab the Airdrop!',
       air.item.k,
     ]
+  const courier = s.ps.slice(1).find((b) => b.bag.some((a) => a.uid === b.airBag && a.from < 0))
+  if (courier && p.bag.length <= p.up[1])
+    return [courier, 'Steal it back · Touch ' + names[courier.i], courier.lastGift]
   if (!s.lesson && !s.wave.active && s.wave.launch - s.t <= 600 && !p.hold) {
-    const candle = refuge(p)
-    return [point(Math.sign(candle.x) * 11, candle.d), 'Ride the Crash · +35 pts · candle', 0]
+    const candle = rideCandle(s)
+    if (candle) return [candle, 'Ride the Crash · +35 pts · candle', 0]
+    const raid = raidTarget(s, true)
+    if (raid) return [raid.at, names[raid.owner] + '’s base unguarded', raid.k, raid.seconds]
+    if (p.d < 0) return [h, 'Stay dry · Keep earning Wen', 0]
   }
   const loose = s.loose.find((o) => !o.owner)
   if (loose) return [loose, 'LIQUIDATED! Grab it', loose.item.k]
@@ -220,11 +231,23 @@ export function updateHud(s: State, yaw: number, overview = false) {
   const juke = loaded(p) && !p.juked
   fill('jump', juke ? 'Juke!' : icon('ChevronsUp', 32))
   $('jump').setAttribute('aria-label', juke ? 'Juke!' : 'Jump')
-  $('send-ready').hidden =
+  const ready = $('send-ready')
+  ready.dataset.go = atHome(p) ? 'home' : 'goBase:0'
+  fill(
+    'send-ready',
+    atHome(p) ? 'Send It ready' : 'Send It · at home · ' + Math.ceil(dist(p, home(0))) + ' m',
+  )
+  ready.hidden =
     !!s.lesson ||
     !!p.order ||
     p.sendReady > t ||
-    !p.items.some((a) => a.slot >= 0 && !contested(s, a) && s.feed[cast[a.k].coin]?.length >= 61)
+    !p.items.some(
+      (a) =>
+        a.slot >= 0 &&
+        !contested(s, a) &&
+        s.feed[cast[a.k].coin]?.length >= 61 &&
+        !s.feed[cast[a.k].coin].at(-1)?.closed,
+    )
   const shield = 36000 - t
   $('skipLesson').hidden = !s.lesson
   watchPumps(
@@ -235,7 +258,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
   updateMarket($('hud'), !!s.lesson, () => ({
     rank: ranking(s).indexOf(p) + 1,
     points: p.score,
-    gift: s.stock.some((o) => o.landing && o.landing <= t) ? 'Grab!' : time(18000 - (t % 18000)),
+    gift: s.stock.some((o) => o.landing && o.landing <= t) ? 'Grab!' : time((s.nextDrop ?? 18000) - t),
     mute: store.prefs.mute,
     auto: s.auto,
     pads: p.items.filter((a) => a.slot >= 0).map((a) => ({ coin: cast[a.k].coin, rate: rate(s, p, a) })),
@@ -347,24 +370,30 @@ export function updateHud(s: State, yaw: number, overview = false) {
         ' bear wave · ' +
         Math.max(0, near).toFixed(1) +
         's'
-    : s.defence && b && !b.hold
-      ? 'Tag ' + names[b.i] + ' before they get home!'
-      : s.defence
-        ? names[s.defence.thief] +
-          (t < s.defence.start ? ' is coming for pad ' : ' is raiding pad ') +
-          ((p.items.find((a) => a.uid === s.defence?.uid)?.slot ?? 0) + 1) +
-          (t < s.defence.start ? '! ' + Math.ceil((s.defence.start - t) / 60) + 's' : '! Tag now!')
-        : warn
-          ? 'MARGIN CALL! · ' + WAVE.names[s.wave.kind] + ' wave'
-          : shield > 0 && shield <= 900
-            ? 'Shield ends in ' + time(shield) + ' · Guard your base!'
-            : s.rainActive
-              ? 'Green Candle Rain · ' + s.rain + 's'
-              : b
-                ? 'Tag the thief!'
-                : s.dev
-                  ? 'Dev is doing something'
-                  : ''
+    : s.defence && s.flank
+      ? 'Two raiders · Pads ' +
+        [s.defence, s.flank]
+          .map((r) => (p.items.find((a) => a.uid === r.uid)?.slot ?? 0) + 1)
+          .join(' & ') +
+        (t < s.defence.start ? ' · ' + Math.ceil((s.defence.start - t) / 60) + 's' : ' · Tag now!')
+      : s.defence && b && !b.hold
+        ? 'Tag ' + names[b.i] + ' before they get home!'
+        : s.defence
+          ? names[s.defence.thief] +
+            (t < s.defence.start ? ' is coming for pad ' : ' is raiding pad ') +
+            ((p.items.find((a) => a.uid === s.defence?.uid)?.slot ?? 0) + 1) +
+            (t < s.defence.start ? '! ' + Math.ceil((s.defence.start - t) / 60) + 's' : '! Tag now!')
+          : warn
+            ? 'MARGIN CALL! · ' + WAVE.names[s.wave.kind] + ' wave'
+            : shield > 0 && shield <= 900
+              ? 'Shield ends in ' + time(shield) + ' · Guard your base!'
+              : s.rainActive
+                ? 'Green Candle Rain · ' + s.rain + 's'
+                : b
+                  ? 'Tag the thief!'
+                  : s.dev
+                    ? 'Dev is doing something'
+                    : ''
   const compactWave = innerWidth < 475 && (warn || hot) && !store.error && !store.bad
   $('hud').classList.toggle('shortWave', compactWave)
   const climb = compactWave && p.d >= 0 && !safe(s, p)
@@ -418,23 +447,27 @@ export function updateHud(s: State, yaw: number, overview = false) {
           'glass',
         ),
   )
+  const blocked = c.verb.startsWith('Need Speed')
   const active =
+    !blocked &&
     !(s.lesson && c.verb === 'Home') &&
     (!!c.id || !['Full stack', 'Protected', 'Grab', 'Washed'].includes(c.verb))
   const text = c.verb === 'Yoink' ? 'Hold · Yoink' : c.verb === 'Place all' ? 'Place' : c.verb
-  fill('hand', active ? text : hot ? 'Climb' : p.bag.length ? 'Home' : 'Find')
+  fill('hand', active || blocked ? text : hot ? 'Climb' : p.bag.length ? 'Home' : 'Find')
   ;($('interact') as HTMLButtonElement).disabled = !active
   $('interact').style.setProperty('--fill', hold ? (100 * (t - hold.start)) / duration + '%' : '0%')
   fill(
     'verb',
-    active && !touch
-      ? '<div class="call">' +
+    blocked && !touch
+      ? '<div class="call">' + text + '</div>'
+      : active && !touch
+        ? '<div class="call">' +
           key(5) +
           text +
           (hold
             ? '<progress max="' + duration + '" value="' + (t - hold.start + 1) + '"></progress>'
             : '') +
           '</div>'
-      : '',
+        : '',
   )
 }

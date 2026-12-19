@@ -1,11 +1,21 @@
 import { fadeMaterial, auras, framePad, dropHeight, armFade, moodChip } from '../render/payoff'
 import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
-import { keepRunnerInFrame, springArm, stackLift } from '../render/boom'
+import { holdView, keepRunnerInFrame, springArm, stackLift } from '../render/boom'
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
 import { spotXZ, storey } from '../game/home'
-import { rainPositions, band, income, loot, runaway, refuges, sockets, mood, type Market } from './rules'
+import {
+  rainPositions,
+  band,
+  padQuote,
+  loot,
+  runaway,
+  refuges,
+  sockets,
+  mood,
+  type Market,
+} from './rules'
 import * as T from 'three'
 import { MAP, rules, type RoomState, type HomeState, type AvatarState } from '@crasho/sdk'
 import { C, group, ball, cyl, box, ring, bake, solid, colors, stamp, streetBatch } from '../render/kit'
@@ -300,6 +310,7 @@ export async function arena() {
   const labels = document.getElementById('labels')!,
     list: HTMLDivElement[] = []
   const used: number[][] = []
+  let holdTime = 0
   let n = 0,
     last = 0
   function label(x: number, y: number, z: number, text: string, cls: string) {
@@ -439,6 +450,22 @@ export async function arena() {
       collision(subject, cam.position, dt, (i) => bases[i].upgrades[2])
       if (subject.distanceTo(cam.position) < desired - 0.1) cam.lookAt(subject)
     }
+    const thief = av[seat]
+    let hideThief = false
+    if (!overview && thief.yoinkSeat) {
+      const [bx, bz] = MAP.bases[thief.yoinkSeat - 1],
+        [px, pz] = spotXZ(thief.yoinkPad)
+      holdTime += dt
+      hideThief = holdView(
+        cam,
+        x,
+        z,
+        bx / 10 + px,
+        bz / 10 + pz,
+        high,
+        store.prefs.reduce ? 1 : Math.min(1, holdTime * 4),
+      )
+    } else holdTime = 0
     const reveal = framePad(
       cam,
       (j) => {
@@ -448,7 +475,7 @@ export async function arena() {
       store.prefs.reduce || overview,
     )
     cam.updateMatrixWorld()
-    if (!overview && reveal < 0) keepRunnerInFrame(cam, x, high + 1.1, z)
+    if (!thief.yoinkSeat && !overview && reveal < 0) keepRunnerInFrame(cam, x, high + 1.1, z)
     measureLane()
     glow.reset()
     armFade(cam, x, 1.1 + rise, z, overview)
@@ -472,7 +499,7 @@ export async function arena() {
       b.z += (target.z - b.z) * k
       b.respawns = a.respawns
       const d = length(pos, xy(b)) / 10
-      b.root.visible = b.shadow.visible = d < 58
+      b.root.visible = b.shadow.visible = d < 58 && !(own && hideThief)
       if (!b.root.visible) continue
       b.floor = own ? floor : a.level === 4 ? 0 : Math.max(0, a.level - 1)
       const groundY = height(xy(b)) + 0.11 + b.floor * storey,
@@ -500,7 +527,7 @@ export async function arena() {
           )
       }
       for (let j = 0; j < a.carrying; j++)
-        show(a.carry[j], b.x / 10, y + 2.02 + j * 0.98, b.z / 10, 1, t, -yaw, d)
+        show(a.carry[j], b.x / 10, y + 2.55 + j * 0.95, b.z / 10, 0.75, t, -yaw, d)
       if (!own && d < (phone ? 20 : 32)) {
         const idx = n
         label(b.x / 10, y + 2.45 + a.carrying, b.z / 10, names[i], a.bot ? 'bot' : 'human')
@@ -524,7 +551,7 @@ export async function arena() {
       const cut = overview ? 2 : d < 7.7 ? Math.floor(floor + 0.02) : 2
       house.root.visible = d < 64
       if (!house.root.visible) continue
-      house.update(b.upgrades[2], t, cut, cam, store.prefs.reduce)
+      house.update(b.upgrades[2], t, cut, cam, store.prefs.reduce, d > 8)
       for (const [j, p] of b.pads.entries()) {
         const f = rules.floorOf(j)
         if (!p.creature || p.lifted || f > cut) continue
@@ -549,7 +576,12 @@ export async function arena() {
             ax,
             2.52 + house.height(f),
             az,
-            moodChip(mult) + logo(c.symbol) + ' $' + income(prices, p, sec, b.cycle) + '/s',
+            moodChip(mult) +
+              logo(c.symbol) +
+              ' ' +
+              padQuote(prices, p, sec, bases[seat], i === seat) +
+              ' Wen/s' +
+              (p.lev && p.levEntry && p.levUntil > sec ? '<small>' + p.lev + '× Send It</small>' : ''),
             'spot',
           )
         }

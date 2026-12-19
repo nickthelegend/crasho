@@ -358,9 +358,9 @@ pub const MARKET_SPACE: usize = 8 + core::mem::size_of::<Market>();
 
 pub const ROOM_SPACE: usize = 8 + core::mem::size_of::<Room>();
 
-/// One seat's runner, delegated with its room. Moves only write here, so eight players move in parallel on the rollup.
+/// One seat's runner, born on the rollup. Moves only write here, so eight players move in parallel on the rollup.
 #[account]
-#[derive(InitSpace)]
+#[derive(InitSpace, Default)]
 pub struct Avatar {
     pub room: Pubkey,
     pub seat: u8,
@@ -436,4 +436,31 @@ pub const WEEK_SPACE: usize = 8 + core::mem::size_of::<Week>();
 /// Week number of a unix time (weeks start Monday 00:00 UTC; 1970-01-05 was a Monday).
 pub fn week_of(ts: i64) -> u64 {
     (ts - 4 * 86_400).div_euclid(604_800).max(0) as u64
+}
+
+
+// Runaway slots double as a per-seat journal. Replacing a slot must not
+// erase the corresponding runner's achievements.
+impl Room {
+    pub fn replace_runaway(&mut self, i: usize, mut next: Runaway) {
+        next._pad = self.runaways[i]._pad;
+        self.runaways[i] = next;
+    }
+}
+
+#[test]
+fn round24_layout() {
+    use core::mem::{offset_of, size_of};
+    assert_eq!(ROOM_SPACE, 2160);
+    assert_eq!(offset_of!(Room, runaways), 856);
+    assert_eq!(size_of::<Runaway>(), 24);
+    assert_eq!(offset_of!(Runaway, _pad), 22);
+    let mut r: Room = bytemuck::Zeroable::zeroed();
+    r.runaways[7]._pad[0] = 7;
+    r.replace_runaway(7, Runaway::default());
+    assert_eq!(bytemuck::bytes_of(&r)[856 + 7 * 24 + 22], 7);
+    let mut bytes = Vec::new();
+    Avatar::default().try_serialize(&mut bytes).unwrap();
+    assert_eq!(bytes.len(), 8 + Avatar::INIT_SPACE);
+    assert_eq!(bytes.len(), 362);
 }

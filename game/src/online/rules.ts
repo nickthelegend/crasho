@@ -94,6 +94,8 @@ export function income(r: Market, p: Pad, t: number, cycle = 0) {
   const mult = p.lev && p.levEntry && p.levUntil > t && live(r, c.coin, t) ? p.lev : 1
   return Math.floor(Math.floor((c.rate * mood(r, c.coin, t) * mult) / 10000) * rules.cycleMult(cycle))
 }
+export const padQuote = (m: Market, p: Pad, t: number, viewer: HomeState, own: boolean) =>
+  income(m, own ? p : { ...p, lev: 0 }, t, viewer.cycle)
 export function runaway(o: RoomState['runaways'][number], t: number) {
   const l = Math.floor(length(xy(o), [0, MAP.streetTop])),
     s = 29 * Math.max(0, t - o.start)
@@ -108,10 +110,13 @@ export function runaway(o: RoomState['runaways'][number], t: number) {
 }
 export const thiefOf = (a: AvatarState[], seat: number) =>
   a.find((b) => b.carryFrom.slice(0, b.carrying).includes(seat + 1))
-export function eligible(v: HomeState, j: number, t: number, seat: number) {
+export const raidTier = (h: HomeState) =>
+  1 + (h.cycle || 0) + (h.upgrades?.[0] || 0) + (h.upgrades?.[1] || 0)
+export function eligible(v: HomeState, j: number, t: number, seat: number, thief?: HomeState) {
   const p = v.pads[j]
   return (
     !!p?.creature &&
+    (!thief || rules.tier(p.creature) <= raidTier(thief)) &&
     !v.shieldMs &&
     !p.lifted &&
     !p.owned &&
@@ -165,6 +170,11 @@ export function sweepDue(
   return ms >= first - 450 && ms < first + MAP.crash.tailMs
 }
 
+export const airBag = (a: AvatarState) =>
+  a.carryPad.slice(0, a.carrying).findIndex((p, j) => p === 255 && !a.carryFrom[j])
+export function roomOnly(r: RoomState, h: HomeState, from: number, t: number) {
+  return from > r.humans && h.botDay === Math.floor(t / 86400) && (h.botCount ?? 0) >= 3
+}
 export function context(
   r: RoomState,
   av: AvatarState[],
@@ -181,6 +191,8 @@ export function context(
   if (thief && rules.within(pos, xy(thief), MAP.tagRadius))
     return { cmd: 'tag', label: 'Tag', id: thief.seat }
   if (a.carrying && rules.atBase(pos, i) && a.level) {
+    if (roomOnly(r, base, a.carryFrom[a.carrying - 1], t))
+      return { cmd: 'place', label: 'Bank · Room only' }
     const free = base.pads
       .slice(0, rules.padCap(base.upgrades[2]))
       .map((p, j) => (p.creature ? -1 : j))
@@ -216,9 +228,20 @@ export function context(
     const b = homes[victim],
       pads = b.pads
         .map((p, j) => ({ j, v: rules.sellValue(p.creature) }))
-        .filter((o) => eligible(b, o.j, t, i))
+        .filter((o) => eligible(b, o.j, t, i, base))
         .sort((a, b) => b.v - a.v)
     const p = pads.find((o) => rules.floorOf(o.j) === a.level - 1)
+    const beyond = b.pads.find(
+      (p, j) =>
+        rules.floorOf(j) === a.level - 1 &&
+        eligible(b, j, t, i) &&
+        rules.tier(p.creature) > raidTier(base),
+    )
+    if (!p && beyond && !a.yoinkSeat)
+      return {
+        cmd: '',
+        label: 'Need Speed ' + (rules.tier(beyond.creature) - 1 - (base.cycle || 0) - base.upgrades[1]),
+      }
     if (p && !a.yoinkSeat) return { cmd: 'yoink', label: 'Hold · Yoink', id: victim, pad: p.j }
     return {
       cmd: '',
@@ -307,6 +330,10 @@ export function protection(
   const remaining = Math.ceil(h.shieldMs / 1000)
   return r.mode === 'bots' ? Math.min(remaining, Math.max(0, r.started + 90 - t)) : remaining
 }
+export function rideGoal(pos: XY, level: number, stolen: boolean, seconds: number) {
+  const at = [...refuges].sort((a, b) => length(pos, a) - length(pos, b))[0]
+  if (length(pos, at) / (0.8 * rules.runSpeed(level, stolen)) + 1 <= seconds) return at
+}
 export function bagEscape(r: RoomState, a: AvatarState, lvl: number, t: number) {
   if (!a.carrying || !r.crashEnd || a.level === 4) return
   const ms = rules.arrivalMs(a.z, r.crashKind)
@@ -330,7 +357,7 @@ export function raidGoal(
         i !== seat &&
         !blocked(i) &&
         length(xy(av[i]), at) > 150 &&
-        homes[i].pads.slice(0, 4).some((_, j) => eligible(homes[i], j, t, seat)),
+        homes[i].pads.slice(0, 4).some((_, j) => eligible(homes[i], j, t, seat, homes[seat])),
     )
     .sort((a, b) => length(pos, a.at) - length(pos, b.at))[0]
 }
@@ -342,10 +369,21 @@ export function nearbyRaid(
   pos: XY,
   t: number,
   blocked: (i: number) => boolean,
+  market?: Market,
+  unguarded = !!r.crashEnd,
 ) {
   const h = homes[seat],
     slots = h.pads.slice(0, rules.padCap(h.upgrades[2]))
-  const floor = Math.min(...slots.map((p) => (p.creature ? rules.rate(p.creature) : 0)))
+  const limit =
+    10 *
+    (market
+      ? homeRate(market, h, t)
+      : slots.reduce((sum, p) => sum + (p.lifted ? 0 : rules.rate(p.creature)), 0))
+  const floor = Math.min(
+    ...slots.map((p) =>
+      market ? income(market, p, t, h.cycle) : p.creature ? rules.rate(p.creature) : 0,
+    ),
+  )
   return MAP.bases
     .flatMap((at, i) => {
       const away = length(xy(av[i]), at),
@@ -354,13 +392,13 @@ export function nearbyRaid(
         i === seat ||
         blocked(i) ||
         r.gateUntil[i] > t ||
-        (r.crashEnd ? i < r.humans || away < 100 : d > 420)
+        (unguarded ? i < r.humans || away < 100 : d > 420)
       )
         return []
       return homes[i].pads.slice(0, rules.padCap(homes[i].upgrades[2])).flatMap((p, j) => {
-        if (!eligible(homes[i], j, t, seat)) return []
-        const rate = rules.rate(p.creature)
-        return !r.crashEnd && rate <= floor
+        if (!eligible(homes[i], j, t, seat, homes[seat])) return []
+        const rate = market ? padQuote(market, p, t, h, false) : rules.rate(p.creature)
+        return !unguarded && !roomOnly(r, h, i + 1, t) && rate <= floor
           ? []
           : [
               {
@@ -377,7 +415,13 @@ export function nearbyRaid(
             ]
       })
     })
-    .sort((a, b) => (r.crashEnd ? b.away - a.away : 0) || b.rate - a.rate || a.d - b.d)[0]
+    .sort(
+      (a, b) =>
+        Number(a.rate > limit) - Number(b.rate > limit) ||
+        (unguarded ? b.away - a.away : 0) ||
+        b.rate - a.rate ||
+        a.d - b.d,
+    )[0]
 }
 export function jukeReady(a: AvatarState) {
   return loot(a) && !a.carryFlags.slice(0, a.carrying).some((f) => f >> 1)

@@ -1,4 +1,4 @@
-import { reserveSign } from '../ui/lane'
+import { clampLabel, reserveSign } from '../ui/lane'
 import { fadeMaterial } from './payoff'
 import * as T from 'three'
 import { rules } from '@crasho/sdk'
@@ -6,7 +6,7 @@ import { spotXZ, storey, buildText } from '../game/home'
 import { C, box, cyl, ring, bake, solid, group, canvasMap } from './kit'
 const { ink, white, cream, gold } = C
 const corner = new T.Vector3()
-function covered(sign: T.Mesh, cam: T.Camera) {
+function covered(sign: T.Mesh, cam: T.Camera, adjust = true): boolean {
   sign.updateWorldMatrix(true, false)
   let left = Infinity,
     top = Infinity,
@@ -23,6 +23,21 @@ function covered(sign: T.Mesh, cam: T.Camera) {
       top = Math.min(top, sy)
       bottom = Math.max(bottom, sy)
     }
+  // Slide a partly visible sign along the camera's right vector. Use the
+  // sign's center depth, then check the actual four corners after moving.
+  const width = right - left
+  if (adjust && width <= innerWidth - 16 && right > 6 && left < innerWidth - 6) {
+    const shift = clampLabel(left, width, innerWidth) - left
+    if (shift) {
+      const depth = -sign.getWorldPosition(corner).applyMatrix4(cam.matrixWorldInverse).z
+      const dx =
+        (2 * (shift + Math.sign(shift) * 2) * depth) / (cam.projectionMatrix.elements[0] * innerWidth)
+      corner.setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(dx)
+      sign.getWorldPosition(sign.position).add(corner)
+      sign.parent!.worldToLocal(sign.position)
+      return covered(sign, cam, false)
+    }
+  }
   return !reserveSign({ left, top, right, bottom })
 }
 const signage = new Map<number, T.MeshBasicMaterial>()
@@ -127,7 +142,7 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
   root.add(dust)
   let last = -1,
     builtAt = -10
-  function update(level: number, t: number, cut: number, cam: T.Camera, reduce = false) {
+  function update(level: number, t: number, cut: number, cam: T.Camera, reduce = false, signs = true) {
     if (last >= 0 && level > last) builtAt = t
     last = level
     const age = reduce ? 5 : t - builtAt
@@ -142,6 +157,7 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
       wire.position.y = f * storey
       if (banner) {
         banner.visible =
+          signs &&
           wire.visible &&
           f === level + 1 &&
           Math.hypot(cam.position.x - x, cam.position.z - z) > 8 &&

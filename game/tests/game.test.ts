@@ -296,14 +296,14 @@ test('robbed gate, insurance, bounty and revenge settle once, only on delivery',
   lasagna.from = 0
   p.bag.push(lasagna)
   deliver(s, p)
-  assert.equal(v.bank, wen(28000))
+  assert.equal(v.bank, wen(260 * 40))
   assert(v.revenge[1] === 5400)
   knight.from = 1
   knight.crown = true
   v.bag.push(knight)
   deliver(s, v)
   deliver(s, v)
-  assert.equal(v.bank, wen(28000 + 48000 + 6000))
+  assert.equal(v.bank, wen(260 * 40 + 250 * 80 + 250 * 10))
   assert(!v.revenge[1])
   assert.equal(s.receipts.length, 1)
 })

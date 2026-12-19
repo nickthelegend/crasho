@@ -24,7 +24,14 @@ import { Buffer } from 'buffer';
 import idl from './idl/crasho.json' with { type: 'json' };
 import { CATALOG } from './catalog.ts';
 
-export { CATALOG };
+import { validateEnrollment } from './enrollment.ts';
+export { CATALOG, validateEnrollment };
+
+export const ROUTER = 'https://devnet-router.magicblock.app';
+export async function publicRouter() {
+  const { ConnectionMagicRouter } = await import('@magicblock-labs/ephemeral-rollups-sdk');
+  return new ConnectionMagicRouter(ROUTER, { commitment: 'confirmed', fetch: timedFetch, disableRetryOnRateLimit: true });
+}
 export const CORE = new PublicKey('CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d');
 export const PROGRAM_ID = new PublicKey(idl.address);
 export const SESSION_PROGRAM = new PublicKey('KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5');
@@ -173,6 +180,7 @@ export type RoomState = {
   created: number; started: number; endsAt: number; nextListing: number; lastIncome: number; crashAt: number; crashEnd: number;
   rainStart: number; vaultOpenUntil: number; sol: { price: number; ts: number }; homes: PublicKey[]; score: number[];
   prod: number[]; coinWen: number[]; gateUntil: number[]; runaways: { start: number; x: number; z: number; id: number; creature: number; from: number }[];
+  badges?: number[];
   credits?: {source: number; points: number}[][];
   street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
   points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
@@ -193,6 +201,7 @@ export function decodeRoom(program: Program, key: PublicKey, data: Buffer): Room
   const r = plain(raw);
   // Listing._pad[0], independent of Anchor's handling of leading underscores.
   r.street.forEach((l: Listing, i: number) => { l.airdrop = data[8 + 1048 + 16*i + 10] === 1; });
+  r.badges = Array.from({ length: 8 }, (_, i) => data[8 + 856 + 24*i + 22]);
   r.credits = Array.from({length: 8}, (_, seat) => Array.from({length: 5}, (_, j) => {
     const at = 8 + 1048 + (seat * 5 + j) * 16 + 11;
     return {source: data[at], points: data.readUInt32LE(at + 1)};
@@ -216,12 +225,16 @@ export function decodeWeek(program: Program, key: PublicKey, data: Buffer): Week
 }
 
 const OWNED_BIT = 0x80;
+// logic::rate. Core v1 metadata keeps its original printed values.
+const matchRoster = CATALOG.creatures.map((c, i) => ({
+  ...c, rate: i === 14 ? 240 : i >= 37 ? 250 + 10 * (i - 37) : c.rate,
+}));
 /** Pure helpers mirroring the program's rules, so clients predict what the chain will accept. */
 export const rules = {
-  creature: (id: number) => CATALOG.creatures[id - 1],
+  creature: (id: number) => matchRoster[id - 1],
   tier: (id: number) => CATALOG.creatures[id - 1].tier,
-  rate: (id: number) => (id ? CATALOG.creatures[id - 1].rate : 0),
-  sellValue: (id: number) => (id ? CATALOG.creatures[id - 1].rate * 40 : 0),
+  rate: (id: number) => matchRoster[id - 1]?.rate ?? 0,
+  sellValue: (id: number) => rules.rate(id) * 40,
   within: (a: readonly [number, number], b: readonly [number, number], r: number) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 <= r * r,
   atBase: (p: readonly [number, number], seat: number) => rules.within(p, MAP.bases[seat], MAP.baseRadius),
   atShop: (p: readonly [number, number]) => rules.within(p, MAP.pawnShop, MAP.shopRadius),
@@ -312,7 +325,7 @@ export class CrashoClient {
   readonly erProgram: Program;
   private blockhash: { hash: string; at: number } | null = null;
 
-  private constructor(base: Connection, er: Connection, readonly wallet: Keypair) {
+  private constructor(base: Connection, er: Connection, readonly wallet: Keypair, readonly router?: Pick<Connection, 'getAccountInfo'>) {
     this.base = base;
     this.er = er;
     const w = keypairWallet(wallet) as unknown as anchor.Wallet;
@@ -324,7 +337,8 @@ export class CrashoClient {
     const fetch = await pooledFetch();
     const base = new Connection(o.baseUrl, { commitment: o.commitment ?? 'confirmed', fetch });
     const er = new Connection(await rollupUrl(o.erUrl, o.wallet), { commitment: 'confirmed', wsEndpoint: undefined, fetch });
-    return new CrashoClient(base, er, o.wallet);
+    const devnet = ['https://rpc.magicblock.app/devnet', 'https://api.devnet.solana.com'].includes(o.baseUrl.replace(/\/$/, ''));
+    return new CrashoClient(base, er, o.wallet, devnet ? await publicRouter() : undefined);
   }
 
   /**
@@ -350,6 +364,22 @@ export class CrashoClient {
     const rows = await this.er.getMultipleAccountsInfo(FEEDS);
     const sol = await this.er.getAccountInfo(FEEDS[0]);
     return { rows, sol };
+  }
+
+  /** Public, movable reads only. Layer-specific state transitions still need an explicit connection. */
+  async publicAccount(key: PublicKey) {
+    if (this.router) {
+      const info = await this.router.getAccountInfo(key, 'confirmed').catch(() => null);
+      if (info && !info.owner.equals(DELEGATION_PROGRAM)) return info;
+    }
+    return this.base.getAccountInfo(key, 'confirmed');
+  }
+
+  async currentHome(owner: PublicKey) {
+    const key = P.home(owner);
+    const info = await this.publicAccount(key);
+    if (info?.owner.equals(DELEGATION_PROGRAM)) return this.home(key, 'er');
+    return info?.owner.equals(PROGRAM_ID) ? decodeHome(this.program, key, info.data) : null;
   }
 
   async config() {
@@ -390,12 +420,13 @@ export class CrashoClient {
 
   async week(n: number): Promise<WeekState | null> {
     const key = P.week(n);
-    const info = await this.base.getAccountInfo(key, 'confirmed');
-    return info ? decodeWeek(this.program, key, info.data) : null;
+    const info = await this.publicAccount(key);
+    return info?.owner.equals(PROGRAM_ID) ? decodeWeek(this.program, key, info.data) : null;
   }
 
   async profile(owner: PublicKey) {
-    return (this.program.account as any).profile.fetchNullable(P.profile(owner));
+    const a = await this.publicAccount(P.profile(owner));
+    return a?.owner.equals(PROGRAM_ID) ? this.program.coder.accounts.decode('profile', a.data) : null;
   }
 
   /**
@@ -480,8 +511,7 @@ export class CrashoClient {
     const expected = createSessionIx(P.sessionToken(signer.publicKey, owner), signer.publicKey, tx.feePayer!, owner, secs);
     const ix = tx.instructions[0];
     if (
-      tx.instructions.length !== 1 ||
-      !ix.programId.equals(SESSION_PROGRAM) ||
+      !ix?.programId.equals(SESSION_PROGRAM) ||
       ix.keys.length !== expected.keys.length ||
       ix.keys.some((k, i) => !k.pubkey.equals(expected.keys[i].pubkey)) ||
       ix.data.length !== 19 ||
@@ -490,6 +520,7 @@ export class CrashoClient {
       Math.abs(Number(Buffer.from(ix.data).readBigInt64LE(10) - expected.data.readBigInt64LE(10))) > 60
     )
       throw Error('Unexpected session terms.');
+    validateEnrollment(tx, owner);
     tx.partialSign(signer);
     return async (signOwner: (tx: Transaction) => Promise<Transaction>) => {
       const message = tx.serializeMessage();

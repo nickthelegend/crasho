@@ -329,7 +329,7 @@ export function panels(
             ['upgrade', 'Upgrades'],
             ['pawn', 'Pawn Shop'],
             ['cycle', 'Next Cycle'],
-            ['gift', 'Airdrop · ' + time(18000 - (s.t % 18000))],
+            ['gift', 'Airdrop · ' + time((s.nextDrop ?? 18000) - s.t)],
             ['market', 'Live market'],
             ['recenter', 'Recenter camera'],
             ['mute', pf.mute ? 'Unmute' : 'Mute'],
@@ -567,8 +567,21 @@ export function panels(
         const q = s.feed[cast[a.k].coin],
           last = q?.at(-1),
           order = p.order,
-          eligible = homeNow && q?.length >= 61 && !order && p.sendReady <= s.t && !contested(s, a)
-        let content = info(a) + away
+          eligible =
+            homeNow &&
+            !last?.closed &&
+            q?.length >= 61 &&
+            !order &&
+            p.sendReady <= s.t &&
+            !contested(s, a)
+        let content =
+          info(a) +
+          away +
+          (!homeNow
+            ? '<p class="tip">At home only · Send It, insurance and Cold Wallet</p>'
+            : contested(s, a)
+              ? '<p class="tip">Under raid · Recover your bag first</p>'
+              : '')
         if (page === 'cover')
           return (
             content +
@@ -677,13 +690,20 @@ export function panels(
                 ? 'Insured ' + time(a.policy - s.t)
                 : 'Rug Insurance · ' + printed(a) * 8,
             'blue',
-            !homeNow || isOwned(a) || a.policy > s.t,
+            !homeNow || contested(s, a) || isOwned(a) || a.policy > s.t,
           ) +
           btn(
             'store:' + id,
-            'Cold Wallet · 50%',
+            active(p, a)
+              ? 'Send It active'
+              : p.items.filter((v) => v.slot === -2).length >= 2
+                ? 'Cold Wallet full'
+                : 'Cold Wallet · 50%',
             '',
-            !homeNow || active(p, a) || p.items.filter((v) => v.slot === -2).length >= 2,
+            !homeNow ||
+              contested(s, a) ||
+              active(p, a) ||
+              p.items.filter((v) => v.slot === -2).length >= 2,
           ) +
           '</div><div class="actions">' +
           btn('home', 'Back to base') +
@@ -724,7 +744,6 @@ export function panels(
         )
       }
       case 'gift':
-        const odds = p.r >= 2 ? [52, 28, 15, 5] : p.r ? [52, 28, 20] : [52, 48]
         return (
           '<div class="center">' +
           face(p.lastGift, 'heroFace') +
@@ -736,12 +755,9 @@ export function panels(
           ' Wen/s · ' +
           cast[p.lastGift].base * 40 +
           ' Wen</p><h3>Next drop in ' +
-          time(18000 - (s.t % 18000)) +
-          '</h3>Race to the beam, grab it and take it home. Epic from Cycle 2 · Legendary from Cycle 3.</div>' +
-          odds.map((value, j) => row(tiers[j], value + '%')).join('') +
-          '<p>' +
-          tiers[odds.length] +
-          ' and up · 0% in Practice</p>' +
+          time((s.nextDrop ?? 18000) - s.t) +
+          '</h3>One tier above your weakest pad, at least Rare. Mythic needs 3 Cycles and Whale needs 4.</div>' +
+          '<p>Race to the beam and bank the prize. If a bot beats you, touch the courier to steal it back.</p>' +
           '<small>Welcome draw · 80% Common / 20% Rare</small>'
         )
       case 'book':
@@ -915,7 +931,12 @@ export function panels(
       }
       case 'scores':
         return (
-          '<div class="tip">+25 per banked steal · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100).</div><div class="tip">♛ Richest base · ' +
+          '<div class="tip">Raids defended ' +
+          (s.saves || 0) +
+          '/' +
+          (s.attempts || 0) +
+          '</div>' +
+          '<div class="tip">Heist +220–400 · +1 per 10 base Wen/s (max +300) · +100 vs #1 · +25 banked · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100).</div><div class="tip">♛ Richest base · ' +
           (names[s.crown] || 'Pending') +
           ' · Yoink for +25% of sale price</div><div class="scores">' +
           ranking(s)

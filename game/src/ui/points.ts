@@ -27,6 +27,7 @@ const sources = [
   'vault opened',
   'revenge',
   'bounty',
+  'robbed #1',
 ]
 export function scoreLines(delta: number, credits: NonNullable<RoomState['credits']>[number] = []) {
   const lines: string[] = []
@@ -38,6 +39,34 @@ export function scoreLines(delta: number, credits: NonNullable<RoomState['credit
   if (delta > 0) lines.push('+' + delta + ' · match points')
   return lines
 }
+export function rankGain(before: number[], after: number[], seat: number, names: string[]) {
+  const rank = after.indexOf(seat)
+  const previous = before.indexOf(seat)
+  if (rank < 0 || previous <= rank) return
+  const passed = before.slice(0, previous).find((i) => after.indexOf(i) > rank)
+  if (passed !== undefined) return 'You passed ' + names[passed] + ' → #' + (rank + 1)
+}
+
+// Score immediately. Only the feedback for passive collections waits.
+export function pointLane(emit: (line: string) => void) {
+  let amount = 0,
+    until = 0
+  return (now: number, onStripe: boolean, line = '') => {
+    const match = /^\+(\d+) · collected Wen$/.exec(line)
+    if (match) {
+      if (!amount) until = now + 5000
+      amount += Number(match[1])
+    } else if (line) emit(line)
+    if (amount && (!onStripe || now >= until)) {
+      emit('+' + amount + ' · collected Wen')
+      amount = 0
+    }
+  }
+}
+export function bankMessage(bonus: unknown) {
+  return 'Yoink banked!' + (Number(bonus) > 0 ? ' +' + bonus + ' Wen bonus' : '')
+}
+
 export function pointToast(line: string) {
   const lane = document.getElementById('scoreLines')
   if (!lane) return

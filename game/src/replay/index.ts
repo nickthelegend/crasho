@@ -1,6 +1,7 @@
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import './replay.css'
+import { mountSheet } from '../online/sheet'
 import { oracle } from './oracle'
 import { currentBuild, history } from './history'
 
@@ -17,7 +18,10 @@ export async function replay(id: number) {
   try {
     if (!Number.isSafeInteger(id)) throw Error('Invalid room number.')
     const build = currentBuild().catch(() => null)
-    const { checks, count, outputs, crashes, legacy, signature, receipts } = await history(id, progress)
+    const { checks, count, outputs, crashes, legacy, signature, receipts, links } = await history(
+      id,
+      progress,
+    )
     const deployed = await build
     const diffs = checks.filter((x) => x.ok === false).length
     const missing = checks.filter((x) => x.ok === undefined).length
@@ -83,11 +87,25 @@ export async function replay(id: number) {
       outputs.map((x, i) => '<code>' + (i || 'Opening') + ' · ' + x + '</code>').join('') +
       '</details>' +
       rows.slice(-2).reverse().join('') +
+      '<details open><summary>Built on MagicBlock</summary><div id="replay-sheet">Reading receipts…</div></details>' +
       '<h2>Draw by draw</h2>' +
       rows.slice(0, -2).join('')
+    mountSheet(document.getElementById('replay-sheet')!, id, true, undefined, [
+      ...links,
+      ...receipts.map((r) => ({
+        label: 'Rollup VRF callback',
+        kind: 'er' as const,
+        value: r.signature,
+      })),
+      { label: 'Released street', kind: 'tx', value: signature },
+    ])
   } catch (e) {
     status.className = 'bad'
     progress(e instanceof Error ? e.message : 'Could not verify the room.')
-    document.querySelector('article')!.innerHTML = '<a href="">Retry replay</a>'
+    document.querySelector('article')!.innerHTML =
+      '<a href="">Retry replay</a><div id="replay-sheet"></div>'
+    // A missing draw archive should not hide confirmed base or payout receipts.
+    if (Number.isSafeInteger(id) && id >= 0)
+      mountSheet(document.getElementById('replay-sheet')!, id, true, undefined, [])
   }
 }

@@ -18,7 +18,9 @@ export default {
       ),
       '@crasho/sdk': local('../backend/sdk/src/index.ts'),
       // The full MagicBlock barrel includes node-only attestation utilities.
-      '@magicblock-labs/ephemeral-rollups-sdk': local(
+      '@magicblock-labs/ephemeral-rollups-sdk': local('src/online/magicblock.ts'),
+      'crasho-router': local('node_modules/@magicblock-labs/ephemeral-rollups-sdk/lib/magic-router.js'),
+      'crasho-auth': local(
         'node_modules/@magicblock-labs/ephemeral-rollups-sdk/lib/access-control/auth.js',
       ),
     },
@@ -32,7 +34,8 @@ export default {
       '@coral-xyz/anchor',
       '@solana/web3.js',
       'tweetnacl',
-      '@magicblock-labs/ephemeral-rollups-sdk',
+      'crasho-auth',
+      'crasho-router',
     ],
   },
   build: { target: 'es2022', chunkSizeWarningLimit: 1000 },

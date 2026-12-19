@@ -1,0 +1,3 @@
+2026-12-19T16:49:20.121Z verifyTeeRpcIntegrity fresh challenge verified on https://devnet-tee.magicblock.app
+Market CoRJwJxhPa4cjh7EZ5sd7kAMhdsk9qhfrn6TqoW1WQfR length 9312 authenticated TEE
+Router 3BoxXempt3F3nmN1oR3gZgNHncnzCscBbaPkNUP3zAyL 1088 2971n 61 rooms

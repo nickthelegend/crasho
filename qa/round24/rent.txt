@@ -1,0 +1,26 @@
+Waiting for first slot 1...
+Waiting for first slot 2...
+{
+  version: 'before',
+  rent: 43207680,
+  fee: 5000,
+  hostDebit: 43212680,
+  avatarRent: 3410400
+}
+Waiting for first slot 1...
+Waiting for first slot 2...
+{
+  version: 'after',
+  rent: 15924480,
+  fee: 5000,
+  hostDebit: 15929480,
+  avatarRent: 3410400
+}
+2026-12-19T16:28:54.526432Z  WARN magicblock_chainlink::remote_account_provider::subscription_reconciler: Resubscribing missing never-evicted accounts pubkeys=[SysvarC1ock11111111111111111111111111111111]
+keeper CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN
+{
+  before: 201064880,
+  during: 200956848,
+  after: 201064880,
+  erRent: 108032
+}

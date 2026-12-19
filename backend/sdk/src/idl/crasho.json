@@ -2666,6 +2666,110 @@
       ]
     },
     {
+      "name": "despawn_runners",
+      "discriminator": [
+        216,
+        114,
+        73,
+        191,
+        64,
+        111,
+        174,
+        189
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room"
+        },
+        {
+          "name": "keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  107,
+                  101,
+                  101,
+                  112,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "a0",
+          "writable": true
+        },
+        {
+          "name": "a1",
+          "writable": true
+        },
+        {
+          "name": "a2",
+          "writable": true
+        },
+        {
+          "name": "a3",
+          "writable": true
+        },
+        {
+          "name": "a4",
+          "writable": true
+        },
+        {
+          "name": "a5",
+          "writable": true
+        },
+        {
+          "name": "a6",
+          "writable": true
+        },
+        {
+          "name": "a7",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "address": "MagicVau1t999999999999999999999999999999999"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "end_room",
       "docs": [
         "The host ends a room whose crank never rang the bell (END_GRACE_SECS late). `remaining_accounts`: the 8",
@@ -3858,38 +3962,6 @@
               }
             ]
           }
-        },
-        {
-          "name": "a0",
-          "writable": true
-        },
-        {
-          "name": "a1",
-          "writable": true
-        },
-        {
-          "name": "a2",
-          "writable": true
-        },
-        {
-          "name": "a3",
-          "writable": true
-        },
-        {
-          "name": "a4",
-          "writable": true
-        },
-        {
-          "name": "a5",
-          "writable": true
-        },
-        {
-          "name": "a6",
-          "writable": true
-        },
-        {
-          "name": "a7",
-          "writable": true
         },
         {
           "name": "system_program",
@@ -5211,6 +5283,113 @@
         {
           "name": "room",
           "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "spawn_runners",
+      "docs": [
+        "Atomic batch. No live avatar can be reinitialized, even by the host."
+      ],
+      "discriminator": [
+        98,
+        132,
+        102,
+        29,
+        180,
+        115,
+        59,
+        137
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "room"
+        },
+        {
+          "name": "keeper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  107,
+                  101,
+                  101,
+                  112,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "a0",
+          "writable": true
+        },
+        {
+          "name": "a1",
+          "writable": true
+        },
+        {
+          "name": "a2",
+          "writable": true
+        },
+        {
+          "name": "a3",
+          "writable": true
+        },
+        {
+          "name": "a4",
+          "writable": true
+        },
+        {
+          "name": "a5",
+          "writable": true
+        },
+        {
+          "name": "a6",
+          "writable": true
+        },
+        {
+          "name": "a7",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "address": "MagicVau1t999999999999999999999999999999999"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
         }
       ],
       "args": []
@@ -7173,7 +7352,7 @@
     {
       "name": "Avatar",
       "docs": [
-        "One seat's runner, delegated with its room. Moves only write here, so eight players move in parallel on the rollup."
+        "One seat's runner, born on the rollup. Moves only write here, so eight players move in parallel on the rollup."
       ],
       "type": {
         "kind": "struct",

@@ -60,7 +60,7 @@ test('Solo sends one five-second warning, keeps its loaded runner and resolves o
     squad.homes[seat] = { bench: [0] } as HomeState;
   }
   squad.bots[0].pos = [0, MAP.streetEnd];
-  squad.bots[1].pos = [0, MAP.streetTop - 20];
+  squad.bots[1].pos = [0, MAP.streetTop - 100];
   const calls: number[][] = [];
   squad.onRaid = (...args) => calls.push(args);
   const target = (n: number, wave = false) => squad['challengeTarget'](room, n, wave);
@@ -76,4 +76,19 @@ test('Solo sends one five-second warning, keeps its loaded runner and resolves o
   squad.avatars[2]!.tagSlots![0] = 45;
   assert.equal(target(1147), undefined);
   assert.deepEqual(calls, [[2,1,raid.start],[-1,-1,0]]);
+  squad.avatars[2]!.carryFrom[0] = 0;
+  squad.homes[0]!.pads[1].lifted = 0;
+  assert.equal(target(1232), undefined);
+  assert.equal(target(1233)?.seat, 2);
+});
+
+test('Solo targets the most valuable pad the raider can actually lift', () => {
+  const h = {lockUntil: 0, robbedAt: 0, upgrades: [0,0,0], pads:
+    [1,48,25,62].map(creature => ({creature, placedAt: 0}))} as HomeState;
+  const thief = {cycle: 0, upgrades: [0,0]} as HomeState;
+  assert.equal(lessonPad(h, 100, thief), 2);
+  thief.upgrades[0] = 3;
+  assert.equal(lessonPad(h, 100, thief), 1);
+  h.pads[1].owned = true;
+  assert.equal(lessonPad(h, 100, thief), 2);
 });

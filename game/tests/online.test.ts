@@ -11,7 +11,9 @@ test('the 64 online IDs use the same portraits, names and coin symbols as Practi
     assert.equal(c.tier, cast[i + 1].tier)
     assert.equal(c.look, cast[i + 1].look)
     assert.equal(c.line, cast[i + 1].line)
-    assert.equal(rules.sellValue(i + 1), 40 * c.rate)
+    const base = i === 14 ? 240 : i >= 37 ? 250 + 10 * (i - 37) : c.rate
+    assert.equal(rules.creature(i + 1).rate, base)
+    assert.equal(rules.sellValue(i + 1), 40 * base)
     assert.equal(c.symbol, cast[i + 1].coin)
   }
 })

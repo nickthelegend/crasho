@@ -1,4 +1,5 @@
-import { PROGRAM_ID, WAVE } from '@crasho/sdk'
+import { mountSheet } from './sheet'
+import { PROGRAM_ID, WAVE, weekOf } from '@crasho/sdk'
 import { icon } from '../ui/icons'
 import type { Game } from './match'
 import { address, short, escape } from './network'
@@ -35,7 +36,7 @@ export function proof(g: Game) {
       'Home ' + address(g.base.key),
       'Position <span id="coords"></span>',
       'Wave <span id="proof-wave"></span>',
-      'Avatar ' + address(g.me.key),
+      'Avatar · ER only ' + escape(short(String(g.me.key))),
       'Owner ' + address(g.me.authority),
       'Session ' + address(g.access.session.token),
       'Sponsor tx ' + txLink(g.access.signature),
@@ -43,6 +44,7 @@ export function proof(g: Game) {
       'Seat resyncs <span id="net-syncs"></span>',
       'Reseeds <span id="net-reseed"></span> · Ticks <span id="net-ticks"></span>',
       escape(url),
+      '<div id="built-magic">Loading room receipts…</div>',
       '<b>MagicBlock rollup transactions</b>',
       '<div id="net-txs"></div>',
     ]
@@ -52,6 +54,15 @@ export function proof(g: Game) {
   )
 }
 export function updateProof(g: Game, fill: (id: string, html: string) => void) {
+  const panel = document.querySelector<HTMLDetailsElement>('#proof')
+  const node = document.getElementById('built-magic')
+  if (panel && node) {
+    const load = () => {
+      if (panel.open) mountSheet(node, g.r.id, !!g.over, weekOf(g.r.endsAt))
+    }
+    panel.ontoggle = load
+    load()
+  }
   fill(
     'tee-check',
     seal(g) +

@@ -6,6 +6,7 @@ import { P, PROGRAM_ID, DELEGATION_PROGRAM, rollupUrl } from '@crasho/sdk'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 import { check, parseTrace, prefix, type RecordV1 } from './draw'
 
+import { roomLinks, type Link } from './receipts'
 import { callbacks, requireSeeds, type Receipt, type Tx } from './oracle'
 
 const base = 'https://rpc.magicblock.app/devnet'
@@ -34,14 +35,17 @@ async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T
   }
 }
 const tx = (url: string, sig: string) =>
-  rpc<Tx>(url, 'getTransaction', [sig, { maxSupportedTransactionVersion: 1 }])
+  rpc<Tx>(url, 'getTransaction', [
+    sig,
+    { maxSupportedTransactionVersion: 1, commitment: url === base ? 'confirmed' : 'finalized' },
+  ])
 async function signatures(url: string, key: PublicKey) {
   const found: string[] = []
   let before: string | undefined
   for (let page = 0; page < 12; page++) {
     const rows = await rpc<{ signature: string; err: unknown }[]>(url, 'getSignaturesForAddress', [
       String(key),
-      { before, limit: 1000, commitment: 'finalized' },
+      { before, limit: 1000, commitment: url === base ? 'confirmed' : 'finalized' },
     ])
     found.push(...rows.filter((r) => !r.err).map((r) => r.signature))
     if (rows.length < 1000) return found
@@ -62,7 +66,23 @@ function logs(t: Tx) {
   }
   return out
 }
-async function rollupHistory(
+export async function baseReceipts(id: number) {
+  const room = P.room(id)
+  const sigs = await signatures(base, room)
+  const links: Link[] = []
+  for (let i = 0; i < sigs.length; i += 5) {
+    const rows = await Promise.all(
+      sigs.slice(i, i + 5).map((sig) =>
+        tx(base, sig)
+          .then((t) => roomLinks(t, String(room), 'tx'))
+          .catch(() => []),
+      ),
+    )
+    links.push(...rows.flat())
+  }
+  return links
+}
+export async function rollupHistory(
   room: PublicKey,
   key: PublicKey,
   progress: (s: string) => void,
@@ -75,6 +95,7 @@ async function rollupHistory(
     done = 0
   const entries: (Buffer | string)[][] = []
   const receipts: Receipt[][] = []
+  const evidence: Link[][] = []
   await Promise.all(
     Array.from({ length: 8 }, async () => {
       while (cursor < sigs.length) {
@@ -82,12 +103,16 @@ async function rollupHistory(
           t = await tx(url, sigs[i])
         if (t.meta.err) throw Error('Inconsistent TEE receipt.')
         const found = (receipts[i] = callbacks(t, sigs[i], room, key))
+        evidence[i] = roomLinks(t, String(room), 'er')
         if (legacy) entries[i] = [...found.map((r) => r.output), ...logs(t)]
         if (++done % 10 === 0) progress('Reading TEE transactions · ' + done + ' / ' + sigs.length)
       }
     }),
   )
-  return { receipts: receipts.flat(), entries }
+  const links = evidence
+    .flat()
+    .filter((l, i, a) => l.label !== 'Hydra · tick' || i === a.findIndex((p) => p.label === l.label))
+  return { receipts: receipts.flat(), entries, links }
 }
 function legacyRecords(room: PublicKey, entries: (Buffer | string)[][]) {
   const records: RecordV1[] = []
@@ -152,10 +177,10 @@ export async function history(id: number, progress: (s: string) => void) {
     bytes.length >= prefix && bytes.subarray(0, 40).equals(header) && bytes[245] === 1
   async function verify(bytes: Buffer, signature: string, legacy = false) {
     progress('Checking oracle transactions on the TEE…')
-    const { receipts, entries } = await rollupHistory(room, key, progress, legacy)
+    const { receipts, entries, links } = await rollupHistory(room, key, progress, legacy)
     const records = legacy ? legacyRecords(room, entries) : parseTrace(bytes)
     requireSeeds(records, receipts)
-    return { ...check(records, bytes), signature, legacy, receipts }
+    return { ...check(records, bytes), signature, legacy, receipts, links }
   }
   const sigs = await signatures(base, key)
   let secret: Buffer | undefined,

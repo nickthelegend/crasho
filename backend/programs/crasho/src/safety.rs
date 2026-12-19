@@ -147,12 +147,17 @@ pub fn last_slot(r: &Room) -> u64 {
     raw[..6].copy_from_slice(&r.last_tick_slot);
     u64::from_le_bytes(raw)
 }
-pub fn tick_slot(r: &mut Room, slot: u64, ms: u16) -> Result<()> {
+/// Ok(true): a fresh tick, recorded. Ok(false): a scheduler re-run inside the same tick period (Hydra re-executes an
+/// iteration with backoff), which changes nothing and succeeds so the crank stops retrying it.
+pub fn tick_slot(r: &mut Room, slot: u64, ms: u16) -> Result<bool> {
     let last = last_slot(r);
     let period = TICK_MILLIS.div_ceil(ms.max(1) as u64);
-    require!(slot < (1 << 48) && slot >= last + period - period / 5, CrashoError::ReplayedTick);
+    require!(slot < (1 << 48), CrashoError::ReplayedTick);
+    if slot < last + period - period / 5 {
+        return Ok(false);
+    }
     r.last_tick_slot.copy_from_slice(&slot.to_le_bytes()[..6]);
-    Ok(())
+    Ok(true)
 }
 
 pub fn week(key: Pubkey, n: u64, end: i64) -> Result<()> {
@@ -316,9 +321,11 @@ mod tests {
             assert_eq!(m.is_writable, matches!(i, 0 | 2 | 4 | 6 | 12..));
         }
         let mut r = Room::zeroed();
-        tick_slot(&mut r, 50_001, 10).unwrap();
-        assert!(tick_slot(&mut r, 50_001, 10).is_err());
-        assert!(tick_slot(&mut r, 50_040, 10).is_err());
+        assert!(tick_slot(&mut r, 50_001, 10).unwrap());
+        assert!(!tick_slot(&mut r, 50_001, 10).unwrap());
+        assert_eq!(last_slot(&r), 50_001);
+        assert!(!tick_slot(&mut r, 50_040, 10).unwrap());
+        assert!(tick_slot(&mut r, 1 << 48, 10).is_err());
         tick_slot(&mut r, 50_041, 10).unwrap();
         assert_eq!(last_slot(&r), 50_041);
     }
@@ -329,8 +336,8 @@ mod tests {
         tick_slot(&mut r, 50_050, 10).unwrap();
         for n in 1..=600 {
             let slot = 50_049 + n * 50;
-            tick_slot(&mut r, slot, 10).unwrap();
-            assert!(tick_slot(&mut r, slot + 1, 10).is_err());
+            assert!(tick_slot(&mut r, slot, 10).unwrap());
+            assert!(!tick_slot(&mut r, slot + 1, 10).unwrap());
         }
     }
 

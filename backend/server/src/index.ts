@@ -23,6 +23,7 @@ import { Host, log } from './host.ts';
 import { diagnostic, transportFailure } from './reliability.ts';
 import { Budget, Challenge, Journal, Offers, clientIp, verifySession, type Consent, type Mode } from './trust.ts';
 import { DELEGATION_PROGRAM } from '../../sdk/src/index.ts';
+import { Products } from './products.ts';
 import { RoomRunner, type RoomInfo } from './rooms.ts';
 
 const env = (k: string, d?: string) => {
@@ -43,8 +44,14 @@ const c = await CrashoClient.connect({ baseUrl: BASE_URL, erUrl: ER_URL, wallet:
 const cfg = await c.config().catch(() => null);
 if (!cfg) throw new Error(`Setup required: CRASHO is not initialised on ${BASE_URL} (run scripts/setup.ts)`);
 if (!cfg.host.equals(hostKp.publicKey)) throw new Error(`Setup required: ${HOST_KEY} is not the configured host ${cfg.host.toBase58()}`);
-const host = new Host(c, hostKp);
+const dir = env('CRASHO_DATA_DIR', './data');
+if(new URL(ER_URL).origin!=='https://devnet-tee.magicblock.app'||await c.base.getGenesisHash()!=='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG')
+  throw Error('WEN requires Solana devnet and the devnet TEE');
+const products=new Products(c,dir,cfg.erValidator);
+const host = new Host(c, hostKp,products);
 await host.checkProgramBuild();
+await products.wen.check();
+await products.ranks.load();
 await host.ensureWeeks();
 log('market crank', await host.ensureMarketCrank());
 // the market crank is scheduled for 24 h at a time: top it up when SOL goes stale
@@ -64,7 +71,6 @@ if (process.env.CRASHO_DEBUG) {
 }
 setInterval(() => host.ensureWeeks().catch((e) => log(`weeks: ${(e as Error).message.split('\n')[0]}`)), 3_600_000);
 
-const dir = env('CRASHO_DATA_DIR', './data');
 const cuts = new Budget(dir, Number(env('CRASHO_IP_LAMPORTS', '250000000')), Number(env('CRASHO_DAY_LAMPORTS', '1000000000')));
 const offers = new Offers();
 // Separate books prevent a claim receipt being approved at the cheaper session rate.
@@ -72,7 +78,10 @@ const claims = new Offers();
 const claimBudget = await c.base.getMinimumBalanceForRentExemption(1024) + 100_000;
 const [sessionRent, profileRent, homeRent] = await Promise.all(
   [144, 93, 912].map(size => c.base.getMinimumBalanceForRentExemption(size)));
-const firstRoom = sessionRent + profileRent + homeRent + 25000;
+// Upper bounds for SOAR player + two score lists, unlocks, ATA and one-shot eATA.
+const enrollmentRent=3*await c.base.getMinimumBalanceForRentExemption(320);
+const rewardRent=await products.rewardReserve();
+const firstRoom = sessionRent + profileRent + homeRent + enrollmentRent + rewardRent + 25000;
 const journal = new Journal<RoomInfo[]>(dir, 'recovering');
 const capacity = new Capacity();
 type Ticket = { ip: string; consent: Consent; ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
@@ -267,6 +276,7 @@ const server = createServer(async (req, res) => {
       try {
         if (typeof b.signed === 'string') {
           const tx = claims.approve(b.signed, hostKp, () => cuts.reserve(clientIp(req), claimBudget));
+          products.claim(tx);
           return json(res, 200, { tx });
         }
         const owner = new PublicKey(b.owner);
@@ -297,7 +307,7 @@ const server = createServer(async (req, res) => {
       const b = await readBody(req);
       try {
         if (typeof b.signed === 'string') {
-          const tx = offers.approve(b.signed, hostKp, (owner) => cuts.reserve(clientIp(req), sessionRent + 15000, owner));
+          const tx = offers.approve(b.signed, hostKp, (owner) => cuts.reserve(clientIp(req), sessionRent + enrollmentRent + 15000, owner));
           return json(res, 200, { tx });
         }
         const owner = new PublicKey(b.owner),
@@ -312,6 +322,7 @@ const server = createServer(async (req, res) => {
           throw Error('Distinct wallet and session keys required.');
         const secs = Math.trunc(Math.min(Math.max(Number(b.secs) || 3600, 300), 4 * 3600));
         const tx = new Transaction().add(createSessionIx(P.sessionToken(signer, owner), signer, hostKp.publicKey, owner, secs));
+        await products.ranks.enroll(tx,owner);
         tx.feePayer = hostKp.publicKey;
         tx.recentBlockhash = (await c.base.getLatestBlockhash('confirmed')).blockhash;
         return json(res, 200, { tx: offers.offer(tx, owner, signer) });
@@ -324,8 +335,13 @@ const server = createServer(async (req, res) => {
       res.setHeader('Cache-Control', 'private, no-store');
       return json(res, 200, cuts.quota(clientIp(req), firstRoom));
     }
-    if (url.pathname === '/health') return json(res, 200, { ok: true, host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
+    if (url.pathname === '/health') return json(res, 200, { ok: true, products: products.health(), host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
     if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history, recovering: [...recovering.values()] });
+    const proof=url.pathname.match(/^\/proof\/(\d+)$/);
+    if(proof){
+      const sheet=products.sheet(Number(proof[1]));
+      return sheet?json(res,200,sheet):json(res,404,{error:'No saved receipts for this room'});
+    }
     const m = url.pathname.match(/^\/rooms\/(\d+)$/);
     if (m) {
       const r = rooms.get(Number(m[1]));
@@ -342,19 +358,20 @@ const server = createServer(async (req, res) => {
     }
     const hm = url.pathname.match(/^\/home\/(\w{32,44})$/);
     if (hm) {
-      const key = P.home(new PublicKey(hm[1]));
+      const owner = new PublicKey(hm[1]), key = P.home(owner);
       const base = await c.base.getAccountInfo(key, 'confirmed');
       const delegated = base?.owner.equals(DELEGATION_PROGRAM);
-      const h = base && (await c.home(key, delegated ? 'er' : 'base'));
+      const h = base && (delegated ? await c.home(key,'er') : await c.currentHome(owner));
       if (!h) return json(res, 404, { error: 'no Home yet: it is created on first play' });
       const rescue = await c.rescueReady(h, delegated, Math.floor(Date.now() / 1000));
-      return json(res, 200, { ...h, rescue });
+      const wen=await products.wen.balance(h.owner).catch(()=>({error:'WEN balance unavailable'}));
+      return json(res, 200, { ...h, rescue, wen });
     }
     const wm = url.pathname.match(/^\/week(?:\/(\d+))?$/);
     if (wm) {
       const n = wm[1] ? Number(wm[1]) : weekOf(Math.floor(Date.now() / 1000));
       const w = await c.week(n);
-      return w ? json(res, 200, w) : json(res, 404, { error: `week ${n} not opened` });
+      return w ? json(res, 200, { ...w, soar: await products.ranks.top(n).catch(()=>({error:'SOAR unavailable'})) }) : json(res, 404, { error: `week ${n} not opened` });
     }
     if (url.pathname === '/leaderboard') {
       const all = await (c.program.account as any).profile.all();
@@ -406,6 +423,7 @@ wss.on('connection', (ws, req) => {
       const token = await c.base.getAccountInfo(P.sessionToken(signer, wallet), 'confirmed');
       verifySession(wallet, signer, token, Math.floor(Date.now() / 1000));
       if (left || ws.readyState !== ws.OPEN) return;
+      if(!await products.ranks.ready(wallet))throw Error('SOAR registration missing. Renew the sponsored session.');
       const consent: Consent = {
         signer,
         charge: (amount) => cuts.reserve(ip, amount),
@@ -430,4 +448,8 @@ wss.on('connection', (ws, req) => {
   });
 });
 await resume();
+setInterval(()=>products.ranks.ensureWeeks().catch(e=>log('SOAR Week',diagnostic(e))),3600000);
+const work=()=>products.flush().catch(e=>log('Settlement products',diagnostic(e)));
+void work();
+setInterval(work,15000);
 server.listen(PORT, () => log(`CRASHO server on :${PORT} · host ${hostKp.publicKey.toBase58()} · rollup ${ER_URL.split('?')[0]}`));

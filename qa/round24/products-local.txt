@@ -1,0 +1,59 @@
+Waiting for first slot 1...
+Waiting for first slot 2...
+{
+  version: 'before',
+  rent: 43207680,
+  fee: 5000,
+  hostDebit: 43212680,
+  avatarRent: 3410400
+}
+Waiting for first slot 1...
+Waiting for first slot 2...
+{
+  version: 'after',
+  rent: 15924480,
+  fee: 5000,
+  hostDebit: 15929480,
+  avatarRent: 3410400
+}
+2026-12-19T16:44:20.629184Z  WARN magicblock_chainlink::remote_account_provider::subscription_reconciler: Resubscribing missing never-evicted accounts pubkeys=[SysvarC1ock11111111111111111111111111111111]
+keeper CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN
+{
+  before: 201064880,
+  during: 200956848,
+  after: 201064880,
+  erRent: 108032
+}
+SOAR game qEFvGEYpmuXB3kd3A3fB4nzXr3qUunAMUMbmnyYQbrZ 27oDZ9NzF7KM5p7wbBotoWHpCKQ3qksgejuisyQTYgFrnEKGrfLjqY7zJ26R1jdAqyJkgkpAHCbFFy4Zy6FNoc83
+Banked steal 8a5hiw3zKc6egfxFbi8D8swFkE3DbZCgyBLi16RgFy4w 5MAwcH45n6pRWtQrGchA7hyuBPXf2rYdLuVGzDsq3cTJRB8jvrCFPTWTXcviNwyREb8JFyzcc6nZvekKXyF3w7bd
+Rode a Crash CwysgSypB7NmrMwn1ntfnf6cFeCSHGbrnGVAKAKUCn9y 5wz4EphjBNR2zdZVGezJMhUKB7vkDEogEn4QHUUD9QNgknEV6DkJVAiNvpnxYeeS1H2TF8qregmcxrotv753Lbai
+Defended a raid CucT3iMg1LduZm984wG6WtFgHBbK624MeK4Wi69ZeQWC 2a2zRko5bFSJwhTHkaMPh7krwTVP7sXDV5kVdqshffuvmZRUwEduCvfUWjDyRBijjQwvkLG64N9iqg7F5VcuULXr
+Owned copy AsRszUCTPxG9SywAdyu8F8ur27j37XcCGo8fmiM1EmPv 3j2fSMJ3dNjTB6yEEDvfuYoHkZt9Ho9CKPk5jY64soUUmjWh5593X12As3jEVNEKK4u3etKJqtKdsXaRY7q7ZA2e
+Core claim 3s1AAVgBanpQVwbkKahLMJUd3FYjJYZQFidYVJ1Lg8W9 3rpoMB1oNKCXTPZ8ZJAZoqr5Sfh2qbXb1wvGKojwDqkDtVZNXqDxnfAcvbPkYbZbhpKE5mkzk122WrxFB2DjTrfH
+CRASHO Week 2971 9rFzWi2NpchqUPTEtyPFL66b6qVQzE7cUMe8NJnufBaR tH4pcznPrfaQ1u8ChApqqd5knq9jA5ymtS7LpMLoNLa3gwSjGj3CXnF5fUwi4ZVsQFKwBX9tKLtqQpumz7rR6x8
+CRASHO Week 2972 23civoR8eh3aZ934tUsyDi4VVufLPg2F8TKLiNadT129 4BSyGXiA6XGJvasAmwQGi719URsdTFx1L2ivzWLigf1kBUkfC2s2iXVVYPYy887Ni8LNXbrR7m8pabmC9okaz7kW
+Session + new SOAR player + Week entry debit 6543480
+Five SOAR unlocks debit 7333000
+SOAR 5 unlocks {
+  board: '9rFzWi2NpchqUPTEtyPFL66b6qVQzE7cUMe8NJnufBaR',
+  rows: [
+    {
+      owner: '56DFgBK3yQpMD2AQeMkq9xQZ2wey7sRMYrxvKZNGShQw',
+      points: 321,
+      entry: 'Hx6TaUFzG8bGbej3KkwRzHRccRhe86zqzN248dTncqcD'
+    }
+  ]
+}
+WEN oB9PSWNcszsB8assRjER8bnVcf6AvWcYe4y2kqZrT5qGRnJ38PqjhnAink8suz4LDAzdSebXsYbFyzo6EjVhZVo
+WEN 2AGv65nVYsgBGwjdQnnihHv2C1EjoV8bCBWJSu1Yyj3fPvkaC2YuueZKgmjUqV1k4d6bySwK3PbpyuQ9u2z3eHXo
+WEN 22i12TbpKE1ivTZq4uBqTDTQNTZGe49GwKCwwy63zkVCfTjBC8qR3TdU4M4TsTfWFpcqE296Lqxzy9SReZVpYz6M
+WEN 46LtvcS6KtR3Yr6YhcVafYYeFdQGw2ZqTZ6HbWiA7jrKTD1XuNvFJ5XWxLEjzH7zo9bxUxxFo1WQ8HZPRSSkt2LG
+SOAR submission + first WEN payout debit 11344160
+Worker {"id":99,"links":[{"label":"SOAR · seat 0 score","value":"3one3fRuMJdBxma4g4W2qLqjojQ9Y4CwCxCQmFDGba1qz1pTRnZDGg3RvV4SLrc5nvqb8nyJq2D3h8PNZnDnELSU","kind":"tx"},{"label":"SOAR Week 2971 · seat 0","value":"Hx6TaUFzG8bGbej3KkwRzHRccRhe86zqzN248dTncqcD","kind":"account"},{"label":"WEN · seat 0 · 5 delegate","value":"44HTBmLxxmvThhvytZAv4NTwbnxZzqoupfbtNLkAnvg3WXTVWinL3WjPniYSRXBkSyRE9db1Mg1EFnJAJnAKi5RW","kind":"tx"},{"label":"WEN · seat 0 · 5 private transfer","value":"3tZsTuXooAN3J9rJ6dvG1mh5CmgUYVc5YpAsZfuE1zwpHfWBL1h2tYQTSYsYhMF2UqbYFd6jY8HYZhSeAYjPGLEz","kind":"er"},{"label":"WEN · seat 0 · 5 withdrawal","value":"5Xs51DD9cJ9xaPoBEd1zygHnkPKiXc4tEDGuYTuxkiKZeHniQEciyrpzzXD5ustnbnYgbEJYYrbJuTcVqxQonczi","kind":"tx"},{"label":"WEN · seat 0 · 5 player ATA","value":"D8sBZoSasPtgrLcZmfLsDJXj1wMQs4RAfrqV6Vs6GAzh","kind":"account"}],"week":2971,"results":[{"owner":"56DFgBK3yQpMD2AQeMkq9xQZ2wey7sRMYrxvKZNGShQw","seat":0,"points":123,"flags":15,"prize":5,"total":444,"ranked":true,"paid":true}],"errors":[]}
+WEN · seat 0 · 5 withdrawal 5Xs51DD9cJ9xaPoBEd1zygHnkPKiXc4tEDGuYTuxkiKZeHniQEciyrpzzXD5ustnbnYgbEJYYrbJuTcVqxQonczi
+WEN · seat 0 · 5 player ATA D8sBZoSasPtgrLcZmfLsDJXj1wMQs4RAfrqV6Vs6GAzh account
+WEN after retry {
+  mint: '9PN4FzxjwcndHqABrAXp3emgvCj7TJLnpjfNac7mrDbu',
+  ata: 'D8sBZoSasPtgrLcZmfLsDJXj1wMQs4RAfrqV6Vs6GAzh',
+  amount: '5'
+}

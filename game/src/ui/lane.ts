@@ -33,7 +33,7 @@ export function measureLane() {
   const alarm = above?.hasChildNodes() ? above.getBoundingClientRect() : undefined
   covers = alarm?.width ? [alarm] : []
   for (const el of document.querySelectorAll(
-    '#skipLesson:not([hidden]),.marketRank,.marketGift,.pMenu,#proof summary,#guide,#net-tip',
+    '#pClock,#pBank,#net-clock,#net-bank,#skipLesson:not([hidden]),.marketRank,.marketGift,.pMenu,#proof summary,#guide,#net-tip',
   )) {
     const r = el.getBoundingClientRect()
     if (r.width) covers.push(r)
@@ -46,14 +46,35 @@ export function measureLane() {
 export const behindLane = (r: Bounds) =>
   covers.some((c) => r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top)
 export function reserveSign(rect: Bounds) {
-  if (behindLane(rect)) return false
+  if (
+    rect.left < 6 ||
+    rect.right > innerWidth - 6 ||
+    rect.top < 115 ||
+    rect.bottom > innerHeight - 80 ||
+    behindLane(rect)
+  )
+    return false
   covers.push(rect)
   return true
 }
+export const clampLabel = (x: number, w: number, width: number) =>
+  Math.min(width - 6 - w, Math.max(6, x))
 export function fadeLabels(labels: HTMLElement) {
   // Batch geometry reads before changing classes, even on frames that reuse the labels.
-  const states = Array.from(labels.children, (el) => behindLane(el.getBoundingClientRect()))
-  states.forEach((dim, i) => labels.children[i].classList.toggle('dimLabel', dim))
+  const states = Array.from(labels.children, (el) => {
+    const r = el.getBoundingClientRect()
+    const x = r.left - (Number.parseFloat((el as HTMLElement).style.translate) || 0)
+    const left = clampLabel(x, r.width, innerWidth)
+    return {
+      offset: left - x,
+      dim: behindLane({ left, right: left + r.width, top: r.top, bottom: r.bottom }),
+    }
+  })
+  states.forEach(({ dim, offset }, i) => {
+    const el = labels.children[i] as HTMLElement
+    el.style.translate = offset + 'px'
+    el.classList.toggle('dimLabel', dim)
+  })
 }
 export function pumpWatcher() {
   const hot = new Set<string>()

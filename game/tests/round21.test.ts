@@ -28,7 +28,7 @@ test('raid defers for Crash, keeps a loaded street runner beyond 20s, ends on lo
   s.wave.active = true
   for (const b of s.ps.slice(1)) Object.assign(b, point(0, 100 + b.i))
   const b = s.ps[3]
-  Object.assign(b, point(-3, 10))
+  Object.assign(b, point(-3, 13))
   b.bag.push(make(s, 6))
   planDefence(s)
   assert.equal(s.defence, null)
@@ -55,7 +55,7 @@ test('unassisted first 11 minutes yield a contested pickup, bank, hold and +80 r
     lifted = false
   while (s.t < 43000 && !s.defended) {
     tick(s)
-    if (s.t === 17400) uid = s.stock.find((o) => o.landing)!.item.uid
+    if (!uid) uid = s.stock.find((o) => o.landing)?.item.uid ?? 0
     if (uid && !banked) banked = s.ps.slice(1).some((b) => b.items.some((a) => a.uid === uid))
     if (s.defence) {
       const b = s.ps[s.defence.thief]
@@ -67,14 +67,14 @@ test('unassisted first 11 minutes yield a contested pickup, bank, hold and +80 r
   assert.equal(s.ps[0].tags, 1)
   assert.ok(s.notices.some((n) => n.msg === '+80 · tag'))
 })
-test('one shared prize, capped by Cycle, requires a grab then placement, later stealable', () => {
+test('one shared prize, above the weakest pad, requires a grab then placement, later stealable', () => {
   const s = fresh(),
     p = s.ps[0]
   for (let j = 0; j < 160; j++) {
     p.r = j % 2
     airdrop(s)
     const o = s.stock.pop()!
-    assert.ok(cast[o.item.k].tier <= 1 + p.r)
+    assert.equal(cast[o.item.k].tier, cast[p.items[0].k].tier + 1)
   }
   s.t = 17399
   s.wave.launch = 20500
@@ -93,6 +93,7 @@ test('one shared prize, capped by Cycle, requires a grab then placement, later s
   const item = p.items.find((a) => a.uid === o.item.uid)!
   assert.ok(item.slot >= 0)
   s.t = 36000
+  s.ps[1].up[0] = 1
   assert.ok(eligible(s, s.ps[1], p, item))
 })
 test('guided first bank includes 25 points and the bot waits until 6 m from the pad', () => {
@@ -124,7 +125,7 @@ test('guided first bank includes 25 points and the bot waits until 6 m from the 
     ['+80 · tag', '+25 · steal banked'],
   )
 })
-test('a dry player earns capped Crash production once on clear', () => {
+test('a dry player earns compressed Crash production once on clear', () => {
   const s = fresh(),
     p = s.ps[0]
   p.items = []
@@ -135,8 +136,8 @@ test('a dry player earns capped Crash production once on clear', () => {
   s.wave.launch = -2000
   tick(s)
   tick(s)
-  assert.equal(p.score - before, 100)
-  assert.ok(s.notices.some((n) => n.msg === '+100 · Crash income'))
+  assert.equal(p.score - before, 20)
+  assert.ok(s.notices.some((n) => n.msg === '+20 · Crash income'))
 })
 test('open nearby bases compete by income, full pads require improvement, Crash ranks absent guards', () => {
   const s = fresh(),

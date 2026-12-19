@@ -76,6 +76,22 @@ export function refuge(p: Player) {
     x = p.x < 0 ? -1 : 1
   return Math.abs(p.d - d) > 2.5 ? point(x * 3.75, d) : point(x * 11, d)
 }
+// The ride is optional. Budget the gate exit, the foot of the ramp and
+// the climb, with a second for turns. Emergency refuge stays available.
+export function rideCandle(s: State) {
+  const p = s.ps[0],
+    side = p.x < 0 ? -1 : 1,
+    deck = refuge(p).d
+  const goal = point(11 * side, deck)
+  const foot = point(3.75 * side, deck)
+  const gate = lot(p) >= 0 ? home(lot(p)) : p
+  const far = Math.abs(p.d - deck) > 2.5
+  const mouth = gate.d < 0 ? point(3 * side, -1) : gate
+  const path = far
+    ? dist(p, gate) + dist(gate, mouth) + dist(mouth, foot) + dist(foot, goal)
+    : dist(p, goal)
+  if (path / speed(p) + 1 <= (s.wave.launch - s.t) / 60) return goal
+}
 export function canTag(p: Player, b: Player) {
   return (
     dist(p, b) <= 1.65 &&
@@ -85,16 +101,21 @@ export function canTag(p: Player, b: Player) {
         Math.abs(b.d - home(Math.max(lot(p), lot(b))).d) < 1.9))
   )
 }
+export const raidTier = (p: Player) => 1 + p.r + p.up[0] + p.up[1]
 export function eligible(s: State, p: Player, b: Player, a: Item) {
   return (
     b !== p &&
+    cast[a.k].tier <= raidTier(p) &&
     !owned(a) &&
     a.slot >= 0 &&
     a.safe <= s.t &&
     (b.i !== 0 || s.t >= 36000) &&
     !(p.ban[b.i] > s.t) &&
     !locked(s, b) &&
-    !incoming(s, b) &&
+    (!incoming(s, b) ||
+      (!b.i &&
+        (s.defence?.thief === p.i || s.flank?.thief === p.i) &&
+        !s.ps.some((other) => other.hold?.uid === a.uid))) &&
     (!b.i || !canTag(p, b))
   )
 }
@@ -137,6 +158,17 @@ export function context(s: State, p: Player) {
         1.6,
       )
       if (o) return { verb: 'Yoink', id: o.id }
+      const beyond = b.items.find(
+        (a) =>
+          a.slot >= 0 &&
+          !owned(a) &&
+          a.safe <= s.t &&
+          !locked(s, b) &&
+          rules.floorOf(a.slot) === Math.round(p.floor) &&
+          dist(p, pad(i, a.slot)) <= 1.6 &&
+          cast[a.k].tier > raidTier(p),
+      )
+      if (beyond) return { verb: 'Need Speed ' + (cast[beyond.k].tier - 1 - p.r - p.up[1]), id: 0 }
     }
   }
   if (dist(p, shop) <= 2.2) return { verb: 'Pawn Shop', id: 0 }

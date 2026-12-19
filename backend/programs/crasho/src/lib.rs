@@ -1,7 +1,7 @@
 //! CRASHO on MagicBlock.
 //!
 //! A match is a `Room` and eight `Avatar`s. The matchmaker opens the room on Solana, MagicBlock VRF seeds it, and the
-//! room and its avatars are delegated to an Ephemeral Rollup. There every move, grab, yoink, lock and Send It is a
+//! room is delegated to an Ephemeral Rollup. There every move, grab, yoink, lock and Send It is a
 //! gasless rollup transaction (signed by the player's wallet or a MagicBlock session key), and a MagicBlock crank ticks
 //! the room twice a second: income, listings, the Crash (its wave height driven by the live SOL price from MagicBlock's
 //! oracle), Green Candle Rain, the Rug Vault door. A keeper task requests rollup VRF randomness at each siren. At the bell the
@@ -10,7 +10,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::instruction::{AccountMeta, Instruction};
 use anchor_lang::Discriminator;
-use ephemeral_rollups_sdk::anchor::{commit, delegate, ephemeral};
+use ephemeral_rollups_sdk::anchor::{commit, delegate, ephemeral, ephemeral_accounts};
 use ephemeral_rollups_sdk::cpi::DelegateConfig;
 #[allow(deprecated)]
 use ephemeral_rollups_sdk::crank::{ScheduleCrankCpi, ScheduleTaskArgs};
@@ -309,26 +309,56 @@ pub mod crasho {
                 r.bots |= 1 << i;
             }
         }
-        let players_all = r.players;
-        let bots = r.bots;
-        drop(r);
-        let bumps = [
-            ctx.bumps.a0, ctx.bumps.a1, ctx.bumps.a2, ctx.bumps.a3, ctx.bumps.a4, ctx.bumps.a5, ctx.bumps.a6, ctx.bumps.a7,
-        ];
-        let avatars = [
-            &mut ctx.accounts.a0, &mut ctx.accounts.a1, &mut ctx.accounts.a2, &mut ctx.accounts.a3,
-            &mut ctx.accounts.a4, &mut ctx.accounts.a5, &mut ctx.accounts.a6, &mut ctx.accounts.a7,
-        ];
-        for (i, a) in avatars.into_iter().enumerate() {
-            a.room = room_key;
-            a.seat = i as u8;
-            a.authority = players_all[i];
-            a.bot = bots & (1 << i) != 0;
-            a.x = BASES[i].0;
-            a.z = BASES[i].1;
-            a.bump = bumps[i];
-        }
         emit!(RoomOpened { room: room_key, id, mode, humans: players.len() as u8 });
+        Ok(())
+    }
+
+    /// Atomic batch. No live avatar can be reinitialized, even by the host.
+    pub fn spawn_runners(ctx: Context<RoomRunners>) -> Result<()> {
+        let a = &ctx.accounts;
+        let r = a.room.load()?;
+        require!(r.status == room_status::SEEDED, CrashoError::WrongStatus);
+        let space = (8 + Avatar::INIT_SPACE) as u32;
+        a.create_ephemeral_a0(space)?;
+        a.create_ephemeral_a1(space)?;
+        a.create_ephemeral_a2(space)?;
+        a.create_ephemeral_a3(space)?;
+        a.create_ephemeral_a4(space)?;
+        a.create_ephemeral_a5(space)?;
+        a.create_ephemeral_a6(space)?;
+        a.create_ephemeral_a7(space)?;
+        let runners = [
+            (&a.a0, ctx.bumps.a0),
+            (&a.a1, ctx.bumps.a1),
+            (&a.a2, ctx.bumps.a2),
+            (&a.a3, ctx.bumps.a3),
+            (&a.a4, ctx.bumps.a4),
+            (&a.a5, ctx.bumps.a5),
+            (&a.a6, ctx.bumps.a6),
+            (&a.a7, ctx.bumps.a7),
+        ];
+        for (i, (account, bump)) in runners.into_iter().enumerate() {
+            let avatar = Avatar {
+                room: a.room.key(), seat: i as u8, authority: r.players[i],
+                bot: r.bots & (1 << i) != 0, x: BASES[i].0, z: BASES[i].1, bump,
+                ..Default::default()
+            };
+            avatar.try_serialize(&mut &mut account.try_borrow_mut_data()?[..])?;
+        }
+        Ok(())
+    }
+
+    pub fn despawn_runners(ctx: Context<RoomRunners>) -> Result<()> {
+        let a = &ctx.accounts;
+        require!(matches!(a.room.load()?.status, room_status::ENDED | room_status::SETTLED), CrashoError::WrongStatus);
+        a.close_ephemeral_a0()?;
+        a.close_ephemeral_a1()?;
+        a.close_ephemeral_a2()?;
+        a.close_ephemeral_a3()?;
+        a.close_ephemeral_a4()?;
+        a.close_ephemeral_a5()?;
+        a.close_ephemeral_a6()?;
+        a.close_ephemeral_a7()?;
         Ok(())
     }
 
@@ -750,7 +780,9 @@ pub mod crasho {
             if r.status != room_status::LIVE || now >= r.ends_at {
                 return Ok(());
             }
-            safety::tick_slot(&mut r, clock.slot, ctx.accounts.config.slot_ms)?;
+            if !safety::tick_slot(&mut r, clock.slot, ctx.accounts.config.slot_ms)? {
+                return Ok(());
+            }
         }
         let m = ctx.accounts.market.load()?;
         let mut sc = ctx.accounts.secret.load_mut()?;
@@ -1053,6 +1085,7 @@ pub mod crasho {
         let (id, at) = game::grabbable(&r, s, Clock::get()?.unix_timestamp).ok_or(CrashoError::Empty)?;
         require!(a.level == 0 && within((a.x, a.z), at, GRAB_RADIUS), CrashoError::TooFar);
         require!((a.carrying as usize) < carry_cap(carry_lvl), CrashoError::HandsFull);
+        let prize = s < STREET_SLOTS && r.street[s]._pad[0] == 1;
         if s == STREET_SLOTS {
             r.insider = Listing::default();
         } else {
@@ -1061,7 +1094,7 @@ pub mod crasho {
         let k = a.carrying as usize;
         a.carry[k] = id;
         a.carry_from[k] = 0;
-        a.carry_pad[k] = 0;
+        a.carry_pad[k] = if prize { game::AIR_BAG } else { 0 };
         a.carry_flags[k] = 0;
         a.carrying += 1;
         game::award(&mut r, a.seat as usize, game::PICKUP_PTS, game::Source::Grab);
@@ -1088,11 +1121,12 @@ pub mod crasho {
         require!(a.carrying > 0, CrashoError::NothingCarried);
         require!(at_base((a.x, a.z), seat), CrashoError::TooFar);
         let mut h = ctx.accounts.home.load_mut()?;
-        let pad = game::pick_spot(&h, a.level, spot)?;
         let last = a.carrying as usize - 1;
+        let temporary = game::room_only(&h, r.bots, a.carry_from[last], now);
+        let pad = if temporary { 255 } else { game::pick_spot(&h, a.level, spot)? };
         let (id, from, from_pad, flags) = game::take_carry(a, last);
         // Report where the new producer lands, not the displaced copy's Bench slot.
-        let destination = if pad >= MAX_PADS { economy::promotion_pad(&h, id, now).unwrap_or(pad) } else { pad };
+        let destination = if !temporary && pad >= MAX_PADS { economy::promotion_pad(&h, id, now).unwrap_or(pad) } else { pad };
         if from == 0 {
             let discovery = game::set_pad(&mut h, pad, id, now);
             game::award(&mut r, seat, discovery, game::Source::Discovery);
@@ -1109,7 +1143,7 @@ pub mod crasho {
                 &mut a.losses[victim], &mut va.losses[seat])?;
             emit!(Rugged { room: room_key, thief: seat as u8, victim: victim as u8, creature: id, bonus });
         }
-        emit!(Placed { room: room_key, seat: seat as u8, creature: id, pad: destination as u8 });
+        if !temporary { emit!(Placed { room: room_key, seat: seat as u8, creature: id, pad: destination as u8 }); }
         Ok(())
     }
 
@@ -1125,10 +1159,9 @@ pub mod crasho {
         check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
         check_home(&r, victim as usize, &ctx.accounts.victim_home.key())?;
         let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
-        if r.bots & (1 << victim) != 0 && !a.bot {
-            ctx.accounts.home.load()?.check_bot_quota(a, r.bots, clock.unix_timestamp)?;
-        }
         let mut v = ctx.accounts.victim_home.load_mut()?;
+        let id = v.pads.get(pad as usize).ok_or(CrashoError::Empty)?.creature;
+        require!(game::can_carry_tier(&*ctx.accounts.home.load()?, id), CrashoError::HandsFull);
         safety::rehold(a, victim as usize, clock.slot, ctx.accounts.config.slot_ms as u64)?;
         let bounty = game::start_hold(
             &r,
@@ -1168,9 +1201,6 @@ pub mod crasho {
         let held = (clock.slot.saturating_sub(a.yoink_slot) as i64) * slot_ms;
         require!(held >= yoink_hold_ms(a.yoink_pad as usize), CrashoError::HoldLonger);
         let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
-        if r.bots & (1 << victim) != 0 && !a.bot {
-            ctx.accounts.home.load()?.check_bot_quota(a, r.bots, clock.unix_timestamp)?;
-        }
         let mut v = ctx.accounts.victim_home.load_mut()?;
         let id = game::lift(a, carry_lvl, &mut v, clock.unix_timestamp)?;
         emit!(Yoinked { room: room_key, thief: a.seat, victim: victim as u8, creature: id });
@@ -1588,7 +1618,7 @@ pub mod crasho {
         let (at, loose) = runaway_pos((rw.x, rw.z), now - rw.start);
         require!(loose && a.level == 0 && within((a.x, a.z), at, GRAB_RADIUS), CrashoError::TooFar);
         require!((a.carrying as usize) < carry_cap(carry_lvl), CrashoError::HandsFull);
-        r.runaways[i] = Runaway::default();
+        r.replace_runaway(i, Runaway::default());
         let k = a.carrying as usize;
         a.carry[k] = rw.creature;
         a.carry_from[k] = 0;
@@ -2382,23 +2412,42 @@ pub struct OpenRoom<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(init, payer = host, space = ROOM_SPACE, seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
     pub room: AccountLoader<'info, Room>,
-    #[account(init, payer = host, space = 8 + Avatar::INIT_SPACE, seeds = [AVATAR_SEED, room.key().as_ref(), &[0]], bump)]
-    pub a0: Box<Account<'info, Avatar>>,
-    #[account(init, payer = host, space = 8 + Avatar::INIT_SPACE, seeds = [AVATAR_SEED, room.key().as_ref(), &[1]], bump)]
-    pub a1: Box<Account<'info, Avatar>>,
-    #[account(init, payer = host, space = 8 + Avatar::INIT_SPACE, seeds = [AVATAR_SEED, room.key().as_ref(), &[2]], bump)]
-    pub a2: Box<Account<'info, Avatar>>,
-    #[account(init, payer = host, space = 8 + Avatar::INIT_SPACE, seeds = [AVATAR_SEED, room.key().as_ref(), &[3]], bump)]
-    pub a3: Box<Account<'info, Avatar>>,
-    #[account(init, payer = host, space = 8 + Avatar::INIT_SPACE, seeds = [AVATAR_SEED, room.key().as_ref(), &[4]], bump)]
-    pub a4: Box<Account<'info, Avatar>>,
-    #[account(init, payer = host, space = 8 + Avatar::INIT_SPACE, seeds = [AVATAR_SEED, room.key().as_ref(), &[5]], bump)]
-    pub a5: Box<Account<'info, Avatar>>,
-    #[account(init, payer = host, space = 8 + Avatar::INIT_SPACE, seeds = [AVATAR_SEED, room.key().as_ref(), &[6]], bump)]
-    pub a6: Box<Account<'info, Avatar>>,
-    #[account(init, payer = host, space = 8 + Avatar::INIT_SPACE, seeds = [AVATAR_SEED, room.key().as_ref(), &[7]], bump)]
-    pub a7: Box<Account<'info, Avatar>>,
     pub system_program: Program<'info, System>,
+}
+
+#[ephemeral_accounts]
+#[derive(Accounts)]
+pub struct RoomRunners<'info> {
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = host @ CrashoError::NotHost)]
+    pub config: Box<Account<'info, Config>>,
+    pub room: AccountLoader<'info, Room>,
+    #[account(mut, sponsor, seeds = [KEEPER_SEED], bump = keeper.bump)]
+    pub keeper: Account<'info, Keeper>,
+    /// CHECK: created by Magic, serialized and checked by CRASHO.
+    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[0]], bump)]
+    pub a0: AccountInfo<'info>,
+    /// CHECK: created by Magic, serialized and checked by CRASHO.
+    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[1]], bump)]
+    pub a1: AccountInfo<'info>,
+    /// CHECK: created by Magic, serialized and checked by CRASHO.
+    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[2]], bump)]
+    pub a2: AccountInfo<'info>,
+    /// CHECK: created by Magic, serialized and checked by CRASHO.
+    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[3]], bump)]
+    pub a3: AccountInfo<'info>,
+    /// CHECK: created by Magic, serialized and checked by CRASHO.
+    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[4]], bump)]
+    pub a4: AccountInfo<'info>,
+    /// CHECK: created by Magic, serialized and checked by CRASHO.
+    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[5]], bump)]
+    pub a5: AccountInfo<'info>,
+    /// CHECK: created by Magic, serialized and checked by CRASHO.
+    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[6]], bump)]
+    pub a6: AccountInfo<'info>,
+    /// CHECK: created by Magic, serialized and checked by CRASHO.
+    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[7]], bump)]
+    pub a7: AccountInfo<'info>,
 }
 
 #[vrf]

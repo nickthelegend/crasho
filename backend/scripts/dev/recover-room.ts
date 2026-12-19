@@ -3,6 +3,7 @@
 import { Keypair } from '@solana/web3.js';
 import { readFileSync } from 'node:fs';
 import { CrashoClient } from '../../sdk/src/index.ts';
+import { Products } from '../../server/src/products.ts';
 import { Host } from '../../server/src/host.ts';
 
 const id = Number(process.argv[2]);
@@ -13,5 +14,9 @@ const c = await CrashoClient.connect({
   erUrl: process.env.CRASHO_ER_URL ?? 'https://devnet-tee.magicblock.app',
   wallet: kp,
 });
-console.log('settled', await new Host(c, kp).recover(id));
+const products=new Products(c, process.env.CRASHO_DATA_DIR ?? './data', (await c.config()).erValidator);
+await products.wen.check();
+await products.ranks.load();
+console.log('settled', await new Host(c, kp, products).recover(id));
+await products.flush();
 process.exit(0);

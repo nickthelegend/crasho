@@ -2,6 +2,7 @@ import { mood } from '../market/oracle'
 import {
   atHome,
   free,
+  income,
   rate,
   locked,
   lot,
@@ -61,6 +62,7 @@ export function lessonTarget(s: State) {
 }
 export function raidTarget(s: State, unguarded = false) {
   const p = s.ps[0]
+  const limit = 10 * income(s, p)
   const floor =
     free(s, p) >= 0 ? 0 : Math.min(...p.items.filter((a) => a.slot >= 0).map((a) => rate(s, p, a)))
   return s.ps
@@ -82,7 +84,13 @@ export function raidTarget(s: State, unguarded = false) {
         })
         .filter((o) => unguarded || (o.distance <= 42 && o.gain > floor))
     })
-    .sort((a, b) => (unguarded ? b.away - a.away : 0) || b.gain - a.gain || a.distance - b.distance)[0]
+    .sort(
+      (a, b) =>
+        Number(a.gain > limit) - Number(b.gain > limit) ||
+        (unguarded ? b.away - a.away : 0) ||
+        b.gain - a.gain ||
+        a.distance - b.distance,
+    )[0]
 }
 
 export function destination(s: State): Destination | null {

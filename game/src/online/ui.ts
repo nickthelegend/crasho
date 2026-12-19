@@ -8,7 +8,7 @@ import { traditional } from '../market/accounts'
 import { dashboard, season, album } from './home'
 
 import { picker, crashChart } from '../ui/floors'
-import { rules, WAVE, P, CATALOG, MAP } from '@crasho/sdk'
+import { rules, WAVE, P, CATALOG, MAP, weekOf } from '@crasho/sdk'
 import { icon, btn, ico } from '../ui/icons'
 import { face } from '../ui/hud'
 import { logo, short as amount } from '../ui/format'
@@ -30,6 +30,10 @@ import {
   mood,
 } from './rules'
 
+export function phoneSeal(attestation: Game['attestation']) {
+  if (attestation === undefined) return 'Checking TEE…'
+  return attestation ? 'TEE sealed ✓' : '<strong class="tee-warning">⚠ Unverified</strong>'
+}
 export const ui = document.getElementById('ui')!
 const get = (id: string) => document.getElementById(id)!
 export function fill(id: string, html: string) {
@@ -125,7 +129,8 @@ function panel(g: Game) {
   } else if (g.panel === 'scores') {
     title = 'Match points'
     body =
-      '<p>+25 per banked steal · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100). Net worth includes bank, pile and pads. Bounties follow production.</p>' +
+      '<p>Raids defended ' + g.defended + '/' + (g.defended + g.r.rugged[g.seat]) + '</p>' +
+      '<p>Heist +220–400 · +1 per 10 base Wen/s (max +300) · +100 vs #1 · +25 banked · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100). Net worth includes bank, pile and pads. Bounties follow production.</p>' +
       standings(g)
   } else {
     title = 'Match in progress'
@@ -241,7 +246,7 @@ export function hud(g: Game) {
     const home = rules.atBase(xy(a), g.seat)
     fill(
       'net-place',
-      c.cmd === 'place'
+      c.cmd === 'place' && c.label === 'Place'
         ? picker(level, (j) => !!b.pads[j].creature || rules.floorOf(j) !== a.level - 1, g.preferred)
         : '',
     )
@@ -285,9 +290,7 @@ export function hud(g: Game) {
           ? 'Crash ' + (wave === null ? 'in ' + Math.max(0, r.crashAt + 5 - t) + 's' : 'LIVE')
           : 'Crash ' + (r.crashAt > t && r.crashAt < r.endsAt ? time(r.crashAt - t) : 'clear')) +
         '</small><small class="tee-state">' +
-        (innerWidth < 900 && g.attestation !== undefined && !g.attestation
-          ? '<strong class="tee-warning">⚠ Unverified</strong>'
-          : seal(g, innerWidth < 900)) +
+        (innerWidth < 900 ? phoneSeal(g.attestation) : seal(g)) +
         '</small>',
     )
     const shield = protection(r, b, t)
@@ -305,6 +308,8 @@ export function hud(g: Game) {
         'net-promotion',
         'Promoted! +' + amount(promo.gain) + ' base Wen/s · ' + (home ? 'Undo' : 'Undo at home'),
       )
+    get('send-ready').dataset.go = home ? 'base' : 'pinBase:'+g.seat
+    fill('send-ready',home ? 'Send It ready' : 'Send It · at home · '+Math.ceil(length(xy(a),MAP.bases[g.seat])/10)+' m')
     get('send-ready').hidden =
       g.coaching ||
       g.overview ||
@@ -312,7 +317,7 @@ export function hud(g: Game) {
       b.sendReady > t ||
       b.pads.some((p) => p.lev) ||
       !b.pads.some((p) => {
-        if (!p.creature || p.lifted) return false
+        if (!p.creature || p.lifted || p.claim) return false
         const coin = rules.creature(p.creature).coin
         return g.validPrice(coin) && canSend(g.market, coin, t)
       })
@@ -388,7 +393,7 @@ export function hud(g: Game) {
         (priority
           ? title
           : c.cmd === 'place'
-            ? g.preferred === 255
+            ? c.label === 'Bank · Room only' ? 'Bank · Room only' : g.preferred === 255
               ? 'Place best · Bench overflow'
               : 'Place at your base'
             : c.cmd === 'grab'
@@ -490,7 +495,7 @@ export function hud(g: Game) {
           : g.busy
             ? 'Signing…'
             : c.cmd === 'place'
-              ? g.preferred === 255
+              ? c.label === 'Bank · Room only' ? 'Bank · Room only' : g.preferred === 255
                 ? 'Place'
                 : 'Place ' + (g.preferred + 1)
               : c.label),
@@ -543,7 +548,7 @@ export function results(g: Game) {
     ui.innerHTML =
       '<div class="net-screen final"><section id="net-results" class="net-card"><div class="net-eyebrow">GAME OVER · ROOM ' +
       g.r.id +
-      '</div><h2 id="winner"></h2><div id="personal"></div><div id="podium"></div><div id="settlement"></div><div id="replay-link"></div><div class="recap"><div id="net-ranks"></div><details><summary>Season, profile & leaderboard</summary><div id="week"></div><h3>' +
+      '</div><h2 id="winner"></h2><div id="personal"></div><div id="podium"></div><div id="settlement"></div><div id="prize" role="status"></div><div id="replay-link"></div><div class="recap"><div id="net-ranks"></div><details><summary>Season, profile & leaderboard</summary><div id="week"></div><h3>' +
       address(P.profile(g.me.authority), 'Your profile') +
       '</h3><div id="net-profile">Waiting for settlement…</div><h3>Devnet leaderboard</h3><div id="net-leaders">Loading…</div></details></div><div class="net-actions">' +
       btn('again', icon('RotateCw') + 'Play again', 'lime') +
@@ -597,7 +602,7 @@ export function results(g: Game) {
         : !steals
           ? 'Raid a pad while its owner is away.'
           : !g.rides
-            ? 'Ride a green candle for bonus points.'
+            ? 'Raid #1 for an extra 100 points.'
             : 'Carry a bag onto the candle for +15 pts.') +
       '</div>',
   )
@@ -644,11 +649,15 @@ export function results(g: Game) {
       ' ↗</a>',
   )
   const final = g.over
-  void read('/week')
+  const weekPath = g.r.endsAt ? '/week/' + weekOf(g.r.endsAt) : '/week'
+  const refreshWeek = () => void read(weekPath)
     .then((w) => {
       if (final === g.over) fill('week', season(w))
     })
     .catch(() => fill('week', 'Season unavailable'))
+  refreshWeek()
+  const recap = document.querySelector<HTMLDetailsElement>('#net-results .recap details')
+  if (recap) recap.ontoggle = () => { if (recap.open) refreshWeek() }
   void read('/leaderboard')
     .then((rows: any[]) => {
       if (final !== g.over) return
@@ -673,11 +682,33 @@ export function results(g: Game) {
     })
     .catch(() => fill('net-leaders', 'Leaderboard unavailable'))
   if (!final) return
-  void read('/profile/' + g.me.authority)
+  const prize = get('prize')
+  if (prize && !prize.dataset.room) {
+    prize.dataset.room = String(g.r.id)
+    const showPrize = async (attempt = 0) => {
+      if (!prize.isConnected) return
+      const proof = await read('/proof/' + g.r.id).catch(() => null)
+      const seat = proof?.id === g.r.id && proof.results?.find(
+        (x: { owner: string; seat: number }) => x.seat === g.seat && x.owner === String(g.me.authority),
+      )
+      if (!prize.isConnected) return
+      if (seat && (!seat.prize || seat.paid) && seat.ranked) {
+        fill('prize', seat.paid ? '+' + Number(seat.prize) + ' WEN · Paid to your wallet · See Proof' : '')
+        refreshWeek()
+        return
+      }
+      const message = proof?.errors?.find((s: string) => s.includes('seat ' + g.seat))
+      fill('prize', message ? escape(message) : !seat ? 'Prize receipt unavailable' :
+        seat.prize && !seat.paid ? 'WEN payout pending' : 'SOAR score pending')
+      if (attempt < 36) setTimeout(() => void showPrize(attempt + 1), 5000)
+    }
+    void showPrize()
+  }
+  void g.access.client.profile(g.me.authority)
     .then((p) => {
       if (final !== g.over) return
-      // Anchor BN serializes as hex in the server's JSON response.
-      const best = typeof p.bestWorth === 'string' ? BigInt('0x' + p.bestWorth) : BigInt(p.bestWorth)
+      if (!p) throw Error('Missing profile')
+      const best = BigInt(p.bestWorth.toString())
       fill(
         'net-profile',
         money(p.games) +

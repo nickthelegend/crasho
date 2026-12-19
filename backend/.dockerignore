@@ -6,6 +6,7 @@ programs
 evidence
 tests
 viewer
-scripts
+scripts/*
+!scripts/setup-products.ts
 *.env
 .env*

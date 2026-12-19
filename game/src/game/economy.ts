@@ -27,6 +27,7 @@ import {
   price,
   printed,
   rate,
+  ranking,
   roll,
   sale,
   score,
@@ -304,6 +305,7 @@ export function deliver(s: State, p: Player) {
   const stolen = p.bag.filter((a) => a.from >= 0)
   p.bag = p.bag.filter((a) => a.from === -1)
   for (const a of stolen) {
+    const leader = ranking(s)[0]
     const v = s.ps[a.from],
       pay = a.policy > s.t ? sale(a) : 0,
       revenge = p.revenge[v.i] > s.t
@@ -330,7 +332,15 @@ export function deliver(s: State, p: Player) {
     p.season[0]++
     a.held = 0
     p.yoinks[a.k] = (p.yoinks[a.k] || 0) + 1
-    award(s, p, 'win' + v.i, [50, 90, 150, 250, 450, 600, 800, 1200][cast[a.k].tier])
+    const key = 'win' + v.i
+    if (leader === v && !(p.awards[key] > s.t)) score(s, p, 100, 'robbed #1')
+    award(
+      s,
+      p,
+      key,
+      [220, 255, 300, 350, 400][Math.min(4, cast[a.k].tier)] +
+        Math.min(300, Math.floor(printed(a) / 10)),
+    )
     own(s, p, a)
     secure(s, v)
     note(s, 'stolen', names[p.i] + ' got away! ' + (pay ? pay + ' covered.' : 'Get revenge.'), a.k, v.i)

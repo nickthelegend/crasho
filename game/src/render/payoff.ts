@@ -66,7 +66,7 @@ let count = 0,
   start = -Infinity,
   slot = -1
 export function placed(index: number, rate: number, reduce: boolean) {
-  if (index < 0 || count++ >= 3) return
+  if (index < 0 || rate <= 0 || count++ >= 3) return
   slot = index
   start = reduce ? -Infinity : performance.now()
   const id = 'yield-' + count
@@ -79,7 +79,7 @@ export function placed(index: number, rate: number, reduce: boolean) {
     if (label) {
       first ||= t
       const p = Math.min(1, (t - first) / 690)
-      label.textContent = '+' + short(rate * (1 - (1 - p) ** 3)) + ' Wen/s'
+      label.textContent = '+' + short(Math.max(Math.min(1, rate), rate * (1 - (1 - p) ** 3))) + ' Wen/s'
       if (p === 1) return
     }
     if (t - queued < 12000) requestAnimationFrame(roll)

@@ -1,8 +1,8 @@
 import { rules } from '@crasho/sdk'
 import { spotXZ, nearestSpot } from './home'
-import { cast } from './cast'
+import { cast as roster } from './cast'
 import { mood, type Feed, type Quote } from '../market/oracle'
-export { cast }
+export const cast = roster.map((c, id) => (c.tier < 3 ? c : { ...c, base: rules.rate(id) }))
 export const names = [
   'You',
   '100x Larry',
@@ -229,6 +229,8 @@ export function initial(seed: number, utc: number) {
     report: '',
     pending: false,
     nextMega: 0,
+    nextDrop: 18000,
+    lastDrop: -18000,
     bonus: false,
     rain: 0,
     rainActive: false,
@@ -252,6 +254,10 @@ export function initial(seed: number, utc: number) {
     lessonAt: 0,
     defence: null as { thief: number; uid: number; start: number } | null,
     defended: false,
+    flank: null as { thief: number; uid: number; start: number } | null,
+    nextRaid: 0,
+    attempts: 0,
+    saves: 0,
     collectTaught: false,
     promotion: null as {
       promoted: number
@@ -389,7 +395,7 @@ export function refresh(s: State) {
     counts[3] += 3
   }
   // Keep recent washed pickups available after the tail even across a reroll.
-  const falling = s.stock.filter((o) => o.landing && o.landing >= s.t)
+  const falling = s.stock.filter((o) => o.landing && o.landing + 1200 >= s.t)
   const washed = s.stock.filter((o) => o.owner > 0 && s.t - o.start < 1800)
   const whale = s.stock.find(
     (o) => o.owner < 0 && cast[o.item.k].tier === 5 && s.wave.active && s.wave.mega,
@@ -497,8 +503,10 @@ export function own(s: State, p: Player, a: Item, slot = free(s, p)) {
   s.dirty = true
 }
 export function airdrop(s: State) {
-  const n = roll(s, 'air', 100)
-  const tier = Math.min(s.ps[0].r + 1, n < 52 ? 0 : n < 80 ? 1 : n < 95 ? 2 : 3)
+  const p = s.ps[0]
+  const pads = p.items.filter((a) => a.slot >= 0)
+  const weakest = pads.length ? Math.min(...pads.map((a) => cast[a.k].tier)) : 0
+  const tier = Math.min(weakest + 1, Math.max(3, p.r + 1), 5)
   const group = groups[tier]
   const item = make(s, group[roll(s, 'air', group.length)])
   const o = drop(point(0, 17.5), item)

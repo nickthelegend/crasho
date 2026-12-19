@@ -11,6 +11,7 @@ const vrf = 'Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz'
 const cb = Buffer.from(idl.instructions.find((i) => i.name === 'reseed_callback')!.discriminator)
 type Ix = { programIdIndex: number; accounts: number[]; data: string }
 export type Tx = {
+  blockTime?: number | null
   transaction: {
     signatures: string[]
     message: {
