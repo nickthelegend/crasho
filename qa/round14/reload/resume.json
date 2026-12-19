@@ -1,0 +1,30 @@
+[
+ [
+  33.2,
+  390,
+  "midwave",
+  [
+   390,
+   "91 Wen\n+22/s · Collect 361\nCrash LIVE\nShield 9:32\nSkip guide\nAuto · Safe · Stay here\nStay high until",
+   []
+  ]
+ ],
+ [
+  38.5,
+  390,
+  "resumed",
+  [
+   390,
+   "91 Wen\n+22/s · Collect 397\nCrash 0:44\nShield 9:30\nReturn to the blue stripe\n1/1 carried\n8 m\nLock at ",
+   []
+  ]
+ ],
+ [
+  38.5,
+  "resumed",
+  {
+   "clock": "Crash 0:44\nShield 9:30",
+   "lessonVisible": false
+  }
+ ]
+]

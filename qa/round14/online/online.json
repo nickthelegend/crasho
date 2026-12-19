@@ -1,0 +1,980 @@
+[
+ [
+  4.1,
+  1440,
+  "queue",
+  [
+   1440,
+   "SOLO VS 7 BOTS · DEVNET\nFinding runners\n\nConnecting to the MagicBlock rollup\n\nCancel",
+   []
+  ]
+ ],
+ [
+  4.6,
+  390,
+  "queue",
+  [
+   390,
+   "SOLO VS 7 BOTS · DEVNET\nFinding runners\n\nConnecting to matchmaking\n\nCancel",
+   []
+  ]
+ ],
+ [
+  4.6,
+  "lobby",
+  "SOLO VS 7 BOTS · DEVNET\nFinding runners\n\nConnecting to matchmaking\n\nCancel"
+ ],
+ [
+  7.8,
+  "lobby",
+  "SOLO VS 7 BOTS · DEVNET\nFinding runners\n\nOpening room on Solana\n\n1 player · 7 bots\nYou ↗\n100x Larry · Stable Sid · Forever Bag Benny · Copy Cat Carl · Diamond Dan · Airdrop Andy · Short Sally\nCancel"
+ ],
+ [
+  11,
+  "lobby",
+  "SOLO VS 7 BOTS · DEVNET\nFinding runners\n\nRoom #75 on Solana\nWaiting for rollup delegation\n\n1 player · 7 bots\nYou ↗\n100x Larry · Stable Sid · Forever Bag Benny · Copy Cat Carl · Diamond Dan · Airdrop Andy · Short Sally\nCancel"
+ ],
+ [
+  14.2,
+  "lobby",
+  "SOLO VS 7 BOTS · DEVNET\nFinding runners\n\nRoom #75 on Solana\nWaiting for rollup delegation\n\n1 player · 7 bots\nYou ↗\n100x Larry · Stable Sid · Forever Bag Benny · Copy Cat Carl · Diamond Dan · Airdrop Andy · Short Sally\nCancel"
+ ],
+ [
+  17.5,
+  "lobby",
+  "SOLO VS 7 BOTS · DEVNET\nFinding runners\n\nRoom #75 on Solana\nWaiting for rollup delegation\n\n1 player · 7 bots\nYou ↗\n100x Larry · Stable Sid · Forever Bag Benny · Copy Cat Carl · Diamond Dan · Airdrop Andy · Short Sally\nCancel"
+ ],
+ [
+  19.4,
+  "match",
+  75,
+  "9t8Qi4SUaPChouMtdsmHthxKxJCg4LQi5QtxW4Bqzih4",
+  null,
+  null,
+  null,
+  null
+ ],
+ [
+  20.7,
+  "lobby",
+  "SOLO VS 7 BOTS · DEVNET\nFinding runners\n\nRoom #75 delegated\nWaiting for the rollup to start\n\n1 player · 7 bots\nYou ↗\n100x Larry · Stable Sid · Forever Bag Benny · Copy Cat Carl · Diamond Dan · Airdrop Andy · Short Sally\nCancel"
+ ],
+ [
+  28.3,
+  1440,
+  "hud",
+  [
+   1440,
+   "100x Larry\nUseless Chocolate Teapot\n6 Wen/s\n0 Wen\n+0/s · Collect 0\n4:54\nCrash 0:34\n Proof\nSkip guide",
+   []
+  ]
+ ],
+ [
+  29,
+  390,
+  "hud",
+  [
+   390,
+   "0 Wen\n+0/s · Collect 0\n4:54\nCrash 0:34\n Proof\nSkip guide\nRun here · Grab\nShield 9:54\n12 m\nFind\nLock ",
+   []
+  ]
+ ],
+ [
+  30.4,
+  1440,
+  "base",
+  [
+   1440,
+   "Stable Sid\nUseless Chocolate Teapot\n6 Wen/s\n0 Wen\n+0/s · Collect 0\n4:52\nCrash 0:32\nSkip guide\nRun he",
+   []
+  ]
+ ],
+ [
+  31,
+  390,
+  "base",
+  [
+   390,
+   "0 Wen\n+0/s · Collect 0\n4:52\nCrash 0:32\nSkip guide\nRun here · Grab\nShield 9:52\n12 m\nFind\nLock · Need ",
+   []
+  ]
+ ],
+ [
+  32.7,
+  1440,
+  "prices",
+  [
+   1440,
+   "Forever Bag Benny\nCopy Cat Carl\n0 Wen\n+0/s · Collect 0\n4:50\nCrash 0:30\nSkip guide\nRun here · Grab\nSh",
+   []
+  ]
+ ],
+ [
+  33.4,
+  390,
+  "prices",
+  [
+   390,
+   "Copy Cat Carl\n0 Wen\n+0/s · Collect 0\n4:49\nCrash 0:29\nSkip guide\nRun here · Grab\nShield 9:49\n12 m\nFin",
+   []
+  ]
+ ],
+ [
+  35.2,
+  1440,
+  "points",
+  [
+   1440,
+   "Copy Cat Carl\nSolana Outage Otter\n7 Wen/s\n0 Wen\n+0/s · Collect 0\n4:48\nCrash 0:28\nSkip guide\nRun here",
+   []
+  ]
+ ],
+ [
+  35.9,
+  390,
+  "points",
+  [
+   390,
+   "0 Wen\n+0/s · Collect 0\n4:47\nCrash 0:27\nSkip guide\nRun here · Grab\nShield 9:47\n12 m\nFind\nLock · Need ",
+   []
+  ]
+ ],
+ [
+  37.6,
+  1440,
+  "options",
+  [
+   1440,
+   "Useless Chocolate Teapot\n6 Wen/s\n0 Wen\n+0/s · Collect 0\n4:45\nCrash 0:25\nSkip guide\nRun here · Grab\nS",
+   []
+  ]
+ ],
+ [
+  38.2,
+  390,
+  "options",
+  [
+   390,
+   "0 Wen\n+0/s · Collect 0\n4:44\nCrash 0:24\nSkip guide\nRun here · Grab\nShield 9:45\n12 m\nFind\nLock · Need ",
+   []
+  ]
+ ],
+ [
+  38.6,
+  "play",
+  {
+   "result": "",
+   "tip": "Run here · GrabShield 9:4412 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "0,640,1",
+   "toast": "",
+   "a": -0.122195
+  }
+ ],
+ [
+  43.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Run here · GrabShield 9:40",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-12,541,0",
+   "toast": "",
+   "a": 0
+  }
+ ],
+ [
+  44.5,
+  "play",
+  {
+   "result": "",
+   "tip": "Bring it home1/1 carried11 m",
+   "action": "Signing…",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,534,0",
+   "toast": "Grabbed! Run home.",
+   "a": 3.00498
+  }
+ ],
+ [
+  46.9,
+  "play",
+  {
+   "result": "",
+   "tip": "Place at your base1/1 carried8 m",
+   "action": "EPlace 1",
+   "disabled": false,
+   "alarm": "",
+   "pos": "-15,564,1",
+   "toast": "",
+   "a": 2.92932
+  }
+ ],
+ [
+  47.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Wen is ticking · Tap your bankShield 9:357 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "Placed · Floor 1 · Spot 1",
+   "a": 2.91812
+  }
+ ],
+ [
+  49,
+  "play",
+  {
+   "result": "",
+   "tip": "Wen is ticking · Tap your bankShield 9:347 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "Placed · Floor 1 · Spot 1",
+   "a": 2.90785
+  }
+ ],
+ [
+  50.2,
+  "play",
+  {
+   "result": "",
+   "tip": "Wen is ticking · Tap your bankShield 9:337 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": 2.90785
+  }
+ ],
+ [
+  53.5,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:2922 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  57.9,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:2522 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  62.1,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:2122 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  63.4,
+  1440,
+  "wave",
+  [
+   1440,
+   "Airdrop Andy\nUseless Chocolate Teapot\n6 Wen/s\nFartcoin Rear Force One\n6 Wen/s\n↑ Green candle\n↑ Green",
+   []
+  ]
+ ],
+ [
+  64.1,
+  390,
+  "wave",
+  [
+   390,
+   "$7/s\n↑ Green candle\n0 Wen\n+7/s · Collect 119\n4:19\nCrash in 4s\n Proof\nSkip guide\nRaid Short Sally · H",
+   []
+  ]
+ ],
+ [
+  64.1,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:2022 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "MARGIN CALL! Medium bear wave",
+   "a": -2.2591
+  }
+ ],
+ [
+  65,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:1822 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  68.3,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:1522 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  72.6,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:1022 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  77.1,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:0622 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  81.5,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 9:0122 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  85.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:5722 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  90.2,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:5322 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  94.6,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:4822 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  98.9,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:4422 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  103.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:4022 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  107.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:3522 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  110.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:3222 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "MARGIN CALL! Medium bear wave",
+   "a": -2.2591
+  }
+ ],
+ [
+  112.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:3122 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "MARGIN CALL! Medium bear wave",
+   "a": -2.2591
+  }
+ ],
+ [
+  112.8,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:3022 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  116.9,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:2622 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  121.2,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:2222 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  125.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:1722 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  130,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 8:1322 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  134.3,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid 100x Larry · Hold to stealShield 8:0925 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": 2.18051
+  }
+ ],
+ [
+  138.8,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid 100x Larry · Hold to stealShield 8:0425 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": 2.18051
+  }
+ ],
+ [
+  143.3,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid 100x Larry · Hold to stealShield 8:0025 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": 2.18051
+  }
+ ],
+ [
+  147.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:5522 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  152.3,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:5122 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  156.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:4622 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  158.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:4422 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "MARGIN CALL! Medium bear wave",
+   "a": -2.2591
+  }
+ ],
+ [
+  160.8,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:4222 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  161.5,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:4122 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  165.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:3722 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  169.8,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:3322 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  174,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:2922 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  178.3,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:2522 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  182.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:2022 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MEDIUM BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  187.1,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:1622 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  191.5,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:1122 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  195.9,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:0722 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  200.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 7:0322 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  204.7,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 6:5822 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  206.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 6:5722 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "MARGIN CALL! Fast bear wave",
+   "a": -2.2591
+  }
+ ],
+ [
+  208.8,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 6:5422 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!FAST BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  209.5,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 6:5322 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "MARGIN CALL!FAST BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  214,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Short Sally · Hold to stealShield 6:4922 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "FAST BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.2591
+  }
+ ],
+ [
+  218.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid 100x Larry · Hold to stealShield 6:4525 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "FAST BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": 2.18051
+  }
+ ],
+ [
+  222.9,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Stable Sid · Hold to stealShield 6:4043 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "FAST BEAR WAVEPlaza · Safe",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": 2.43629
+  }
+ ],
+ [
+  227.4,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Airdrop Andy · Hold to stealShield 6:3641 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.49266
+  }
+ ],
+ [
+  231.8,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Airdrop Andy · Hold to stealShield 6:3141 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.49266
+  }
+ ],
+ [
+  236.3,
+  "play",
+  {
+   "result": "",
+   "tip": "Raid Airdrop Andy · Hold to stealShield 6:2741 m",
+   "action": "Find",
+   "disabled": true,
+   "alarm": "",
+   "pos": "-15,577,1",
+   "toast": "",
+   "a": -2.49266
+  }
+ ]
+]

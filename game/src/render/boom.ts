@@ -1,0 +1,60 @@
+import { Box3, Ray, Vector3 } from 'three'
+import { storey } from '../game/home'
+
+// Conservative lens clearance against the solid scenery, independent of baked batches.
+// Shorten immediately on collision. Extend exponentially to avoid bouncing at door posts.
+export function springArm(plots: readonly (readonly number[])[], practice = false) {
+  const boxes: Box3[] = [],
+    ray = new Ray(),
+    hit = new Vector3()
+  let reach = Infinity
+  function box(x: number, y: number, z: number, w: number, h: number, d: number) {
+    boxes.push(
+      new Box3(new Vector3(x - w, y - h, z - d), new Vector3(x + w, y + h, z + d)).expandByScalar(0.19),
+    )
+  }
+  for (const [x, z] of plots) {
+    for (const i of [-1, 1]) {
+      for (const j of [-1, 1])
+        box(x + i * (practice ? 3.94 : 3.76), 5.5, z + j * (practice ? 2.9 : 3.94), 0.2, 5.5, 0.2)
+      if (practice) {
+        box(Math.sign(x) * 15.13, 1.52, z + 2 * i, 0.25, 1.52, 0.25)
+        box(x, 0.45, z + i * 4.94, 8, 0.45, 0.14)
+      }
+    }
+  }
+  if (practice) {
+    box(0, 4, 18, 2.7, 0.65, 0.54)
+    for (const [x, z] of plots) box(Math.sign(x) * 30.625, 2.28, z, 0.15, 0.65, 2.42)
+    for (let n = 0; n < 4; n++) box(0, 7.56, -0.9 - 60 * n, n ? 2.9 : 4.1, 0.7, 0.1)
+    for (const sign of [-1, 1])
+      for (let n = 0; n < 6; n++) {
+        box(sign * 12, 3.18, -20 - 40 * n, 0.16, 3.2, 0.16)
+        box(sign * 12, 6.97, -20 - 40 * n, 2.05, 1.3, 1.52)
+      }
+  } else for (const i of [-1, 1]) box(i * 16, 3.4, 55, 0.33, 3.4, 0.33)
+  const slab = new Box3()
+  return (eye: Vector3, camera: Vector3, dt: number, built: (i: number) => number) => {
+    ray.origin.copy(eye)
+    ray.direction.subVectors(camera, eye)
+    let limit = ray.direction.length()
+    if (!limit) return
+    ray.direction.normalize()
+    function test(b: Box3) {
+      if (!b.containsPoint(eye) && ray.intersectBox(b, hit))
+        limit = Math.min(limit, Math.max(0.16, eye.distanceTo(hit) - 0.08))
+    }
+    for (const b of boxes) test(b)
+    plots.forEach(([x, z], i) => {
+      if (Math.abs(x - eye.x) > 16 || Math.abs(z - eye.z) > 16) return
+      for (let f = 1; f <= built(i); f++) {
+        const y = f * storey
+        slab.min.set(x - 4.44, y - 0.4, z - (practice ? 3.3 : 4.45))
+        slab.max.set(x + 4.44, y + 0.45, z + (practice ? 3.3 : 4.45))
+        test(slab)
+      }
+    })
+    reach = limit <= reach ? limit : limit + (reach - limit) * Math.exp(-dt * 7)
+    ray.at(reach, camera)
+  }
+}

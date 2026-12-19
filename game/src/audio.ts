@@ -1,3 +1,4 @@
+import { moment } from './ui/moments'
 import { store } from './save'
 import type { Notice } from './game/state'
 const notes = [65, 65, 72, 0, 68, 70, 72, 75, 72, 0, 77, 75, 68, 0, 65, 0],
@@ -176,6 +177,20 @@ export class Sound {
   }
   event(a: Notice) {
     if (!this.ctx) return
+    const special = moment(a)
+    if (special) {
+      special[1].forEach((n, i) =>
+        this.tone(
+          hz(n),
+          hz(n) * 1.04,
+          0.27,
+          0.23,
+          a.kind === 'liquid' ? 'sawtooth' : 'triangle',
+          i * 0.086,
+        ),
+      )
+      return
+    }
     if (a.kind === 'warning') {
       this.warning = this.ctx.currentTime + 5
       this.mix()

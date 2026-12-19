@@ -209,7 +209,7 @@ export function context(
               : 'Empty',
     }
   }
-  return { cmd: '', label: a.carrying ? 'Go home' : 'Grab' }
+  return { cmd: '', label: a.carrying ? 'Go home' : 'Find' }
 }
 // game.rs rain_pos hashes the public room address, little-endian start and burst index.
 export async function rainPositions(r: Pick<RoomState, 'key' | 'rainStart'>): Promise<XY[]> {
@@ -244,4 +244,33 @@ export function homeRate(m: Market, h: HomeState, t: number) {
     )
   }, 0)
   return h.pads.reduce((total, p) => total + income(m, p, t, h.cycle), cold)
+}
+
+// Advance via a tangent when the direct segment crosses a closed base.
+// Keep the waypoint just outside the chain's circle to avoid alternating
+// between "enter" and "blocked" at the boundary.
+export function aroundGates(from: XY, to: XY, gates: readonly number[], t: number): XY {
+  const distance = length(from, to)
+  if (!distance) return to
+  const x = (to[0] - from[0]) / distance,
+    z = (to[1] - from[1]) / distance
+  let out = to,
+    first = distance
+  MAP.bases.forEach((base, i) => {
+    if (gates[i] <= t || rules.atBase(from, i) || rules.atBase(to, i)) return
+    const dx = base[0] - from[0],
+      dz = base[1] - from[1]
+    const along = x * dx + z * dz,
+      lateral = x * dz - z * dx
+    if (along <= 0 || along >= first || Math.abs(lateral) > MAP.baseRadius + 3) return
+    first = along
+    const side = lateral > 0 ? 1 : -1
+    const r = Math.hypot(dx, dz)
+    const angle = Math.atan2(-dz, -dx) + side * Math.min(0.68, Math.acos(MAP.baseRadius / r) + 0.21)
+    out = [
+      base[0] + Math.cos(angle) * (MAP.baseRadius + 16),
+      base[1] + Math.sin(angle) * (MAP.baseRadius + 16),
+    ]
+  })
+  return out
 }

@@ -1,3 +1,4 @@
+import { springArm } from './boom'
 import { rules } from '@crasho/sdk'
 import { store } from '../save'
 import { bearWave } from './candles'
@@ -171,6 +172,10 @@ export function createView() {
     aspect = '',
     lastLabels = '',
     lastTime = 0
+  const collision = springArm(
+    Array.from({ length: 8 }, (_, i) => [side(i) * 23, -home(i).d]),
+    true,
+  )
   const boomOffset = new T.Vector3()
   const nearDrops: State['stock'] = []
   const labels = document.getElementById('labels')!,
@@ -306,6 +311,7 @@ export function createView() {
         s.wave.active && !opt.reduce && !falling
           ? clamp((82 - gap) / 32, 0, 1) * clamp(gap / 12, 0, 1) * clamp(-dz * 2, 0, 1)
           : 0
+      collision(focus, cam.position, dt, (i) => s.ps[i].up[2])
       cam.lookAt(focus.x, focus.y + lift * (phone ? 1.65 : 1.4), focus.z)
       cam.fov = phone ? 65 : 58
     }

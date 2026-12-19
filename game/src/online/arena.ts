@@ -1,3 +1,4 @@
+import { springArm } from '../render/boom'
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
 import { spotXZ, storey } from '../game/home'
@@ -350,6 +351,8 @@ export async function arena() {
       )
     return 0.126
   }
+  const collision = springArm(MAP.bases.map(([x, z]) => [x / 10, z / 10])),
+    subject = new T.Vector3()
   let rise = 0
   function draw(
     room: RoomState,
@@ -422,6 +425,10 @@ export async function arena() {
         z - dz * 10.5,
       )
       cam.lookAt(x + dx * 5, 2.45 + rise + lift * 2.9, z + dz * 5)
+    }
+    if (!overview) {
+      subject.set(x, 1.3 + rise, z)
+      collision(subject, cam.position, dt, (i) => bases[i].upgrades[2])
     }
     cam.updateMatrixWorld()
     frustum.setFromProjectionMatrix(

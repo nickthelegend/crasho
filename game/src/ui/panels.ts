@@ -1,3 +1,4 @@
+import { touchUI, controlsCopy } from './guide'
 import { formatPrice } from '../market/oracle'
 import { rules } from '@crasho/sdk'
 import { floorTitle } from './floors'
@@ -40,7 +41,7 @@ import {
   type State,
 } from '../game/state'
 import { action, canCycle, fee } from '../game/economy'
-import { change, mood, rv } from '../market/oracle'
+import { change, mood } from '../market/oracle'
 import { coins } from '../market/accounts'
 import { store, save, defaults } from '../save'
 import { btn, ico, icon } from './icons'
@@ -51,6 +52,7 @@ import { card } from './cards'
 const heads: Record<string, string> = {
   help: 'How to play',
   settings: 'Settings',
+  menu: 'Heist menu',
   home: 'Your base',
   upgrade: 'Upgrades',
   skins: 'Garage skins',
@@ -251,7 +253,12 @@ export function panels(
   function buy(label: string, n: bigint, cmd: string, off = false) {
     return p.bank < n && p.bank + p.pile >= n
       ? btn('collect', 'Collect ' + cash(p.pile), 'yellow')
-      : btn(cmd, label, 'lime', p.bank < n || off)
+      : btn(
+          cmd,
+          off ? label + ' · Go home' : p.bank < n ? 'Need ' + cash(n - p.bank) + ' more' : label,
+          'lime',
+          p.bank < n || off,
+        )
   }
   function contents(): string {
     const homeNow = atHome(p),
@@ -273,22 +280,30 @@ export function panels(
         const steps = [
           [
             'Grab and climb',
-            'Move with WASD or arrows. Drag to look. Press E near a creature. When the siren sounds, get up the nearest striped stairs and stay until the tail clears.',
+            touchUI()
+              ? 'Run with the stick. Tap the hand beside a creature. When the siren sounds, climb the striped steps onto a green candle.'
+              : 'Move with WASD or arrows. Drag to look. Press E near a creature. When the siren sounds, get up the nearest striped stairs and stay until the tail clears.',
             1,
           ],
           [
             'Place and collect',
-            'Return to the blue stripe at your base. Press E to place. Bank the pile with F. Buy upgrades at Home or trade three of a tier at the Pawn Shop.',
+            touchUI()
+              ? 'Run home to your blue stripe. Tap the hand to place. Tap your Wen to collect.'
+              : 'Return to the blue stripe at your base. Press E to place. Bank the pile with F. Buy upgrades at Home or trade three of a tier at the Pawn Shop.',
             6,
           ],
           [
             'Hold to Yoink',
-            'Climb to a rival spot. Hold E for 1.5, 2.25 or 3 seconds from ground to top. Sprint back to your stripe before the owner tags you.',
+            touchUI()
+              ? 'Stand on a rival pad. Hold the hand until the ring fills. Run home before you get tagged.'
+              : 'Climb to a rival spot. Hold E for 1.5, 2.25 or 3 seconds from ground to top. Sprint back to your stripe before the owner tags you.',
             10,
           ],
           [
             'Defend your bags',
-            'Press L for Diamond Lock or touch the thief. Collect Waiting For A Tweet Cheese, Foundation Sold Noodles and 975,000 Wen for your first Next Cycle.',
+            touchUI()
+              ? 'Lock at home or run into the thief to rescue your brainrot.'
+              : 'Press L for Diamond Lock or touch the thief. Collect Waiting For A Tweet Cheese, Foundation Sold Noodles and 975,000 Wen for your first Next Cycle.',
             14,
           ],
         ]
@@ -303,12 +318,12 @@ export function panels(
           '</h3><p>' +
           line +
           '</p><p class="tip">' +
-          (innerWidth < 768
+          (touchUI()
             ? 'Drag the stick. Tap the hand to interact, double chevron to jump. Drag the street to look.'
             : 'Space jumps · Q recenters · T toggles Auto') +
           '</p></div><div class="actions">' +
           (step ? btn('backHelp', 'Back') : '') +
-          btn('exitHelp', h.gaming() ? 'Back to town' : 'Skip to play') +
+          btn('exitHelp', h.gaming() ? 'Back to town' : 'Back') +
           btn('nextHelp', step === 3 ? 'Got it' : 'Next ' + icon('ArrowRight'), 'lime') +
           '</div>'
         )
@@ -320,6 +335,28 @@ export function panels(
         )
       case 'restore':
         return '<p>Rebuilding the street…</p>' + btn('retryGPU', 'Retry low quality', 'wide')
+      case 'menu':
+        return (
+          '<div class="menuGrid">' +
+          [
+            ['close', 'Resume'],
+            ['home', 'Base & shop'],
+            ['upgrade', 'Upgrades'],
+            ['pawn', 'Pawn Shop'],
+            ['cycle', 'Next Cycle'],
+            ['gift', 'Airdrop · ' + time(18000 - (s.t % 18000))],
+            ['market', 'Live market'],
+            ['auto', s.auto ? 'Stop Auto' : 'Auto run'],
+            ['scores', 'Standings'],
+            ['book', 'Collection'],
+            ['help', 'How to play'],
+            ['settings', 'Settings'],
+            ['leave', 'Title screen'],
+          ]
+            .map(([k, n]) => btn(k, n, k === 'close' ? 'lime' : ''))
+            .join('') +
+          '</div>'
+        )
       case 'settings':
         return (
           '<div class="tip">' +
@@ -395,6 +432,7 @@ export function panels(
           '</div>'
         )
       case 'bind':
+        if (touchUI()) return controlsCopy() + btn('settings', 'Back')
         return (
           btn('settings', 'Back') +
           '<p>Choose a binding and press a key or gamepad button. Conflicts swap.</p>' +
@@ -412,8 +450,22 @@ export function panels(
         )
       case 'home': {
         const open = rules.padCap(p.up[2])
+        const best = p.items.filter((a) => a.slot === -1).sort((a, b) => sale(b) - sale(a))[0],
+          low = p.items.filter((a) => a.slot >= 0).sort((a, b) => sale(a) - sale(b))[0]
+        const tip =
+          best && (!low || sale(best) > sale(low) || free(s, p) >= 0)
+            ? btn(
+                'item:' + best.uid,
+                'Bench ↑ ' +
+                  cast[best.k].name +
+                  ' · ' +
+                  (free(s, p) >= 0 ? 'Place on a free pad' : 'Swap for ' + cast[low.k].name),
+                'wide lime',
+              )
+            : ''
         return (
           away +
+          tip +
           row(
             'Base value · ' + short(value(p)) + ' Wen',
             btn('shareBase', icon('Share2', 18) + ' Share', 'blue'),
@@ -470,7 +522,7 @@ export function panels(
                 effect = (n: number) =>
                   [
                     (7 + n * 0.7).toFixed(1) + ' m/s',
-                    1 + n + ' riders',
+                    n ? 1 + n + ' riders' : '1 rider',
                     rules.padCap(n) + ' spots',
                     rules.lockSecs(p.up[2], n) + 's',
                     radius[n] + ' m',
@@ -582,6 +634,13 @@ export function panels(
             '</div>' +
             btn('home', 'Back')
           )
+        if (active(p, a) && order?.armedAt)
+          return (
+            content +
+            '<p>Armed · Waiting for the first new price. Extra Wen unlocks after 120 live seconds. A drop of ' +
+            1 / order.lev +
+            '% costs the brainrot.</p>'
+          )
         if (active(p, a) && order) {
           const line = order.entry.price * (1 - 0.01 / order.lev)
           content +=
@@ -600,17 +659,17 @@ export function panels(
             '<br>' +
             (q?.length >= 61
               ? ((last!.price / line - 1) * 100).toFixed(3) + '% above line'
-              : 'Paused. Even the oracle went outside.') +
+              : 'Waiting for fresh prices. Base income continues.') +
             '</div>'
         } else {
           content +=
             '<h3>Send It</h3><small>' +
             (!last
-              ? 'Market closed'
+              ? 'Waiting for a live price · Base income continues'
               : last.closed
                 ? 'market closed'
                 : q.length < 61
-                  ? 'Building 60 s history · ' + (q.length - 1) + '/60'
+                  ? 'Warming up · ' + (61 - q.length) + 's to go'
                   : order
                     ? 'One active contract at a time'
                     : p.sendReady > s.t
@@ -700,7 +759,7 @@ export function panels(
         return (
           '<h3>' +
           p.seen.length +
-          '/64 discovered</h3><div class="tabs bookTabs">' +
+          '/64 discovered · Choose a tier</h3><div class="tabs bookTabs">' +
           ['All', ...tiers]
             .map((v, i) => btn('filter:' + (i - 1), v, filter === i - 1 ? 'active' : ''))
             .join('') +
@@ -891,7 +950,7 @@ export function panels(
             .map((b, i) =>
               row(
                 '#' + (i + 1) + ' ' + names[b.i] + (s.crown === b.i ? ' ♛ Bounty' : ''),
-                '<b>' + seasonPoints(b) + ' pts</b>',
+                '<b>' + short(seasonPoints(b)) + ' pts</b>',
                 b.season.map((v, j) => v + ' ' + ['Yoink', 'defend', 'Owned', 'escape'][j]).join(' · '),
               ),
             )
@@ -922,7 +981,7 @@ export function panels(
                   ' Yoinks · ' +
                   b.tags +
                   ' tags</small></span><span>' +
-                  b.score +
+                  short(b.score) +
                   ' pts<small>' +
                   clock(s, b) +
                   '</small></span>',
@@ -972,13 +1031,13 @@ export function panels(
           '<p>Projected #' +
           (store.history.filter((v) => v.score >= p.score).length + 1) +
           ' · ' +
-          p.score +
+          short(p.score) +
           ' points</p>' +
           (store.history
             .map((v, i) =>
               row(
                 '#' + (i + 1) + ' You ' + (v.auto ? '· Auto' : ''),
-                v.score + ' pts',
+                short(v.score) + ' pts',
                 date(v.date) +
                   ' · ' +
                   time(v.duration) +
@@ -1017,7 +1076,8 @@ export function panels(
                 j + 1 + '. ' + logo(c) + c + ' · ' + cash(n),
                 btn(
                   'war:' + coins.indexOf(c),
-                  sum ? ((Number(n) * 100) / Number(sum)).toFixed(1) + '%' : '—',
+                  (sum ? ((Number(n) * 100) / Number(sum)).toFixed(1) + '%' : '—') +
+                    icon('ChevronRight', 16),
                 ),
                 'You ' +
                   cash(w?.mine || 0n) +
@@ -1036,21 +1096,9 @@ export function panels(
       }
       case 'market':
         return (
-          '<div class="tip">' +
-          logo('SOL') +
-          'SOL · ' +
-          Math.max(0, (s.feed.SOL?.length || 0) - 1) +
-          '/300 s · RV ' +
-          (s.feed.SOL?.length >= 61 ? (100 * rv(s.feed.SOL)).toFixed(4) + '%' : '—') +
-          ' · 5 min ' +
-          pct(change(s.feed.SOL, 300)) +
-          '<br>Genesis · ' +
-          (s.bigDay || s.dev
-            ? 'Open'
-            : s.solOpen
-              ? 'Waiting for ±5% SOL'
-              : 'Waiting for a verified UTC open') +
-          '<br>Dev is doing something · Saturdays 18:00 UTC</div>' +
+          '<div class="tip">Rising coins earn 50% more. Falling coins earn 30% less. Send It needs a minute of live prices. If updates stop, boosts pause. Your base keeps earning.<br>Genesis · ' +
+          (s.bigDay || s.dev ? 'Open' : 'Saturdays at 18:00 UTC or a 5% SOL move') +
+          '</div>' +
           coins
             .map((c) => {
               const q = s.feed[c] || [],
@@ -1067,22 +1115,16 @@ export function panels(
                   (v?.closed ? 'market closed' : pct(delta)) +
                   '</b></span>',
                 v?.closed
-                  ? 'Last verified print · neutral mood'
-                  : v
-                    ? (delta === null
-                        ? 'Building history ' + (q.length - 1) + '/60'
-                        : x > 1
-                          ? 'Pumping'
-                          : x < 1
-                            ? 'Dumping'
-                            : 'Flat') +
-                      ' · ×' +
-                      x +
-                      ' · ' +
-                      Math.max(0, Math.floor(Date.now() / 1000) - v.time) +
-                      's · USD ' +
-                      formatPrice(v.price)
-                    : 'Market closed · ×1',
+                  ? 'Closed · Normal income'
+                  : !v
+                    ? 'Waiting for a price'
+                    : delta === null
+                      ? 'Warming up · ' + Math.max(1, 61 - q.length) + 's to go'
+                      : x > 1
+                        ? 'Pumping · +50% income'
+                        : x < 1
+                          ? 'Dumping · −30% income'
+                          : 'Steady · Normal income',
               )
             })
             .join('')
@@ -1221,7 +1263,7 @@ export function panels(
     } else if (cmd === 'backHelp') step = Math.max(0, step - 1)
     else if (cmd === 'bookBack') return open('book', 0, true)
     else if (cmd === 'filter') filter = n
-    else if (cmd === 'war') id = n + 1
+    else if (cmd === 'war') id = id === n + 1 ? 0 : n + 1
     else if (cmd === 'chant') {
       h.audio(n)
       return

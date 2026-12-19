@@ -1,0 +1,47 @@
+import { panels } from './panels'
+import { store, save } from '../save'
+import type { State } from '../game/state'
+import type { Sound } from '../audio'
+
+// The same settings panel and bindings are shared across the three entry points.
+export function preferences(state: State, audio: Sound, after: () => void) {
+  const modal = document.getElementById('modal')!
+  const sync = () => {
+    audio.mix()
+    document.documentElement.style.setProperty('--s', String(store.prefs.scale / 100))
+    document.body.classList.toggle('reduce', store.prefs.reduce)
+    after()
+  }
+  const prefs = panels(state, {
+    close: sync,
+    play: sync,
+    leave: sync,
+    toast: () => {},
+    audio: (k) => audio.chirp(k),
+    reset: () => {},
+    gaming: () => false,
+  })
+  modal.onclick = (e) => {
+    const k = (e.target as HTMLElement).closest('button')?.dataset.go
+    if (k) void prefs.run(k).then(sync)
+    else if (e.target === modal) prefs.close()
+  }
+  modal.oninput = (e) => {
+    const input = e.target as HTMLInputElement
+    if (!input.dataset.setting) return
+    Object.assign(store.prefs, { [input.dataset.setting]: Number(input.value) })
+    input.nextElementSibling!.textContent = input.value
+    save(state)
+    sync()
+  }
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (!prefs.page) return
+      e.stopImmediatePropagation()
+      if (!prefs.rebind(e.code) && e.code === 'Escape') prefs.close()
+    },
+    true,
+  )
+  return prefs
+}

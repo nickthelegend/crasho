@@ -113,6 +113,15 @@ export function restore(): State {
         }
         s.version = 3
       }
+      // Do not resume a suspended player under a moving wave.
+      if (s.lesson || s.wave.active) {
+        s.wave.active = false
+        s.wave.launch = s.t + 2700
+        s.wave.mega = false
+        s.rise = 0
+      }
+      s.waveStart = 264
+      s.lesson = 0
       s.wave.kind ??= s.wave.mega ? 2 : 1
       s.wave.speed = rules.waveSpeed(s.wave.kind) / 1000
       disconnect(s)

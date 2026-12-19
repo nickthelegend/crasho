@@ -31,8 +31,8 @@ export const groundedHeight = (s: State, p: Point) =>
 export const loaded = (p: Player) => p.bag.some((a) => a.from >= 0)
 export const speed = (p: Player) => (7 + p.up[0] * 0.7) * (loaded(p) ? 0.75 : 1 - 0.08 * p.bag.length)
 export const clearIn = (s: State) =>
-  (s.wave.launch - s.t) / 60 + 264 / s.wave.speed + MAP.crash.tailMs / 1000
-export const front = (s: State) => 264 + ((s.wave.launch - s.t) * s.wave.speed) / 60
+  (s.wave.launch - s.t) / 60 + (s.waveStart ?? 264) / s.wave.speed + MAP.crash.tailMs / 1000
+export const front = (s: State) => (s.waveStart ?? 264) + ((s.wave.launch - s.t) * s.wave.speed) / 60
 export const eta = (s: State, p: Point) => (front(s) - Math.max(p.d, 0)) / s.wave.speed
 export const safe = (s: State, p: Player) => p.d < 0 || p.y >= s.wave.h
 export const gateOpen = (s: State) => s.gate > s.t && s.t >= s.gate - 480

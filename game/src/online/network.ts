@@ -88,7 +88,7 @@ export function reason(e: unknown) {
   if (/Home is already in a room/i.test(m))
     return 'Your Home is still in a room. You can join once it returns to Solana.'
   if (/failed to fetch|fetch failed|timeout|timed out/i.test(m))
-    return 'Connection interrupted. Check the game server and devnet, then retry.'
+    return 'Connection interrupted. Check your connection and retry.'
   return m
     .split('\n')[0]
     .replace(/token=[^&\s]+/g, 'token=…')

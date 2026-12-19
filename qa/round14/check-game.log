@@ -1,0 +1,92 @@
+
+> build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1994 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/liveStrip.worker-BkLBehF7.js                    0.46 kB
+dist/index.html                                             2.49 kB │ gzip:   1.03 kB
+dist/assets/lilita-one-latin-400-normal-87r-Z-Re.woff2     10.67 kB
+dist/assets/lilita-one-latin-400-normal-DXkechA3.woff      13.52 kB
+dist/assets/nunito-latin-900-normal-BVB1fGs6.woff2         16.68 kB
+dist/assets/nunito-latin-900-normal-CVn49sIn.woff          20.47 kB
+dist/assets/opening-DivMQTtc.css                            8.77 kB │ gzip:   3.01 kB
+dist/assets/home-C6sTT8nt.css                              11.27 kB │ gzip:   3.48 kB
+dist/assets/toys-Bhi0llDg.css                              38.56 kB │ gzip:  10.93 kB
+dist/assets/auth-C91WN5Lk.js                                1.89 kB │ gzip:   1.01 kB
+dist/assets/opening-DjfogSzx.js                            15.00 kB │ gzip:   7.05 kB
+dist/assets/index-2ddmLaXd.js                              30.63 kB │ gzip:   9.81 kB
+dist/assets/nacl-fast-B21ZbMjs.js                          33.35 kB │ gzip:  11.15 kB
+dist/assets/main-B8pYNyVv.js                               39.89 kB │ gzip:  17.65 kB
+dist/assets/online-Bm0Lo4uk.js                             59.00 kB │ gzip:  23.85 kB
+dist/assets/lod-i2JS6IOb.js                                79.74 kB │ gzip:  26.80 kB
+dist/assets/home-Doe9zg4Y.js                              194.51 kB │ gzip:  63.93 kB
+dist/assets/toys-CnZSvqM2.js                            1,257.18 kB │ gzip: 367.26 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.03s
+
+> test
+> tsx --test tests/*.test.ts
+
+✔ MagicBlock devnet slot 1081755042 · real SOL and BONK accounts (1.878625ms)
+✔ real live account sequence crosses fixed 10x liquidation line, never during outage (7.853333ms)
+✔ 2,000 normal draws keep special rules and all tier quotas when eligible (2.428666ms)
+✔ precise fee, upgrade, insurance, cold storage, sale and cycle reset (0.411083ms)
+✔ hold, lock beats lift, 90 ticks, tag, auto lock, bounty and insurance (6.614917ms)
+✔ timed vault opening and first wave shelter (39.65575ms)
+✔ 600-second shield, deterministic ten-minute sim, unique custody (350.452041ms)
+✔ exact ±20 bp boundaries and incomplete histories (0.145083ms)
+✔ only a real-window crossing qualifies, Mega doubles height and has one bonus (0.973041ms)
+✔ rain has exactly 20 bursts, one per block, and freezes on outage (0.426209ms)
+✔ gate activation, cooldown and owner cannot enter before expiry (42.841333ms)
+✔ ordinary Crash destroys riders and preserves pads and balances (13.373ms)
+✔ robbed gate, insurance, bounty and revenge settle once, only on delivery (0.20975ms)
+✔ all ten cards, including duplicate requirements, retain score, history and exact fractional production (0.601375ms)
+✔ scheduled unique editions retire, acquired editions stay with player (0.32725ms)
+✔ all portraits, tiers, visible marks and 33 accounts are represented (3.195791ms)
+✔ ownership counts active pads, survives a tag and prevents stealing even during a hold (0.293333ms)
+✔ season resets on UTC fortnight, bounty is net worth and not production (0.15875ms)
+✔ traditional markets preserve stale verified prints and rebuild neutral history on reopen (1.172959ms)
+✔ only Mega Crash or three Mythics unlock Whale, Genesis honors UTC SOL move or Dev hour (0.33775ms)
+✔ every level buys four spots and the complete stair bays fit inside a base (11.315208ms)
+✔ stairs require an approach at the correct landing, and work in both directions (0.145083ms)
+✔ floor 1 requires 90 uninterrupted Practice ticks (3.3395ms)
+✔ floor 2 requires 135 uninterrupted Practice ticks (1.652375ms)
+✔ floor 3 requires 180 uninterrupted Practice ticks (1.953042ms)
+✔ oracle display is fixed above one dollar and four significant digits below (0.204042ms)
+✔ Practice siren, surge, hold and clearance stay in phase with the SDK (39.209292ms)
+✔ the 64 online IDs use the same portraits, names and coin symbols as Practice (0.450042ms)
+✔ predicted steps respect speed, loot slowdown, stalls and arena bounds (2.272292ms)
+✔ Send It uses integer oracle units and rounds down to the liquidatable price (0.343583ms)
+✔ the moving bear band leaves each point dry after its 2.5 second tail (0.176458ms)
+✔ a full bank of stride is bounded, and loot slows credit accrual (0.118125ms)
+✔ Send It requires a complete 13-bucket window in addition to a live price (0.132917ms)
+✔ the bell uses points, then deliveries, then seat order (0.068125ms)
+✔ liquidated copies only become loose after crossing the street mouth (0.095792ms)
+✔ catch and sweep guards account for a rollup second crossing in flight (0.115292ms)
+✔ matchmaking retries transient failures with a finite, increasing delay (1.072208ms)
+✔ a stalled operation has a deadline and a completed operation retains its value (11.878833ms)
+✔ a missed settlement requires the same closed room, seat, owner and an explicit receipt (0.397291ms)
+✔ a failed opening is only attributed to the bound Home and its player (0.171083ms)
+✔ the playable guide really delivers, raids and saves a carried brainrot within one minute (52.073333ms)
+✔ Practice owners cannot remote lock, including bots (0.351667ms)
+✔ waypoints lead through gates, out of the street, and around locked circles (0.453083ms)
+✔ spring arm stops short of a post and a built ceiling and releases smoothly (0.384917ms)
+✔ street batches retain whole indexed pieces as the camera moves through the fog (4.433208ms)
+✔ street instances restore hidden poses and avoid unchanged buffer uploads (0.832333ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 857.48775
+PASS

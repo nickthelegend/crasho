@@ -17,6 +17,17 @@ const PERSONAS: Persona[] = ['larry', 'sid', 'benny', 'carl', 'dan', 'andy', 'sa
 type P2 = [number, number];
 const BEAT_MS = 200;
 
+// Bound new trips, never confiscate a catch, cancel a hold or prevent defence.
+// A slow room still advances every 80 seconds. Faster humans raise the ceiling.
+export function rivalPace(seconds: number, deliveries: number, points: number, upgrades: number) {
+  const elapsed = Math.max(0, seconds);
+  return {
+    trips: 1 + Math.floor(elapsed / 80 + deliveries * 1.2),
+    points: 210 + points * 1.3 + elapsed * 0.85,
+    upgrades: 1 + Math.floor(elapsed / 75) + upgrades,
+  };
+}
+export const canLockHere = (position: P2, seat: number) => rules.atBase(position, seat);
 // Room 55 moved back to the delegation program while the last Airdrop
 // decisions were in flight. Leave a second for RPC and the crank's clock.
 export const beforeBotBell = (endsAt: number, nowMs: number) => nowMs < (endsAt - 1) * 1000;
@@ -210,7 +221,11 @@ export class BotSquad {
     }
     const seat = b.me.seat;
     const home = MAP.bases[seat] as unknown as P2;
-    const atHome = rules.atBase(b.pos, seat);
+    const atHome = rules.atBase(b.pos, seat) && canLockHere([me.x, me.z], seat);
+    const upgrades = (a: HomeState | null) => a?.upgrades.reduce((x, y) => x + y, 0) ?? 0;
+    const leader = (values: number[]) => Math.max(0, ...values.slice(0, r.humans));
+    const pace = rivalPace(now - r.started, leader(r.deliveries), leader(r.points), leader(this.homes.map(upgrades)));
+    const patrol = r.deliveries[seat] >= pace.trips || r.points[seat] >= pace.points;
     const cap = rules.carryCap(h.upgrades[1]);
 
     // 0. a due Airdrop (the host claims bots' on the same schedule as a human's)
@@ -265,7 +280,7 @@ export class BotSquad {
 
     // 4. carrying: go home, climb to a floor with a free spot (the Bench takes overflow), place
     const looted = me.carryFrom.slice(0, me.carrying).some((f) => f);
-    if (me.carrying > 0 && (me.carrying >= cap || looted || this.bestListing(b, r, now) === null)) {
+    if (me.carrying > 0 && (patrol || me.carrying >= cap || looted || this.bestListing(b, r, now) === null)) {
       if (!atHome) return void (await this.walk(b, home, 0));
       const padCap = rules.padCap(h.upgrades[2]);
       const free = h.pads.slice(0, padCap).findIndex((p) => p.creature === 0);
@@ -285,7 +300,7 @@ export class BotSquad {
       if ((b.persona === 'dan' || b.persona === 'sid') && now >= h.lockReady && h.cash >= 500) return void (await this.act(b, 'lock', () => this.c.lock(b.me)));
       const order = b.persona === 'benny' ? [2, 1, 0, 3] : b.persona === 'larry' ? [0, 1, 2, 3] : b.persona === 'dan' ? [3, 2, 1, 0] : [1, 2, 0, 3];
       for (const kind of order) {
-        if (h.upgrades[kind] < rules.upgradeMax[kind] && h.cash >= rules.upgradeCost(kind, h.upgrades[kind]) * 1.5) {
+        if (upgrades(h) < pace.upgrades && h.upgrades[kind] < rules.upgradeMax[kind] && h.cash >= rules.upgradeCost(kind, h.upgrades[kind]) * 1.5) {
           return void (await this.act(b, 'upgrade', () => this.c.upgrade(b.me, kind), `upgrade${kind}.${h.upgrades[kind]}`));
         }
       }
@@ -324,7 +339,11 @@ export class BotSquad {
       }
     }
 
-    // 7. yoink: the richest open rival pad older than 30 s (humans first), on its own floor
+    if (patrol && !me.carrying) {
+      const phase = (seat + Math.floor(now / 5)) % 4;
+      return void (await this.walk(b, [home[0] + [46, 0, -46, 0][phase], home[1] + [0, 46, 0, -46][phase]], 1));
+    }
+    // 7. yoink: the richest open rival pad older than 30 s, on its own floor
     if (now >= r.started + 30 && me.carrying < cap && (b.persona === 'larry' || b.persona === 'carl' || b.persona === 'sally' || Math.random() < 0.25)) {
       const t = this.yoinkTarget(b, r, now);
       if (t) {
@@ -430,12 +449,12 @@ export class BotSquad {
       if (!h || victim === b.me.seat || h.shieldMs > 0 || now < Math.max(opensAt(h), r.gateUntil[victim])) return;
       h.pads.slice(0, rules.padCap(h.upgrades[2])).forEach((p, pad) => {
         if (!p.creature || p.lifted || p.owned || (p.claim && p.claim !== b.me.seat + 1) || now < p.placedAt + 30) return;
-        const human = !this.bots.some((x) => x.me.seat === victim);
+        if (victim < r.humans && now - r.started < 120 && rules.rate(p.creature) * 2 > r.prod[victim]) return;
         // upstairs spots take longer to rob, so they are worth less to a thief in a hurry
-        options.push({ victim, pad, v: (rules.sellValue(p.creature) * (human ? 2 : 1)) / (1 + 0.5 * rules.floorOf(pad)) });
+        options.push({ victim, pad, v: rules.sellValue(p.creature) / (1 + 0.5 * rules.floorOf(pad)) });
       });
     });
-    options.sort((x, y) => y.v - x.v);
+    options.sort((x, y) => y.v - x.v || ((x.victim + b.me.seat) % 8) - ((y.victim + b.me.seat) % 8));
     return options[0];
   }
 

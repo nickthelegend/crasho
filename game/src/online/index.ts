@@ -1,8 +1,10 @@
+import { preferences } from '../ui/preferences'
 import { PublicKey } from '@solana/web3.js'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import '../style.css'
 import './online.css'
+import '../ui/round14.css'
 import { P, queueMessage } from '@crasho/sdk'
 import nacl from 'tweetnacl'
 import bs58 from 'bs58'
@@ -43,7 +45,7 @@ import {
 import { snapshot } from './snapshot'
 
 export function start(mode: Mode) {
-  restore()
+  const saved = restore()
   let listed = wallets()
   let socket: WebSocket | undefined,
     game: Game | undefined,
@@ -60,6 +62,10 @@ export function start(mode: Mode) {
     uncertainUntil = 0,
     launchError: Error | undefined
   const sound = new Sound()
+  const settings = preferences(saved, sound, () => {})
+  ui.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-go="preferences"]')) settings.open('settings')
+  })
   const modeTitle = mode === 'bots' ? 'Solo vs 7 bots' : 'Play online · PvP'
   const back = () => {
     cancelled = true
@@ -72,7 +78,7 @@ export function start(mode: Mode) {
   const screen = (title: string, content: string, hero = 6) => {
     ui.innerHTML =
       '<div class="net-screen lobby"><section class="net-card" id="net-lobby">' +
-      ico('cancel', 'Back to title', 'X') +
+      (content.includes('data-go="cancel"') ? '' : ico('cancel', 'Back to title', 'X')) +
       face(navigator.onLine ? hero : 1) +
       '<div class="net-eyebrow">' +
       modeTitle +
@@ -156,9 +162,19 @@ export function start(mode: Mode) {
     }
   }
 
+  // A title selection applies to this entry only. Never retry a rejected consent automatically.
+  const picked = sessionStorage.getItem('crasho.picked')
+  sessionStorage.removeItem('crasho.picked')
+  if (picked && !location.search.includes('disconnected')) {
+    const i = listed.findIndex((w) => w.name === picked)
+    if (picked === 'guest' || i >= 0)
+      ui.querySelector<HTMLButtonElement>(
+        '[data-go="' + (picked === 'guest' ? 'guest' : 'wallet:' + i) + '"]',
+      )?.click()
+  }
   function progress(text: string, detail = '') {
     step = text
-    fill('net-attempt', 'Attempt ' + attempt + ' of ' + attempts)
+    fill('net-attempt', attempt > 1 ? 'Retry ' + attempt + ' of ' + attempts : '')
     fill('net-status', '<b>' + escape(text) + '</b>' + (detail ? '<br>' + escape(detail) : ''))
   }
   function closeTicket() {

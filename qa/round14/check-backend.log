@@ -1,0 +1,46 @@
+
+> test
+> tsx --test tests/*.test.ts
+
+(node:46816) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ queue proof binds owner, key, mode, nonce and expires after one use (30.009334ms)
+✔ real SessionTokenV2 account pairs its public owner and signer with the game and expiry (0.967042ms)
+✔ session signer approves one canonical join only, with no third signer or wallet prompt (165.560334ms)
+✔ only an issued session message signed by BOTH keys gets the host signature, exact retry is free (45.1555ms)
+✔ per-IP and aggregate lamport limits survive restart, owner cooldown crosses midnight (39.723459ms)
+✔ recovery journal survives restart, plans release for every actual 32/33/35/38 binding and skips changed owners (21.000167ms)
+✔ rescue respects elapsed time and fails closed on incomplete room clocks (0.126166ms)
+✔ actual IDL distinguishes read-only tick from commit and includes a compulsory start Week (0.5495ms)
+✔ captured settlement uses the configured validator and delegation CPI at depth two (0.737375ms)
+✔ liquidation scan skips armed, lifted and expired positions through the last pre-send check (0.101917ms)
+(node:46817) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ room 68 dispatches during approach and meets the first legal street position (0.798958ms)
+✔ temporary RPC outages permit another state read, permanent program errors do not (0.301959ms)
+(node:46818) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ new runners get one rival trip, steady progress unlocks a race (0.382584ms)
+✔ bot locks require the confirmed avatar inside its own circle (0.089625ms)
+(node:46819) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ street sockets match the program (0.827417ms)
+✔ green candle decks match the program (0.133583ms)
+✔ GD upgrade curves match the program (0.10025ms)
+✔ the wave reaches the street when the program says (0.092875ms)
+✔ radii, the vault plate, insurance and the Moonswap fee match (0.112458ms)
+(node:46820) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ room 55 Airdrops must stop before the bell even when the subscription still says live (0.344833ms)
+✔ opening retries include the full room 45 preflight and VRF, but exclude unrelated simulation failures (0.372333ms)
+✔ runaway gate leg uses Rust signed truncation and excludes the exact street mouth (0.535333ms)
+✔ runaway matches the room 49 grab window, room 53 catch and return from the vault (0.095042ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 929.62725
+PASS

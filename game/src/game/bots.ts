@@ -1,5 +1,6 @@
+import { destination } from './guide'
 import { rules } from '@crasho/sdk'
-import { housePoint, houseLocal, lot } from './state'
+import { side, housePoint, houseLocal, lot } from './state'
 import { action, canCycle, lock } from './economy'
 import {
   atHome,
@@ -78,7 +79,11 @@ function manage(s: State, p: Player) {
     if (free(s, p) >= 0) action(s, p, 'move', a.uid)
     else if (low && printed(a) > printed(low) && low.slot >= 0) action(s, p, 'move', a.uid, low.uid)
   }
-  if (p.r === 10 || p.bank < wen(cardCost[p.r] * 0.7)) {
+  const budget = 1 + Math.floor(s.t / 4500) + s.ps[0].up.reduce((a, b) => a + b, 0)
+  if (
+    (!i || p.up.reduce((a, b) => a + b, 0) < budget) &&
+    (p.r === 10 || p.bank < wen(cardCost[p.r] * 0.7))
+  ) {
     for (let j = 0; j < 5; j++) {
       const n = (i === 5 ? [3, 0, 2, 1, 4] : [0, 2, 1, 3, 4])[p.build++ % 5]
       if (i === 5 && p.bank < wen(price(p, n) + 500)) continue
@@ -122,7 +127,7 @@ export function ai(s: State, p: Player) {
     t = s.t
   const input = empty()
   const go = (goal: Point, label: string) => {
-    p.target = goal
+    p.target = point(goal.x, goal.d)
     p.route = label
     const a = route(s, p, goal),
       l = dist(p, a)
@@ -133,7 +138,24 @@ export function ai(s: State, p: Player) {
     return input
   }
   if (t < i * 21 || p.stun > t) return input
-  if (i && p.ready <= t && !locked(s, p) && p.bank >= wen(500)) {
+  if (!i && s.lesson) {
+    const dest = destination(s),
+      c = context(s, p)
+    if (!dest) return input
+    if (
+      p.hold ||
+      (c.verb === 'Yoink' && s.lesson === 4) ||
+      c.verb === 'Place all' ||
+      (c.verb === 'Grab' && c.id && (s.lesson === 1 || (s.lesson === 5 && p.d >= 14)))
+    ) {
+      input.e = true
+      input.press = !p.hold
+      return input
+    }
+    return go(dest[0], dest[1])
+  }
+  if (i === 2 && s.lesson > 0 && s.lesson < 5 && !b && !p.bag.length) return go(point(1, 25), 'Scouting')
+  if (i && atHome(p) && p.ready <= t && !locked(s, p) && p.bank >= wen(500)) {
     if (
       i === 5 ||
       (i === 2 && s.ps.some((v) => v !== p && dist(v, h) < 6)) ||
@@ -175,7 +197,7 @@ export function ai(s: State, p: Player) {
     return go(h, 'Get home')
   }
   if (b && (!b.hold || t - b.hold.start >= delays[i])) {
-    if (i && b.hold && lock(s, p)) return input
+    // Tag a thief already on a pad. A distant owner cannot remotely lock them out.
     const goal = b.hold ? b : home(b.i),
       k = b.hold ? 0 : Math.min(0.85, ((dist(p, b) / Math.max(1, dist(b, goal))) * speed(b)) / speed(p))
     return go(point(b.x + (goal.x - b.x) * k, b.d + (goal.d - b.d) * k), 'Intercept ' + b.i)
@@ -198,6 +220,19 @@ export function ai(s: State, p: Player) {
   }
   if (!i && canCycle(s, p)) return go(h, 'Cycle ready!')
   if (p.wait > t) return input
+  const human = s.ps[0]
+  if (
+    i &&
+    !p.bag.length &&
+    (p.deliveries >= 1 + Math.floor(t / 4800 + human.deliveries * 1.2) ||
+      p.score > human.score * 1.3 + 210 + t / 70)
+  ) {
+    p.raid = -1
+    return go(
+      point(side(i) * (7 + 3 * Math.sin(t / 155 + i)), h.d + 3 * Math.cos(t / 120 + i)),
+      'Patrol',
+    )
+  }
   if (i === 7 && t >= s.wave.launch - 300 && s.wave.launch + 1200 > t && p.raidAt <= t && p.d < 0) {
     p.raidAt = s.wave.launch + 2580
     p.raid = -2
@@ -212,6 +247,8 @@ export function ai(s: State, p: Player) {
     for (const v of s.ps)
       for (const a of v.items) {
         if (
+          (s.lesson && v.i === 2) ||
+          (i && !v.i && s.t < 72000 && printed(a) * 2 > income(s, v)) ||
           !eligible(s, p, v, a) ||
           dist(v, pad(v.i, a.slot)) < 2.5 ||
           (i === 1 && cast[a.k].tier < 3) ||
@@ -232,7 +269,7 @@ export function ai(s: State, p: Player) {
           p.raid = a.uid
         }
       }
-    if (i === 7 && p.raid > 0) lock(s, p)
+    if (i === 7 && atHome(p) && p.raid > 0) lock(s, p)
   }
   if (p.raid > 0) {
     const v = s.ps.find((v) => v.items.some((a) => a.uid === p.raid)),

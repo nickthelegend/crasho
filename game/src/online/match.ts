@@ -1,3 +1,4 @@
+import { celebrate } from '../ui/moments'
 import {
   MAP,
   WAVE,
@@ -32,6 +33,7 @@ import {
   levels,
   canSend,
   eligible,
+  aroundGates,
   thiefOf,
   type XY,
 } from './rules'
@@ -167,10 +169,21 @@ export class Game {
   get base() {
     return this.homes[this.seat]
   }
+  coaching = false
+  private showIncomeUntil = 0
+  private trackedWave = -1
   private grabReady = 0
   private raidReady = new Map<number, number>()
   get intent(): ReturnType<typeof context> {
     const action = context(this.r, this.av, this.seat, now(), this.homes, Date.now())
+    if (action.cmd === 'grab') {
+      const target: XY =
+        action.id === MAP.insiderSlot
+          ? [this.r.insiderX, this.r.insiderZ]
+          : sockets[this.r.street[action.id!].socket]
+      if (this.level || !rules.within(xy(this.xy), target, MAP.grabRadius))
+        return { cmd: '', label: 'Closer' }
+    }
     const t = performance.now()
     if (action.cmd === 'yoink' || action.cmd === 'grab' || action.cmd === 'runaway') {
       if (t < this.stunnedUntil) return { cmd: '', label: 'Stunned' }
@@ -186,16 +199,31 @@ export class Game {
   get stale() {
     return this.interrupted || Date.now() - this.lastUpdate > 4500
   }
-  get goal(): { at: XY; label: string; id?: number } | null {
+  get goal() {
+    const goal = this.destination
+    if (!goal) return null
+    return { ...goal, at: aroundGates(xy(this.xy), goal.at, this.r.gateUntil, now()) }
+  }
+  private get destination(): { at: XY; label: string; id?: number } | null {
     const r = this.r,
       a = this.me,
       pos = xy(this.xy),
       thief = thiefOf(this.av, this.seat)
     if (thief) return { at: xy(thief), label: 'Catch ' + this.names[thief.seat] }
-    if (r.crashEnd && a.z <= MAP.streetTop) {
+    const arrival = r.crashAt + MAP.crash.warn + rules.arrivalMs(a.z, r.crashKind)! / 1000 - now()
+    if (r.crashEnd && a.z <= MAP.streetTop && arrival < 7 && arrival > -MAP.crash.tailMs / 1000) {
       const p = [...refuges].sort((a, b) => length(pos, [a[0], a[1]]) - length(pos, [b[0], b[1]]))[0]
       return { at: [p[0], p[1]], label: a.level === 4 ? 'High ground · Safe' : 'Nearest green candle' }
     }
+    if (a.carrying)
+      return {
+        at:
+          a.z <= MAP.vaultWallZ && r.vaultOpenUntil <= now()
+            ? [MAP.vaultPlateIn[0], MAP.vaultPlateIn[1]]
+            : MAP.bases[this.seat],
+        label: 'Bring it home',
+        id: a.carry[a.carrying - 1],
+      }
     const rival = MAP.bases.findIndex((_, i) => i !== this.seat && rules.atBase(xy(a), i))
     if (rival >= 0 && !a.carrying) {
       const c = this.intent
@@ -210,12 +238,46 @@ export class Game {
     }
     if (a.z <= MAP.vaultWallZ && r.vaultOpenUntil <= now())
       return { at: [MAP.vaultPlateIn[0], MAP.vaultPlateIn[1]], label: 'Open exit · Stand on gold' }
-    if (a.carrying)
-      return { at: MAP.bases[this.seat], label: 'Bring it home', id: a.carry[a.carrying - 1] }
-    const target = r.street
-      .map((o, i) => ({ id: o.creature, at: sockets[o.socket], label: 'Grab a brainrot' }))
+    if (this.coaching && r.deliveries[this.seat]) {
+      if (!this.showIncomeUntil) this.showIncomeUntil = now() + 4
+      if (now() < this.showIncomeUntil)
+        return { at: MAP.bases[this.seat], label: 'Wen is ticking · Tap your bank' }
+      if (!r.yoinks[this.seat]) {
+        const raid = MAP.bases
+          .map((at, i) => ({ at, i }))
+          .filter(
+            ({ i }) =>
+              i !== this.seat &&
+              this.homes[i].pads
+                .slice(0, 4)
+                .some((_, j) => eligible(this.homes[i], j, now(), this.seat)),
+          )
+          .sort((a, b) => length(pos, a.at) - length(pos, b.at))[0]
+        if (raid) return { at: raid.at, label: 'Raid ' + this.names[raid.i] + ' · Hold to steal' }
+      }
+    }
+    const candidate = this.intent
+    if (candidate.cmd === 'grab') {
+      const o = candidate.id === MAP.insiderSlot ? r.insider : r.street[candidate.id!]
+      return {
+        at: candidate.id === MAP.insiderSlot ? [r.insiderX, r.insiderZ] : sockets[o.socket],
+        label: 'Grab now!',
+        id: o.creature,
+      }
+    }
+    const listings = r.street
+      .map((o, i) => ({
+        id: o.creature,
+        at: sockets[o.socket],
+        label: this.coaching && !r.deliveries[this.seat] ? 'Run here · Grab' : 'Best nearby income',
+      }))
       .filter((o) => o.id)
-      .sort((a, b) => length(pos, a.at) - length(pos, b.at))[0]
+    const near = listings.filter((o) => length(pos, o.at) < 300)
+    const target = (near.length ? near : listings).sort((a, b) => {
+      const cost = (o: typeof a) =>
+        (length(pos, o.at) + 35) / Math.pow(rules.rate(o.id), r.deliveries[this.seat] ? 0.38 : 0.1)
+      return cost(a) - cost(b)
+    })[0]
     if (target && target.at[1] <= MAP.vaultWallZ && now() >= r.vaultOpenUntil)
       return { at: [MAP.vaultPlate[0], MAP.vaultPlate[1]], label: 'Open the vault' }
     return target || null
@@ -235,6 +297,8 @@ export class Game {
     this.reset()
     this.update(state.r)
     if (this.ended) return
+    this.coaching = !localStorage.getItem('crasho.learn.online')
+    localStorage.setItem('crasho.learn.online', 'played')
     this.subscribe()
     void this.oracle()
     this.oracleTimer = window.setInterval(() => void this.oracle(), 7500)
@@ -407,6 +471,12 @@ export class Game {
           this.liquidation(o.id, o.from - 1, o.creature)
       }
     }
+    if (this.live && this.r?.crashEnd && !r.crashEnd && this.trackedWave >= 0) {
+      if (r.swept[this.seat] === this.trackedWave) this.toast('Safe! You beat the wave.', 'clear')
+      this.trackedWave = -1
+    }
+    if (r.crashEnd && this.me?.z <= MAP.streetTop && this.trackedWave < 0)
+      this.trackedWave = r.swept[this.seat]
     this.r = r
     if (r.status === 'ended' || r.status === 'settled') {
       this.finish()
@@ -614,7 +684,10 @@ export class Game {
   }
   toast(msg: string, kind = '', id = 0) {
     if (this.ended || this.pendingEnd) return
+    if (!this.panel && (kind !== 'liquid' || msg.endsWith(this.names[this.seat])))
+      celebrate({ kind, msg, k: id, i: this.seat })
     this.sound.event({ kind, msg, k: id, i: this.seat })
+    if (this.panel && kind === 'liquid' && !msg.endsWith(this.names[this.seat])) return
     const el = document.getElementById('toast')!
     el.innerHTML = (id ? face(id) : '') + escape(msg)
     clearTimeout(this.flash)
@@ -771,7 +844,7 @@ export class Game {
         kind = 'lift'
         break
       case 'lock':
-        if (b.cash < 500 || b.lockReady > t) return
+        if (!home || b.cash < 500 || b.lockReady > t) return
         tx = c.lock(s)
         label = 'Diamond Lock · ' + rules.lockSecs(b.upgrades[2], b.upgrades[3]) + ' s'
         break

@@ -54,17 +54,36 @@ function hit(s: State, p: Player) {
 }
 function waves(s: State) {
   const w = s.wave
+  const hero = s.ps[0]
+  if (s.lesson && !w.active) {
+    if (s.lesson === 1 && hero.bag.length) s.lesson = 2
+    if (s.lesson === 2 && !hero.bag.length) {
+      s.lesson = hero.deliveries ? 3 : 1
+      s.lessonAt = s.t
+    }
+    if (s.lesson === 3 && s.t - s.lessonAt >= 165) s.lesson = 4
+    if (s.lesson === 4 && (hero.steals || s.t - s.lessonAt > 1800)) s.lesson = 5
+    // Never trap an explorer in a lesson. The siren follows a real pickup.
+    if (hero.bag.length && ((s.lesson >= 5 && hero.d >= 2) || (s.t > 2100 && hero.d >= 14))) {
+      s.lesson = 6
+      s.waveStart = Math.min(264, hero.d + 26)
+      w.launch = s.t + 300
+    } else {
+      w.launch = s.t + 301
+      return
+    }
+  }
   if (
     !w.active &&
     (s.t >= w.launch - 300 || (s.pending && s.feed.SOL?.length >= 301 && s.t >= (s.nextMega || 0)))
   ) {
     const v = Math.min(1, Math.round((rv(s.feed.SOL) / 0.006) * 10000) / 10000)
-    w.mega = s.pending && s.feed.SOL?.length >= 301 && s.t >= (s.nextMega || 0)
+    w.mega = !s.lesson && s.pending && s.feed.SOL?.length >= 301 && s.t >= (s.nextMega || 0)
     if (w.mega) s.pending = false
     w.launch = s.t + 300
     const dice = roll(s, 'wave', 100)
     const [low, high] = v < 1 / 3 ? [60, 90] : v < 2 / 3 ? [25, 75] : [10, 40]
-    w.kind = w.mega ? 2 : dice < low ? 0 : dice < high ? 1 : 2
+    w.kind = s.lesson ? 0 : w.mega ? 2 : dice < low ? 0 : dice < high ? 1 : 2
     w.speed = rules.waveSpeed(w.kind) / 1000
     w.h = 2.1 * (1 + v) * (w.mega ? 2 : 1)
     w.active = true
@@ -95,6 +114,8 @@ function waves(s: State) {
       s.ps.filter((p) => p.result !== 'washed').length +
       '/8 survived'
     note(s, 'clear', s.report)
+    s.waveStart = 264
+    s.lesson = 0
     w.active = false
     if (w.mega) s.stock = s.stock.filter((o) => cast[o.item.k].tier !== 5)
     s.nextMega = s.t + 180
@@ -260,7 +281,15 @@ export function tick(s: State, input: Input = empty(), feed?: Feed, utc?: number
       if (tail.length > 6) tail.shift()
     }
     if (p.think.lock && !lock(s, p) && !p.i)
-      note(s, 'deny', p.bank < wen(500) ? 'Need 500 banked Wen' : 'Diamond Lock cooling down')
+      note(
+        s,
+        'deny',
+        !atHome(p)
+          ? 'Lock at your base'
+          : p.bank < wen(500)
+            ? 'Need 500 banked Wen'
+            : 'Diamond Lock cooling down',
+      )
   }
   for (const p of order) {
     move(s, p, p.think)

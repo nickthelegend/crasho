@@ -1,0 +1,24 @@
+5.4 1440 book [
+  1440,
+  'Your base\n' +
+    'Open · ready\n' +
+    '10 Wen\n' +
+    '+8/s · Collect 0\n' +
+    'Practice\n' +
+    'Shield 9:59\n' +
+    'Skip guide\n' +
+    'Run to this brainrot\n',
+  []
+]
+5.4 tier overflow []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Target page, context or browser has been closed
+    at Module.default (/Volumes/Extreme SSD/Projects/grokbot/projects/scappa-v2/qa/round14/resume.mjs:8:10)
+    at async file:///Volumes/Extreme%20SSD/Projects/grokbot/projects/scappa-v2/qa/round14/play.mjs:28:22 {
+  log: []
+}
+
+Node.js v26.5.0

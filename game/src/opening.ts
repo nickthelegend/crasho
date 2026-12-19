@@ -1,8 +1,10 @@
+import { preferences } from './ui/preferences'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import './style.css'
 import './online/online.css'
 import './opening.css'
+import './ui/round14.css'
 import { CATALOG } from '@crasho/sdk'
 import { restore, store, save } from './save'
 import { Sound } from './audio'
@@ -72,11 +74,15 @@ function watchLobby() {
     const max = coinWen && Math.max(...coinWen)
     const symbol = max ? CATALOG.coins[coinWen.indexOf(max)]?.symbol : ''
     byId('live').innerHTML =
-      '<span><i></i>' +
-      people +
-      ' online</span><span>' +
-      rooms +
-      ' rooms live</span><span>' +
+      (people && rooms
+        ? '<span><i></i>' +
+          people +
+          ' online</span><span>' +
+          rooms +
+          (rooms === 1 ? ' room live' : ' rooms live') +
+          '</span>'
+        : '<span><i></i>Server ready</span>') +
+      '<span>' +
       icon('Trophy', 16) +
       ' Coin Wars ' +
       (symbol ? logo(symbol) + symbol : coinWen ? '· Open' : '· Unavailable') +
@@ -97,20 +103,14 @@ function watchLobby() {
   )
 }
 function settings() {
-  pop(
-    'Settings',
-    '<p>Practice mode: no real money</p><div class="net-row">Master volume <input aria-label="Volume" type="range" value="' +
-      pref.volume +
-      '"></div>' +
-      '<div class="net-row">Sound ' +
-      btn('mute', pref.mute ? 'Muted' : 'On') +
-      '</div><div class="net-row">Reduced motion ' +
-      btn('reduce', reduced() ? 'On' : 'Off') +
-      '</div><div class="net-row">Graphics ' +
-      btn('quality', pref.quality) +
-      '</div>',
-  )
+  settingsDialog.open('settings')
 }
+const settingsDialog = preferences(state, audio, () => {
+  audio.mix()
+  document.body.classList.toggle('still', reduced())
+  const sound = document.querySelector('[data-go=sound]')
+  if (sound) sound.innerHTML = icon(pref.mute ? 'VolumeX' : 'Volume2')
+})
 function begin() {
   if (audio.ctx) return
   audio.start()
@@ -131,6 +131,12 @@ function controls() {
     const key = (e.target as HTMLElement).closest('button')?.dataset.go
     if (!key || leaving) return
     if (['bots', 'pvp', 'practice'].includes(key)) {
+      if (key !== 'practice') {
+        const choice =
+          identity?.wallet ||
+          (identity ? 'guest' : owner ? sessionStorage.getItem('crasho.wallet') : null)
+        if (choice) sessionStorage.setItem('crasho.picked', choice)
+      }
       leaving = performance.now()
       byId('opening').classList.add('depart')
       const dest = key === 'practice' ? '?practice' : '?online=' + key
@@ -209,6 +215,14 @@ function controls() {
         )
       }
     }
+    if (key === 'allTime' || key === 'weekly') {
+      const weekly = key === 'weekly'
+      byId('allTime').hidden = weekly
+      byId('weekly').hidden = !weekly
+      for (const b of root.querySelectorAll('#dialog nav button'))
+        b.classList.toggle('active', b.getAttribute('data-go') === key)
+      return
+    }
     if (key === 'base' || key === 'leaders') {
       const base = key === 'base',
         title = base ? 'My Base' : 'Leaderboard'
@@ -224,28 +238,47 @@ function controls() {
           else html = dashboard(await read('/home/' + id))
         } else {
           const [rows, week] = await Promise.all([read('/leaderboard'), read('/week')])
+          const rank = rows.findIndex((r: any) => r.owner === id)
           html =
-            '<h3>Devnet · Wins</h3>' +
+            '<nav class="rankSwitch">' +
+            btn('allTime', 'All time', 'active') +
+            btn('weekly', 'This week') +
+            '</nav><section id="allTime">' +
+            '<p>' +
+            (rank >= 0 ? 'Your rank · #' + (rank + 1) : 'Complete a heist to join the board.') +
+            '</p>' +
+            '<div class="rankLine headings"><span>Runner</span><span>Wins</span><span>Best Wen</span></div>' +
             rows
               .slice(0, 10)
               .map(
                 (a: any, i: number) =>
-                  '<div class="net-row">#' +
+                  '<div class="rankLine ' +
+                  (rank === i ? 'mine' : '') +
+                  '"><span><b>#' +
                   (i + 1) +
-                  ' ' +
-                  address(a.owner) +
-                  '<b>' +
-                  a.wins +
-                  ' wins · ' +
-                  escape(a.best) +
-                  '</b></div>',
+                  '</b> ' +
+                  address(a.owner, rank === i ? 'You' : short(a.owner)) +
+                  '</span><span>' +
+                  Number(a.wins).toLocaleString('en-US') +
+                  '</span><span>' +
+                  Number(a.best).toLocaleString('en-US') +
+                  '</span></div>',
               )
               .join('') +
-            season(week)
+            '</section><section id="weekly" hidden>' +
+            season(week) +
+            '</section>'
         }
         if (byId('dialog').textContent?.includes('Reading')) pop(title, html)
       } catch (e) {
-        if (byId('dialog').childElementCount) pop(title, escape(reason(e)))
+        if (byId('dialog').childElementCount)
+          pop(
+            title,
+            '<p role="alert">' +
+              (navigator.onLine ? escape(reason(e)) : 'You’re offline. Reconnect to see this.') +
+              '</p>' +
+              btn(key, 'Retry', 'lime'),
+          )
       }
     }
   })

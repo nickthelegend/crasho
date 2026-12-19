@@ -101,7 +101,17 @@ export type Item = {
   rescued: boolean
 }
 export type Drop = Point & { item: Item; start: number; back: boolean; owner: number }
-export type Contract = { uid: number; entry: Quote; lev: number; left: number; coin: string }
+export type Contract = {
+  uid: number
+  entry: Quote
+  armedAt?: number
+  opened?: number
+  lastAt?: number
+  heldBonus?: bigint
+  lev: number
+  left: number
+  coin: string
+}
 export type Hold = { victim: number; uid: number; start: number; crown: boolean }
 export const empty = () => ({
   x: 0,
@@ -233,6 +243,9 @@ export function initial(seed: number, utc: number) {
     usedAuto: false,
     session: 0,
     started: false,
+    lesson: 0,
+    lessonAt: 0,
+    waveStart: 264,
     dirty: false,
     banter: 0,
   }
@@ -433,7 +446,7 @@ export function rate(s: State, p: Player, a: Item) {
         mood(q) *
         1.5 ** p.r *
         (a.slot === -2 ? 0.5 : 1) *
-        (active(p, a) && q?.length >= 61 ? p.order!.lev : 1)
+        (active(p, a) && !p.order?.armedAt && q?.length >= 61 ? p.order!.lev : 1)
 }
 export const income = (s: State, p: Player) => p.items.reduce((v, a) => v + rate(s, p, a), 0)
 export const value = (p: Player) => amt(p.bank + p.pile) + p.items.reduce((n, a) => n + sale(a), 0)

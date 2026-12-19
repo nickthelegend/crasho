@@ -1,0 +1,76 @@
+{
+  "id": 76,
+  "room": "3paBxGQYX295pGsBWh1nPMnCsiqpEyg6U17fRxfuMkBU",
+  "mode": "bots",
+  "status": "closed",
+  "settledBy": "magic action",
+  "points": [
+    570,
+    2833,
+    1321,
+    1523,
+    2565,
+    932,
+    1556,
+    1964
+  ],
+  "ranks": [
+    {
+      "seat": 1,
+      "points": 2833,
+      "deliveries": 1,
+      "wen": 180155,
+      "rank": 1
+    },
+    {
+      "seat": 4,
+      "points": 2565,
+      "deliveries": 1,
+      "wen": 28167,
+      "rank": 2
+    },
+    {
+      "seat": 7,
+      "points": 1964,
+      "deliveries": 1,
+      "wen": 28732,
+      "rank": 3
+    },
+    {
+      "seat": 6,
+      "points": 1556,
+      "deliveries": 2,
+      "wen": 60789,
+      "rank": 4
+    },
+    {
+      "seat": 3,
+      "points": 1523,
+      "deliveries": 5,
+      "wen": 20511,
+      "rank": 5
+    },
+    {
+      "seat": 2,
+      "points": 1321,
+      "deliveries": 5,
+      "wen": 14631,
+      "rank": 6
+    },
+    {
+      "seat": 5,
+      "points": 932,
+      "deliveries": 3,
+      "wen": 11744,
+      "rank": 7
+    },
+    {
+      "seat": 0,
+      "points": 570,
+      "deliveries": 3,
+      "wen": 6277,
+      "rank": 8
+    }
+  ],
+  "winner": 1
+}

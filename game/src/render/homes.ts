@@ -119,7 +119,11 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
       wire.visible = f > level && f <= cut
       wire.position.y = f * storey
       if (banner) {
-        banner.visible = wire.visible && f === level + 1
+        banner.visible =
+          wire.visible &&
+          f === level + 1 &&
+          Math.hypot(cam.position.x - x, cam.position.z - z) > 8 &&
+          (!rotation || (cam.position.x - x) * Math.sin(rotation) > 4.3)
         banner.position.set(0, f * storey + 0.06, cam.position.z > z ? 4.21 : -4.21)
         banner.rotation.y = cam.position.z > z ? 0 : Math.PI
         if (rotation) {

@@ -1,0 +1,501 @@
+#ui button:not(.tile),
+#modal button,
+#ui input[type='range'],
+#modal input[type='range'],
+#proof summary {
+  min-width: 44px;
+  min-height: 44px;
+}
+#ui [hidden] {
+  display: none !important;
+}
+#skipLesson {
+  position: absolute;
+  pointer-events: auto;
+  right: 18px;
+  top: 76px;
+  z-index: 5;
+  background: #21143beb;
+  color: white;
+  border: 2px solid #ffffff69;
+  border-radius: 18px;
+  padding: 4px 12px;
+  font: 900 14px Nunito;
+}
+#net-play :is(.net-help, #net-ticker),
+#net-play .net-dock [data-go='scores'] {
+  display: none;
+}
+#net-play #net-clock,
+#net-play #net-bank {
+  border-radius: 17px;
+  padding: 6px 14px;
+  font-size: 21px;
+  line-height: 1.12;
+}
+#net-play #net-tip {
+  top: 85px;
+  max-width: calc(100% - 132px);
+  white-space: normal;
+}
+#net-play #net-alarm {
+  top: 155px;
+  max-width: 94vw;
+}
+#net-play #net-lock:disabled {
+  background: #b8b4cc;
+}
+#net-play #net-house {
+  top: auto;
+  bottom: 96px;
+  left: 16px;
+  transform: none;
+}
+#net-results.net-card {
+  width: min(580px, 100%);
+  max-height: calc(100dvh - 85px);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow: hidden;
+}
+#net-results h2 {
+  margin: 4px;
+  font-size: clamp(28px, 5vw, 44px);
+}
+#personal {
+  font-size: 16px;
+}
+#podium {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  justify-content: center;
+  margin: 12px 0;
+}
+#podium div {
+  background: #e7dafd;
+  border-radius: 14px 14px 4px 4px;
+  padding: 6px 3px;
+  font-size: 13px;
+  line-height: 1.1;
+  width: 32%;
+  overflow-wrap: anywhere;
+}
+#podium div:nth-child(2) {
+  background: #ffd558;
+  padding-top: 17px;
+}
+#podium div:last-child {
+  background: #ffbc8e;
+}
+#podium b {
+  display: block;
+  font: 22px var(--heavy);
+}
+#net-results .recap {
+  overflow: auto;
+  min-height: 0;
+  margin-top: 8px;
+}
+#net-results .net-row {
+  font-size: 14px;
+  text-align: left;
+  padding: 6px 2px;
+  gap: 6px;
+}
+#net-results .net-row b {
+  text-align: right;
+}
+#net-results .recap summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+#net-results .net-actions {
+  margin-top: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#net-results .net-actions button {
+  padding: 5px 16px;
+}
+@media (max-width: 767px) {
+  #net-play :is(#net-clock, #net-bank) {
+    top: 7px;
+    font-size: 17px;
+    padding: 5px 8px;
+    min-width: 100px;
+  }
+  #net-play #net-bank {
+    left: 7px;
+  }
+  #net-play #net-clock {
+    left: 57%;
+  }
+  #net-play #net-bank small,
+  #net-play #net-clock small {
+    font-size: 11px;
+  }
+  #net-play #net-tip {
+    top: 62px;
+    left: 7px;
+    transform: none;
+    font-size: 14px;
+    line-height: 1.05;
+    padding: 5px 8px;
+    max-width: calc(100% - 101px);
+    height: 51px;
+  }
+  #net-play #net-tip > div {
+    max-width: 144px;
+    white-space: normal;
+  }
+  #net-play #net-tip small {
+    font-size: 11px;
+  }
+  #net-play #net-alarm {
+    top: 122px;
+    font-size: 14px;
+  }
+  #skipLesson {
+    right: 7px;
+    top: 64px;
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  #net-play #net-house {
+    display: none;
+  }
+  #net-results.net-card {
+    padding: 14px 10px;
+  }
+  #net-results .net-row {
+    font-size: 12px;
+  }
+  #net-results #settlement {
+    font-size: 12px;
+  }
+  #net-results .net-actions button {
+    font-size: 17px;
+  }
+}
+#hud #pBank,
+#hud #pClock,
+#hud .pMenu,
+#hud #guide {
+  font: 21px/1.1 var(--heavy);
+  padding: 7px 14px;
+  margin: 0;
+  top: 0;
+}
+#hud #pBank {
+  left: 0;
+  display: block;
+  color: #ffdc51;
+}
+#hud .pMenu {
+  right: 0;
+  padding: 9px;
+}
+#hud #pClock {
+  left: 50%;
+  translate: -50%;
+  display: block;
+}
+#hud :is(#pBank, #pClock, #guide) small {
+  display: block;
+  font: 900 14px/1.2 Nunito;
+  color: #baff41;
+}
+#hud #guide {
+  top: 70px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  font-size: 18px;
+}
+#guide i {
+  display: flex;
+  color: #baff41;
+}
+#guide .face {
+  height: 40px;
+  width: 40px;
+  object-fit: contain;
+}
+#hud #skipLesson {
+  right: 0;
+  top: 64px;
+}
+#hud #pAlert {
+  top: 132px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #cd1745;
+  color: white;
+  border: 2px solid white;
+  border-radius: 18px;
+  padding: 7px 16px;
+  text-align: center;
+  font: 20px var(--heavy);
+  width: max-content;
+  max-width: 95%;
+}
+#pAlert:empty {
+  display: none;
+}
+#quick {
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#pLock:disabled {
+  background: #c6bad8;
+  color: #251938;
+  opacity: 1;
+  box-shadow: var(--lift);
+}
+#hud:not(.overview) .house-view {
+  top: auto;
+  bottom: 68px;
+  left: 0;
+  transform: none;
+}
+#hud #verb {
+  bottom: 78px;
+}
+#modal .menuGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 8px;
+}
+#modal .bookTabs + .grid {
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 10px;
+}
+#modal .bookTabs + .grid .tile {
+  word-break: normal;
+  overflow-wrap: normal;
+  line-height: 1.1;
+  min-height: 155px;
+}
+#modal .bookTabs + .grid .face {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+}
+#modal .preview .face {
+  filter: grayscale(0.85);
+  opacity: 0.66;
+}
+#modal .tabs {
+  scroll-snap-type: x proximity;
+  scroll-padding: 16px;
+}
+#modal .tabs button {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+@media (min-width: 768px) {
+  #modal .bookTabs button {
+    flex: 1 0 auto;
+    min-width: max-content;
+  }
+}
+#modal #turntable:empty {
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#ffdb78, transparent 70%);
+}
+#modal #turntable:empty:after {
+  content: 'Unboxing…';
+  font: 22px var(--heavy);
+}
+@media (max-width: 767px) {
+  #ui #hud {
+    inset: 7px 7px max(9px, env(safe-area-inset-bottom));
+  }
+  #hud #pBank,
+  #hud #pClock,
+  #hud #guide {
+    font-size: 17px;
+    padding: 5px 9px;
+    border-radius: 14px;
+  }
+  #hud #pClock {
+    left: 63%;
+  }
+  #hud :is(#pBank, #pClock, #guide) small {
+    font-size: 11px;
+  }
+  #hud #guide {
+    top: 53px;
+    font-size: 14px;
+    max-width: calc(100% - 91px);
+    height: 48px;
+    gap: 4px;
+  }
+  #hud #guide span {
+    white-space: normal;
+    max-width: 147px;
+  }
+  #hud #guide .face {
+    width: 31px;
+    height: 31px;
+  }
+  #hud #skipLesson {
+    top: 55px;
+  }
+  #hud #pAlert {
+    top: 112px;
+    font-size: 15px;
+  }
+  #hud #quick {
+    width: 100%;
+    justify-content: center;
+    gap: 6px;
+  }
+  #hud #quick button {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 4px 10px;
+  }
+  #hud #stick,
+  #hud .touch {
+    bottom: 72px;
+  }
+  #hud #order {
+    top: 162px;
+    bottom: auto;
+  }
+  #hud #practice-place {
+    bottom: 226px;
+  }
+  #modal .bookTabs + .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #modal .menuGrid button {
+    font-size: 15px;
+    padding-inline: 6px;
+  }
+  #modal .tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+}
+#moment {
+  position: fixed;
+  left: 50%;
+  top: 28%;
+  translate: -50%;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  white-space: nowrap;
+  background: #241833f2;
+  border: 3px solid currentColor;
+  border-radius: 24px;
+  font: clamp(21px, 4vw, 42px) var(--heavy);
+  box-shadow: 0 5px #170d23;
+  z-index: 4;
+}
+#moment img {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: contain;
+}
+#net-play #net-bank {
+  display: block;
+}
+#modal:not(:empty) {
+  z-index: 80;
+}
+.rankSwitch {
+  display: flex;
+  gap: 8px;
+}
+.rankSwitch button {
+  flex: 1;
+}
+.rankLine {
+  display: grid;
+  grid-template-columns: 1.6fr 0.55fr 1fr;
+  border-bottom: 2px solid #ecd4ac;
+  text-align: right;
+  padding: 8px 3px;
+  font-size: clamp(13px, 2vw, 16px);
+}
+.rankLine span:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+.rankLine b {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 2px 4px;
+  min-width: 30px;
+  text-align: center;
+}
+.rankLine:nth-child(3) b {
+  background: #ffcd40;
+}
+.rankLine:nth-child(4) b {
+  background: #d1d8eb;
+}
+.rankLine:nth-child(5) b {
+  background: #ffc093;
+}
+.rankLine.mine {
+  background: #c6fb63;
+}
+.rankLine.headings {
+  color: #652aad;
+}
+#modal nav.tabs button {
+  flex: 1 0 auto;
+  min-width: max-content;
+}
+#modal nav.tabs {
+  mask-image: linear-gradient(90deg, #000 94%, transparent);
+  padding-right: 22px;
+}
+#modal .bookTabs {
+  mask-image: none;
+  padding-right: 0;
+}
+@media (max-width: 767px) {
+  #modal nav.tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px 12px;
+    mask-image: none;
+    gap: 8px;
+  }
+  #modal nav.tabs button {
+    min-width: 44px;
+    white-space: normal;
+    padding: 4px 7px;
+  }
+}
+.net-scroll .menuGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 8px;
+}
+.net-scroll .menuGrid button {
+  font-size: 16px;
+  padding-inline: 8px;
+}
+#ui:has(.net-pop) ~ #moment {
+  display: none;
+}

@@ -60,7 +60,7 @@ export function secure(s: State, p: Player) {
   }
 }
 export function lock(s: State, p: Player) {
-  if (p.ready > s.t || locked(s, p) || p.bank < wen(500)) return false
+  if (!atHome(p) || p.ready > s.t || locked(s, p) || p.bank < wen(500)) return false
   p.bank -= wen(500)
   p.manual = s.t + rules.lockSecs(p.up[2], p.up[3]) * 60
   p.ready = p.manual + 7200
@@ -98,7 +98,16 @@ export function observe(s: State, feed: Feed) {
       a = p.items.find((a) => a.uid === order.uid)
     if (!a || !q || q.length < 61) continue
     const last = q.at(-1)!
-    if (ratio(last, order.entry, -100 / order.lev) <= 0) {
+    if (last.closed || last.time <= (order.armedAt ?? order.lastAt ?? order.entry.time)) continue
+    if (order.armedAt !== undefined) {
+      order.entry = last
+      order.lastAt = last.time
+      delete order.armedAt
+      note(s, 'send', 'Entry set · ' + order.coin, a.k, p.i)
+      continue
+    }
+    order.lastAt = last.time
+    if (order.left > 1 && ratio(last, order.entry, -100 / order.lev) <= 0) {
       const msg =
         order.lev +
         '× ' +
@@ -115,6 +124,7 @@ export function observe(s: State, feed: Feed) {
       finishOrder(s, p)
       note(s, 'liquid', msg, a.k, p.i)
     } else if (--order.left <= 0) {
+      p.pile += order.heldBonus ?? 0n
       finishOrder(s, p)
       score(p, 40)
       note(s, 'success', 'Send It survived. Somehow.', a.k, p.i)
@@ -256,8 +266,16 @@ export function action(s: State, p: Player, cmd: string, id = 0, n = 0, ids: num
   if (cmd === 'send' && a.slot >= 0 && !p.order && p.sendReady <= s.t && [2, 5, 10].includes(n)) {
     const coin = cast[a.k].coin,
       q = s.feed[coin]
-    if (!q || q.length < 61) return false
-    p.order = { uid: id, lev: n, left: 120, entry: q.at(-1)!, coin }
+    if (!q || q.length < 61 || q.at(-1)?.closed) return false
+    p.order = {
+      uid: id,
+      lev: n,
+      left: 120,
+      armedAt: Math.max(q.at(-1)!.time, Math.floor(s.utc / 1000)),
+      opened: s.t,
+      entry: q.at(-1)!,
+      coin,
+    }
     p.lastLev = n
     return done(coin + ' · ' + n + '× · It has legs.', a.k)
   }
@@ -326,6 +344,10 @@ export function accrue(s: State) {
   let best = 0,
     winner = -1
   for (const p of s.ps) {
+    if (p.order?.armedAt && s.t - (p.order.opened ?? s.t) >= 7200) {
+      p.order = null
+      note(s, 'deny', 'No fresh price · Send It cancelled', 0, p.i)
+    }
     for (const a of p.items) {
       const r = rate(s, p, a)
       if (!r) continue
@@ -335,8 +357,15 @@ export function accrue(s: State) {
         for (const b of s.ps) if (b.hold?.uid === a.uid) b.hold = null
         note(s, 'owned', 'Owned · ' + cast[a.k].name + ' · +250 season points', a.k, p.i)
       }
-      const coin = cast[a.k].coin,
-        unit = BigInt(Math.round(r * 61440))
+      const coin = cast[a.k].coin
+      let unit = BigInt(Math.round(r * 61440))
+      const order = p.order
+      if (order?.uid === a.uid && !order.armedAt && s.feed[coin]?.length >= 61) {
+        const base = BigInt(Math.round((r / order.lev) * 61440))
+        // Cash out the extra yield only after surviving the whole window.
+        order.heldBonus = (order.heldBonus ?? 0n) + unit - base
+        unit = base
+      }
       const w = (s.wars[coin] ??= { sum: 0n, mine: 0n, seats: 0, by: {} })
       w.sum += unit
       w.by[a.k] = (w.by[a.k] || 0n) + unit

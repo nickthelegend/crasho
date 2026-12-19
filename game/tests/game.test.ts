@@ -53,15 +53,23 @@ test('real live account sequence crosses fixed 10x liquidation line, never durin
     p = s.ps[0],
     a = make(s, 6)
   own(s, p, a)
+  s.utc = q[60].time * 1000
   observe(s, { SOL: q.slice(0, 61) })
   assert(action(s, p, 'send', a.uid, 10))
-  assert.equal(rate(s, p, a), 50 * mood(s.feed.SOL))
+  assert.equal(rate(s, p, a), 5 * mood(s.feed.SOL))
+  observe(s, { SOL: q.slice(0, 61) })
+  assert.equal(p.order?.armedAt, q[60].time)
   observe(s, {})
   assert.equal(rate(s, p, a), 5)
   assert.equal(p.order?.left, 120)
   for (let n = 61; n < q.length; n++) {
     assert(p.order)
     observe(s, { SOL: q.slice(0, n + 1) })
+    if (n === 61) {
+      assert.equal(p.order.entry.time, q[61].time)
+      assert.equal(rate(s, p, a), 50 * mood(s.feed.SOL))
+    }
+    if (!p.order) break
   }
   assert.equal(s.loose[0].item.uid, a.uid)
   assert(!p.items.includes(a))

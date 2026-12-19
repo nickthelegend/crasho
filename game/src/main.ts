@@ -1,9 +1,11 @@
+import { celebrate } from './ui/moments'
 import { disconnect } from './game/state'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import './style.css'
-import { atHome, cast, dist, empty, home, incoming, lot, point, shop, type State } from './game/state'
-import { loaded, clamp, context } from './game/physics'
+import './ui/round14.css'
+import { dist, empty, home, incoming, point, shop } from './game/state'
+import { loaded, clamp } from './game/physics'
 import { action } from './game/economy'
 import { tick } from './game/tick'
 import { subscribe, type Feed } from './market/oracle'
@@ -107,6 +109,10 @@ function play() {
   if (ui.page) ui.close()
   running = true
   paused = false
+  if (!s.started && !s.t) {
+    s.lesson = 1
+    for (const item of s.ps[2].items) item.safe = 0
+  }
   s.started = true
   reset()
   if (navigator.userActivation?.hasBeenActive) sound.start()
@@ -160,6 +166,11 @@ function autoOff() {
 }
 function event(raw: string) {
   if (!raw) return
+  if (raw === 'skipLesson') {
+    s.lesson = 0
+    if (!s.wave.active) s.wave.launch = s.t + 2700
+    return
+  }
   if (raw === 'houseView') {
     overview = !overview
     return
@@ -218,6 +229,7 @@ function event(raw: string) {
     return
   }
   if (raw === 'auto') {
+    if (ui.page) ui.close()
     s.auto = !s.auto
     s.usedAuto ||= s.auto
     reset()
@@ -246,7 +258,7 @@ function keyAction(n: number) {
   }
   if (n > 5)
     event(
-      ['lock', 'collect', 'recenter', 'auto', 'home', 'cycle', 'book', 'scores', 'market', 'settings'][
+      ['lock', 'collect', 'recenter', 'auto', 'home', 'cycle', 'book', 'scores', 'market', 'menu'][
         n - 6
       ],
     )
@@ -512,6 +524,7 @@ function effects() {
       (pf.captions || a.kind !== 'grab')
     )
       toast(a.msg, a.kind === 'cycle' ? 0 : a.k || undefined, a.kind === 'clear' ? 3000 : 2350)
+    celebrate(a)
     sound.event(a)
   }
 }
@@ -557,7 +570,16 @@ function loop(t: number) {
     return
   }
   if (dt > 0.055) lowUntil = t + 10000
-  if (s.auto && !pf.reduce && look === -1 && Math.hypot(p.vx, p.vd) > 1.5) {
+  if (
+    s.lesson === 6 &&
+    !pf.reduce &&
+    Math.abs(p.x) > 9.7 &&
+    p.d > 0 &&
+    look === -1 &&
+    Math.hypot(p.vx, p.vd) < 1
+  ) {
+    yaw += Math.atan2(-Math.sin(yaw), Math.cos(yaw)) * Math.min(1, dt * 4)
+  } else if (s.auto && !pf.reduce && look === -1 && Math.hypot(p.vx, p.vd) > 1.5) {
     const diff = p.yaw - yaw
     yaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * Math.min(1, dt * 4.8)
   }
@@ -625,8 +647,11 @@ async function boot() {
     ui.open('restore')
     return
   }
-  requestAnimationFrame(loop)
-  document.querySelector('#loading')?.remove()
+  // Keep the brand loader through the first complete street render.
+  requestAnimationFrame((t) => {
+    loop(t)
+    document.querySelector('#loading')?.remove()
+  })
   if (waiting || location.search.includes('practice')) play()
   if (debug) {
     Object.assign(window, {

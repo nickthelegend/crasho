@@ -1,3 +1,5 @@
+import { touchUI } from '../ui/guide'
+import { time } from '../ui/format'
 import { rules, MAP, CATALOG, type HomeState, type WeekState } from '@crasho/sdk'
 import { address, now } from './network'
 import { rescueButton } from './rescue'
@@ -80,7 +82,7 @@ export function dashboard(h: HomeState, g?: Game) {
     n(h.pile) +
     ' · Earned ' +
     n(h.earned) +
-    button('collect', 'Collect · F', !!h.pile, 'lime') +
+    button('collect', touchUI() ? 'Collect' : 'Collect · F', !!h.pile, 'lime') +
     '</div>' +
     '<div class="net-row">Cycle ' +
     h.cycle +
@@ -90,17 +92,17 @@ export function dashboard(h: HomeState, g?: Game) {
     (g
       ? ''
       : h.vrfKind
-        ? ' · VRF pending'
+        ? ' · Drawing your prize…'
         : rules.airdropDue(h)
           ? ' · Airdrop ready'
-          : ' · Airdrop in ' + (h.airdropNext - h.activeS) + ' s of play') +
+          : ' · Airdrop in ' + time((h.airdropNext - h.activeS) * 60) + ' of play') +
     button(
       'airdrop',
       h.vrfKind
-        ? 'VRF pending'
+        ? 'Drawing…'
         : rules.airdropDue(h)
           ? 'Claim Airdrop'
-          : 'Airdrop in ' + (h.airdropNext - h.activeS) + 's',
+          : 'Airdrop in ' + time((h.airdropNext - h.activeS) * 60),
       !h.vrfKind && rules.airdropDue(h),
       'yellow',
     ) +
@@ -125,7 +127,20 @@ export function dashboard(h: HomeState, g?: Game) {
                 '<small>' +
                 (max ? 'Max' : ' +1 · ' + n(cost) + ' Wen') +
                 '</small>'
-        return g ? button('upgrade:' + i, text, at && !max && h.cash >= cost) : '<div>' + text + '</div>'
+        return g
+          ? button(
+              'upgrade:' + i,
+              text +
+                (max
+                  ? ''
+                  : !at
+                    ? '<small>Go home</small>'
+                    : h.cash < cost
+                      ? '<small>Need ' + n(cost - h.cash) + ' more</small>'
+                      : ''),
+              at && !max && h.cash >= cost,
+            )
+          : '<div>' + text + '</div>'
       })
       .join('') +
     '</div>'
@@ -182,10 +197,20 @@ export function dashboard(h: HomeState, g?: Game) {
       }
     } else if (g) {
       out +=
-        button('cold:' + j, 'Store cold', at && ready && h.cold.includes(0)) +
+        button(
+          'cold:' + j,
+          h.cold.includes(0) ? 'Store cold' : 'Cold Wallet full',
+          at && ready && h.cold.includes(0),
+        ) +
         button(
           'insure:' + j,
-          p.insuredUntil > t ? 'Insured' : 'Insure · ' + n(rules.premium(id)),
+          p.insuredUntil > t
+            ? 'Insured'
+            : owned
+              ? 'Owned · Safe'
+              : h.cash < rules.premium(id)
+                ? 'Insure · Need ' + n(rules.premium(id) - h.cash)
+                : 'Insure · ' + n(rules.premium(id)),
           at && ready && !owned && p.insuredUntil <= t && h.cash >= rules.premium(id),
         )
       const value = (px: number, l: number) =>
@@ -201,11 +226,15 @@ export function dashboard(h: HomeState, g?: Game) {
           ? !p.levEntry
             ? 'Waiting for the next live price'
             : p.lev + '× Liquidation ' + (g.decimals.has(c.coin) ? value(p.levEntry, p.lev) : '—')
-          : live
-            ? readyToSend
-              ? 'Send It · Liquidation below'
-              : 'Refreshing price…'
-            : 'Send It needs a live minute') +
+          : h.sendReady > t
+            ? 'Cooldown · ' + time((h.sendReady - t) * 60)
+            : h.pads.some((p) => p.lev)
+              ? 'One boost at a time'
+              : live
+                ? readyToSend
+                  ? 'Send It · Estimated exit below. Entry uses the next price.'
+                  : 'Refreshing price…'
+                : 'Send It needs a live minute') +
         '</small>'
       if (!p.lev)
         out += [2, 5, 10]
@@ -234,6 +263,22 @@ export function dashboard(h: HomeState, g?: Game) {
         shop && swap.length === 3 && h.cash >= fee && !h.vrfKind,
         'yellow',
       )
+  const strongest = ids.slice(12, 20).sort((a, b) => rules.rate(b) - rules.rate(a))[0]
+  const weakest = ids
+    .slice(0, cap)
+    .map((id, j) => ({ j, id }))
+    .sort((a, b) => rules.rate(a.id) - rules.rate(b.id))[0]
+  if (strongest && rules.rate(strongest) > rules.rate(weakest.id))
+    content +=
+      '<p>Bench tip · ' +
+      rules.creature(strongest).name +
+      ' earns ' +
+      n(rules.rate(strongest) - rules.rate(weakest.id)) +
+      '/s more on pad ' +
+      (weakest.j + 1) +
+      '. ' +
+      (weakest.id ? 'Use Exchange below.' : 'Bring it out at home.') +
+      '</p>'
   for (const [name, j, count] of [
     ['Floor 1', 0, 4],
     ['Floor 2', 4, 4],

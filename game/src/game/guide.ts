@@ -1,0 +1,58 @@
+import { atHome, cast, dist, home, pad, point, visibleTo, type State, type Point } from './state'
+import { context, eta, loaded, refuge, route, safe } from './physics'
+
+export type Destination = [Point, string, number]
+export function stockGoal(s: State, pin = 0) {
+  const p = s.ps[0]
+  const score = (o: State['stock'][number]) =>
+    (dist(p, o) + 4) / Math.pow(cast[o.item.k].base, s.lesson ? 0.08 : 0.43)
+  const pool = s.stock.filter((o) => visibleTo(p, o) && (!pin || o.item.k === pin))
+  // Avoid sending a new runner through an oncoming wall for a marginal upgrade.
+  const reachable = pool.filter(
+    (o) => !s.wave.active || eta(s, o) < -2.5 || dist(p, o) / 7 + 1.5 < eta(s, o),
+  )
+  if (s.lesson === 5 && pool.some((o) => o.d >= 15))
+    return pool.filter((o) => o.d >= 15).sort((a, b) => score(a) - score(b))[0]
+  // A street grab costs no Wen. Budget one short trip before favouring higher rates.
+  const nearby = reachable.filter((o) => dist(p, o) < 45)
+  return (nearby.length ? nearby : reachable.length ? reachable : pool).sort(
+    (a, b) => score(a) - score(b),
+  )[0]
+}
+export function destination(s: State): Destination | null {
+  const p = s.ps[0],
+    c = context(s, p)
+  if (s.wave.active && p.d >= 0 && eta(s, p) > -2.5 && (s.lesson === 6 || eta(s, p) < 7))
+    return safe(s, p) && Math.abs(p.x) > 9.8
+      ? [p, 'Safe · Stay here', 0]
+      : [refuge(p), 'Climb a green candle!', 0]
+  if (p.bag.length && (s.lesson || loaded(p) || p.bag.length > p.up[1]))
+    return [
+      home(0),
+      loaded(p) ? 'Run home · Loot −25%' : atHome(p) ? 'Place on a pad' : 'Return to the blue stripe',
+      p.bag[0].k,
+    ]
+  if (!s.lesson) return null
+  if (s.lesson === 3) return [p, 'You’re earning Wen!', p.items.at(-1)?.k ?? 0]
+  if (s.lesson === 4) {
+    const a = s.ps[2].items.find((a) => a.slot >= 0 && a.slot < 4)
+    if (a) return [pad(2, a.slot), c.verb === 'Yoink' ? 'Hold to steal' : 'Raid the next base', a.k]
+  }
+  const o = stockGoal(s)
+  return o
+    ? [
+        o,
+        c.verb === 'Grab' && c.id && (s.lesson !== 5 || p.d >= 14)
+          ? 'Grab it!'
+          : s.lesson === 5
+            ? 'Grab one farther down'
+            : 'Run to this brainrot',
+        o.item.k,
+      ]
+    : null
+}
+export function waypoint(s: State, target: Point) {
+  const p = s.ps[0]
+  if (p.d >= 0 && target.d < 0) return route(s, p, point(-3, -1))
+  return route(s, p, target)
+}

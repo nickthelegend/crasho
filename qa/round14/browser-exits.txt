@@ -1,0 +1,8 @@
+after.log:keyboard.press: Target page, context or browser has been closed
+sequence.log:page.screenshot: Target page, context or browser has been closed
+online.log:page.evaluate: Target page, context or browser has been closed
+online.log:[pid=30116] <process did exit: exitCode=null, signal=SIGTRAP>
+reload.log:page.waitForFunction: Target page, context or browser has been closed
+run.log:page.waitForTimeout: Target page, context or browser has been closed
+phone-run.log:2026-12-19T07:49:06.622Z pw:browser [pid=44746] <process did exit: exitCode=null, signal=SIGSEGV>
+phone-run.log:page.evaluate: Target page, context or browser has been closed
