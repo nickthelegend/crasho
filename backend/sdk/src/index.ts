@@ -97,6 +97,9 @@ export const ROOM_STATUS = ['open', 'seeded', 'live', 'ended', 'settled'] as con
 const le64 = (n: number | bigint) => new BN(n.toString()).toArrayLike(Buffer, 'le', 8);
 const pda = (...seeds: (Buffer | Uint8Array)[]) => PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
 export const P = {
+  policy: pda(Buffer.from('policy')),
+  awards: (room: PublicKey) => pda(Buffer.from('awards'),room.toBuffer()),
+  total: (owner: PublicKey,n: number) => pda(Buffer.from('total'),owner.toBuffer(),le64(n)),
   config: pda(Buffer.from('config')),
   collection: pda(Buffer.from('collection')),
   vault: (owner: PublicKey) => pda(Buffer.from('owned-vault'), owner.toBuffer()),
@@ -184,7 +187,7 @@ export type RoomState = {
   created: number; started: number; endsAt: number; nextListing: number; lastIncome: number; crashAt: number; crashEnd: number;
   rainStart: number; vaultOpenUntil: number; sol: { price: number; ts: number }; homes: PublicKey[]; score: number[];
   prod: number[]; coinWen: number[]; gateUntil: number[]; runaways: { start: number; x: number; z: number; id: number; creature: number; from: number }[];
-  badges?: number[];
+  badges?: number[]; victims?: number[];
   credits?: {source: number; points: number}[][];
   street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
   points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
@@ -205,6 +208,7 @@ export function decodeRoom(program: Program, key: PublicKey, data: Buffer): Room
   const r = plain(raw);
   // Listing._pad[0], independent of Anchor's handling of leading underscores.
   r.street.forEach((l: Listing, i: number) => { l.airdrop = data[8 + 1048 + 16*i + 10] === 1; });
+  r.victims = Array.from({length:8}, (_,i)=>data[8+856+24*i+23]);
   r.badges = Array.from({ length: 8 }, (_, i) => data[8 + 856 + 24*i + 22]);
   r.credits = Array.from({length: 8}, (_, seat) => Array.from({length: 5}, (_, j) => {
     const at = 8 + 1048 + (seat * 5 + j) * 16 + 11;
@@ -387,8 +391,11 @@ export class CrashoClient {
     return info?.owner.equals(PROGRAM_ID) ? decodeHome(this.program, key, info.data) : null;
   }
 
+  private configuredQueue?: PublicKey;
   async config() {
-    return (this.program.account as any).config.fetch(P.config);
+    const cfg = await (this.program.account as any).config.fetch(P.config);
+    this.configuredQueue = cfg.erVrfQueue;
+    return cfg;
   }
 
   async room(key: PublicKey, on: 'er' | 'base' = 'er'): Promise<RoomState | null> {
@@ -738,9 +745,9 @@ export class CrashoClient {
 
   /** Movement: fire-and-forget at ~10 Hz (the chain refuses anything faster than you can run). `level`: 0 street, 1-3
    * your home's floors, 4 on a green candle. */
-  async step(me: Seat, x: number, z: number, level = 0) {
+  async step(me: Seat, x: number, z: number, level = 0, confirm = false) {
     const ix: TransactionInstruction = await this.act('step', me, [Math.round(x), Math.round(z), level]).instruction();
-    return this.sendEr(new Transaction().add(ix), this.signers(me), { confirm: false });
+    return this.sendEr(new Transaction().add(ix), this.signers(me), { confirm });
   }
 
   /** Grab a street listing (`slot` 0-39; 40 = the Insider once revealed). */
@@ -768,12 +775,12 @@ export class CrashoClient {
   nextCycle(me: Seat) { return this.run(this.act('nextCycle', me, []), me); }
 
   /** At the Pawn Shop: three settled copies of one tier in, a VRF-rolled copy of the next tier out (callback). */
-  moonswap(me: Seat, srcs: [number, number, number]) {
-    return this.run(this.act('moonswap', me, [srcs, [...randomSeed()]], { oracleQueue: ER_VRF_QUEUE }), me);
+  async moonswap(me: Seat, srcs: [number, number, number]) {
+    return this.run(this.act('moonswap', me, [srcs, [...randomSeed()]], { oracleQueue: this.configuredQueue ?? (await this.config()).erVrfQueue }), me);
   }
   /** Claims a due Airdrop (first join, then every 300 active seconds); the rollup VRF callback places it. */
-  claimAirdrop(me: Seat) {
-    return this.run(this.act('claimAirdrop', me, [[...randomSeed()]], { oracleQueue: ER_VRF_QUEUE }), me);
+  async claimAirdrop(me: Seat) {
+    return this.run(this.act('claimAirdrop', me, [[...randomSeed()]], { oracleQueue: this.configuredQueue ?? (await this.config()).erVrfQueue }), me);
   }
 
   tag(me: Seat, thief: number) {
@@ -857,9 +864,16 @@ export class CrashoClient {
     return this.sendSignedBase(tx);
   }
 
+  beforeBaseSend?: (signature:string)=>boolean;
+  preflightRejected?: (signature:string)=>void;
   async sendSignedBase(tx: Transaction): Promise<string> {
     const raw = tx.serialize();
+    const firstSend=this.beforeBaseSend?.(bs58.encode(tx.signature!));
     const sig = await this.base.sendRawTransaction(raw).catch((e: any) => {
+      // A transport failure can still have landed. Release only a definitive
+      // first-send simulation rejection, never an AlreadyProcessed response.
+      if (firstSend && e.constructor?.name === 'SendTransactionError' && /simulation failed/i.test(e.message) && !/already.*processed/i.test(e.message))
+        this.preflightRejected?.(bs58.encode(tx.signature!));
       throw new Error(`Solana rejected the transaction: ${e.message}\n${(e.logs ?? []).join('\n')}`);
     });
     // public devnet RPCs drop transactions: re-broadcast the same signed bytes (same signature) until it lands

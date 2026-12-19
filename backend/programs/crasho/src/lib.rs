@@ -10,7 +10,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::instruction::{AccountMeta, Instruction};
 use anchor_lang::Discriminator;
-use ephemeral_rollups_sdk::anchor::{commit, delegate, ephemeral, ephemeral_accounts};
+use ephemeral_rollups_sdk::anchor::{commit, delegate, ephemeral};
 use ephemeral_rollups_sdk::cpi::DelegateConfig;
 #[allow(deprecated)]
 use ephemeral_rollups_sdk::crank::{ScheduleCrankCpi, ScheduleTaskArgs};
@@ -35,6 +35,8 @@ pub mod state;
 mod safety;
 mod ownership;
 mod replay;
+mod rewards;
+use rewards::*;
 
 use catalog::FEEDS;
 use error::CrashoError;
@@ -285,6 +287,21 @@ pub mod crasho {
     // ============================================================ Solana: a match is born
 
     /// The matchmaker seats `players` (1-8 humans); bots, run by the host, fill the other seats.
+    pub fn init_policy(ctx: Context<InitPolicy>, game: Pubkey, mint: Pubkey, first_week: u64, first_board: u64) -> Result<()> {
+        ctx.accounts.policy.set_inner(Policy {game,mint,first_week,first_board});
+        Ok(())
+    }
+
+    pub fn open_total(_ctx: Context<OpenTotal>, _owner: Pubkey, _week: u64) -> Result<()> { Ok(()) }
+
+    pub fn redeem<'info>(ctx: Context<'_, '_, 'info, 'info, Redeem<'info>>, seat: u8, wen: bool) -> Result<()> {
+        rewards::submit(ctx, seat, wen)
+    }
+
+    pub fn soar_admin<'info>(ctx: Context<'_, '_, 'info, 'info, SoarAdmin<'info>>, data: Vec<u8>) -> Result<()> {
+        rewards::maintenance(ctx,data)
+    }
+
     pub fn open_room(ctx: Context<OpenRoom>, id: u64, mode: u8, players: Vec<Pubkey>) -> Result<()> {
         require!(!players.is_empty() && players.len() <= SEATS, CrashoError::BadSeats);
         require!(mode <= 1, CrashoError::WrongStatus);
@@ -295,6 +312,10 @@ pub mod crasho {
         require!(id == ctx.accounts.config.rooms, CrashoError::WrongStatus);
         ctx.accounts.config.rooms = id + 1;
         let mut r = ctx.accounts.room.load_init()?;
+        ctx.accounts.receipt.room = room_key;
+        for (i, owner) in players.iter().enumerate() {
+            require!(*owner != Pubkey::default() && *owner != host && !players[..i].contains(owner), CrashoError::BadSeats);
+        }
         r.id = id;
         r.bump = ctx.bumps.room;
         r.status = room_status::OPEN;
@@ -319,14 +340,6 @@ pub mod crasho {
         let r = a.room.load()?;
         require!(r.status == room_status::SEEDED, CrashoError::WrongStatus);
         let space = (8 + Avatar::INIT_SPACE) as u32;
-        a.create_ephemeral_a0(space)?;
-        a.create_ephemeral_a1(space)?;
-        a.create_ephemeral_a2(space)?;
-        a.create_ephemeral_a3(space)?;
-        a.create_ephemeral_a4(space)?;
-        a.create_ephemeral_a5(space)?;
-        a.create_ephemeral_a6(space)?;
-        a.create_ephemeral_a7(space)?;
         let runners = [
             (&a.a0, ctx.bumps.a0),
             (&a.a1, ctx.bumps.a1),
@@ -338,6 +351,7 @@ pub mod crasho {
             (&a.a7, ctx.bumps.a7),
         ];
         for (i, (account, bump)) in runners.into_iter().enumerate() {
+            a.magic(account, i as u8, bump, Some(space))?;
             let avatar = Avatar {
                 room: a.room.key(), seat: i as u8, authority: r.players[i],
                 bot: r.bots & (1 << i) != 0, x: BASES[i].0, z: BASES[i].1, bump,
@@ -351,14 +365,9 @@ pub mod crasho {
     pub fn despawn_runners(ctx: Context<RoomRunners>) -> Result<()> {
         let a = &ctx.accounts;
         require!(matches!(a.room.load()?.status, room_status::ENDED | room_status::SETTLED), CrashoError::WrongStatus);
-        a.close_ephemeral_a0()?;
-        a.close_ephemeral_a1()?;
-        a.close_ephemeral_a2()?;
-        a.close_ephemeral_a3()?;
-        a.close_ephemeral_a4()?;
-        a.close_ephemeral_a5()?;
-        a.close_ephemeral_a6()?;
-        a.close_ephemeral_a7()?;
+        for (i, account) in [&a.a0,&a.a1,&a.a2,&a.a3,&a.a4,&a.a5,&a.a6,&a.a7].into_iter().enumerate() {
+            a.magic(account, i as u8, 0, None)?;
+        }
         Ok(())
     }
 
@@ -405,6 +414,17 @@ pub mod crasho {
             sc.room = ctx.accounts.room.key();
             sc.bump = ctx.bumps.secret;
         }
+        let mut header=replay::header();
+        {
+            let r=ctx.accounts.room.load()?;
+            require!(r.status==room_status::SEEDED && r.nonce==3*(8-r.humans as u32), CrashoError::WrongStatus);
+            header.extend([4,8-r.humans]);
+            header.extend(r.seed);
+            for j in 0..(8-r.humans as usize) {
+                header.extend(&r.street[j]._pad[1..5]);
+            }
+        }
+        replay::append(&ctx.accounts.secret.to_account_info(), &header)?;
         let rent = ephemeral_rollups_sdk::ephemeral_accounts::rent(EphemeralPermission::size_of(0) as u32);
         anchor_lang::system_program::transfer(
             CpiContext::new(
@@ -553,6 +573,9 @@ pub mod crasho {
             let t = if slot == 6 { 1 } else { 0 };
             game::set_pad(&mut h, p, species_of(t, u64::from_le_bytes(rand[..8].try_into().unwrap())), now - FRESH_SAFE);
         }
+        // Capture actual initialization order and pad outcomes before street generation.
+        let j=(r.nonce/3-1) as usize;
+        r.street[j]._pad[1..5].copy_from_slice(&[seat,h.pads[0].creature,h.pads[1].creature,h.pads[2].creature]);
         r.homes[s] = ctx.accounts.home.key();
         Ok(())
     }
@@ -664,6 +687,7 @@ pub mod crasho {
         }
         let week = ctx.accounts.week.load()?;
         safety::week(ctx.accounts.week.key(), week.n, now + c.match_secs as i64)?;
+        for l in &mut r.street { l._pad = [0;6]; }
         r.status = room_status::LIVE;
         r.started = now;
         r.ends_at = now + c.match_secs as i64;
@@ -731,7 +755,7 @@ pub mod crasho {
             }
         }
         let a = &ctx.accounts;
-        let duration = c.match_secs as i64 * 1000;
+        let duration = (a.room.load()?.ends_at - Clock::get()?.unix_timestamp).max(0) * 1000;
         let mut bell = vec![
             a.keeper.to_account_info(),
             a.config.to_account_info(),
@@ -777,7 +801,7 @@ pub mod crasho {
         let now = clock.unix_timestamp;
         {
             let mut r = ctx.accounts.room.load_mut()?;
-            if r.status != room_status::LIVE || now >= r.ends_at {
+            if safety::playing(&r, now).is_err() {
                 return Ok(());
             }
             if !safety::tick_slot(&mut r, clock.slot, ctx.accounts.config.slot_ms)? {
@@ -1030,7 +1054,7 @@ pub mod crasho {
     pub fn step(ctx: Context<Act>, x: i32, z: i32, level: u8) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let r = ctx.accounts.room.load()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let clock = Clock::get()?;
         let slot_ms = ctx.accounts.config.slot_ms as i64;
         let a = &mut ctx.accounts.avatar;
@@ -1077,7 +1101,7 @@ pub mod crasho {
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
         let a = &mut ctx.accounts.avatar;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
         let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
         safety::grab(a, Clock::get()?.slot, ctx.accounts.config.slot_ms as u64)?;
@@ -1094,6 +1118,7 @@ pub mod crasho {
         let k = a.carrying as usize;
         a.carry[k] = id;
         a.carry_from[k] = 0;
+        if prize { r.nonce |= ((a.seat as u32)+1)<<24; }
         a.carry_pad[k] = if prize { game::AIR_BAG } else { 0 };
         a.carry_flags[k] = 0;
         a.carrying += 1;
@@ -1115,7 +1140,7 @@ pub mod crasho {
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
         let a = &mut ctx.accounts.avatar;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let seat = a.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
         require!(a.carrying > 0, CrashoError::NothingCarried);
@@ -1154,7 +1179,7 @@ pub mod crasho {
         let clock = Clock::get()?;
         let room_key = ctx.accounts.room.key();
         let r = ctx.accounts.room.load()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &mut ctx.accounts.avatar;
         check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
         check_home(&r, victim as usize, &ctx.accounts.victim_home.key())?;
@@ -1192,7 +1217,7 @@ pub mod crasho {
         let slot_ms = ctx.accounts.config.slot_ms as i64;
         let room_key = ctx.accounts.room.key();
         let r = ctx.accounts.room.load()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &mut ctx.accounts.avatar;
         require!(a.yoink_seat != 0, CrashoError::NoYoink);
         let victim = a.yoink_seat as usize - 1;
@@ -1212,6 +1237,7 @@ pub mod crasho {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let r = ctx.accounts.room.load()?;
         let a = &mut ctx.accounts.avatar;
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         safety::cancel(&r, a.seat as usize, &ctx.accounts.home.key())?;
         require!(a.yoink_seat != 0, CrashoError::NoYoink);
         check_home(&r, a.yoink_seat as usize - 1, &ctx.accounts.victim_home.key())?;
@@ -1227,7 +1253,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let me = &ctx.accounts.avatar;
         check_home(&r, me.seat as usize, &ctx.accounts.home.key())?;
         let t = &mut ctx.accounts.thief;
@@ -1259,7 +1285,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let seat = ctx.accounts.avatar.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
         let mut h = ctx.accounts.home.load_mut()?;
@@ -1278,7 +1304,7 @@ pub mod crasho {
     pub fn collect(ctx: Context<ActMut>) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let seat = ctx.accounts.avatar.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
         let mut h = ctx.accounts.home.load_mut()?;
@@ -1293,7 +1319,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &ctx.accounts.avatar;
         let seat = a.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
@@ -1321,7 +1347,7 @@ pub mod crasho {
         let seat = ctx.accounts.avatar.seat as usize;
         {
             let mut r = ctx.accounts.room.load_mut()?;
-            require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+            safety::playing(&r, Clock::get()?.unix_timestamp)?;
             check_home(&r, seat, &home_key)?;
             let a = &ctx.accounts.avatar;
             require!(a.level == 0 && within((a.x, a.z), PAWN_SHOP, SHOP_RADIUS), CrashoError::NotAtShop);
@@ -1384,7 +1410,7 @@ pub mod crasho {
         let home_key = ctx.accounts.home.key();
         {
             let r = ctx.accounts.room.load()?;
-            require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+            safety::playing(&r, Clock::get()?.unix_timestamp)?;
             check_home(&r, ctx.accounts.avatar.seat as usize, &home_key)?;
             let mut h = ctx.accounts.home.load_mut()?;
             require!(h.vrf_kind == 0, CrashoError::VrfInflight);
@@ -1436,7 +1462,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &ctx.accounts.avatar;
         let seat = a.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
@@ -1465,7 +1491,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &ctx.accounts.avatar;
         let seat = a.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
@@ -1492,7 +1518,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let r = ctx.accounts.room.load()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &ctx.accounts.avatar;
         let seat = a.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
@@ -1528,7 +1554,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &ctx.accounts.avatar;
         let seat = a.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
@@ -1553,14 +1579,14 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let r = ctx.accounts.room.load()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let seat = ctx.accounts.avatar.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
         let mut h = ctx.accounts.home.load_mut()?;
         let p = h.pads.get(pad as usize).copied().ok_or(CrashoError::Empty)?;
         require!(p.creature != 0 && p.lifted == 0, CrashoError::Empty);
         require!(h.pads.iter().all(|q| q.creature == 0 || q.lev == 0), CrashoError::AlreadySent);
-        require!(now >= h.send_ready, CrashoError::SendItCooldown);
+        require!(h.send_ready >= 0 && now >= h.send_ready, CrashoError::SendItCooldown);
         let c = coin(p.creature) as usize;
         let m = ctx.accounts.market.load()?;
         // GD: only with a fresh, complete 60 s window for that coin
@@ -1583,7 +1609,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         check_home(&r, seat as usize, &ctx.accounts.home.key())?;
         let mut h = ctx.accounts.home.load_mut()?;
         let p = h.pads.get(pad as usize).copied().ok_or(CrashoError::Empty)?;
@@ -1606,7 +1632,7 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         let room_key = ctx.accounts.room.key();
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &mut ctx.accounts.avatar;
         check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
         let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
@@ -1642,7 +1668,7 @@ pub mod crasho {
         let k = kind as usize;
         require!(k < 4, CrashoError::Maxed);
         let mut r = ctx.accounts.room.load_mut()?;
-        require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+        safety::playing(&r, Clock::get()?.unix_timestamp)?;
         let a = &ctx.accounts.avatar;
         check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
         require!(at_base((a.x, a.z), a.seat as usize), CrashoError::NotAtHome);
@@ -1675,7 +1701,7 @@ pub mod crasho {
             &top,
             anchor_lang::solana_program::instruction::get_stack_height(),
         )?;
-        require!(rem.len() > humans, CrashoError::WrongWeek);
+        require!(rem.len() >= 2*humans+2, CrashoError::WrongWeek);
         let info = &rem[humans];
         let wl = AccountLoader::<Week>::try_from(info)?;
         let mut w = wl.load_mut()?;
@@ -1683,9 +1709,25 @@ pub mod crasho {
         for c in 0..r.coin_wen.len() {
             w.coin_wen[c] = w.coin_wen[c].saturating_add(r.coin_wen[c]);
         }
+        let receipt_info = &rem[humans+1];
+        let key = ctx.accounts.room.key();
+        require_keys_eq!(receipt_info.key(), Pubkey::find_program_address(&[b"awards",key.as_ref()],&crate::ID).0);
+        let mut receipt: Account<Entitlements> = Account::try_from(receipt_info)?;
+        require!(receipt.room==key && receipt.policy==0, CrashoError::WrongStatus);
+        receipt.policy = 1;
+        receipt.week = w.n;
         for i in 0..humans {
-            week_add(&mut w, r.players[i], r.points[i] as u64);
+            let info = &rem[humans+2+i];
+            require_keys_eq!(info.key(), rewards::total_key(r.players[i],w.n));
+            let mut total: Account<OwnerWeek> = Account::try_from(info)?;
+            if total.settled == 0 {
+                total.total = w.top.iter().find(|e| e.owner == r.players[i]).map_or(0,|e|e.points);
+            }
+            receipt.awards[i] = rewards::award(&r,i,&mut total);
+            week_add(&mut w, r.players[i], total.total);
+            total.exit(&crate::ID)?;
         }
+        receipt.exit(&crate::ID)?;
         w.rooms += 1;
         for (i, info) in rem[..humans].iter().enumerate() {
             let mut p: Account<Profile> = Account::try_from(info)?;
@@ -1817,6 +1859,9 @@ pub mod crasho {
         let host = ctx.accounts.host.to_account_info();
         // PDA constraints pin every address. Allow an absent secret on a partially opened room.
         let a = &ctx.accounts;
+        if a.secret.owner == &crate::ID && r.nonce >> 24 != 0 {
+            replay::append(&a.secret.to_account_info(),&[6,(r.nonce>>24) as u8-1])?;
+        }
         let retain = a.secret.owner == &crate::ID && replay::publish(&a.secret.to_account_info())?;
         for part in [&a.a0, &a.a1, &a.a2, &a.a3, &a.a4, &a.a5, &a.a6, &a.a7, &a.secret] {
             if retain && part.key() == a.secret.key() {
@@ -2023,6 +2068,10 @@ fn settle_action<'info>(r: &Room, room: Pubkey, escrow_auth: AccountInfo<'info>)
     // the week's season table (mandatory)
     let week = Pubkey::find_program_address(&[WEEK_SEED, &week_of(r.ends_at).to_le_bytes()], &crate::ID).0;
     accounts.push(short(week, true));
+    accounts.push(short(Pubkey::find_program_address(&[b"awards",room.as_ref()],&crate::ID).0,true));
+    for &owner in &r.players[..r.humans as usize] {
+        accounts.push(short(rewards::total_key(owner, week_of(r.ends_at)), true));
+    }
     CallHandler {
         destination_program: crate::ID,
         accounts,
@@ -2076,23 +2125,23 @@ fn land(h: &mut Home, id: u8, now: i64) -> u8 {
 /// Session points from a VRF callback count only while the room is still live.
 fn award_if_live(room: &AccountLoader<Room>, seat: u8, pts: u32, source: game::Source) -> Result<()> {
     let mut r = room.load_mut()?;
-    if r.status == room_status::LIVE {
+    if safety::playing(&r, Clock::get()?.unix_timestamp).is_ok() {
         game::award(&mut r, seat as usize, pts, source);
     }
     Ok(())
 }
 
-/// Adds `pts` to `owner`'s weekly total, keeping the top WEEK_TOP.
+/// Compare the complete owner total, including weeks spent outside the top 20.
 fn week_add(w: &mut Week, owner: Pubkey, pts: u64) {
     if pts == 0 {
         return;
     }
     if let Some(e) = w.top.iter_mut().find(|e| e.owner == owner) {
-        e.points += pts;
+        e.points = pts;
         return;
     }
-    let low = (0..WEEK_TOP).min_by_key(|&i| w.top[i].points).unwrap_or(0);
-    if w.top[low].owner == Pubkey::default() || w.top[low].points < pts {
+    let low = (0..WEEK_TOP).min_by_key(|&i| (w.top[i].points,core::cmp::Reverse(w.top[i].owner))).unwrap_or(0);
+    if w.top[low].owner == Pubkey::default() || w.top[low].points < pts || (w.top[low].points == pts && owner < w.top[low].owner) {
         w.top[low] = WeekEntry { owner, points: pts };
     }
 }
@@ -2412,42 +2461,69 @@ pub struct OpenRoom<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(init, payer = host, space = ROOM_SPACE, seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
     pub room: AccountLoader<'info, Room>,
+    #[account(init, payer=host, space=8+Entitlements::INIT_SPACE, seeds=[b"awards",room.key().as_ref()], bump)]
+    pub receipt: Box<Account<'info, Entitlements>>,
     pub system_program: Program<'info, System>,
 }
 
-#[ephemeral_accounts]
 #[derive(Accounts)]
 pub struct RoomRunners<'info> {
     pub host: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = host @ CrashoError::NotHost)]
     pub config: Box<Account<'info, Config>>,
     pub room: AccountLoader<'info, Room>,
-    #[account(mut, sponsor, seeds = [KEEPER_SEED], bump = keeper.bump)]
+    #[account(mut, seeds = [KEEPER_SEED], bump = keeper.bump)]
     pub keeper: Account<'info, Keeper>,
     /// CHECK: created by Magic, serialized and checked by CRASHO.
-    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[0]], bump)]
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[0]], bump)]
     pub a0: AccountInfo<'info>,
     /// CHECK: created by Magic, serialized and checked by CRASHO.
-    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[1]], bump)]
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[1]], bump)]
     pub a1: AccountInfo<'info>,
     /// CHECK: created by Magic, serialized and checked by CRASHO.
-    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[2]], bump)]
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[2]], bump)]
     pub a2: AccountInfo<'info>,
     /// CHECK: created by Magic, serialized and checked by CRASHO.
-    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[3]], bump)]
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[3]], bump)]
     pub a3: AccountInfo<'info>,
     /// CHECK: created by Magic, serialized and checked by CRASHO.
-    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[4]], bump)]
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[4]], bump)]
     pub a4: AccountInfo<'info>,
     /// CHECK: created by Magic, serialized and checked by CRASHO.
-    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[5]], bump)]
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[5]], bump)]
     pub a5: AccountInfo<'info>,
     /// CHECK: created by Magic, serialized and checked by CRASHO.
-    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[6]], bump)]
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[6]], bump)]
     pub a6: AccountInfo<'info>,
     /// CHECK: created by Magic, serialized and checked by CRASHO.
-    #[account(mut, eph, seeds = [AVATAR_SEED, room.key().as_ref(), &[7]], bump)]
+    #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[7]], bump)]
     pub a7: AccountInfo<'info>,
+    /// CHECK: the EphSystem rent vault is fixed.
+    #[account(mut, address = pubkey!("MagicVau1t999999999999999999999999999999999"))]
+    pub ephemeral_vault: AccountInfo<'info>,
+    /// CHECK: pin the dedicated Magic Account builtin.
+    #[account(address = pubkey!("EphSystem1111111111111111111111111111111111"))]
+    pub magic_account_program: AccountInfo<'info>,
+}
+
+// magicblock-magic-program-api 2.0 MagicAccountInstruction bincode.
+// The SDK feature pins solana-address ~2.6, incompatible with Hydra's 2.7.
+impl<'info> RoomRunners<'info> {
+    fn magic(&self, runner: &AccountInfo<'info>, seat:u8, bump:u8, create:Option<u32>) -> Result<()> {
+        let mut data=Vec::with_capacity(8);
+        if let Some(len)=create {
+            data.extend(0u32.to_le_bytes());
+            data.extend(len.to_le_bytes());
+        } else { data.extend(2u32.to_le_bytes()); }
+        let room=self.room.key();
+        let seeds:&[&[&[u8]]]=&[&[KEEPER_SEED,&[self.keeper.bump]],&[AVATAR_SEED,room.as_ref(),&[seat],&[bump]]];
+        let ix=Instruction{program_id:self.magic_account_program.key(),data,accounts:vec![
+            AccountMeta::new(self.keeper.key(),true),AccountMeta::new(runner.key(),create.is_some()),AccountMeta::new(self.ephemeral_vault.key(),false)
+        ]};
+        anchor_lang::solana_program::program::invoke_signed(&ix,&[self.keeper.to_account_info(),runner.clone(),self.ephemeral_vault.clone()],
+            if create.is_some(){seeds}else{&seeds[..1]})?;
+        Ok(())
+    }
 }
 
 #[vrf]

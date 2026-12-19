@@ -21,8 +21,11 @@ import { quotaError } from '../../sdk/src/quota.ts';
 import { Capacity } from './capacity.ts';
 import { Host, log } from './host.ts';
 import { diagnostic, transportFailure } from './reliability.ts';
-import { Budget, Challenge, Journal, Offers, clientIp, verifySession, type Consent, type Mode } from './trust.ts';
+import {scope,reconcile} from './accounting.ts';
+import { roomCost,Budget, Challenge, Journal, Offers, clientIp, verifySession, type Consent, type Mode } from './trust.ts';
 import { DELEGATION_PROGRAM } from '../../sdk/src/index.ts';
+import { Bookings } from './booking.ts';
+import { Proofs } from './proofs.ts';
 import { Products } from './products.ts';
 import { RoomRunner, type RoomInfo } from './rooms.ts';
 
@@ -47,11 +50,14 @@ if (!cfg.host.equals(hostKp.publicKey)) throw new Error(`Setup required: ${HOST_
 const dir = env('CRASHO_DATA_DIR', './data');
 if(new URL(ER_URL).origin!=='https://devnet-tee.magicblock.app'||await c.base.getGenesisHash()!=='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG')
   throw Error('WEN requires Solana devnet and the devnet TEE');
+const nights=new Bookings(dir,c.base,hostKp);
+const proofs=new Proofs(dir,BASE_URL,ER_URL);
 const products=new Products(c,dir,cfg.erValidator);
 const host = new Host(c, hostKp,products);
 await host.checkProgramBuild();
 await products.wen.check();
 await products.ranks.load();
+await products.ranks.checkPolicy(products.wen.mint);
 await host.ensureWeeks();
 log('market crank', await host.ensureMarketCrank());
 // the market crank is scheduled for 24 h at a time: top it up when SOL goes stale
@@ -76,15 +82,37 @@ const offers = new Offers();
 // Separate books prevent a claim receipt being approved at the cheaper session rate.
 const claims = new Offers();
 const claimBudget = await c.base.getMinimumBalanceForRentExemption(1024) + 100_000;
-const [sessionRent, profileRent, homeRent] = await Promise.all(
-  [144, 93, 912].map(size => c.base.getMinimumBalanceForRentExemption(size)));
+const sessionRent=await c.base.getMinimumBalanceForRentExemption(144);
 // Upper bounds for SOAR player + two score lists, unlocks, ATA and one-shot eATA.
 const enrollmentRent=3*await c.base.getMinimumBalanceForRentExemption(320);
-const rewardRent=await products.rewardReserve();
-const firstRoom = sessionRent + profileRent + homeRent + enrollmentRent + rewardRent + 25000;
+const firstRoom=roomCost(1).net+sessionRent+enrollmentRent+15_000;
+host.reserve=async id=>{
+  const ctx=scope.getStore();
+  if(!ctx?.roster)throw Error('Missing roster');
+  const balance=await c.base.getBalance(hostKp.publicKey,'finalized');
+  if(ctx.roster.some(t=>(t as Ticket).ws.readyState!==1))throw Error('Disconnected before opening');
+  cuts.reserveRoom(id,ctx.roster,balance-nights.liability());
+  ctx.id=id;
+  if(ctx.booking)nights.bind(ctx.booking,id,ctx.roster.map(t=>String(t.wallet)));
+};
+c.beforeBaseSend=sig=>{const id=scope.getStore()?.id;return id!==undefined && cuts.sent(id,sig)};
+c.preflightRejected=sig=>{const id=scope.getStore()?.id;if(id!==undefined)cuts.rejected(id,sig)};
+let accounting=false;
+async function reconcileClosed(){
+  if(accounting)return;
+  accounting=true;
+  try {
+    for(const h of cuts.pending()){
+      const sheet=products.sheet(h.id);
+      if(!h.closed||sheet?.results?.some(x=>!x.ranked||(x.prize&&!x.paid)))continue;
+      await reconcile(c,cuts,h.id).catch(e=>log('Holding ambiguous room cost',h.id,diagnostic(e)));
+    }
+  }finally{accounting=false}
+}
+setInterval(reconcileClosed,60_000);
 const journal = new Journal<RoomInfo[]>(dir, 'recovering');
 const capacity = new Capacity();
-type Ticket = { ip: string; consent: Consent; ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
+type Ticket = { booking?:string; ip: string; consent: Consent; ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
 const queue: Ticket[] = [];
 const rooms = new Map<number, RoomRunner>();
 const history: RoomInfo[] = [];
@@ -102,6 +130,7 @@ async function resume() {
       const id = first + i;
       if (!account) {
         recovering.delete(id);
+        cuts.close(id);
         continue;
       }
       if (account.data.length !== 2160 || (!account.owner.equals(c.program.programId) && !account.owner.equals(DELEGATION_PROGRAM)))
@@ -115,7 +144,8 @@ async function resume() {
     info.release = 'recovering';
     persist();
     try {
-      const by = await host.recover(info.id, (retry) => info.retries.push(retry));
+      const by = await scope.run({id:info.id},()=>host.recover(info.id, (retry) => info.retries.push(retry)));
+      cuts.close(info.id);
       info.release = 'released';
       info.status = 'closed';
       info.settledBy = by;
@@ -131,6 +161,7 @@ async function resume() {
   }
 }
 function remember(info: RoomInfo) {
+  if(info.id>=0 && info.status==='closed')setTimeout(()=>void proofs.build(info.id).catch(()=>log('Proof indexing pending',info.id)),16000);
   history.unshift(info);
   history.splice(50);
 }
@@ -139,9 +170,11 @@ let starting = 0;
 const send = (ws: WebSocket, m: unknown) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
 
 async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
+  const booking=tickets[0].booking;
+  const sponsor=booking?nights.recap(booking):undefined;
   starting++;
   const players = tickets.map((t) => t.wallet);
-  tickets.forEach((t) => send(t.ws, { type: 'matched', players: players.map((p) => p.toBase58()), bots: 8 - players.length, status: 'opening room on Solana + VRF seed' }));
+  tickets.forEach((t) => send(t.ws, { type: 'matched', sponsor, players: players.map((p) => p.toBase58()), bots: 8 - players.length, status: 'opening room on Solana + VRF seed' }));
   const runner = new RoomRunner(host, c, players, mode);
   let registered = false;
   const over = (info: RoomInfo) => tickets.forEach((t) => send(t.ws, {
@@ -152,7 +185,7 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
     rooms.set(id, runner);
     registered = true;
     starting--;
-    tickets.forEach((t, seat) => send(t.ws, { type: 'match', roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58(), home: P.home(t.wallet).toBase58() }));
+    tickets.forEach((t, seat) => send(t.ws, { type: 'match', sponsor, roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58(), home: P.home(t.wallet).toBase58() }));
     const info = await runner.play((seat, pad, start) => send(tickets[0].ws, { type: 'raid', seat, pad, start }));
     remember(info);
     over(info);
@@ -200,9 +233,13 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
     }
   } finally {
     // A transport failure can leave a live room on the rollup after recovery retries expire.
+    const opening=scope.getStore()?.id;
+    if(opening!==undefined&&runner.info.id<0)cuts.cancelUnsent(opening);
+    if(booking && (runner.info.id<0 || (runner.info.release==='released' && !runner.info.settledBy)))nights.cancel(booking);
     if (runner.info.release === 'escalated') void waitForEnd(runner.info.id, tickets);
     else capacity.release(tickets);
     if (!registered) starting--;
+    if(runner.info.release==='released')cuts.close(runner.info.id);
     rooms.delete(runner.info.id);
   }
 }
@@ -231,11 +268,39 @@ function positions() {
 }
 setInterval(positions, 15000);
 
+const eventQueue:Ticket[]=[];
+function eventTick(){
+  const now=Math.floor(Date.now()/1000);
+  for(const q of nights.all()){
+    if(q.status==='refund pending'){void nights.refund(q.id).catch(e=>log('Refund pending',q.id,diagnostic(e)));continue}
+    if(q.status==='bound'&&q.room!==undefined){
+      const sheet=products.sheet(q.room),index=proofs.get(q.room);
+      if(sheet?.results&&index?.settlement)nights.finish(q.id,q.room,index.settlement,sheet.results);
+      else if(sheet?.results&&!index)void proofs.build(q.room).catch(()=>{});
+      continue;
+    }
+    if(q.status!=='paid'||q.start>now)continue;
+    const candidates=eventQueue.filter(t=>t.booking===q.id);
+    const ready=candidates.filter(t=>!capacity.blocked(t)&&t.ws.readyState===1);
+    const group=rooms.size+starting<MAX_ROOMS ?ready:[];
+    nights.schedule(q.id,group.map(t=>String(t.wallet)));
+    for(const t of candidates){
+      eventQueue.splice(eventQueue.indexOf(t),1);
+      if(group.length<4||!group.includes(t))send(t.ws,{type:'error',message:'Night cancelled or seat unavailable. No player charge.'});
+    }
+    if(group.length>=4){
+      const chosen=capacity.take([...group],Date.now(),0,0);
+      void scope.run({roster:chosen,booking:q.id},()=>launch(chosen,'pvp'));
+    }
+  }
+}
+setInterval(()=>{try{eventTick()}catch(e){log('Booking reconciliation pending',diagnostic(e))}},2500);
+setInterval(()=>eventQueue.forEach((t,i)=>send(t.ws,{type:'queued',position:i+1,sponsor:nights.recap(t.booking!),mode:'pvp'})),10000);
 function matchmake() {
   if (rooms.size + starting >= MAX_ROOMS) return;
   const tickets = capacity.take(queue, Date.now(), PVP_WAIT_MS, LONE_WAIT_MS);
   if (tickets.length) {
-    void launch(tickets, tickets[0].mode);
+    void scope.run({roster:tickets},()=>launch(tickets,tickets[0].mode));
     positions();
   }
 }
@@ -271,6 +336,28 @@ const server = createServer(async (req, res) => {
     return res.end();
   }
   try {
+    if(url.pathname==='/booking'&&req.method==='POST'){
+      try{
+        const b=await readBody(req);
+        if(b.action==='quote')return json(res,200,await nights.issue(b.sponsor,b.banner,b.start));
+        if(b.action==='verify')return json(res,200,await nights.verify(b.id,b.signature));
+        if(b.action==='invite'){nights.invite(b.id,b.token);return json(res,200,nights.recap(b.id))}
+        if(b.action==='register'){
+          const owner=new PublicKey(b.owner),signer=new PublicKey(b.signer);
+          verifySession(owner,signer,await c.base.getAccountInfo(P.sessionToken(signer,owner),'confirmed'),nights.get(b.id).start);
+          nights.register(b.id,b.owner,b.signer,b.signature);
+          return json(res,200,nights.recap(b.id));
+        }
+        throw Error('Unknown booking operation');
+      }catch(e){return json(res,400,{error:diagnostic(e)})}
+    }
+    const event=url.pathname.match(/^\/booking\/([a-f0-9]{32})$/);
+    if(event){
+      try{
+        const q=nights.recap(event[1]),sheet=q.room===undefined?undefined:products.sheet(q.room);
+        return json(res,200,{...q,awards:sheet?.results,links:sheet?.links,invite:'/?online=pvp&night='+q.id,replay:q.room===undefined?undefined:'/replay/'+q.room});
+      }catch{return json(res,404,{error:'Unknown booking'})}
+    }
     if (url.pathname === '/claim' && req.method === 'POST') {
       const b = await readBody(req);
       try {
@@ -291,7 +378,7 @@ const server = createServer(async (req, res) => {
         const now = Math.floor(Date.now()/1000);
         const stored = rules.stored([...h.bench, ...h.cold][b.src - rules.src.bench]);
         const eligible = pad ? pad.creature === b.id && !pad.lifted && !pad.claim &&
-          (!pad.lev || pad.levUntil <= now) && (pad.owned || now >= pad.heldSince + rules.ownAfter(rules.tier(b.id)))
+          (!pad.lev || (!pad.levEntry && pad.levUntil <= now)) && (pad.owned || now >= pad.heldSince + rules.ownAfter(rules.tier(b.id)))
           : stored.owned && stored.id === b.id;
         if (!h.owner.equals(owner) || h.bot || !h.inRoom.equals(PublicKey.default) || h.claimSeq !== b.seq || !eligible)
           throw Error('This copy is not available for claim. Refresh My Base.');
@@ -333,14 +420,26 @@ const server = createServer(async (req, res) => {
     }
     if (url.pathname === '/quota') {
       res.setHeader('Cache-Control', 'private, no-store');
-      return json(res, 200, cuts.quota(clientIp(req), firstRoom));
+      const q=cuts.quota(clientIp(req), firstRoom);
+      const cost=roomCost(1),float=await c.base.getBalance(hostKp.publicKey,'finalized')-cuts.float()-nights.liability()-50_000_000;
+      return json(res,200,{...q,available:q.available&&float>=cost.peak,measuredLamports:cost.measured,peakLamports:cost.peak,returningLamports:cost.net});
     }
     if (url.pathname === '/health') return json(res, 200, { ok: true, products: products.health(), host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
     if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history, recovering: [...recovering.values()] });
     const proof=url.pathname.match(/^\/proof\/(\d+)$/);
     if(proof){
-      const sheet=products.sheet(Number(proof[1]));
-      return sheet?json(res,200,sheet):json(res,404,{error:'No saved receipts for this room'});
+      const id=Number(proof[1]);
+      if(!Number.isSafeInteger(id)||id<0||id>=Number((await c.config()).rooms))return json(res,404,{error:'Unknown room'});
+      const sheet=products.sheet(id)??{id,links:[]};
+      const index=proofs.get(id);
+      if(index && !sheet.links.length){
+        const links=[['Room opened',index.open,'tx'],['Base VRF callback',index.base,'tx'],
+          ...index.callbacks.map(sig=>['Rollup VRF callback',sig,'er']),['Bell',index.bell,'er'],
+          ['Settlement',index.settlement,'tx'],['Solana close receipt',index.close,'tx']];
+        return json(res,200,{...sheet,index,indexStatus:'indexed',links:links.filter(x=>x[1]).map(([label,value,kind])=>({label,value,kind}))});
+      }
+      if(!index && !rooms.has(id))void proofs.build(id).catch(()=>{});
+      return json(res,200,{...sheet,index,indexStatus:index?'indexed':'pending'});
     }
     const m = url.pathname.match(/^\/rooms\/(\d+)$/);
     if (m) {
@@ -398,6 +497,8 @@ wss.on('connection', (ws, req) => {
     pending?.();
     const i = queue.findIndex((t) => t.ws === ws);
     if (i >= 0) queue.splice(i, 1);
+    const j=eventQueue.findIndex(t=>t.ws===ws);
+    if(j>=0)eventQueue.splice(j,1);
   };
   ws.on('close', leave);
   ws.on('error', leave);
@@ -440,6 +541,12 @@ wss.on('connection', (ws, req) => {
             send(ws, { type: 'join', ...request });
           }),
       };
+      const night=mode==='pvp'?nights.forSession(String(wallet),String(signer)):undefined;
+      if(night){
+        if(eventQueue.some(t=>t.wallet.equals(wallet)))throw Error('Wallet already registered');
+        eventQueue.push({booking:night.id,ip,ws,wallet,consent,name:'degen',mode,at:Date.now()});
+        return send(ws,{type:'queued',mode,position:eventQueue.filter(t=>t.booking===night.id).length,sponsor:nights.recap(night.id)});
+      }
       queue.push({ ip, ws, wallet, consent, name: 'degen', mode, at: Date.now() });
       send(ws, { type: 'queued', mode, position: queue.length, blocked: capacity.blocked(queue.at(-1)!) });
     } catch (e) {
@@ -448,6 +555,10 @@ wss.on('connection', (ws, req) => {
   });
 });
 await resume();
+for(const q of nights.all()){
+  if(q.status==='scheduled')nights.cancel(q.id);
+  if(q.status==='bound'&&q.room!==undefined&&!products.sheet(q.room)?.results&&!recovering.has(q.room)&&!await c.base.getAccountInfo(P.room(q.room)))nights.cancel(q.id);
+}
 setInterval(()=>products.ranks.ensureWeeks().catch(e=>log('SOAR Week',diagnostic(e))),3600000);
 const work=()=>products.flush().catch(e=>log('Settlement products',diagnostic(e)));
 void work();

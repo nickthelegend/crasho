@@ -14,6 +14,7 @@ import {
   type CrashoClient,
   type RoomState,
 } from '../../sdk/src/index.ts';
+import { scope } from './accounting.ts';
 import { Journal } from './trust.ts';
 import { Rankings, titles } from './soar.ts';
 import { diagnostic } from './reliability.ts';
@@ -26,6 +27,9 @@ type Result = {
   points: number;
   flags: number;
   prize: number;
+  qualified?: boolean;
+  attended?: boolean;
+  victims?: number;
   total?: number;
   paid?: boolean;
   ranked?: boolean;
@@ -44,6 +48,7 @@ type Store = { rooms: Record<string, Sheet>; claims: Claim[] };
 export function results(r: RoomState): Result[] {
   if (r.status !== 'settled' || !r.started || !r.endsAt || !r.key.equals(P.room(r.id)))
     throw Error('Missing settled CRASHO match');
+  let place = 0;
   return r.players
     .slice(0, r.humans)
     .map((p, seat) => ({
@@ -55,7 +60,16 @@ export function results(r: RoomState): Result[] {
     }))
     .filter((x) => !(r.bots & (1 << x.seat)))
     .sort((a, b) => b.points - a.points || r.deliveries[b.seat] - r.deliveries[a.seat] || a.seat - b.seat)
-    .map((x, i) => ({ ...x, prize: x.points > 0 ? ([5, 3, 1][i] ?? 0) : 0 }));
+    .map((x) => {
+      const qualified = x.points > 0 && (r.deliveries[x.seat] > 0 || !!(x.flags & 8));
+      return {
+        ...x,
+        qualified,
+        attended: r.deliveries[x.seat] > 0 || !!r.victims?.[x.seat],
+        victims: r.victims?.[x.seat] ?? 0,
+        prize: qualified ? ([5, 3, 1][place++] ?? 0) : 0,
+      };
+    });
 }
 
 // A single writer owns this volume. Persist settled inputs before close_room,
@@ -105,7 +119,8 @@ export class Products {
   record(id: number): RecordLink {
     return (label, value, kind = 'tx') => {
       const row = this.room(id);
-      if (!row.links.some((l) => l.value === value && l.label === label)) row.links.push({ label, value, kind });
+      if (!row.links.some((l) => l.value === value && l.label === label))
+        row.links.push({ label, value, kind });
       this.save();
     };
   }
@@ -145,6 +160,33 @@ export class Products {
       this.save();
     }
   }
+  async settled(r: RoomState) {
+    const key = P.awards(r.key);
+    const a = await (this.c.program.account as any).entitlements.fetch(key);
+    const expected = results(r);
+    if (!a.room.equals(r.key) || a.policy !== 1 || a.week.toNumber() !== weekOf(r.endsAt))
+      throw Error('Invalid entitlement');
+    for (const x of expected) {
+      const e = a.awards[x.seat];
+      if (
+        String(e.owner) !== x.owner ||
+        e.delta !== x.points ||
+        e.units !== x.prize ||
+        e.badges !== x.flags ||
+        e.seat !== x.seat ||
+        e.attended !== x.attended ||
+        e.qualified !== x.qualified
+      )
+        throw Error('Settlement mismatch');
+      x.total = e.total.toNumber();
+    }
+    const row = this.room(r.id);
+    if (!row.results) {
+      row.results = expected;
+      row.week = a.week.toNumber();
+    }
+    this.record(r.id)('Settlement entitlements', String(key), 'account');
+  }
   enqueue(r: RoomState) {
     const row = this.room(r.id);
     if (row.results) return;
@@ -167,8 +209,9 @@ export class Products {
     }
   }
   private async claimConfirmed(q: Claim) {
-    const [status] = (await this.c.base.getSignatureStatuses([q.signature], { searchTransactionHistory: true }))
-      .value;
+    const [status] = (
+      await this.c.base.getSignatureStatuses([q.signature], { searchTransactionHistory: true })
+    ).value;
     if (!status) return Date.now() - q.at > 86400000;
     if (status.err) return true;
     if (!['confirmed', 'finalized'].includes(status.confirmationStatus!)) return false;
@@ -191,26 +234,28 @@ export class Products {
     const board = this.ranks.board(week!),
       sdk = this.ranks.sdk;
     const entry = sdk.utils.derivePlayerScoresListAddress(user, board)[0];
-    const list = await sdk.fetchPlayerScoresListAccount(entry);
-    const last = list.scores.at(-1)?.score.toNumber() ?? 0;
-    if (x.total === undefined) {
-      x.total = last + x.points;
-      this.save();
-    }
-    if (last < x.total || !list.scores.length) {
-      const { transaction } = await sdk.submitScoreToLeaderBoard(
-        user,
-        this.c.wallet.publicKey,
-        board,
-        new BN(x.total),
-      );
-      transaction.add(memo('CRASHO ' + id + ' seat ' + x.seat + ' +' + x.points));
-      link('SOAR · seat ' + x.seat + ' score', await this.c.sendBase(transaction, [this.c.wallet]));
+    const receipt = P.awards(P.room(id));
+    const e = (await (this.c.program.account as any).entitlements.fetch(receipt)).awards[x.seat];
+    if (!e.owner.equals(user) || e.total.toNumber() !== x.total) throw Error('Wrong entitlement');
+    if (!(e.consumed & 1)) {
+      const { transaction } = await sdk.submitScoreToLeaderBoard(user, P.policy, board, new BN(x.total));
+      const ix = transaction.instructions[0];
+      const redeem = await (this.c.program.methods as any)
+        .redeem(x.seat, false)
+        .accountsPartial({ payer: this.c.wallet.publicKey, policy: P.policy, receipt })
+        .remainingAccounts([
+          ...ix.keys.map((k) => ({ ...k, isSigner: k.isSigner && !k.pubkey.equals(P.policy) })),
+          { pubkey: ix.programId, isSigner: false, isWritable: false },
+          { pubkey: P.total(user, week!), isSigner: false, isWritable: true },
+        ])
+        .instruction();
+      const tx = new Transaction().add(redeem, memo('CRASHO ' + id + ' seat ' + x.seat + ' +' + x.points));
+      link('SOAR · seat ' + x.seat + ' score', await this.c.sendBase(tx, [this.c.wallet]));
     }
     link('SOAR Week ' + week + ' · seat ' + x.seat, String(entry), 'account');
     for (const [i, bit] of [8, 1, 2, 4].entries())
       if (x.flags & bit) {
-        const sig = await this.ranks.unlock(user, week!, i);
+        const sig = await this.ranks.unlock(user, week!, i, receipt);
         if (sig) link('SOAR · ' + titles[i] + ' · seat ' + x.seat, sig);
       }
     x.ranked = true;
@@ -232,7 +277,7 @@ export class Products {
         for (const x of row.results) {
           if (!x.ranked && !blocked.has(x.owner)) {
             try {
-              await this.score(row, x);
+              await scope.run({ id: row.id }, () => this.score(row, x));
             } catch (e) {
               blocked.add(x.owner);
               failed('SOAR unavailable for seat ' + x.seat, e);
@@ -240,7 +285,9 @@ export class Products {
           }
           if (x.prize && !x.paid) {
             try {
-              await this.wen.pay(row.id, x.seat, new PublicKey(x.owner), x.prize, this.record(row.id));
+              await scope.run({ id: row.id }, () =>
+                this.wen.pay(row.id, x.seat, new PublicKey(x.owner), x.prize, this.record(row.id)),
+              );
               x.paid = true;
               this.save();
             } catch (e) {

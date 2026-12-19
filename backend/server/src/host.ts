@@ -43,12 +43,14 @@ export const MARKET_PARTS = [FEEDS.slice(0, 11), FEEDS.slice(11, 22), FEEDS.slic
 export type Prepared = { id: number; room: PublicKey; homes: PublicKey[]; botSeats: number[] };
 
 export class Host {
-  constructor(readonly c: CrashoClient, readonly host: Keypair, readonly products?: Products) {}
+  constructor(readonly c: CrashoClient, readonly host: Keypair, readonly products?: Products, readonly queues={base:VRF_QUEUE, er:ER_VRF_QUEUE}) {}
 
   private runners(room: PublicKey, close=false) {
     const keys=Object.fromEntries(P.avatars(room).map((key,i)=>['a'+i,key]));
     return this.em[close?'despawnRunners':'spawnRunners']().accountsPartial({
       host:this.host.publicKey, config:P.config, room, keeper:P.keeper, ...keys,
+      ephemeralVault:new PublicKey('MagicVau1t999999999999999999999999999999999'),
+      magicAccountProgram:new PublicKey('EphSystem1111111111111111111111111111111111'),
     }).instruction() as Promise<TransactionInstruction>;
   }
 
@@ -95,13 +97,13 @@ export class Host {
   }
 
   private async ensureProfiles(players: PublicKey[], grants: Consent[]) {
-    const rent=await this.c.base.getMinimumBalanceForRentExemption(93);
+
     const keys = players.map((p) => P.profile(p));
     const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
     const ixs: TransactionInstruction[] = [];
     for (let i = 0; i < players.length; i++) {
       if (infos[i]) continue;
-      grants[i].charge(rent + 5000);
+
       const name = Buffer.alloc(16);
       name.write('degen');
       ixs.push(await this.m.createProfile(players[i], [...name]).accountsPartial({ payer: this.host.publicKey, profile: keys[i] }).instruction());
@@ -111,16 +113,25 @@ export class Host {
 
   /** Every human gets a persistent Home on first play (the host sponsors the rent). */
   private async ensureHomes(players: PublicKey[], grants: Consent[]) {
-    const rent=await this.c.base.getMinimumBalanceForRentExemption(912);
+
     const keys = players.map((p) => P.home(p));
     const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
     const ixs: TransactionInstruction[] = [];
     for (let i = 0; i < players.length; i++) {
       if (infos[i]) continue;
-      grants[i].charge(rent + 5000);
+
       ixs.push(await this.m.createHome(players[i]).accountsPartial({ payer: this.host.publicKey, home: keys[i] }).instruction());
     }
     for (let i = 0; i < ixs.length; i += 4) await this.base(ixs.slice(i, i + 4));
+  }
+
+  private async ensureTotals(players: PublicKey[], week: number) {
+    const keys = players.map(owner => P.total(owner,week));
+    const infos = await this.c.base.getMultipleAccountsInfo(keys);
+    const ixs: TransactionInstruction[] = [];
+    for (const [i,owner] of players.entries()) if (!infos[i])
+      ixs.push(await this.m.openTotal(owner,new BN(week)).accountsPartial({payer:this.host.publicKey,total:keys[i]}).instruction());
+    for (let i=0;i<ixs.length;i+=4) await this.base(ixs.slice(i,i+4));
   }
 
   /** Opens this week's and next week's season tables if missing, so every settle can write into one. */
@@ -205,16 +216,18 @@ export class Host {
     return infos.every((i) => i?.owner.equals(DELEGATION_PROGRAM));
   }
 
+  reserve?: (id:number)=>Promise<void>;
   private async open(players: PublicKey[], mode: 'pvp' | 'bots', observe?: Observer) {
     const id = await retryPhase(-1, 'base-room-id', () => this.nextId(), observe);
     if (await retryPhase(id, 'base-room-check', () => this.c.base.getAccountInfo(P.room(id)), observe)) throw Error("Room counter changed. Retry matchmaking.");
     const room = P.room(id);
     const open = await this.m.openRoom(new BN(id), mode === 'bots' ? 1 : 0, players).accountsPartial({
-      host: this.host.publicKey, config: P.config, room,
+      host: this.host.publicKey, config: P.config, room, receipt:P.awards(room),
     }).instruction();
     const seed = await this.m.requestSeed([...randomBytes(32)]).accountsPartial({
-      host: this.host.publicKey, config: P.config, room, oracleQueue: VRF_QUEUE,
+      host: this.host.publicKey, config: P.config, room, oracleQueue: this.queues.base,
     }).instruction();
+    await this.reserve?.(id);
     const t0 = Date.now();
     // openings are serialised (this.opening), so a room account at this id after a lost confirmation is ours
     await landOnce(id, 'base-open', async () => !!(await this.c.base.getAccountInfo(room, 'confirmed')), async () => this.receipt(id,'Base VRF request',await this.base([open, seed])), observe);
@@ -240,10 +253,6 @@ export class Host {
     const joins = await Promise.all(
       players.map((owner, seat) => signedJoin(this.c, this.host, owner, { id, seat, blockhash }, grants[seat])),
     );
-    if(this.products){
-      const reserve=await this.products.rewardReserve();
-      for(const grant of grants)grant.charge(reserve);
-    }
     // Only after all exact joins are co-signed do we reserve persistent rent (both steps skip what already exists).
     await retryPhase(id, 'base-profiles', () => this.ensureProfiles(players, grants), observe);
     await retryPhase(id, 'base-homes', () => this.ensureHomes(players, grants), observe);
@@ -302,7 +311,7 @@ export class Host {
    * Rollup: seal the RoomSecret (MagicBlock access-control permission, private, no members: no RPC client can read
    * the street draws), seed it with the rollup VRF, then start the match and its crank.
    */
-  async start(p: Prepared, observe?: Observer) {
+  async start(p: Prepared, observe?: Observer, refreshMarket?:()=>Promise<void>) {
     const { room, id } = p;
     const secret = P.secret(room);
     const read = async () => {
@@ -333,11 +342,14 @@ export class Host {
     log(`room ${id}: secret seeded by the rollup VRF`);
     const cfg = await this.c.config();
     await this.ensureWeeks();
-    const week = P.week(weekOf(Math.floor(Date.now() / 1000) + Number(cfg.matchSecs)));
+    const n = weekOf(Math.floor(Date.now() / 1000) + Number(cfg.matchSecs));
+    const week = P.week(n);
+    const roster = await read();
+    await this.ensureTotals(roster.players.slice(0,roster.humans),n);
     if (!(await this.c.base.getAccountInfo(week, 'confirmed'))?.owner.equals(this.c.program.programId))
       throw Error('Cannot start until the settlement Week is open.');
     const ix = await this.em.startRoom().accountsPartial({
-      host: this.host.publicKey, config: P.config, week, room, market: P.market, secret, keeper: P.keeper, oracleQueue: ER_VRF_QUEUE,
+      host: this.host.publicKey, config: P.config, week, room, market: P.market, secret, keeper: P.keeper, oracleQueue: this.queues.er,
       magicProgram: MAGIC_PROGRAM, instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
     }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
     const bell = await this.em.armBell().accountsPartial({
@@ -345,6 +357,7 @@ export class Host {
       magicFeeVault: P.feeVault(cfg.erValidator), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
     }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
+    await refreshMarket?.();
     await retryPhase(id, 'start', async () => {
       const r = await this.phaseRoom(id, room);
       if (!r || !['live', 'seeded'].includes(r.status)) throw Error('Expected a seeded or live room');
@@ -373,7 +386,7 @@ export class Host {
   /** Rollup VRF re-roll of the hidden seed stream (at start and at each Crash siren). Fails loudly. */
   async reseed(room: PublicKey) {
     const ix = await this.em.requestReseed([...randomBytes(32)]).accountsPartial({
-      host: this.host.publicKey, config: P.config, room, secret: P.secret(room), oracleQueue: ER_VRF_QUEUE,
+      host: this.host.publicKey, config: P.config, room, secret: P.secret(room), oracleQueue: this.queues.er,
     }).instruction();
     return this.er([ix]);
   }
@@ -464,7 +477,9 @@ export class Host {
     if (!settled) {
       const r = (await this.c.room(room, 'base'))!;
       if (r.status === 'ended') {
-        const accounts = [...r.players.slice(0, r.humans).map((pl) => P.profile(pl)), P.week(weekOf(r.endsAt))];
+        const owners=r.players.slice(0,r.humans), n=weekOf(r.endsAt);
+        await this.ensureTotals(owners,n);
+        const accounts = [...owners.map(P.profile), P.week(n), P.awards(room), ...owners.map(o=>P.total(o,n))];
         const ix = await this.m.settleRoom().accountsPartial({room,config:P.config,instructions:SYSVAR_INSTRUCTIONS_PUBKEY})
           .remainingAccounts([...metas(accounts),{pubkey:this.host.publicKey,isSigner:true,isWritable:false}]).instruction();
         log(`room ${id} manual settlement confirmed`, await this.base([ix]));
@@ -475,7 +490,7 @@ export class Host {
       const r = await this.c.room(room, 'base');
       return r?.status === 'settled' && r;
     });
-    this.products?.enqueue(final);
+    if (this.products) await this.products.settled(final);
     snapshot?.(final);
     await this.releaseAndClose(p, observe);
     void this.products?.flush().catch(()=>log('Rewards pending',id));

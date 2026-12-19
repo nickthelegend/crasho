@@ -356,6 +356,7 @@ export async function authorize(user: Identity, step: (text: string) => void) {
       }),
     )
   }
+  if(invited())await (await import('./bookingInvite')).registerNight(session)
   step('Connecting to the MagicBlock rollup')
   const client = await deadline(
     CrashoClient.connect({
@@ -369,3 +370,8 @@ export async function authorize(user: Identity, step: (text: string) => void) {
   return { client, session, health, signature }
 }
 export type Access = Awaited<ReturnType<typeof authorize>>
+
+function invited(){
+ return typeof location!=='undefined'&&new URLSearchParams(location.search).get('online')==='pvp'&&new URLSearchParams(location.search).has('night')
+}
+if(invited())void import('./bookingInvite').then(m=>m.visit()).catch(()=>{})

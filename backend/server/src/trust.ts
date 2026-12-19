@@ -41,7 +41,8 @@ export class Challenge {
     readonly at = Date.now(),
   ) {}
   check(signature: string, now = Date.now()) {
-    if (this.spent || now - this.at > 20000) throw Error('Queue request expired. Retry to get a new challenge.');
+    if (this.spent || now - this.at > 20000)
+      throw Error('Queue request expired. Retry to get a new challenge.');
     this.spent = true;
     const data = queueMessage(this.owner, this.signer, this.mode, this.nonce);
     if (!nacl.sign.detached.verify(data, bs58.decode(signature), this.signer.toBytes()))
@@ -107,7 +108,40 @@ export class Journal<T> {
     renameSync(tmp, this.file);
   }
 }
-type Spend = { day: number; total: number; ips: Record<string, number>; owners: Record<string, number> };
+export type Roster = { ip: string; wallet: PublicKey }[];
+type Hold = {
+  id: number;
+  day: number;
+  owners: string[];
+  ips: string[];
+  net: number;
+  peak: number;
+  signatures: string[];
+  closed?: boolean;
+  actual?: number;
+};
+export function roomCost(seats: number) {
+  if (!Number.isInteger(seats) || seats < 1 || seats > 8) throw Error('Invalid roster');
+  // 109/110 measured base draw, 111 marginal prize. Extra PvP seat
+  // projection from fresh accounts, pending more complete live samples.
+  const measured = 36_219_521 + (seats - 1) * 5_662_425;
+  // Four-owner local settlement cost 74,163,656 excluding enrollment.
+  // Reserve at least that much for a multi-owner room before prize overhead.
+  const baseline = seats === 1 ? measured : 74_163_656 + Math.max(0, seats - 4) * 5_662_425;
+  const net = baseline + Math.min(3, seats) * 6_094_700 + 2_000_000 + seats * 500_000;
+  // Four fresh owners drew 121,710,056 through Avatar creation on the
+  // local validator. Use the higher opening floor for multi-owner rooms.
+  const opening = seats > 1 ? 121_710_056 + Math.max(0, seats - 4) * 5_662_425 : 0;
+  return { measured, net, peak: Math.max(net + 29_410_470, opening + Math.min(seats, 3) * 6_094_700) };
+}
+type Spend = {
+  day: number;
+  total: number;
+  ips: Record<string, number>;
+  owners: Record<string, number>;
+  wallets?: Record<string, number>;
+  holds?: Record<string, Hold>;
+};
 export class Budget {
   private store: Journal<Spend>;
   private state: Spend;
@@ -121,14 +155,116 @@ export class Budget {
     this.store = new Journal(dir, 'sponsor');
     this.state = this.store.read({ day: 0, total: 0, ips: {}, owners: {} });
   }
+  private book(s: Spend, h: Hold, amount: number) {
+    const share = Math.trunc(amount / h.owners.length);
+    s.total += amount;
+    h.owners.forEach((key, i) => {
+      const n = i ? share : amount - share * (h.owners.length - 1);
+      const ip = h.ips[i];
+      s.ips[ip] = (s.ips[ip] || 0) + n;
+      s.wallets ??= {};
+      s.wallets[key] = (s.wallets[key] || 0) + n;
+    });
+  }
+  private commit(next: Spend) {
+    this.store.save(next);
+    this.state = next;
+  }
+  pending() {
+    return Object.values(this.state.holds ?? {}).filter((h) => h.actual === undefined);
+  }
+  float() {
+    return this.pending().reduce((sum, h) => sum + h.peak, 0);
+  }
+  reserveRoom(id: number, roster: Roster, balance: number, now = Date.now()) {
+    const { net, peak } = roomCost(roster.length);
+    const day = Math.floor(now / 86400000),
+      s = structuredClone(this.state);
+    const h: Hold = {
+      id,
+      day,
+      net,
+      peak,
+      ips: roster.map((x) => x.ip),
+      owners: roster.map((x) => String(x.wallet)),
+      signatures: [],
+    };
+    if (!Number.isSafeInteger(balance) || balance < this.float() + peak + 50_000_000)
+      throw Error('Insufficient sponsorship float');
+    if (
+      new Set(h.owners).size !== roster.length ||
+      s.holds?.[id] ||
+      this.pending().some((old) => old.owners.some((k) => h.owners.includes(k)))
+    )
+      throw Error('Duplicate room or owner reservation');
+    if (day > s.day) {
+      s.day = day;
+      s.total = 0;
+      s.wallets = {};
+      s.ips = {};
+    }
+    this.book(s, h, net);
+    if (
+      s.total > this.dayLimit ||
+      h.ips.some((ip) => s.ips[ip] > this.ipLimit) ||
+      h.owners.some((k) => s.wallets![k] > this.ipLimit)
+    )
+      throw Error('Devnet sponsorship limit reached. Retry after midnight UTC.');
+    (s.holds ??= {})[id] = h;
+    this.commit(s);
+  }
+  sent(id: number, signature: string) {
+    const h = this.state.holds?.[id];
+    if (!h || h.actual !== undefined || h.signatures.includes(signature)) return false;
+    h.signatures.push(signature);
+    this.store.save(this.state);
+    return true;
+  }
+  rejected(id: number, signature: string) {
+    const h = this.state.holds?.[id];
+    if (!h || h.actual !== undefined) return;
+    h.signatures = h.signatures.filter((s) => s !== signature);
+    this.store.save(this.state);
+  }
+  cancelUnsent(id: number) {
+    const s = structuredClone(this.state),
+      h = s.holds?.[id];
+    if (!h || h.signatures.length || h.actual !== undefined) return;
+    if (s.day === h.day) this.book(s, h, -h.net);
+    delete s.holds![id];
+    this.commit(s);
+  }
+  close(id: number) {
+    const h = this.state.holds?.[id];
+    if (h && h.actual === undefined && !h.closed) {
+      h.closed = true;
+      this.store.save(this.state);
+    }
+  }
+  reconcile(id: number, actual: number) {
+    const s = structuredClone(this.state),
+      h = s.holds?.[id];
+    if (!h?.closed || h.actual !== undefined || !Number.isSafeInteger(actual) || actual < 0)
+      throw Error('Unconfirmed room debit');
+    if (s.day === h.day) {
+      this.book(s, h, -h.net);
+      this.book(s, h, actual);
+    }
+    h.actual = actual;
+    this.commit(s);
+  }
   quota(ip: string, roomLamports: number, now = Date.now()) {
     const day = Math.floor(now / 86400000);
     const fresh = day > this.state.day;
     const ipRemaining = Math.max(0, this.ipLimit - (fresh ? 0 : this.state.ips[ip] || 0));
     const dayRemaining = Math.max(0, this.dayLimit - (fresh ? 0 : this.state.total));
-    return { ipRemaining, dayRemaining, roomLamports,
+    return {
+      ipRemaining,
+      dayRemaining,
+      roomLamports,
       resetSeconds: Math.ceil(((day + 1) * 86400000 - now) / 1000),
-      available: Math.min(ipRemaining, dayRemaining) >= roomLamports };
+      available: Math.min(ipRemaining, dayRemaining) >= roomLamports,
+    };
   }
   // No await between checking and reserving. Fail closed even if a send is ambiguous.
   reserve(ip: string, amount: number, owner?: PublicKey, now = Date.now()) {
@@ -137,17 +273,26 @@ export class Budget {
     const s = this.state;
     if (day > s.day) {
       s.day = day;
+      s.wallets = {};
       s.total = 0;
       s.ips = {};
       s.owners = Object.fromEntries(Object.entries(s.owners).filter(([, when]) => when + 600000 > now));
     }
     if (owner && s.owners[String(owner)] > now - 600000)
       throw Error('One sponsored session per wallet per 10 minutes.');
-    if (s.total + amount > this.dayLimit || (s.ips[ip] || 0) + amount > this.ipLimit)
+    if (
+      s.total + amount > this.dayLimit ||
+      (s.ips[ip] || 0) + amount > this.ipLimit ||
+      (owner && (s.wallets?.[String(owner)] || 0) + amount > this.ipLimit)
+    )
       throw Error('Devnet sponsorship limit reached. Retry after midnight UTC. No deposit is needed.');
     s.total += amount;
     s.ips[ip] = (s.ips[ip] || 0) + amount;
-    if (owner) s.owners[String(owner)] = now;
+    if (owner) {
+      s.owners[String(owner)] = now;
+      s.wallets ??= {};
+      s.wallets[String(owner)] = (s.wallets[String(owner)] || 0) + amount;
+    }
     this.store.save(s);
   }
 }
@@ -155,7 +300,10 @@ export class Budget {
 // Only a message issued by this process can be co-signed. No payer signature or
 // rent reservation exists until the owner and any distinct session signer consent.
 export class Offers {
-  private offers = new Map<string, { expiry: number; owner: PublicKey; signer: PublicKey; receipt?: string }>();
+  private offers = new Map<
+    string,
+    { expiry: number; owner: PublicKey; signer: PublicKey; receipt?: string }
+  >();
   offer(tx: Transaction, owner: PublicKey, signer: PublicKey, now = Date.now()) {
     for (const [key, v] of this.offers) if (v.expiry <= now) this.offers.delete(key);
     if (this.offers.size >= 2048) throw Error('Sponsor busy. Try again shortly.');
@@ -175,7 +323,9 @@ export class Offers {
         return sig && nacl.sign.detached.verify(msg, sig, k.toBytes());
       })
     )
-      throw Error(o.signer.equals(o.owner) ? 'The Home owner must sign.' : 'The wallet and session key must both sign.');
+      throw Error(
+        o.signer.equals(o.owner) ? 'The Home owner must sign.' : 'The wallet and session key must both sign.',
+      );
     if (o.receipt) return o.receipt;
     charge(o.owner);
     tx.partialSign(host);

@@ -1,6 +1,35 @@
 import { Buffer } from 'buffer'
 import { sha256 } from '@noble/hashes/sha2'
-import { MAP, CATALOG } from '@crasho/sdk'
+import { CATALOG } from '../../../backend/sdk/src/catalog.ts'
+
+export const catalogDigest = Buffer.from(
+  sha256(
+    Buffer.concat(
+      CATALOG.creatures.map((c) => {
+        const row = Buffer.alloc(6)
+        row[0] = c.tier
+        row[1] = c.coin
+        row.writeUInt32LE(c.rate, 2)
+        return row
+      }),
+    ),
+  ),
+)
+
+// Finalized loader upgrades, with signatures pinned in backend/tests/archives.
+// Bound the last interval to the finalized ledger inspected for this release.
+const deployments = [534821625, 534830546, 534830613, 534838669, 534843932, 534850171, 534863762]
+export function rulesFor(data: Buffer, opening?: number) {
+  if (data[prefix + 2] === 255) {
+    if (data[prefix + 3] !== 3 || !data.subarray(prefix + 4, prefix + 36).equals(catalogDigest))
+      throw Error('Unsupported rules or catalog.')
+    return 3
+  }
+  const start = deployments.filter((s) => opening !== undefined && s <= opening).at(-1)
+  if (!start || !Number.isSafeInteger(opening) || opening! > 534879905)
+    throw Error('Unsupported deployment range.')
+  return start === 534863762 ? 2 : 1
+}
 
 // game.rs::SecretRng. Bags and species decks survive reseeds. Each new
 // generator discards the previous one's partially used 32-byte block.
@@ -19,6 +48,7 @@ const rows = [
   ],
 ]
 export class Street {
+  constructor(readonly version = 2) {}
   seed = Buffer.alloc(32)
   nonce = 0
   bags: number[][] = [[], [], []]
@@ -52,8 +82,9 @@ export class Street {
     }
     return { below, shuffle, species }
   }
+  roll = 0
   siren(mega: boolean) {
-    this.generator().below(100)
+    this.roll = this.generator().below(100)
     if (!mega) return
     const g = this.generator()
     return [g.species(5), 92 + g.below(2)]
@@ -85,14 +116,28 @@ export class Street {
       insider[0] = species(6)
       const d = 50 + below(2300)
       insider[1] = below(143) - 71
-      insider[2] = MAP.dToZ(d)
+      insider[2] = 540 - (this.version === 1 ? Math.floor((d * 1540) / 2640) : d)
     }
     return { ids, sockets, vault: [vault, socket], insider }
   }
 }
+type Sample = { end: number; px: bigint; bp: number }
+type Wave = Sample & { v: number; roll: number; speed: number; mode: number }
 export type RecordV1 =
+  | { kind: 'base'; seed: Buffer; pads: number[][] }
+  | { kind: 'dump'; sample: Sample }
+  | {
+      kind: 'drop'
+      time: number
+      weakest: number
+      cycle: number
+      tier: number
+      socket: number
+      creature: number
+      seat?: number
+    }
   | { kind: 'seed'; output: Buffer }
-  | { kind: 'siren'; mega: boolean; whale?: number[] }
+  | { kind: 'siren'; mega: boolean; whale?: number[]; wave?: Wave }
   | {
       kind: 'listing'
       mode: number
@@ -110,6 +155,16 @@ export function parseTrace(data: Buffer) {
   if (end > data.length) throw Error('Incomplete private draw record.')
   const records: RecordV1[] = []
   let i = prefix + 2
+  if (data[i] === 255) {
+    rulesFor(data)
+    i += 34
+  }
+  let drop: Extract<RecordV1, { kind: 'drop' }> | undefined
+  const sample = () => {
+    const value = { end: data.readUInt32LE(i), px: data.readBigUInt64LE(i + 4), bp: data.readInt32LE(i + 12) }
+    i += 16
+    return value
+  }
   while (i < end) {
     const tag = data[i++]
     if (tag === 0) {
@@ -118,6 +173,46 @@ export function parseTrace(data: Buffer) {
     } else if (tag === 1) records.push({ kind: 'siren', mega: false })
     else if (tag === 2) {
       records.push({ kind: 'siren', mega: true, whale: [data[i++], data[i++]] })
+    } else if (tag === 3) {
+      const prev = records.at(-1)
+      if (prev?.kind !== 'siren' || prev.wave) throw Error('Unbound wave')
+      const obs = sample()
+      prev.wave = {
+        ...obs,
+        v: data.readUInt16LE(i),
+        roll: data[i + 2],
+        speed: data[i + 3],
+        mode: data[i + 4],
+      }
+      i += 5
+    } else if (tag === 4) {
+      const n = data[i++]
+      if (records.length || n > 7) throw Error('Invalid starter record')
+      const seed = data.subarray(i, i + 32)
+      i += 32
+      const pads = Array.from({ length: n }, () => {
+        const row = [...data.subarray(i, i + 4)]
+        i += 4
+        return row
+      })
+      records.push({ kind: 'base', seed, pads })
+    } else if (tag === 5) {
+      drop = {
+        kind: 'drop',
+        time: data.readUInt32LE(i),
+        weakest: data[i + 4],
+        cycle: data[i + 5],
+        tier: data[i + 6],
+        socket: data[i + 7],
+        creature: data[i + 8],
+      }
+      records.push(drop)
+      i += 9
+    } else if (tag === 6) {
+      if (!drop || drop.seat !== undefined || data[i] > 7) throw Error('Unbound drop winner')
+      drop.seat = data[i++]
+    } else if (tag === 7) {
+      records.push({ kind: 'dump', sample: sample() })
     } else if (tag >= 8 && tag <= 14 && (tag & 3) !== 3) {
       records.push({
         kind: 'listing',
@@ -135,8 +230,8 @@ export function parseTrace(data: Buffer) {
   if (i !== end) throw Error('Truncated draw record.')
   return records
 }
-export function check(records: RecordV1[], secret: Buffer) {
-  const street = new Street()
+export function check(records: RecordV1[], secret: Buffer, version = 2) {
+  const street = new Street(version)
   const checks: { label: string; expected: string; actual?: string; ok?: boolean }[] = []
   const compare = (label: string, expected: string, actual?: string) =>
     checks.push({ label, expected, actual, ok: actual === undefined ? undefined : actual === expected })
@@ -145,14 +240,89 @@ export function check(records: RecordV1[], secret: Buffer) {
   let count = 0,
     crashes = 0
   const outputs: string[] = []
-  if (records[0]?.kind !== 'seed') throw Error('Opening VRF callback missing.')
+  const waves: string[] = [],
+    drops: string[] = []
+  const move = (o: Sample, n: number) =>
+    o.bp === -2147483648
+      ? 'SOL history incomplete'
+      : 'SOL ' + (o.bp < 0 ? '−' : '+') + Math.abs(o.bp) / 100 + '% in ' + n + ' s'
+  const species = (tier: number, dice: Buffer) => {
+    const ids = CATALOG.creatures.filter((c) => c.tier === tier)
+    return ids[Number(dice.readBigUInt64LE() % BigInt(ids.length))].id
+  }
+  let trigger: Sample | undefined
+  if (version === 3 && records[0]?.kind !== 'base') throw Error('Missing base draw')
+  if (records[version === 3 ? 1 : 0]?.kind !== 'seed') throw Error('Opening VRF callback missing.')
   for (const row of records) {
-    if (row.kind === 'seed') {
+    if (row.kind === 'base') {
+      let nonce = 0
+      for (const [seat, ...actual] of row.pads) {
+        const expected = [0, 3, 6].map((slot) => {
+          const bytes = Buffer.alloc(21)
+          bytes.writeUInt32LE(++nonce)
+          bytes[4] = slot
+          return species(slot === 6 ? 1 : 0, Buffer.from(sha256(Buffer.concat([row.seed, bytes]))))
+        })
+        compare('Base starter · seat ' + seat, expected.join(', '), actual.join(', '))
+      }
+    } else if (row.kind === 'dump') {
+      trigger = row.sample
+    } else if (row.kind === 'drop') {
+      const time = Buffer.alloc(8)
+      time.writeUInt32LE(row.time)
+      const dice = Buffer.from(sha256(Buffer.concat([Buffer.from('street drop'), street.seed, time])))
+      const tier = Math.min(row.weakest + 1, Math.max(3, Math.min(4, row.cycle) + 1))
+      compare(
+        'Contested drop · tier, socket, species',
+        [tier, 6 + (dice[8] % 2), species(tier, dice.subarray(9))].join(', '),
+        [row.tier, row.socket, row.creature].join(', '),
+      )
+      drops.push(
+        'Drop #' +
+          row.creature +
+          ' · ' +
+          (row.seat === undefined ? 'unclaimed' : 'seat ' + row.seat + ' grabbed it'),
+      )
+    } else if (row.kind === 'seed') {
       street.reseed(row.output)
       outputs.push(row.output.toString('hex'))
     } else if (row.kind === 'siren') {
       crashes++
       const whale = street.siren(row.mega)
+      if (version === 3) {
+        const w = row.wave
+        if (!w || w.roll >= 100 || w.mode > 1 || w.speed > 2 || (w.v > 10000 && w.v !== 65535))
+          throw Error('Missing or invalid wave')
+        const v = w.v === 65535 ? 0 : w.v
+        const [slow, medium] = [
+          [60, 90],
+          [25, 75],
+          [10, 40],
+        ][Math.floor((v * 3) / 10001)]
+        const speed = trigger ? 2 : street.roll < slow ? 0 : street.roll < medium ? 1 : 2
+        compare('Wave ' + crashes + ' · roll', String(street.roll), String(w.roll))
+        compare('Wave ' + crashes + ' · Mega', String(!!trigger), String(row.mega))
+        compare('Wave ' + crashes + ' · speed', String(speed), String(w.speed))
+        const interval = w.mode === 1 && !row.mega && v < 6668 ? 80 : 48
+        waves.push(
+          (trigger ? move(trigger, 300) : move(w, 30)) +
+            ' → ' +
+            (row.mega ? 'Mega Crash' : ['Slow', 'Medium', 'Fast'][w.speed]) +
+            ' · ' +
+            [9.1, 14, 21][w.speed] +
+            ' m/s · ' +
+            interval +
+            ' s · roll ' +
+            w.roll +
+            ' · ' +
+            (w.v === 65535 ? '60 s incomplete' : 'v ' + w.v + ' bp') +
+            ' · close ' +
+            w.px +
+            ' @ ' +
+            w.end,
+        )
+        trigger = undefined
+      }
       if (whale)
         compare(
           'Mega ' + crashes + ' · Whale',
@@ -164,11 +334,7 @@ export function check(records: RecordV1[], secret: Buffer) {
       const name = 'Refresh ' + ++count + ' · '
       for (let i = 0; i < 40; i++) {
         if (!d.ids[i] && !row.ids[i] && !row.sockets[i]) continue
-        compare(
-          name + 'Slot ' + (i + 1),
-          pair([d.ids[i], d.sockets[i]]),
-          pair([row.ids[i], row.sockets[i]]),
-        )
+        compare(name + 'Slot ' + (i + 1), pair([d.ids[i], d.sockets[i]]), pair([row.ids[i], row.sockets[i]]))
       }
       compare(name + 'Vault stock', String(!!d.vault[0]), String(row.stocked))
       // Legacy Listed recorded occupancy only. A reveal adds the ID but no socket.
@@ -189,5 +355,5 @@ export function check(records: RecordV1[], secret: Buffer) {
   if (!count) throw Error('No settled listing history.')
   compare('SHA-256 blocks', String(street.nonce), String(secret.readBigUInt64LE(72)))
   compare('Final seed', street.seed.toString('hex'), secret.subarray(40, 72).toString('hex'))
-  return { checks, outputs, count, crashes }
+  return { checks, outputs, count, crashes, waves, drops }
 }

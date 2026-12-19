@@ -20,7 +20,7 @@ export type RoomInfo = {
 const LIQ_BPS: Record<number, number> = { 2: 50, 5: 20, 10: 10 };
 
 export function hasLiveEntry(pad: Pick<Pad, 'creature' | 'lev' | 'levEntry' | 'levUntil' | 'lifted'>, now: number) {
-  return !!(pad.creature && pad.lev && !pad.lifted && pad.levEntry && now < pad.levUntil);
+  return !!(pad.creature && pad.lev && !pad.lifted && pad.levEntry && now <= pad.levUntil);
 }
 
 /** A new Crash siren: the room's counter only goes up, and the first reading of a room is not a new Crash. */
@@ -156,7 +156,7 @@ export class RoomRunner {
       for (let attempt = 1; ; attempt++) {
         try {
           const r = await this.c.room(room);
-          if (!r || r.status !== 'live' || r.crashes !== crash || !r.reseedDue) return;
+          if (!r || r.status !== 'live' || Date.now()>=r.endsAt*1000 || r.crashes !== crash || !r.reseedDue) return;
           if (r.vrfPending) throw Error('Previous VRF request still pending');
           const sig = await this.host.reseed(room);
           log(`room ${this.info.id}: Crash ${crash} rollup VRF reseed requested`, sig);
@@ -181,6 +181,7 @@ export class RoomRunner {
     const r = this.room;
     if (!r || r.status !== 'live') return;
     const now = Math.floor(Date.now() / 1000);
+    if(now>=r.endsAt)return;
     const sent = this.homes.flatMap((h, seat) => (h?.pads ?? []).map((pad, i) => ({ seat, i, pad })).filter((x) => hasLiveEntry(x.pad, now)));
     if (!sent.length) return;
     const market = await this.c.market();
@@ -196,7 +197,7 @@ export class RoomRunner {
         return q && q.creature === pad.creature && q.lev === pad.lev &&
           q.levEntry === pad.levEntry && q.levUntil === pad.levUntil && hasLiveEntry(q, Math.floor(Date.now()/1000));
       };
-      if (!await refresh()) continue;
+      if (!await refresh() || Date.now()>=r.endsAt*1000) continue;
       try {
         const sig = await this.c.liquidate(p.room, seat, p.homes[seat], i);
         log(`room ${p.id}: LIQUIDATED seat ${seat} pad ${i}`, sig);

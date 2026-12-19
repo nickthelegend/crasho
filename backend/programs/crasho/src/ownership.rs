@@ -14,7 +14,7 @@ impl Home {
         p._pad = self.pads[i]._pad;
         self.pads[i] = p;
     }
-    fn word(&self, index: usize) -> u32 {
+    pub(crate) fn word(&self, index: usize) -> u32 {
         u32::from_le_bytes(core::array::from_fn(|i| {
             let k = index * 4 + i;
             self.pads[k / 3]._pad[k % 3]

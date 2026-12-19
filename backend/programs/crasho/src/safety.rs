@@ -1,6 +1,27 @@
 //! Shared, clock-explicit guards used by the account handlers and the crank.
 use super::*;
 
+/// A delayed Bell or host recovery never extends play. Callbacks may still land inventory.
+pub fn playing(r: &Room, now: i64) -> Result<()> {
+    require!(r.status == room_status::LIVE && now < r.ends_at, CrashoError::WrongStatus);
+    Ok(())
+}
+
+#[test]
+fn one_closing_instant_including_late_bell_and_recovery() {
+    use bytemuck::Zeroable;
+    let mut r = Room::zeroed();
+    r.ends_at = 400;
+    r.status = room_status::LIVE;
+    assert!(playing(&r, 399).is_ok());
+    for now in [400, 401, 400 + END_GRACE_SECS, 400 + RECOVER_AFTER] {
+        assert!(playing(&r, now).is_err());
+        assert!(bell_due(r.status, now, r.ends_at).unwrap());
+    }
+    r.status = room_status::ENDED;
+    assert!(playing(&r, 399).is_err());
+}
+
 pub fn session(owner: &Pubkey, signer: &Pubkey, key: &Pubkey, t: &SessionTokenV2, now: i64) -> Result<()> {
     let expected = Pubkey::find_program_address(
         &[
@@ -59,7 +80,43 @@ pub fn abort(r: &mut Room) -> Result<()> {
     Ok(())
 }
 
+// While delegated, last_settled anchors the previous tick. Negative deadlines
+// store seconds remaining at rest. One position per Home, _pad[4] = paused.
+pub fn pause_send(h: &mut Home) {
+    let last = h.last_settled;
+    for p in &mut h.pads {
+        if p.lev == 0 { continue; }
+        if p.lev_entry == 0 {
+            // An unfilled order has no entry, never fill it in another room.
+            p.lev = 0;
+            p.lev_until = 0;
+        } else if p.lev_until > 0 {
+            p.lev_until = -(p.lev_until - last).clamp(1, 120);
+        }
+    }
+    if h.send_ready > 0 {
+        h.send_ready = -(h.send_ready - last).clamp(0, game::SEND_IT_COOLDOWN);
+    }
+    h._pad[4] = 1;
+}
+
+pub fn observe(h: &mut Home, now: i64) {
+    if h.send_ready < 0 { h.send_ready = now - h.send_ready; }
+    let last = h.last_settled;
+    h.last_settled = now;
+    for p in &mut h.pads {
+        if p.lev == 0 || p.lev_entry == 0 { continue; }
+        if p.lev_until < 0 {
+            p.lev_until = now - p.lev_until;
+        } else if last > 0 && (h._pad[4] == 1 || now > last + 1) {
+            p.lev_until += (now - last).max(0);
+        }
+    }
+    h._pad[4] = if last > 0 && now == last + 1 && h._pad[4] != 1 { 2 } else { 0 };
+}
+
 pub fn reset(h: &mut Home, now: i64) {
+    pause_send(h);
     for p in &mut h.pads {
         p.claim = 0;
         if p.lifted != 0 {
@@ -118,7 +175,7 @@ pub fn fill(p: &mut Pad, price: u64, ts: i64, now: i64) -> bool {
     false
 }
 pub fn can_liquidate(p: &Pad, now: i64) -> bool {
-    p.creature != 0 && p.lifted == 0 && p.lev != 0 && p.lev_entry > 0 && now < p.lev_until
+    p.creature != 0 && p.lifted == 0 && p.lev != 0 && p.lev_entry > 0 && (p.lev_until < 0 || now <= p.lev_until)
 }
 
 fn elapsed(previous: u64, now: u64, ms: u64, duration: u64) -> bool {
@@ -342,7 +399,22 @@ mod tests {
     }
 
     #[test]
-    fn send_it_ignores_cached_samples_and_expires_before_liquidation() {
+    fn send_it_release_and_two_room_gap() {
+        let mut h = Home::zeroed();
+        h.pads[0] = Pad { creature: 1, lev: 2, lev_entry: 100, lev_until: 220, ..Default::default() };
+        h.last_settled = 175;
+        h.send_ready = 190;
+        release(&mut h, 500);
+        assert_eq!((h.pads[0].lev_until, h.send_ready), (-45,-15));
+        reset(&mut h, 900);
+        observe(&mut h, 1000);
+        assert_eq!((h.pads[0].lev_until, h.send_ready), (1045,1015));
+        observe(&mut h, 1020);
+        assert_eq!(h.pads[0].lev_until, 1065);
+    }
+
+    #[test]
+    fn send_it_ignores_cached_samples_and_checks_final_price() {
         let mut p = Pad {
             creature: 1,
             ..Pad::default()
@@ -354,7 +426,7 @@ mod tests {
         assert!(!fill(&mut p, 800, 103, 103));
         assert_eq!((p.lev_entry, p.lev_until), (900, 222));
         assert!(can_liquidate(&p, 221));
-        assert!(!can_liquidate(&p, 222));
+        assert!(can_liquidate(&p, 222));
         arm(&mut p, 2, 300, 300);
         assert!(!fill(&mut p, 0, 0, 420));
         assert_eq!(p.lev, 0);

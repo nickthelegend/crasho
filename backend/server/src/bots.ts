@@ -7,7 +7,7 @@
  */
 import { Keypair, PublicKey } from '@solana/web3.js';
 import {
-  CrashoClient, MAP, rules, type AvatarState, type HomeState, type RoomState, type Seat,
+  CrashoClient, CATALOG, MAP, rules, type AvatarState, type HomeState, type RoomState, type Seat,
 } from '../../sdk/src/index.ts';
 import { log } from './host.ts';
 
@@ -86,6 +86,30 @@ export function interceptionPoint(from: P2): P2 {
 const stolenFrom = (a: AvatarState, seat: number) => a.carryFrom.slice(0, a.carrying).includes(seat + 1);
 const opensAt = (h: HomeState) => Math.max(h.lockUntil, h.robbedAt ? h.robbedAt + 20 : 0);
 
+// Mirror market::window_ok with one second of transport margin.
+export function freshWindow(m:Awaited<ReturnType<CrashoClient['market']>>, coin:number, now:number) {
+  if (!m.px[coin] || now-m.ts[coin]>2 || m.ts[coin]>now+2 || now%5===4) return false;
+  const b=Math.floor(now/5);
+  let skipped=false;
+  for(let j=b-12;j<=b;j++) {
+    const i=j%13;
+    if(m.bucketNo[coin][i]===j && m.bucket[coin][i]) continue;
+    if(skipped || j===b-12 || j===b)return false;
+    skipped=true;
+  }
+  return true;
+}
+
+export function legalStep(a:AvatarState, r:RoomState, next:P2, level:number, now:number, slot:number, ms:number) {
+  if(a.sweptSlot && (slot-a.sweptSlot)*ms < 1200)return false;
+  const at=MAP.bases.findIndex((_,i)=>rules.atBase(next,i));
+  if(at>=0 && r.gateUntil[at]>now && !rules.atBase([a.x,a.z],at))return false;
+  if((a.z>MAP.vaultWallZ)!==(next[1]>MAP.vaultWallZ) && now>=r.vaultOpenUntil)return false;
+  if(level===4)return (a.level===0 || a.level===4) && rules.onHighGround(next);
+  if(a.level===4)return level===0;
+  return Math.abs(a.level-level)<=1 && (level===0 || (level>=1 && level<=3 && at>=0));
+}
+
 type Bot = {
   me: Seat;
   persona: Persona;
@@ -134,7 +158,27 @@ export class BotSquad {
     hs?.forEach((h, i) => h && (this.homes[i] = h));
   }
 
+  private slotMs=10;
+  private nextWelcome=0;
+  private checkMarketAt=0;
+  private grabbing=new Set<number>();
+  private async grab(b:Bot,slot:number,key:string){
+    if(this.grabbing.has(slot))return;
+    this.grabbing.add(slot);
+    try{
+      const [a,r,height]=await Promise.all([this.c.avatar(this.key,b.me.seat),this.c.room(this.key),this.c.er.getSlot()]);
+      if(!r||r.status!=='live'||a.level||a.carrying>=rules.carryCap(this.homes[a.seat]!.upgrades[1]))return;
+      const l=slot===MAP.insiderSlot?r.insider:r.street[slot];
+      if(!l?.creature || (l.airdrop && Date.now()<l.listedAt*1000))return;
+      const at:P2=slot===MAP.insiderSlot?[r.insiderX,r.insiderZ]:rules.socketPos(l.socket);
+      if(!rules.within([a.x,a.z],at,MAP.grabRadius)|| (a.sweptSlot && (height-a.sweptSlot)*this.slotMs<1200) ||
+           (a.grabbedSlot && (height-a.grabbedSlot)*this.slotMs<250))return;
+      this.avatars[a.seat]=a;
+      await this.act(b,'grab',()=>this.c.grab(b.me,slot),key);
+    }finally{this.grabbing.delete(slot)}
+  }
   async run() {
+    this.slotMs=Number((await this.c.config()).slotMs);
     await this.refresh();
     for (const b of this.bots) {
       const a = this.avatars[b.me.seat];
@@ -183,6 +227,7 @@ export class BotSquad {
   /** One step toward `to` at height `level` (90% of the legal stride for a beat); true when there. */
   private async walk(b: Bot, to: P2, level = 0) {
     const me = this.avatars[b.me.seat]!;
+    b.pos=[me.x,me.z]; b.level=me.level;
     const h = this.homes[b.me.seat]!;
     const loot = me.carryFrom.slice(0, me.carrying).some((f) => f !== 0);
     // changing height costs 20 dm of running credit: change level only on a beat where we barely move
@@ -197,7 +242,7 @@ export class BotSquad {
     // A simultaneous delivery may have just auto-locked the target. Only
     // pay for another read on the boundary, not on every walking step.
     const entry = MAP.bases.findIndex((_, i) => rules.atBase(next, i) && !rules.atBase([me.x, me.z], i));
-    if (entry >= 0 && entry !== b.me.seat) {
+    if (entry >= 0) {
       if (this.room!.gateUntil[entry] * 1000 > Date.now()) return false;
       const current = await this.c.room(this.key);
       if (!current || current.status !== 'live' || !beforeBotBell(current.endsAt, Date.now()) ||
@@ -211,17 +256,22 @@ export class BotSquad {
       else lvl = b.level + Math.sign(level - b.level);
       if (lvl >= 1 && lvl <= 3 && !MAP.bases.some((c) => rules.within(next, c, MAP.baseRadius))) lvl = 0;
     }
-    b.pos = next;
-    b.level = lvl;
+    const slot = me.sweptSlot ? await this.c.er.getSlot() : 0;
+    const now=Math.floor(Date.now()/1000);
+    if(!legalStep(me,this.room!,next,lvl,now,slot,this.slotMs)||!beforeBotBell(this.room!.endsAt,Date.now()))return false;
     b.stats.steps++;
     b.stepAt = Date.now();
-    await this.c.step(b.me, next[0], next[1], lvl).catch(async () => {
-      // refused (too fast, a shut gate, the vault wall): take the chain's position as the truth
+    try {
+      await this.c.step(b.me,next[0],next[1],lvl,true);
+    } catch (e) {
       b.stats.rejected++;
-      const a = await this.c.avatar(this.key, b.me.seat).catch(() => null);
-      if (a) { this.avatars[b.me.seat] = a; b.pos = [a.x, a.z]; b.level = a.level; b.respawns = a.respawns; }
-    });
-    return k >= 1 && lvl === level;
+      b.busyUntil=Date.now()+1200;
+      log('bot step rejected',me.seat,String(e).slice(0,180));
+    }
+    const a=await this.c.avatar(this.key,me.seat);
+    this.avatars[me.seat]=a;
+    b.pos=[a.x,a.z]; b.level=a.level; b.respawns=a.respawns;
+    return k>=1 && a.level===level && a.x===next[0] && a.z===next[1];
   }
 
   private challenge?: { seat: number; pad: number; start: number; tag: number };
@@ -302,7 +352,7 @@ export class BotSquad {
       this.tickSeenAt = Date.now();
     }
     const now = Math.floor(Date.now() / 1000);
-    // steps are fire-and-forget, so a refused one only shows as drift: resync once moves have settled
+    // A sweep can move the Avatar between confirmed steps.
     const drift = Math.hypot(me.x - b.pos[0], me.z - b.pos[1]);
     const settled = Date.now() - b.stepAt > 1_500;
     if (me.respawns !== b.respawns || drift > 80 || (settled && (drift > 8 || me.level !== b.level))) {
@@ -320,7 +370,12 @@ export class BotSquad {
     const cap = rules.carryCap(h.upgrades[1]);
 
     // 0. Claim the one-time welcome draw.
-    if (rules.airdropDue(h) && h.vrfKind === 0) return void (await this.act(b, 'claimAirdrop', () => this.c.claimAirdrop(b.me)));
+    if (rules.airdropDue(h) && h.vrfKind === 0 && Date.now()>=this.nextWelcome) {
+      // Stagger welcome requests. A burst can make the oracle repeatedly
+      // submit callbacks for a queue entry another fulfillment just removed.
+      this.nextWelcome=Date.now()+1000;
+      if(await this.act(b,'claimAirdrop',()=>this.c.claimAirdrop(b.me)))return;
+    }
 
     // 1. the Crash: from the siren until the wave has passed, stand on a green candle or get off the street
     const launch = r.crashAt + MAP.crash.warn;
@@ -416,7 +471,7 @@ export class BotSquad {
     if (drop >= 0 && !crashLive) {
       const l = r.street[drop], target = rules.socketPos(l.socket);
       if (b.level || !rules.within(b.pos, target, MAP.grabRadius - 6)) return void (await this.walk(b, target));
-      if (Date.now() >= l.listedAt * 1000 + 500 + seat * 60) await this.act(b, 'grab', () => this.c.grab(b.me, drop), 'air.' + l.listedAt);
+      if (Date.now() >= l.listedAt * 1000 + 500 + seat * 60) await this.grab(b,drop, 'air.' + l.listedAt);
       return;
     }
     // 5. bank the pile, lock, upgrade, insure, Send It (at home)
@@ -433,14 +488,16 @@ export class BotSquad {
         const pad = h.pads.findIndex((p) => p.creature && rules.tier(p.creature) >= 1 && !p.owned && p.insuredUntil <= now && !p.lifted && !p.claim);
         if (pad >= 0 && h.cash >= rules.premium(h.pads[pad].creature) * 3) return void (await this.act(b, 'insure', () => this.c.insure(b.me, pad)));
       }
-      if (b.persona === 'larry' && now >= h.sendReady && h.pads.every((p) => !p.lev)) {
+      if (b.persona === 'larry' && now>=this.checkMarketAt && h.sendReady>=0 && now >= h.sendReady && h.pads.every((p) => !p.lev)) {
         const pad = h.pads.findIndex((p) => p.creature && !p.lifted && !p.claim);
-        if (pad >= 0 && await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10), `sendIt.${h.sendReady}`)) return;
+        this.checkMarketAt=now+5;
+        if (pad >= 0 && freshWindow(await this.c.market(),CATALOG.creatures[h.pads[pad].creature-1].coin,Math.floor(Date.now()/1000)) &&
+            await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10), `sendIt.${h.sendReady}`)) return;
       }
     }
 
     // 6. Pawn Shop: Moonswap three Commons, or sell the cheapest copy when the base and Bench are full
-    const settledIds = [...h.pads.map((p, i) => ({ i, id: p.lifted || p.claim || (p.lev && now < p.levUntil) ? 0 : p.creature })),
+    const settledIds = [...h.pads.map((p, i) => ({ i, id: p.lifted || p.claim || (p.lev) ? 0 : p.creature })),
       ...h.bench.map((raw, j) => ({ i: rules.src.bench + j, id: rules.stored(raw).id }))].filter((x) => x.id);
     const commons = settledIds.filter((x) => rules.tier(x.id) === 0);
     const wantSwap = commons.length >= 3 && h.vrfKind === 0 && h.cash >= rules.moonswapFee(commons.slice(0, 3).map((x) => x.id)) * 2;
@@ -488,7 +545,7 @@ export class BotSquad {
     const best = this.bestListing(b, r, now);
     if (best !== null) {
       const at = best === MAP.insiderSlot ? [r.insiderX, r.insiderZ] as P2 : rules.socketPos(r.street[best].socket);
-      if (rules.within(b.pos, at, MAP.grabRadius - 6)) return void (await this.act(b, 'grab', () => this.c.grab(b.me, best), `grab${best}.${best === MAP.insiderSlot ? r.insider.listedAt : r.street[best].listedAt}`));
+      if (rules.within(b.pos, at, MAP.grabRadius - 6)) return void (await this.grab(b,best, `grab${best}.${best === MAP.insiderSlot ? r.insider.listedAt : r.street[best].listedAt}`));
       return void (await this.walk(b, at));
     }
     await this.walk(b, patrolPoint(seat, now));
@@ -559,6 +616,12 @@ export class BotSquad {
   }
 
   private async raidReady(key: PublicKey, pad: number, seat: number, starting: boolean) {
+    if(starting){
+      const a=await this.c.avatar(this.key,seat), victim=this.homeKeys.findIndex(k=>key.equals(k));
+      const slot=await this.c.er.getSlot(),tag=a.tagSlots?.[victim];
+      if((tag&&(slot-tag)*this.slotMs<8000)||(a.sweptSlot&&(slot-a.sweptSlot)*this.slotMs<1200)||
+         !rules.atBase([a.x,a.z],victim)||a.level!==rules.floorOf(pad)+1)return false;
+    }
     const h = await this.c.home(key, 'er');
     const now = Math.floor(Date.now() / 1000);
     if (!h || !this.room || shielded(this.room, h, now) || now < opensAt(h)) return false;

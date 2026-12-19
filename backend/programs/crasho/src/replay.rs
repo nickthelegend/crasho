@@ -3,10 +3,23 @@
 use crate::state::*;
 use anchor_lang::prelude::*;
 
+// Tagged header before the first seed. Catalog rows are encoded in ID order
+// as tier:u8, coin:u8, rate:u32le, with no platform-specific struct padding.
+pub fn header() -> Vec<u8> {
+    let mut rows = Vec::with_capacity(384);
+    for (tier, coin, rate) in crate::catalog::CREATURES {
+        rows.extend([tier, coin]);
+        rows.extend(rate.to_le_bytes());
+    }
+    let mut header = vec![0xff, 3];
+    header.extend(solana_sha256_hasher::hash(&rows).to_bytes());
+    header
+}
+
 // Per minute: one 88-byte refresh, two sirens and two callbacks, plus opening.
 // Sirens normally have a 48 s minimum interval. An extra Mega needs a 300 s cooldown.
 pub fn space(seconds: u32) -> usize {
-    SECRET_SPACE + 2 + 64 + seconds.div_ceil(60) as usize * 160
+    (SECRET_SPACE + 2 + 34 + 160 + seconds.div_ceil(60) as usize * 220).min(10240)
 }
 
 #[derive(Default)]
@@ -25,6 +38,21 @@ impl Changes {
         if mega {
             self.draws.extend([s.vault, s.vault_socket]);
         }
+    }
+
+    // Window end, accepted close, signed price change and realized volatility.
+    // A gap uses explicit sentinels, never a synthetic flat return.
+    pub fn sample(&mut self, m: &Market, now: i64, seconds: i64) {
+        use crate::market::{sol_at,sol_head};
+        let head=sol_head(m,now).unwrap_or(0);
+        let px=sol_at(m,head).unwrap_or(0);
+        let old=sol_at(m,head-seconds);
+        let bp=old.filter(|_|(0..seconds).all(|k|sol_at(m,head-k).is_some())).map(|old|
+            (((px as i128-old as i128)*10000)/old as i128).clamp(-10000,i32::MAX as i128) as i32
+        ).unwrap_or(i32::MIN);
+        self.draws.extend((head as u32).to_le_bytes());
+        self.draws.extend(px.to_le_bytes());
+        self.draws.extend(bp.to_le_bytes());
     }
 
     pub fn listing(&mut self, mode: u8, mega: bool, r: &Room, s: &RoomSecret) {

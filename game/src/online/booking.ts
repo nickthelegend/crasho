@@ -1,0 +1,235 @@
+import { Buffer } from 'buffer'
+import { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js'
+import bs58 from 'bs58'
+import { btn, ico, icon } from '../ui/icons'
+import { connect, escape, read, reason, server, walletLabel, wallets } from './network'
+
+const treasury = 'BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx'
+const price = 10_000_000
+export const art = ['/art/creature-01-bonkcussion.webp', '/art/creature-02-hat-wif-no-dog.webp']
+const hashes = [
+  '4a3eb476e56b3b1f86b28e3c185638be602494b5ff04268fe5adc445d2f3d3ca',
+  '039eace82058bd8bb6332b4f2d00c7326e48b5f92d18197e7077e19d1e53ce3c',
+]
+const key = 'crasho.heist.receipt'
+export async function bookingRequest(body: object) {
+  const r = await fetch(server + '/booking', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12000),
+  })
+  const data = await r.json()
+  if (!r.ok) throw Error(data.error || 'Booking unavailable')
+  return data
+}
+function localDate(ms: number) {
+  const d = new Date(ms)
+  return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+export function openBooking(): void {
+  const root = document.getElementById('dialog')!
+  const sheet = document.createElement('section')
+  sheet.className = 'net-pop'
+  sheet.innerHTML =
+    '<article><header>Host a heist' +
+    ico('dismissNight', 'Close', 'X') +
+    '</header><div class="net-scroll stage26" style="padding-inline:14px"></div></article>'
+  root.replaceChildren(sheet)
+  const body = sheet.querySelector<HTMLElement>('.net-scroll')!
+  let selected = 0,
+    time = localDate(Date.now() + 900000),
+    busy = false
+  let saved = JSON.parse(localStorage.getItem(key) || 'null') as { id: string; signature: string } | null
+  const list = wallets()
+  const display = (html: string) => {
+    body.innerHTML =
+      '<strong>Devnet test · No monetary value</strong>' + html + '<output aria-live="polite"></output>'
+  }
+  const offer = () =>
+    display(
+      '<div style="display:flex;gap:10px;justify-content:center">' +
+        art
+          .map((src, i) =>
+            btn(
+              'art' + i,
+              '<img width="76" height="76" style="object-fit:contain" alt="' +
+                ['Bonkcussion', 'Hat Wif No Dog'][i] +
+                '" src="' +
+                src +
+                '">' +
+                (selected === i ? icon('Check') : ''),
+              selected === i ? 'lime' : '',
+            ),
+          )
+          .join('') +
+        '</div>' +
+        '<label>' +
+        icon('CalendarDays') +
+        ' <input aria-label="Local start time" style="max-width:85%;font:inherit" type="datetime-local" min="' +
+        localDate(Date.now() + 360000) +
+        '" max="' +
+        localDate(Date.now() + 604800000) +
+        '" value="' +
+        time +
+        '"></label>' +
+        '<div>' +
+        icon('Users') +
+        ' 4–8 ' +
+        icon('Bot') +
+        ' 0–4 · 1 PvP room</div><small>Under 4 players? Automatic refund.</small>' +
+        btn('chooseNight', icon('Wallet') + ' 0.01 SOL', 'wide lime'),
+    )
+  const invite = (id: string) => location.origin + '/?online=pvp&night=' + id
+  async function status() {
+    const { id, signature } = saved!
+    if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Invalid booking')
+    const url = '/booking/' + id
+    display('<div>Checking finalization…</div>' + btn('refreshNight', 'Refresh', 'wide'))
+    let q = await read(url)
+    if (!q.payment) {
+      try {
+        await bookingRequest({ action: 'verify', id, signature })
+      } catch (e) {
+        display(
+          '<p>' +
+            escape(reason(e)) +
+            '</p>' +
+            btn('refreshNight', 'Check payment', 'wide lime') +
+            '<small>Keep this receipt. Do not pay again.</small><code style="overflow-wrap:anywhere">' +
+            escape(signature) +
+            '</code>',
+        )
+        return
+      }
+      q = await read(url)
+    }
+    if (q.payment !== signature) throw Error('Receipt mismatch')
+    display(
+      '<b>' +
+        escape(q.sponsoredBy) +
+        '</b><div>' +
+        escape(q.status) +
+        ' · ' +
+        escape(new Date(q.start * 1000).toLocaleString()) +
+        '</div><div>' +
+        icon('Users') +
+        ' ' +
+        Number(q.registered) +
+        ' / 8 ' +
+        icon('Bot') +
+        ' ' +
+        Number(q.bots) +
+        '</div>' +
+        (q.status === 'paid'
+          ? btn('copyNight', icon('Copy') + ' Invite', 'wide lime') +
+            '<input readonly aria-label="Invite" value="' +
+            escape(invite(id)) +
+            '">'
+          : '') +
+        '<a target="_blank" rel="noopener" href="' +
+        escape(server + url) +
+        '">Public recap ↗</a>' +
+        btn('refreshNight', 'Refresh', 'wide') +
+        btn('anotherNight', 'New booking', 'wide'),
+    )
+  }
+  async function pay(index: number) {
+    const start = Date.parse(time) / 1000,
+      banner = selected
+    const user = await connect(list[index], undefined, true)
+    const sponsor = String(user.owner)
+    const q = await bookingRequest({ action: 'quote', sponsor, banner, start })
+    const memo = 'CRASHO night ' + q.id + ' ' + start + ' ' + hashes[banner]
+    if (
+      !/^[a-f0-9]{32}$/.test(q.id) ||
+      q.start !== start ||
+      q.price !== price ||
+      q.sponsor !== sponsor ||
+      q.cap !== 1 ||
+      q.treasury !== treasury ||
+      q.digest !== hashes[banner] ||
+      q.banner !== banner ||
+      q.art !== art[banner] ||
+      q.memo !== memo ||
+      !(q.expires > Date.now() / 1000 && q.expires <= q.issued + 240)
+    )
+      throw Error('Unexpected quote')
+    const rpc = new Connection('https://rpc.magicblock.app/devnet', 'confirmed')
+    if ((await rpc.getGenesisHash()) !== 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG')
+      throw Error('Wrong network')
+    const tx = new Transaction({ feePayer: user.owner, ...(await rpc.getLatestBlockhash()) }).add(
+      SystemProgram.transfer({ fromPubkey: user.owner, toPubkey: new PublicKey(treasury), lamports: price }),
+      new TransactionInstruction({
+        keys: [],
+        programId: new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'),
+        data: Buffer.from(memo),
+      }),
+    )
+    if (!sheet.isConnected) return
+    const signed = await user.sign(tx)
+    if (Date.now() / 1000 > q.expires - 25) throw Error('Quote expired. Request another quote.')
+    saved = { id: q.id, signature: bs58.encode(signed.signature!) }
+    localStorage.setItem(key, JSON.stringify(saved))
+    display('<p>Confirming 0.01 devnet SOL…</p>' + btn('refreshNight', 'Refresh', 'wide'))
+    await rpc.sendRawTransaction(signed.serialize()).catch(() => {})
+    for (let i = 0; i < 24; i++) {
+      try {
+        await bookingRequest({ action: 'verify', ...saved })
+        break
+      } catch (e) {
+        if (!String(e).includes('Awaiting finalization')) break
+      }
+      await new Promise((r) => setTimeout(r, 1500))
+    }
+    await status()
+  }
+  const fail = (e: unknown) => {
+    body.querySelector('output')!.textContent = reason(e)
+  }
+  sheet.onclick = async (e) => {
+    e.stopPropagation()
+    const a = (e.target as Element).closest('button')?.dataset.go
+    if (a === 'dismissNight') {
+      sheet.remove()
+      return
+    }
+    if (!a || busy) return
+    busy = true
+    try {
+      if (a.startsWith('art')) {
+        selected = Number(a.slice(3))
+        offer()
+      }
+      if (a === 'chooseNight') {
+        if (!(Date.parse(time) > Date.now() + 300000))
+          throw Error('Choose a time at least five minutes ahead.')
+        display(
+          '<p>0.01 devnet SOL · ' +
+            escape(new Date(time).toLocaleString()) +
+            '</p>' +
+            (list
+              .map((w, i) => btn('payNight' + i, 'Pay with ' + escape(walletLabel(w.name)), 'wide lime'))
+              .join('') || 'Connect a devnet wallet.') +
+            btn('returnNight', 'Back', 'wide'),
+        )
+      }
+      if (a.startsWith('payNight')) await pay(Number(a.slice(8)))
+      if (a === 'copyNight') {
+        await navigator.clipboard.writeText(invite(saved!.id))
+        body.querySelector('output')!.textContent = 'Copied'
+      }
+      if (a === 'refreshNight') await status()
+      if (a === 'anotherNight' || a === 'returnNight') offer()
+    } catch (err) {
+      fail(err)
+    } finally {
+      busy = false
+    }
+  }
+  sheet.oninput = (e) => {
+    time = (e.target as HTMLInputElement).value
+  }
+  if (saved) void status().catch(fail)
+  else offer()
+}

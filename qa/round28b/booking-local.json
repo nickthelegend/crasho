@@ -1,0 +1,154 @@
+{
+  "id": "91e335839d4154651aac9c0ea84f8777",
+  "sponsor": "DuBMQcq5Te87HmDzW18VNmdxzWF28q4asHBRgFBTqAdS",
+  "treasury": "C9rjkuy2u1cY9tyzfN5hhhVHENNWdUxPigUyfVcW2SHE",
+  "issued": 1797710438,
+  "expires": 1797710468,
+  "start": 1797710468,
+  "banner": 0,
+  "art": "/art/creature-01-bonkcussion.webp",
+  "digest": "4a3eb476e56b3b1f86b28e3c185638be602494b5ff04268fe5adc445d2f3d3ca",
+  "price": 10000000,
+  "cap": 1,
+  "memo": "CRASHO night 91e335839d4154651aac9c0ea84f8777 1797710468 4a3eb476e56b3b1f86b28e3c185638be602494b5ff04268fe5adc445d2f3d3ca",
+  "status": "delivered",
+  "roster": [
+    "8mREon8tiy1FRQfchhtRzQVFhjyj6Q6ssBPbBVTy5xWM",
+    "BC9KZ38ae67WDHDqv1wcHEckXU2MtnxM5HnAaFx4nGsX",
+    "DwyPxdqUxKJ51nd5ch7GA4mCCPiDRKfKSikFDwtRQeaK",
+    "3wfJsExqnKyFSqFQVM7UavvnkmmZihrpt31kDiweMmSU"
+  ],
+  "payment": "2tymae1saT4oBRoAFLVt57ft7Tz4jGoBgEPr4wQo81wGobdHWSPAALvU5bYxFY3E3xztAC1C23QS8URU8aTCJXeQ",
+  "slot": 9,
+  "room": 0,
+  "qualified": [],
+  "settlement": "5tmK6AUP3SMBjS6ZPkrB2LPQGxj7RQowMTwRvbt8emxM2vWcTFnrZu4FkFvJZKaApNCQVdk2orc2tBReciRnyEq9",
+  "label": "Devnet test \u00b7 no monetary value",
+  "sponsoredBy": "Sponsored by DuBMQc\u2026qAdS",
+  "bots": 4,
+  "registered": 4,
+  "kpis": {
+    "inviteOpens": 4,
+    "joins": 4,
+    "qualified": 0,
+    "returns": 0
+  },
+  "awards": [
+    {
+      "owner": "8mREon8tiy1FRQfchhtRzQVFhjyj6Q6ssBPbBVTy5xWM",
+      "seat": 0,
+      "points": 0,
+      "flags": 0,
+      "prize": 0,
+      "qualified": false,
+      "attended": false,
+      "victims": 0,
+      "total": 0,
+      "ranked": true
+    },
+    {
+      "owner": "BC9KZ38ae67WDHDqv1wcHEckXU2MtnxM5HnAaFx4nGsX",
+      "seat": 1,
+      "points": 0,
+      "flags": 0,
+      "prize": 0,
+      "qualified": false,
+      "attended": false,
+      "victims": 0,
+      "total": 0,
+      "ranked": true
+    },
+    {
+      "owner": "DwyPxdqUxKJ51nd5ch7GA4mCCPiDRKfKSikFDwtRQeaK",
+      "seat": 2,
+      "points": 0,
+      "flags": 0,
+      "prize": 0,
+      "qualified": false,
+      "attended": false,
+      "victims": 0,
+      "total": 0,
+      "ranked": true
+    },
+    {
+      "owner": "3wfJsExqnKyFSqFQVM7UavvnkmmZihrpt31kDiweMmSU",
+      "seat": 3,
+      "points": 0,
+      "flags": 0,
+      "prize": 0,
+      "qualified": false,
+      "attended": false,
+      "victims": 0,
+      "total": 0,
+      "ranked": true
+    }
+  ],
+  "evidence": {
+    "scope": "Local Agave 4.5.0-rc.1 and MagicBlock ER 1.1.1, temporary ledger",
+    "spawn": "vTYMXm5g7zu44N4XXhv3UcvthNbcv6t9JnXaAatGKxTg6jPhYTDu1mrcakUZQzHHnpq9pMd6fCdFgUnzZ4Nr6zH",
+    "close": "4mJdAjtuKMM5qpo4NBkg3LhGjje9uLcdRcfBEEsE7xbjpyhdTfdShL3HcByoR7RsPqkHB1NhG4WKrLzfunAzz9xP",
+    "despawn": "3GNw5k2ntNeK4U3APzbuBjHEVJoQPeUzRumeMAjEKecTGpHGbEhPtUfgVknXxYezNtkU8b49Fnbx8eHE6Kw9AYcH",
+    "soar": [
+      "8WnfJS9j3cquYa4bZPbQLu7NLMHXwRi6Wt1CfknA4h77TDvxi2JGPaXjeK27sU7GYTzShVLAvtWd2NZM6Ggk35C",
+      "65Ts27VysGPqYMK4gH1tFVqnud3iDYcg9kztnZGTt7YiE8WGD1tGHrwd23fwBWqTYnA2TusBZdGNV5Cjo5DxurYE",
+      "uxwCoiyRCfYFifQUhxiEREDg6WnAi7v391rCoZoRNhaZMgbTFKDACJjTbHABHMWFyeUq7KpARLRaz7f1Jhi2eq3",
+      "37vrH4oJrFvj7AsRYoL8mDaAmdAUjhvHaFUzmPxgnBUoSr3RWGhrJhXkc2EVKkh6fkfyofLfQTwv4RjNNQ7HoxYH"
+    ],
+    "bots": [
+      {
+        "seat": 4,
+        "name": "100x Larry",
+        "steps": 203,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 1,
+          "place": 1,
+          "upgrade": 1,
+          "moonswap": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 5,
+        "name": "Stable Sid",
+        "steps": 128,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 1,
+          "place": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 6,
+        "name": "Forever Bag Benny",
+        "steps": 192,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 1
+        },
+        "failed": {}
+      },
+      {
+        "seat": 7,
+        "name": "Copy Cat Carl",
+        "steps": 159,
+        "rejectedSteps": 0,
+        "actions": {
+          "claimAirdrop": 1,
+          "grab": 1,
+          "place": 1,
+          "upgrade": 1
+        },
+        "failed": {}
+      }
+    ],
+    "erTransactions": 842,
+    "erFailures": 12,
+    "enrollmentLamports": 26213920,
+    "roomLamports": 74163656
+  }
+}

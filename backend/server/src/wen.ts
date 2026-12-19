@@ -27,7 +27,7 @@ import {
   permissionPdaFromAccount,
   initRentPdaIx,
 } from '@magicblock-labs/ephemeral-rollups-sdk';
-import { DELEGATION_PROGRAM, PERMISSION_PROGRAM, type CrashoClient } from '../../sdk/src/index.ts';
+import { P, DELEGATION_PROGRAM, PERMISSION_PROGRAM, type CrashoClient } from '../../sdk/src/index.ts';
 import { productKey } from './soar.ts';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -59,7 +59,9 @@ export class Wen {
     const { base, er } = this.c,
       owner = this.host.publicKey,
       mint = this.mint;
-    const local = [base, er].every((c) => ['localhost', '127.0.0.1'].includes(new URL(c.rpcEndpoint).hostname));
+    const local = [base, er].every((c) =>
+      ['localhost', '127.0.0.1'].includes(new URL(c.rpcEndpoint).hostname),
+    );
     if (
       !local &&
       (new URL(er.rpcEndpoint).origin !== 'https://devnet-tee.magicblock.app' ||
@@ -102,7 +104,9 @@ export class Wen {
       const topUp = 10000000 - (await base.getBalance(rent));
       if (topUp > 0)
         await send(
-          new Transaction().add(SystemProgram.transfer({ fromPubkey: owner, toPubkey: rent, lamports: topUp })),
+          new Transaction().add(
+            SystemProgram.transfer({ fromPubkey: owner, toPubkey: rent, lamports: topUp }),
+          ),
         );
       const ixs = await delegateSpl(owner, mint, 1000000n, {
         payer: owner,
@@ -141,6 +145,20 @@ export class Wen {
       payer = this.host.publicKey,
       mint = this.mint,
       amount = BigInt(units);
+    const room = P.room(id),
+      proof = P.awards(room),
+      receipt = await (this.c.program.account as any).entitlements.fetchNullable(proof, 'confirmed'),
+      award = receipt?.awards[seat];
+    if (
+      !receipt?.room.equals(room) ||
+      receipt.policy !== 1 ||
+      !award ||
+      !award.owner.equals(player) ||
+      award.seat !== seat ||
+      award.units !== units ||
+      units <= 0
+    )
+      throw Error('Missing or mismatched settled WEN entitlement');
     const relay = productKey(this.host, 'prize/' + id + '/' + seat),
       owner = relay.publicKey;
     const [key] = deriveEphemeralAta(owner, mint),
@@ -148,6 +166,11 @@ export class Wen {
       receiving = ata(mint, owner);
     const label = 'WEN · seat ' + seat + ' · ' + units,
       tag = 'CRASHO WEN ' + id + '/' + seat + ' ' + units + ' ' + player;
+    if (award.consumed & 2) {
+      link(label + ' redeemed', String(proof), 'account');
+      link(label + ' player ATA', String(target), 'account');
+      return;
+    }
     let state = await base.getAccountInfo(key, 'confirmed');
     if (!state) {
       const init = new Transaction().add(
@@ -185,12 +208,26 @@ export class Wen {
     if (!committed.owner.equals(owner) || !committed.mint.equals(mint)) throw Error('WEN relay mismatch');
     let sig: string;
     if (committed.amount === amount) {
+      const vault = ata(mint, P.policy, true);
+      const redeem = await (this.c.program.methods as any)
+        .redeem(seat, true)
+        .accountsPartial({ payer, policy: P.policy, receipt: proof })
+        .remainingAccounts(
+          [vault, target, P.policy, TOKEN_PROGRAM_ID].map((pubkey, i) => ({
+            pubkey,
+            isSigner: false,
+            isWritable: i < 2,
+          })),
+        )
+        .instruction();
       const withdraw = await withdrawSpl(owner, mint, amount, { idempotent: false });
       sig = await this.c.sendBase(
         new Transaction().add(
           createAta(payer, target, player, mint),
           ...withdraw,
-          createTransferInstruction(receiving, target, owner, amount),
+          createAta(payer, vault, P.policy, mint),
+          createTransferInstruction(receiving, vault, owner, amount),
+          redeem,
           createCloseAccountInstruction(receiving, payer, owner),
           memo(tag),
         ),
@@ -208,6 +245,8 @@ export class Wen {
       if (!receipt?.transaction.message.staticAccountKeys[0].equals(payer)) throw Error('Wrong WEN sponsor');
       sig = found.signature;
     }
+    const confirmed = await (this.c.program.account as any).entitlements.fetch(proof, 'confirmed');
+    if (!(confirmed.awards[seat].consumed & 2)) throw Error('WEN redemption not confirmed');
     link(label + ' withdrawal', sig);
     link(label + ' player ATA', String(target), 'account');
   }

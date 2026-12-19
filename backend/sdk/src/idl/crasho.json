@@ -2758,13 +2758,11 @@
           "writable": true
         },
         {
-          "name": "vault",
-          "writable": true,
-          "address": "MagicVau1t999999999999999999999999999999999"
+          "name": "ephemeral_vault",
+          "writable": true
         },
         {
-          "name": "magic_program",
-          "address": "Magic11111111111111111111111111111111111111"
+          "name": "magic_account_program"
         }
       ],
       "args": []
@@ -3207,6 +3205,91 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "init_policy",
+      "docs": [
+        "The matchmaker seats `players` (1-8 humans); bots, run by the host, fill the other seats."
+      ],
+      "discriminator": [
+        45,
+        234,
+        110,
+        100,
+        209,
+        146,
+        191,
+        86
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "policy",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "game",
+          "type": "pubkey"
+        },
+        {
+          "name": "mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "first_week",
+          "type": "u64"
+        },
+        {
+          "name": "first_board",
+          "type": "u64"
+        }
+      ]
     },
     {
       "name": "initialize",
@@ -3901,9 +3984,6 @@
     },
     {
       "name": "open_room",
-      "docs": [
-        "The matchmaker seats `players` (1-8 humans); bots, run by the host, fill the other seats."
-      ],
       "discriminator": [
         228,
         251,
@@ -3959,6 +4039,29 @@
               {
                 "kind": "arg",
                 "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  119,
+                  97,
+                  114,
+                  100,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "room"
               }
             ]
           }
@@ -4079,6 +4182,66 @@
       "args": [
         {
           "name": "_id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "open_total",
+      "discriminator": [
+        80,
+        120,
+        133,
+        152,
+        161,
+        46,
+        147,
+        173
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "total",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  116,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "week"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "_owner",
+          "type": "pubkey"
+        },
+        {
+          "name": "_week",
           "type": "u64"
         }
       ]
@@ -4374,6 +4537,78 @@
           "type": {
             "vec": "bytes"
           }
+        }
+      ]
+    },
+    {
+      "name": "redeem",
+      "discriminator": [
+        184,
+        12,
+        86,
+        149,
+        70,
+        196,
+        97,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "policy",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  119,
+                  97,
+                  114,
+                  100,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "receipt.room",
+                "account": "Entitlements"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "seat",
+          "type": "u8"
+        },
+        {
+          "name": "wen",
+          "type": "bool"
         }
       ]
     },
@@ -5288,6 +5523,70 @@
       "args": []
     },
     {
+      "name": "soar_admin",
+      "discriminator": [
+        64,
+        78,
+        121,
+        249,
+        154,
+        82,
+        148,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "policy",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "data",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
       "name": "spawn_runners",
       "docs": [
         "Atomic batch. No live avatar can be reinitialized, even by the host."
@@ -5383,13 +5682,11 @@
           "writable": true
         },
         {
-          "name": "vault",
-          "writable": true,
-          "address": "MagicVau1t999999999999999999999999999999999"
+          "name": "ephemeral_vault",
+          "writable": true
         },
         {
-          "name": "magic_program",
-          "address": "Magic11111111111111111111111111111111111111"
+          "name": "magic_account_program"
         }
       ],
       "args": []
@@ -6467,6 +6764,19 @@
       ]
     },
     {
+      "name": "Entitlements",
+      "discriminator": [
+        119,
+        8,
+        64,
+        22,
+        13,
+        173,
+        120,
+        192
+      ]
+    },
+    {
       "name": "Home",
       "discriminator": [
         81,
@@ -6503,6 +6813,32 @@
         227,
         198,
         154
+      ]
+    },
+    {
+      "name": "OwnerWeek",
+      "discriminator": [
+        67,
+        21,
+        228,
+        182,
+        217,
+        58,
+        0,
+        144
+      ]
+    },
+    {
+      "name": "Policy",
+      "discriminator": [
+        222,
+        135,
+        7,
+        163,
+        235,
+        177,
+        33,
+        68
       ]
     },
     {
@@ -7537,6 +7873,54 @@
       }
     },
     {
+      "name": "Award",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "delta",
+            "type": "u32"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "sequence",
+            "type": "u32"
+          },
+          {
+            "name": "badges",
+            "type": "u8"
+          },
+          {
+            "name": "units",
+            "type": "u8"
+          },
+          {
+            "name": "qualified",
+            "type": "bool"
+          },
+          {
+            "name": "attended",
+            "type": "bool"
+          },
+          {
+            "name": "consumed",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "BloodInTheStreets",
       "type": {
         "kind": "struct",
@@ -7685,6 +8069,39 @@
               "0 Slow, 1 Medium, 2 Fast"
             ],
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Entitlements",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "week",
+            "type": "u64"
+          },
+          {
+            "name": "policy",
+            "type": "u8"
+          },
+          {
+            "name": "awards",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Award"
+                  }
+                },
+                8
+              ]
+            }
           }
         ]
       }
@@ -8435,6 +8852,26 @@
       }
     },
     {
+      "name": "OwnerWeek",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "settled",
+            "type": "u32"
+          },
+          {
+            "name": "submitted",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
       "name": "Pad",
       "docs": [
         "A base pad (zero-copy: explicit padding, no implicit gaps; the TS coder reads it as plain borsh)."
@@ -8548,6 +8985,30 @@
           {
             "name": "pad",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Policy",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "game",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "first_week",
+            "type": "u64"
+          },
+          {
+            "name": "first_board",
+            "type": "u64"
           }
         ]
       }

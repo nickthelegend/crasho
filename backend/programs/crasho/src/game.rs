@@ -267,6 +267,7 @@ pub fn deliver(
     if temporary {
         r.score[thief_seat] += 60 * rate(id);
     } else {
+        if victim.bot == 0 { r.runaways[thief_seat]._pad[1] |= 1 << victim_seat; }
         r.runaways[thief_seat]._pad[0] |= 8; // permanent bank, excluding room-only bot loot
         let discovery = set_pad(thief, spot, id, now);
         award(r, thief_seat, discovery, Source::Discovery);
@@ -649,7 +650,7 @@ fn prize_slot(street: &[Listing], socket: u8) -> usize {
         .unwrap_or(0)
 }
 
-fn street_drop(r: &mut Room, homes: &[&mut Home], s: &mut RoomSecret, now: i64) {
+fn street_drop(r: &mut Room, homes: &[&mut Home], s: &mut RoomSecret, now: i64) -> [u8;5] {
     // A five-minute room gets a contest before its bell. Cross the deadline
     // once even with missed cranks. Use the lowest human Cycle for a shared prize.
     let cycle = homes.iter().take(r.humans as usize).map(|h| h.cycle).min().unwrap_or(0);
@@ -662,6 +663,7 @@ fn street_drop(r: &mut Room, homes: &[&mut Home], s: &mut RoomSecret, now: i64) 
     let slot = prize_slot(&r.street, socket);
     let creature = species_of(tier, u64::from_le_bytes(dice[9..17].try_into().unwrap()));
     replace_listing(r, slot, Listing { listed_at: now + 10, creature, socket, _pad: [1,0,0,0,0,0] });
+    [weakest,cycle.min(4) as u8,tier,socket,creature]
 }
 
 // A market-triggered Mega can move the siren during the countdown.
@@ -736,6 +738,12 @@ pub fn run_tick(
     changes: &mut crate::replay::Changes,
 ) -> bool {
     r.ticks += 1;
+    // The public bot draw nonce is finished at seating. Its high byte
+    // carries a winning seat from Grab (which cannot read RoomSecret).
+    if r.nonce >> 24 != 0 {
+        changes.draws.extend([6,(r.nonce>>24) as u8-1]);
+        r.nonce &= 0x00ff_ffff;
+    }
     if let Some(p) = market::live(m, 0, now) {
         r.sol = Px { price: p, ts: m.ts[0] };
     }
@@ -753,6 +761,7 @@ pub fn run_tick(
         *quotes[c].get_or_insert_with(|| (market::live(m, c, now), market::mood(m, c, now)))
     };
 
+    for h in homes.iter_mut() { crate::safety::observe(h, now); }
     // income onto each Home's pile: coin mood x any live Send It (paused while carried away or the coin isn't live)
     let elapsed = (now - r.last_income).max(0);
     let refresh = r.ticks & 1 == 1 && now >= r.next_listing;
@@ -826,11 +835,14 @@ pub fn run_tick(
             }
             if p.lifted != 0 || live.is_none() {
                 // paused: carried away or no live price; the clock stops
-                homes[i].pads[pad].lev_until += dt;
+                let h = &mut homes[i];
+                // Refund only an interval actually counted by observe.
+                if h._pad[4] == 2 { h.pads[pad].lev_until += 1; }
+                h._pad[4] = 1;
                 continue;
             }
             let px = live.unwrap_or(0);
-            if now < p.lev_until && liquidated(p.lev_entry, px, p.lev) {
+            if liquidated(p.lev_entry, px, p.lev) {
                 liquidate_pad(r, homes[i], i, pad, now, room, px);
             } else if now >= p.lev_until {
                 homes[i].pads[pad].lev = 0;
@@ -902,6 +914,8 @@ pub fn run_tick(
             if class < 0 {
                 r.dump_bonus = 1;
                 r.mega_pending = 1;
+                changes.draws.push(7);
+                changes.sample(m,now,300);
                 if r.crash_end == 0 {
                     r.crash_at = now;
                 }
@@ -917,10 +931,12 @@ pub fn run_tick(
     // the Crash: siren (v frozen now), launch 5 s later, the band runs the street; saves pay when it clears
     let siren = r.crash_end == 0 && now >= r.crash_at;
     if siren {
-        let v = market::sol_v_bp(m, now).unwrap_or(0);
+        let measured = market::sol_v_bp(m, now);
+        let v = measured.unwrap_or(0);
         let mega = r.mega_pending != 0;
         r.mega_pending = 0;
-        let kind = wave_kind_for(v, mega, SecretRng::new(s).below(100));
+        let roll = SecretRng::new(s).below(100);
+        let kind = wave_kind_for(v, mega, roll);
         r.crash_v = v;
         r.crash_kind = kind;
         r.crash_mega = mega as u8;
@@ -931,6 +947,10 @@ pub fn run_tick(
             stock_whale(r, s);
         }
         changes.siren(mega, s);
+        changes.draws.push(3);
+        changes.sample(m,now,30);
+        changes.draws.extend(measured.unwrap_or(u16::MAX).to_le_bytes());
+        changes.draws.extend([roll as u8,kind,r.mode]);
         emit!(CrashSiren {
             room,
             n: r.crashes,
@@ -1054,7 +1074,11 @@ pub fn run_tick(
         changes.listing(mode as u8, r.crash_mega != 0 || r.mega_pending != 0, r, s);
         r.next_listing = now + LISTING_EVERY;
     }
-    if drop_due { street_drop(r, homes, s, now); }
+    if drop_due {
+        changes.draws.push(5);
+        changes.draws.extend((now as u32).to_le_bytes());
+        changes.draws.extend(street_drop(r, homes, s, now));
+    }
     if drop_due || siren {
         space_drop(r, now);
     }
@@ -1086,6 +1110,7 @@ pub fn finish(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], homes: &mut [&
         }
     }
     for (i, h) in homes.iter_mut().enumerate() {
+        crate::safety::pause_send(h);
         h.season_points += r.points[i] as u64;
     }
     let (pts, del) = (r.points, r.deliveries);
@@ -1746,6 +1771,20 @@ mod tests {
         // it gives up after 60 s
         run_tick(&mut r, Pubkey::default(), &mut av, &mut refs(&mut hs), &mut sec(), &m, now + 2 + RUNAWAY_LIFE + 1, false);
         assert!(r.runaways.iter().all(|x| x.creature == 0));
+    }
+
+    #[test]
+    fn boundary_crossing_is_not_survival() {
+        let mut r = room();
+        let mut hs = eight();
+        set_pad(&mut hs[1], 0, 1, 0);
+        let now = 90_000;
+        let m = market_with(coin(1) as usize, now, 70, |_| 99_000_000);
+        hs[1].pads[0].lev = 10;
+        hs[1].pads[0].lev_entry = 100_000_000;
+        hs[1].pads[0].lev_until = now;
+        run_tick(&mut r, Pubkey::default(), &mut crowd(), &mut refs(&mut hs), &mut sec(), &m, now, false);
+        assert_eq!((r.liquidated[1], r.points[1]), (1, 0));
     }
 
     #[test]

@@ -11,6 +11,7 @@ const vrf = 'Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz'
 const cb = Buffer.from(idl.instructions.find((i) => i.name === 'reseed_callback')!.discriminator)
 type Ix = { programIdIndex: number; accounts: number[]; data: string }
 export type Tx = {
+  slot?: number
   blockTime?: number | null
   transaction: {
     signatures: string[]
@@ -32,7 +33,7 @@ export type Tx = {
   }
 }
 export type Receipt = { signature: string; output: Buffer }
-export function callbacks(t: Tx, signature: string, room: PublicKey, key: PublicKey): Receipt[] {
+export function callbacks(t: Tx, signature: string, room: PublicKey, key?: PublicKey): Receipt[] {
   const { message, signatures } = t.transaction
   const keys = message.accountKeys
   if (t.meta.err || keys[0] !== oracle || message.header.numRequiredSignatures < 1) return []
@@ -44,11 +45,19 @@ export function callbacks(t: Tx, signature: string, room: PublicKey, key: Public
       if (
         keys[ix.programIdIndex] !== String(PROGRAM_ID) ||
         keys[ix.accounts[1]] !== String(room) ||
-        keys[ix.accounts[2]] !== String(key)
+        (key ? keys[ix.accounts[2]] !== String(key) : ix.accounts.length !== 2)
       )
         continue
       const data = Buffer.from(bs58.decode(ix.data))
-      if (data.length !== 40 || !data.subarray(0, 8).equals(cb)) continue
+      if (
+        data.length !== 40 ||
+        !data
+          .subarray(0, 8)
+          .equals(
+            key ? cb : Buffer.from(idl.instructions.find((i) => i.name === 'seed_callback')!.discriminator),
+          )
+      )
+        continue
       if (
         signature !== signatures[0] ||
         !nacl.sign.detached.verify(

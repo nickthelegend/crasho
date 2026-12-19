@@ -47,7 +47,7 @@ pub fn sol_at(m: &Market, sec: i64) -> Option<u64> {
 }
 
 /// The newest second at or before `now` that holds a SOL close, looking back at most 2 s (the crank's own jitter).
-fn sol_head(m: &Market, now: i64) -> Option<i64> {
+pub fn sol_head(m: &Market, now: i64) -> Option<i64> {
     (0..=2).map(|k| now - k).find(|&s| sol_at(m, s).is_some())
 }
 

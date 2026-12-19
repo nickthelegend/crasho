@@ -216,7 +216,8 @@ test('captured settlement uses the configured validator and delegation CPI at de
 test('liquidation scan skips armed, lifted and expired positions through the last pre-send check', () => {
   const pad = { creature: 42, lev: 10, levEntry: 1000, levUntil: 220, lifted: 0 };
   assert.equal(hasLiveEntry(pad, 219), true);
-  assert.equal(hasLiveEntry(pad, 220), false);
+  assert.equal(hasLiveEntry(pad, 220), true);
+  assert.equal(hasLiveEntry(pad, 221), false);
   assert.equal(hasLiveEntry({ ...pad, levEntry: 0 }, 119), false);
   assert.equal(hasLiveEntry({ ...pad, lifted: 2 }, 120), false);
 });

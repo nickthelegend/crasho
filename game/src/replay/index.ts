@@ -3,7 +3,7 @@ import '@fontsource/nunito/latin-900.css'
 import './replay.css'
 import { mountSheet } from '../online/sheet'
 import { oracle } from './oracle'
-import { currentBuild, history } from './history'
+import { history } from './history'
 
 export async function replay(id: number) {
   document.title = 'Room ' + id + ' · CRASHO replay'
@@ -13,16 +13,14 @@ export async function replay(id: number) {
     ' · Street replay</h1><p id="status" role="status">Loading…</p><article></article></main>'
   const status = document.querySelector('#status')!
   const progress = (text: string) => {
-    status.textContent = text.startsWith('Reading') || text.startsWith('Checking') ? 'Loading…' : text
+    status.textContent = text
   }
   try {
     if (!Number.isSafeInteger(id)) throw Error('Invalid room number.')
-    const build = currentBuild().catch(() => null)
-    const { checks, count, outputs, crashes, legacy, signature, receipts, links } = await history(
-      id,
-      progress,
-    )
-    const deployed = await build
+
+    const { checks, count, outputs, crashes, version, waves, drops, signature, receipts, links } =
+      await history(id, progress)
+
     const diffs = checks.filter((x) => x.ok === false).length
     const missing = checks.filter((x) => x.ok === undefined).length
     progress(
@@ -56,14 +54,17 @@ export async function replay(id: number) {
       ' sirens · ' +
       outputs.length +
       ' VRF callbacks</p>' +
-      (legacy ? '<p class="note">Legacy room</p>' : '') +
+      '<p>Rules v' +
+      version +
+      '</p>' +
+      (version < 3
+        ? '<p class="note">Legacy archive · wave speed, starter pads and contested drops unrecorded</p>'
+        : '<p>Recorded oracle samples · recomputed rolls</p>' +
+          [...waves, ...drops].map((w) => '<p>' + w + '</p>').join('')) +
       '<a href="https://explorer.solana.com/tx/' +
       encodeURIComponent(signature) +
       '?cluster=devnet" target="_blank" rel="noopener">Solana receipt ↗</a>' +
       '<details><summary>Details</summary>' +
-      (deployed
-        ? '<p>Program slot ' + deployed.slot + '<code>' + deployed.hash + '</code></p>'
-        : '<p>Hash unavailable</p>') +
       '<p class="good">VRF signer <code>' +
       oracle +
       '</code> ✓</p>' +
@@ -97,7 +98,9 @@ export async function replay(id: number) {
     ])
   } catch (e) {
     status.className = 'bad'
-    progress('Verification unavailable')
+    progress(
+      e instanceof Error && /Unsupported|pending/.test(e.message) ? e.message : 'Verification unavailable',
+    )
     document.querySelector('article')!.innerHTML =
       '<a href="">Retry replay</a><details><summary>Built on MagicBlock</summary><div id="replay-sheet"></div></details>'
     // A missing draw archive should not hide confirmed base or payout receipts.

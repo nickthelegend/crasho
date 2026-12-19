@@ -33,6 +33,33 @@ export class Rankings {
     const { utils } = this.sdk;
     this.badges = titles.map((_, i) => utils.deriveAchievementAddress(new BN(i + 1), this.game)[0]);
   }
+  private secured = false;
+  private async maintenance(transaction: Transaction, proof?: PublicKey) {
+    if (!this.secured) return this.c.sendBase(transaction, [this.host]);
+    const ix = transaction.instructions[0];
+    const wrapped = await (this.c.program.methods as any)
+      .soarAdmin(ix.data)
+      .accountsPartial({ host: this.host.publicKey, config: P.config, policy: P.policy })
+      .remainingAccounts([
+        ...ix.keys.map((k) => ({ ...k, isSigner: k.isSigner && !k.pubkey.equals(P.policy) })),
+        { pubkey: SOAR, isSigner: false, isWritable: false },
+        ...(proof ? [{ pubkey: proof, isSigner: false, isWritable: false }] : []),
+      ])
+      .instruction();
+    return this.c.sendBase(new Transaction().add(wrapped), [this.host]);
+  }
+  async checkPolicy(mint: PublicKey) {
+    const policy = await (this.c.program.account as any).policy.fetch(P.policy);
+    if (!policy.mint.equals(mint) || !policy.game.equals(this.game)) throw Error('Reward policy mismatch');
+    for (const week of [currentWeek(), currentWeek() + 1]) {
+      const id = new BN(week).sub(policy.firstWeek).add(policy.firstBoard);
+      const board = await this.sdk.fetchLeaderBoardAccount(
+        this.sdk.utils.deriveLeaderBoardAddress(id, this.game)[0],
+      );
+      if (!board.game.equals(this.game) || board.description !== boardName(week))
+        throw Error('Unexpected SOAR board order');
+    }
+  }
   async load(setup = false) {
     if (!(await this.c.base.getAccountInfo(SOAR))?.executable) throw Error('SOAR program unavailable');
     const owner = this.host.publicKey,
@@ -55,7 +82,8 @@ export class Rankings {
       );
     }
     const g = await sdk.fetchGameAccount(this.game);
-    if (g.meta.title !== 'CRASHO' || !g.auth.some((k) => k.equals(owner)))
+    this.secured = g.auth.length === 1 && g.auth[0].equals(P.policy);
+    if (g.meta.title !== 'CRASHO' || (!this.secured && (!setup || !g.auth.some((k) => k.equals(owner)))))
       throw Error('Wrong SOAR game authority');
     for (const [i, key] of this.badges.entries()) {
       if (setup && !(await this.c.base.getAccountInfo(key))) {
@@ -94,7 +122,7 @@ export class Rankings {
       if (!this.boards.has(week)) {
         const { transaction, newLeaderBoard } = await this.sdk.addNewGameLeaderBoard(
           this.game,
-          this.host.publicKey,
+          this.secured ? P.policy : this.host.publicKey,
           boardName(week),
           P.collection,
           20,
@@ -104,7 +132,7 @@ export class Rankings {
           new BN('18446744073709551615'),
           false,
         );
-        console.log(boardName(week), String(newLeaderBoard), await this.c.sendBase(transaction, [this.host]));
+        console.log(boardName(week), String(newLeaderBoard), await this.maintenance(transaction));
         this.boards.set(week, newLeaderBoard);
       }
   }
@@ -137,7 +165,9 @@ export class Rankings {
   async top(n: number) {
     const board = this.board(n),
       sdk = this.sdk;
-    const top = await sdk.fetchLeaderBoardTopEntriesAccount(sdk.utils.deriveLeaderTopEntriesAddress(board)[0]);
+    const top = await sdk.fetchLeaderBoardTopEntriesAccount(
+      sdk.utils.deriveLeaderTopEntriesAddress(board)[0],
+    );
     const rows = await Promise.all(
       top.topScores
         .filter((s) => !s.player.equals(PublicKey.default))
@@ -152,18 +182,18 @@ export class Rankings {
     );
     return { board: String(board), rows };
   }
-  async unlock(user: PublicKey, week: number, i: number) {
+  async unlock(user: PublicKey, week: number, i: number, proof = P.home(user)) {
     const sdk = this.sdk,
       badge = this.badges[i];
     const key = sdk.utils.derivePlayerAchievementAddress(user, badge)[0];
     if (await this.c.base.getAccountInfo(key)) return;
     const { transaction } = await sdk.unlockPlayerAchievement(
       user,
-      this.host.publicKey,
+      this.secured ? P.policy : this.host.publicKey,
       badge,
       this.board(week),
       this.game,
     );
-    return this.c.sendBase(transaction, [this.host]);
+    return this.maintenance(transaction, proof);
   }
 }

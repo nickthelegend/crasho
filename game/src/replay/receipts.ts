@@ -7,6 +7,9 @@ import type { Tx } from './oracle'
 export type Link = { label: string; value: string; kind: 'tx' | 'er' | 'account'; week?: number }
 const ids = new Map(idl.instructions.map((i) => [Buffer.from(i.discriminator).toString('hex'), i]))
 const labels: Record<string, string> = {
+  open_room: 'Room opened',
+  bell: 'Hydra · Bell',
+  end_room: 'Host recovery Bell',
   delegate_room: 'Rollup delegation',
   request_seed: 'Base VRF request',
   seed_callback: 'Base VRF callback',
@@ -53,9 +56,7 @@ export function roomLinks(t: Tx, room: string, kind: 'tx' | 'er'): Link[] {
       const link: Link = { label, value: signatures[0], kind }
       if (name === 'settle_room' && t.blockTime) {
         const n = weekOf(t.blockTime)
-        link.week = [n, n - 1].find(
-          (w) => w >= 0 && ix.accounts.some((k) => keys[k] === String(P.week(w))),
-        )
+        link.week = [n, n - 1].find((w) => w >= 0 && ix.accounts.some((k) => keys[k] === String(P.week(w))))
       }
       links.push(link)
     }

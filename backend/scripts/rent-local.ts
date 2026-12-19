@@ -1,5 +1,4 @@
 // Two isolated localhost ledgers. Supply pre-upgrade and current CRASHO ELFs.
-import { Products } from '../server/src/products.ts';
 import { Rankings, currentWeek } from '../server/src/soar.ts';
 import { Wen } from '../server/src/wen.ts';
 import { SOAR, validateEnrollment } from '../sdk/src/enrollment.ts';
@@ -104,8 +103,9 @@ for (const [index, so] of process.argv.slice(2, 4).entries()) {
     await sleep(1600);
     const open = await m
       .openRoom(new BN(0), 1, [user])
-      .accountsPartial({ host: admin, config, room: P.room(0) })
+      .accountsPartial({ host: admin, config, room: P.room(0), receipt:P.awards(P.room(0)) })
       .instruction();
+    if (!index) open.keys.splice(3,1);
     if (!index)
       open.keys.splice(
         3,
@@ -163,7 +163,10 @@ for (const [index, so] of process.argv.slice(2, 4).entries()) {
     await c.sendBase(new Transaction().add(dr), [host]);
     await sleep(1500);
     const keys = P.avatars(room);
-    const a = { host: admin, config, room, keeper, ...Object.fromEntries(keys.map((k, i) => ['a' + i, k])) };
+    const a = { host: admin, config, room, keeper,
+      ephemeralVault:new PublicKey('MagicVau1t999999999999999999999999999999999'),
+      magicAccountProgram:new PublicKey('EphSystem1111111111111111111111111111111111'),
+      ...Object.fromEntries(keys.map((k, i) => ['a' + i, k])) };
     const run = async (name: string) =>
       c.sendEr(
         new Transaction().add(await (c.erProgram.methods as any)[name]().accountsPartial(a).instruction()),
@@ -213,40 +216,10 @@ for (const [index, so] of process.argv.slice(2, 4).entries()) {
       const wen = new Wen(c, host, identity);
       await wen.check(true);
       await wen.check(false);
-      if (process.env.SOAR_SO) {
-        const worker = new Products(c, dir, identity);
-        await worker.ranks.load();
-        // Fixture for the host's durable post-settlement handler, independent of the abort above.
-        const fixture = {
-          ...(await c.room(P.room(0), 'base'))!,
-          id: 99,
-          key: room,
-          status: 'settled' as const,
-          started: Math.floor(Date.now() / 1000) - 300,
-          endsAt: Math.floor(Date.now() / 1000),
-          points: [123],
-          badges: [15],
-        };
-        worker.enqueue(fixture);
-        const beforePayout = await c.base.getBalance(admin, 'confirmed');
-        await worker.flush();
-        console.log(
-          'SOAR submission + first WEN payout debit',
-          beforePayout - (await c.base.getBalance(admin, 'confirmed')),
-        );
-        const sheet = worker.sheet(99);
-        console.log('Worker', JSON.stringify(sheet));
-        assert.equal(sheet.results?.[0].paid, true);
-        assert.equal(sheet.results?.[0].ranked, true);
-        assert.equal((await worker.ranks.top(currentWeek())).rows[0].points, 444);
-        const restarted = new Products(c, dir, identity);
-        restarted.enqueue(fixture);
-        await restarted.flush();
-        assert.deepEqual(restarted.sheet(99), sheet);
-      } else await wen.pay(99, 0, user, 5, console.log);
-      await wen.pay(99, 0, user, 5, console.log);
-      console.log('WEN after retry', await wen.balance(user));
-      assert.equal((await wen.balance(user)).amount, '5');
+      // The aborted room cannot authorize a prize, even with a funded private treasury.
+      const before = await wen.balance(user);
+      await assert.rejects(wen.pay(0, 0, user, 5, console.log), /settled WEN entitlement/);
+      assert.deepEqual(await wen.balance(user), before);
     }
   } finally {
     for (const p of processes.reverse())

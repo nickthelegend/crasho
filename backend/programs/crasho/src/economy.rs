@@ -176,7 +176,7 @@ pub const SRC_END: usize = SRC_COLD + COLD_WALLET;
 pub fn settled(h: &Home, i: usize, now: i64) -> Option<(u8, bool)> {
     if i < MAX_PADS {
         let p = h.pads[i];
-        let live_send = p.lev != 0 && now < p.lev_until;
+        let live_send = p.lev != 0 && (p.lev_entry != 0 || now < p.lev_until);
         return (p.creature != 0 && p.lifted == 0 && p.claim == 0 && !live_send).then_some((p.creature, p.owned != 0));
     }
     let raw = if i < SRC_COLD {

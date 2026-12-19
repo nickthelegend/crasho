@@ -4,7 +4,7 @@ import { sha256 } from '@noble/hashes/sha2'
 import { Keypair, PublicKey } from '@solana/web3.js'
 import { P, PROGRAM_ID, DELEGATION_PROGRAM, rollupUrl } from '@crasho/sdk'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
-import { check, parseTrace, prefix, type RecordV1 } from './draw'
+import { check, parseTrace, prefix, rulesFor, type RecordV1 } from './draw'
 
 import { roomLinks, type Link } from './receipts'
 import { callbacks, requireSeeds, type Receipt, type Tx } from './oracle'
@@ -35,17 +35,14 @@ async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T
   }
 }
 const tx = (url: string, sig: string) =>
-  rpc<Tx>(url, 'getTransaction', [
-    sig,
-    { maxSupportedTransactionVersion: 1, commitment: url === base ? 'confirmed' : 'finalized' },
-  ])
+  rpc<Tx>(url, 'getTransaction', [sig, { maxSupportedTransactionVersion: 1, commitment: 'finalized' }])
 async function signatures(url: string, key: PublicKey) {
   const found: string[] = []
   let before: string | undefined
   for (let page = 0; page < 12; page++) {
     const rows = await rpc<{ signature: string; err: unknown }[]>(url, 'getSignaturesForAddress', [
       String(key),
-      { before, limit: 1000, commitment: url === base ? 'confirmed' : 'finalized' },
+      { before, limit: 1000, commitment: 'finalized' },
     ])
     found.push(...rows.filter((r) => !r.err).map((r) => r.signature))
     if (rows.length < 1000) return found
@@ -162,25 +159,152 @@ function legacyRecords(room: PublicKey, entries: (Buffer | string)[][]) {
         break
       case 'VaultRevealed':
         if (vaultDraw?.kind === 'siren') vaultDraw.whale = [b[0]]
-        else if (vaultDraw) vaultDraw.vault = [b[0]]
+        else if (vaultDraw?.kind === 'listing') vaultDraw.vault = [b[0]]
         vaultDraw = undefined
         break
     }
   }
   return records
 }
+async function openingSlot(room: PublicKey) {
+  const sig = (await signatures(base, room)).at(-1)
+  if (!sig) throw Error('Unsupported deployment range.')
+  const t = await tx(base, sig)
+  if (!roomLinks(t, String(room), 'tx').some((l) => l.label === 'Room opened'))
+    throw Error('Unsupported opening receipt.')
+  return t.slot
+}
+
+function verifyStarters(id: number, room: PublicKey, start: Extract<RecordV1, { kind: 'base' }>, bots: Tx[]) {
+  if (
+    bots.some((t, i) => t.meta.err || !Number.isSafeInteger(t.slot) || (i > 0 && t.slot! < bots[i - 1].slot!))
+  )
+    throw Error('Invalid starter receipts')
+  const order = bots.flatMap((t) =>
+    t.transaction.message.instructions.flatMap((ix) => {
+      const m = t.transaction.message,
+        b = Buffer.from(bs58.decode(ix.data))
+      return m.accountKeys[ix.programIdIndex] === String(PROGRAM_ID) &&
+        b.subarray(0, 8).equals(disc('open_bot_home')) &&
+        b.readBigUInt64LE(8) === BigInt(id) &&
+        ix.accounts.some((k) => m.accountKeys[k] === String(room))
+        ? [b[16]]
+        : []
+    }),
+  )
+  if (order.join() !== start.pads.map((p) => p[0]).join()) throw Error('Starter order differs')
+}
+
+type Index = {
+  open: string
+  close: string
+  base: string
+  callbacks: string[]
+  bell: string
+  settlement: string
+  bots: string[]
+}
+export async function indexed(id: number, index: Index) {
+  const room = P.room(id),
+    key = P.secret(room)
+  const read = async (url: string, sig: string) => {
+    if (!/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(sig)) throw Error('Invalid proof hint')
+    const t = await tx(url, sig)
+    if (t.meta.err || t.transaction.signatures[0] !== sig) throw Error('Invalid receipt')
+    return t
+  }
+  if (!index.callbacks.length || index.callbacks.length > 100 || index.bots.length > 8)
+    throw Error('Incomplete index')
+  const [open, close, baseDraw, bell, settle, ...rows] = await Promise.all([
+    read(base, index.open),
+    read(base, index.close),
+    read(base, index.base),
+    read(tee, index.bell),
+    read(base, index.settlement),
+    ...index.callbacks.map((s) => read(tee, s)),
+  ])
+  const links = [open, close, baseDraw, settle]
+    .flatMap((t) => roomLinks(t, String(room), 'tx'))
+    .concat(roomLinks(bell, String(room), 'er'))
+  for (const [sig, pattern] of [
+    [index.open, /Room opened/],
+    [index.close, /Solana close/],
+    [index.bell, /Bell/],
+    [index.settlement, /settlement/],
+  ] as const)
+    if (!links.some((l) => l.value === sig && pattern.test(l.label))) throw Error('Unbound proof hint')
+  const raw = logs(close)
+    .find((line) => line.startsWith('Y3Jhc2hvLXYx '))
+    ?.split(' ')[1]
+  const retained = raw
+    ? null
+    : (
+        await rpc<{ value: { owner: string; data: string[] } | null }>(base, 'getAccountInfo', [
+          String(key),
+          { encoding: 'base64', commitment: 'finalized' },
+        ])
+      ).value
+  if (!raw && retained?.owner !== String(PROGRAM_ID)) throw Error('Archive requires full history')
+  const bytes = Buffer.from(raw || retained!.data[0], 'base64')
+  if (!bytes.subarray(0, 40).equals(Buffer.concat([disc('RoomSecret'), room.toBuffer()])) || bytes[245] !== 1)
+    throw Error('Wrong room archive')
+  const version = rulesFor(bytes, open.slot)
+  const records = parseTrace(bytes)
+  const receipts = rows.flatMap((t, i) => callbacks(t, index.callbacks[i], room, key))
+  requireSeeds(records, receipts)
+  const seed = callbacks(baseDraw, index.base, room)
+  if (seed.length !== 1) throw Error('Base seed signature missing')
+  if (version === 3) {
+    const start = records[0]
+    if (start.kind !== 'base' || !start.seed.equals(seed[0].output)) throw Error('Base seed mismatch')
+    const bots = await Promise.all(index.bots.map((sig) => read(base, sig)))
+    verifyStarters(id, room, start, bots)
+  }
+  return {
+    ...check(records, bytes, version),
+    version,
+    signature: index.close,
+    legacy: false,
+    receipts,
+    links,
+  }
+}
+
 export async function history(id: number, progress: (s: string) => void) {
+  try {
+    const root = (import.meta.env.VITE_CRASHO_SERVER || 'http://localhost:8787').replace(/\/$/, '')
+    const proof = await fetch(root + '/proof/' + id, { signal: AbortSignal.timeout(1800) }).then((r) =>
+      r.json(),
+    )
+    if (proof.index) return await indexed(id, proof.index)
+  } catch (e) {
+    if (e instanceof Error && /Unsupported/.test(e.message)) throw e
+    progress('Index unavailable · reading full history…')
+  }
   const room = P.room(id),
     key = P.secret(room),
     header = Buffer.concat([disc('RoomSecret'), room.toBuffer()])
   const matches = (bytes: Buffer) =>
     bytes.length >= prefix && bytes.subarray(0, 40).equals(header) && bytes[245] === 1
   async function verify(bytes: Buffer, signature: string, legacy = false) {
+    const version = rulesFor(bytes, bytes[prefix + 2] === 255 ? undefined : await openingSlot(room))
     progress('Checking oracle transactions on the TEE…')
     const { receipts, entries, links } = await rollupHistory(room, key, progress, legacy)
     const records = legacy ? legacyRecords(room, entries) : parseTrace(bytes)
+    if (version === 3) {
+      const start = records[0]
+      const sigs = (await signatures(base, room)).reverse()
+      const all: Tx[] = []
+      for (let i = 0; i < sigs.length; i += 5)
+        all.push(...(await Promise.all(sigs.slice(i, i + 5).map((sig) => tx(base, sig)))))
+      const seeds = all.flatMap((t) => callbacks(t, t.transaction.signatures[0], room))
+      if (start?.kind !== 'base' || seeds.length !== 1 || !seeds[0].output.equals(start.seed))
+        throw Error('Missing or invalid base seed')
+      verifyStarters(id, room, start, all)
+      links.push(...all.flatMap((t) => roomLinks(t, String(room), 'tx')))
+    }
     requireSeeds(records, receipts)
-    return { ...check(records, bytes), signature, legacy, receipts, links }
+    return { ...check(records, bytes, version), version, signature, legacy, receipts, links }
   }
   const sigs = await signatures(base, key)
   let secret: Buffer | undefined,
@@ -217,14 +341,12 @@ export async function history(id: number, progress: (s: string) => void) {
     }
     if (closed && secret) break
   }
-  if (!closed)
-    throw Error('No finalized close yet. Check again after the Home and secret return to Solana.')
+  if (!closed) throw Error('No finalized close yet. Check again after the Home and secret return to Solana.')
   if (!secret || secret.length > prefix) {
-    const { value } = await rpc<{ value: { owner: string; data: string[] } | null }>(
-      base,
-      'getAccountInfo',
-      [String(key), { encoding: 'base64', commitment: 'finalized' }],
-    )
+    const { value } = await rpc<{ value: { owner: string; data: string[] } | null }>(base, 'getAccountInfo', [
+      String(key),
+      { encoding: 'base64', commitment: 'finalized' },
+    ])
     if (value?.owner === String(PROGRAM_ID)) {
       const bytes = Buffer.from(value.data[0], 'base64')
       if (matches(bytes) && bytes.length > prefix) return verify(bytes, sigs[0])
