@@ -1,0 +1,160 @@
+{
+  "screens": {
+    "p-online-title": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "bounds": [],
+      "notice": "",
+      "worldTargets": [],
+      "targets": 8,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "p-online-wallet": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "bounds": [],
+      "notice": "",
+      "worldTargets": [],
+      "targets": 3,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "p-online-lobby": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "bounds": [],
+      "notice": "",
+      "worldTargets": [],
+      "targets": 1,
+      "minTarget": 58,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "p-online-failure": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "bounds": [],
+      "notice": "",
+      "worldTargets": [],
+      "targets": 4,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    }
+  },
+  "events": [
+    {
+      "time": "2026-12-19T16:35:26.855Z",
+      "name": "quota",
+      "detail": {
+        "ipRemaining": 172518100,
+        "dayRemaining": 922518100,
+        "roomLamports": 3972475,
+        "resetSeconds": 26674,
+        "available": true
+      }
+    },
+    {
+      "time": "2026-12-19T16:35:26.933Z",
+      "name": "health",
+      "detail": {
+        "ok": true,
+        "live": 0,
+        "queue": 0
+      }
+    },
+    {
+      "time": "2026-12-19T16:35:52.506Z",
+      "name": "match",
+      "detail": {
+        "roomId": 101,
+        "seat": 0
+      }
+    },
+    {
+      "time": "2026-12-19T16:35:54.063Z",
+      "name": "error",
+      "detail": {
+        "roomId": 101,
+        "message": "Room failed: room 101 start failed on attempt 1: rollup rejected the transaction: Transaction too large: 1241 > 1232\n"
+      }
+    },
+    {
+      "time": "2026-12-19T16:36:15.633Z",
+      "name": "match",
+      "detail": {
+        "roomId": 102,
+        "seat": 0
+      }
+    },
+    {
+      "time": "2026-12-19T16:36:17.426Z",
+      "name": "error",
+      "detail": {
+        "roomId": 102,
+        "message": "Room failed: room 102 start failed on attempt 1: rollup rejected the transaction: Transaction too large: 1241 > 1232\n"
+      }
+    },
+    {
+      "time": "2026-12-19T16:36:40.890Z",
+      "name": "match",
+      "detail": {
+        "roomId": 103,
+        "seat": 0
+      }
+    },
+    {
+      "time": "2026-12-19T16:36:45.036Z",
+      "name": "error",
+      "detail": {
+        "roomId": 103,
+        "message": "Room failed: room 103 start failed on attempt 1: rollup rejected the transaction: Transaction too large: 1241 > 1232\n"
+      }
+    },
+    {
+      "time": "2026-12-19T16:37:09.178Z",
+      "name": "match",
+      "detail": {
+        "roomId": 104,
+        "seat": 0
+      }
+    },
+    {
+      "time": "2026-12-19T16:37:11.897Z",
+      "name": "error",
+      "detail": {
+        "roomId": 104,
+        "message": "Room failed: room 104 start failed on attempt 1: rollup rejected the transaction: Transaction too large: 1241 > 1232\n"
+      }
+    },
+    {
+      "time": "2026-12-19T16:37:12.130Z",
+      "name": "join-failed",
+      "detail": "SOLO VS 7 BOTS · DEVNET\nCan’t join\n\nThe room couldn’t open.\n\nRetry\nChoose another wallet\nBack to title\nDetails"
+    }
+  ],
+  "errors": []
+}

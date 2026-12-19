@@ -1,0 +1,259 @@
+December 19, 2026 · selected check output
+backend · cargo test
+test game::tests::captured_market_tick_workload ... ignored, run explicitly with the devnet Market snapshot
+test game::tests::bot_quota_persists_three_then_banks_fourth_in_room_only ... ok
+test game::tests::round25_drop_spacing_and_single_interception ... ok
+test game::tests::round25_ladder_and_insider_yield ... ok
+test game::tests::round25_three_heists_beat_four_top_tier_placements_and_fourth_is_temporary ... ok
+test game::tests::deployed_room_listing_offsets_and_contested_drop ... ok
+test game::tests::shared_drop_and_score_receipts_survive_pickup_and_refresh ... ok
+test ownership::tests::zero_devnet_journal_has_no_history_and_preserves_every_offset ... ok
+test result: ok. 93 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+backend · npm test
+✔ Solo sends one five-second warning, keeps its loaded runner and resolves on tag (0.376333ms)
+✔ Solo targets the most valuable pad the raider can actually lift (0.067791ms)
+ℹ tests 49
+ℹ pass 49
+ℹ fail 0
+ℹ skipped 0
+backend · npx tsc --noEmit -p . · exit 0
+game · npx tsc --noEmit · exit 0
+game · npm test
+✔ 01 · Speed, Carry and Cycle gate Larry while the guide prefers a step within 10x (4.032042ms)
+✔ 02 · fourth bot copy banks even when full, humans and the new UTC day stay permanent (0.508459ms)
+✔ 03 · weakest occupied pad sets the drop, the Cycle cap starts above Legendary (0.340625ms)
+✔ 03 · no landing within 20 seconds of launch and touch transfers exactly one courier bag (1.898917ms)
+✔ 04 · bank receipts value the copy, reward the leader once and name an actual overtaken rival (0.443583ms)
+✔ 05 · passive points coalesce for five seconds, flush on exit, and never delay heists (0.1395ms)
+✔ 06 · rival quotes use the viewer Cycle and exclude the owner’s 10x (0.298791ms)
+✔ 07 · the best two eligible pads draw distinct distant raiders with a two-minute cooldown (1.590667ms)
+✔ 08 · holding S stays straight through camera follow, pad fills the center, labels stay inside 390px (1.874208ms)
+✔ 09 · no zero, undefined or string zero bonus reaches the toast (0.226625ms)
+✔ 10 · optional ride requires enough time to exit the lot and climb, including stolen slowdown (0.605625ms)
+ℹ tests 107
+ℹ pass 107
+ℹ fail 0
+ℹ skipped 0
+game · npm run build (isolated output directory)
+✓ built in 5.55s
+Headless Chromium · Practice observations across capture runs
+01-ladder [
+  '',
+  'Crash 0:29\nShield 7:04',
+  'Raid Copy Cat Carl · +45 Wen/s\nHome ~6 s\n23 m',
+  ''
+]
+Larry 48 { verb: 'Need Speed 3', id: 0 }
+01-speed [
+  '',
+  'Crash 0:12\nShield 6:47',
+  'Raid Forever Bag Benny · +42 Wen/s\nHome ~9 s\n14 m',
+  ''
+]
+03-race [
+  '',
+  'Crash 0:46\nShield 4:41',
+  'Airdrop · 8s\nMagnet · 250 Wen ✓\n10 m',
+  ''
+]
+03-courier [
+  '',
+  'Crash 0:38\nShield 4:33',
+  'Steal it back · Touch 100x Larry\nMagnet · 250 Wen ✓\n9 m',
+  '100x Larry grabbed the Airdrop!'
+]
+04-bank +100 · collection
++259 · heist
++25 · steal banked
+You passed Forever Bag Benny → #1
+06-quote [
+  '',
+  'Crash 0:44\nShield 9:59',
+  'Run to Green\nMagnet · 250 Wen\n21 m',
+  ''
+]
+09-send [
+  '',
+  'Crash LIVE\nShield 8:48',
+  '100x Larry’s base unguarded\nSafe · Hold here\n5 m',
+  ''
+]
+06-boost [
+  '',
+  'Crash LIVE\nShield 8:47',
+  '100x Larry’s base unguarded\nSafe · Hold here\n5 m',
+  ''
+]
+09-return [
+  '',
+  'Crash LIVE\nShield 8:45',
+  'Your base\nSafe · Hold here\n36 m',
+  ''
+]
+07-warning [
+  '',
+  'Crash 0:23\nBase open',
+  'Intercept Copy Cat Carl\nTouch to tag\n23 m',
+  ''
+]
+07-standings [
+  '+80 · tag',
+  'Crash 0:13\nBase open',
+  'Raid Stable Sid · +44 Wen/s\nHome ~5 s\n18 m',
+  ''
+]
+05-batch [
+  '+3 · collected Wen',
+  'Crash 0:40\nShield 3:48',
+  'Build floor 2\nMagnet · 250 Wen ✓',
+  ''
+]
+raids { thief: 7, uid: 583, start: 54300 } { thief: 4, uid: 500, start: 54300 }
+07-dual [
+  '',
+  'Crash LIVE\nBase open',
+  'Intercept Short Sally\nSafe · Hold here\n20 m',
+  ''
+]
+10-ride [
+  '',
+  'Crash 0:09\nShield 9:24',
+  'Ride the Crash · +35 pts · candle\nMagnet · 250 Wen ✓\n17 m',
+  ''
+]
+10-dry [
+  '',
+  'Crash 0:07\nShield 9:22',
+  '100x Larry’s base unguarded\nHome ~8 s\n36 m',
+  ''
+]
+08-phone [
+  '',
+  'Crash 0:14\nShield 9:29',
+  'Raid Stable Sid\n+44/s · Home ~5 s\n18 m',
+  ''
+]
+Headless Chromium · local Rust accounts · 390 × 844
+p-local-alarm 5 Wen/s
+5 Wen/s
+Airdrop · 43s
+0 Wen
++21/s · Collect 2,100
+3:20
+Crash in 5s
+⚠ Unverified
+Proof
+#1/8
+1,418 pts
+Slow bear wave · Safe
+Find
+Lock · Need 500 Wen
+Base & shop
+Local program test · no live room
+02-room 5 Wen/s
+5 Wen/s
+Airdrop · 43s
+0 Wen
++21/s · Collect 2,100
+3:20
+Crash in 5s
+⚠ Unverified
+#1/8
+1,418 pts
+Slow bear wave · Safe
+Find
+Lock · Need 500 Wen
+Base & shop
+Your base
+Bot copies kept today · 3 / 3 · Resets at midnight UTC. Further bot steals earn points and 60s of Wen in this room only.
+0 Wen
+Collect 2,100
+Home ↗
+2,100 earned · 0 pts
+Cycle 1 · Lock: 1:00
+Welcome draw
+Upgrades
+Home · Upgrades available
+Run speed · 0/6
+8.0 m/s · 400 Wen
+Collect first
+Carry · 0/2
+1 rider
+Need 8,000 Wen more
+Build floor 2 · 0/2
+4 spots
+Need 46.3k Wen more
+Lock time · 0/4
+1:00
+Need 3,000 Wen more
+Pawn Shop
+Go 
+04-room 5 Wen/s
+5 Wen/s
+Airdrop · 43s
+0 Wen
++21/s · Collect 2,100
+3:20
+Crash in 5s
+⚠ Unverified
+#1/8
+1,418 pts
+Slow bear wave · Safe
+Find
+Lock · Need 500 Wen
+Base & shop
+Match points
+
+Raids defended 0/0
+
+Heist +220–400 · +1 per 10 base Wen/s (max +300) · +100 vs #1 · +25 banked · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100). Net worth includes bank, pile and pads. Bounties follow production.
+
+ You
+1,418 pts · 2,940 net worth
+#2 100x Larry
+1,020 pts · 155.4k net worth
+#3 Stable Sid
+1,020 pts · 155.4k net worth
+#4 Forever Bag Benny
+1,020 pts · 155.4k net wort
+08-edge 5 Wen/s
+0 Wen
++21/s · Collect 2,100
+3:20
+Crash in 5s
+⚠ Unverified
+Proof
+#1/8
+1,418 pts
+Slow bear wave · Safe
+Find
+Lock · Need 500 Wen
+Base & shop
+Local program test · no live room
+08-signs 5 Wen/s
+0 Wen
++21/s · Collect 2,100
+3:20
+Crash in 5s
+⚠ Unverified
+Proof
+#1/8
+1,418 pts
+Slow bear wave · Safe
+Find
+Lock · Need 500 Wen
+Base & shop
+Local program test · no live room
+[
+  [ ' 5 Wen/s', 81.4375, 168.5625 ],
+  [ ' 5 Wen/s', 0, 0 ],
+  [ 'Airdrop · 43s', 0, 0 ],
+  [ '⚠ Unverified', 136.890625, 226.390625 ]
+]
+seal widths [
+  [ 'Checking TEE…', 72.15625, 97.5, true ],
+  [ '⚠ Unverified', 55.34375, 97.5, true ],
+  [ 'TEE sealed ✓', 61.65625, 97.5, true ]
+]
+projected floor before and after [ -48.45235651124295, 7.999999999999993, 297.8693427721414 ]
