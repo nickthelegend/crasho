@@ -1,9 +1,30 @@
+import { reserveSign } from '../ui/lane'
 import { fadeMaterial } from './payoff'
 import * as T from 'three'
 import { rules } from '@crasho/sdk'
 import { spotXZ, storey, buildText } from '../game/home'
 import { C, box, cyl, ring, bake, solid, group, canvasMap } from './kit'
 const { ink, white, cream, gold } = C
+const corner = new T.Vector3()
+function covered(sign: T.Mesh, cam: T.Camera) {
+  sign.updateWorldMatrix(true, false)
+  let left = Infinity,
+    top = Infinity,
+    right = -Infinity,
+    bottom = -Infinity
+  for (const x of [-3.825, 3.825])
+    for (const y of [-0.63, 0.63]) {
+      corner.set(x, y, 0).applyMatrix4(sign.matrixWorld).project(cam)
+      if (corner.z > 1 || corner.z < -1) return true
+      const sx = ((1 + corner.x) * innerWidth) / 2,
+        sy = ((1 - corner.y) * innerHeight) / 2
+      left = Math.min(left, sx)
+      right = Math.max(right, sx)
+      top = Math.min(top, sy)
+      bottom = Math.max(bottom, sy)
+    }
+  return !reserveSign({ left, top, right, bottom })
+}
 const signage = new Map<number, T.MeshBasicMaterial>()
 function sign(l: number) {
   if (!signage.has(l)) {
@@ -131,6 +152,7 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
           banner.position.z = 4.22
           banner.rotation.y = 0
         }
+        if (banner.visible && covered(banner, cam)) banner.visible = false
       }
     }
     dust.visible = age > 0.28 && age < 0.93

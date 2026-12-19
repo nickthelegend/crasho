@@ -288,7 +288,7 @@ export function panels(
             'Defend your bags',
             touchUI()
               ? 'Lock at home or run into the thief to rescue your brainrot.'
-              : 'Press L for Diamond Lock or touch the thief. Collect Waiting For A Tweet Cheese, Foundation Sold Noodles and 975,000 Wen for your first Next Cycle.',
+              : 'Press L for Diamond Lock or touch the thief. Collect Waiting For A Tweet Cheese, Foundation Sold Noodles and 975k Wen for your first Next Cycle.',
             14,
           ],
         ]
@@ -346,10 +346,8 @@ export function panels(
         )
       case 'settings':
         return (
-          '<div class="tip">' +
-          practice +
-          '<br>Practice copies stay local. Claim online Owned copies in My Base.' +
-          '</div><div class="actions">' +
+          (h.gaming() ? '<div class="tip">' + practice + '</div>' : '') +
+          '<div class="actions">' +
           btn('close', h.gaming() ? 'Resume' : 'Back', 'lime') +
           btn('help', 'How to play') +
           btn('bind', 'Controls') +
@@ -460,7 +458,7 @@ export function panels(
               (s.t < 36000 ? ' · Shield ' + time(36000 - s.t) : '') +
               (s.crown === 0 ? ' · Bounty +25%' : ''),
           ) +
-          '<p class="ownHint">Top floor = 3.0 s to steal. Hold a spot to own it. Practice copies stay local. Claim online Owned copies in My Base.</p><h3>Printing · ' +
+          '<p class="ownHint">Top floor = 3.0 s to steal. Hold a spot to own it.</p><h3>Printing · ' +
           short(income(s, p)) +
           ' Wen/s</h3><small>Tap a creature for Send It, insurance or Cold Wallet. ★ marks a Cycle ingredient.</small><div class="grid pads">' +
           Array.from({ length: 12 }, (_, j) => {
@@ -524,7 +522,7 @@ export function panels(
                   caps[j],
                 rank >= caps[j]
                   ? '<b>MAX</b>'
-                  : buy(cost.toLocaleString('en-US') + ' Wen', wen(cost), 'upgradeBuy:' + j, !homeNow),
+                  : buy(short(cost) + ' Wen', wen(cost), 'upgradeBuy:' + j, !homeNow),
                 effect(rank) +
                   (rank < caps[j]
                     ? ' → ' +
@@ -699,14 +697,14 @@ export function panels(
           need = needed(p)
         return (
           away +
-          '<h3>R' +
-          (p.r + 1) +
+          '<h3>Cycle ' +
+          (p.r + 2) +
           ' · ×' +
           (1.5 ** (p.r + 1)).toFixed(2) +
           ' production</h3>' +
           row(
             'Banked ' + banked,
-            'Goal ' + cost.toLocaleString('en-US') + ' Wen',
+            'Goal ' + short(cost) + ' Wen',
             'Shortfall ' + short(Math.max(0, cost - amt(bank))) + ' Wen',
           ) +
           [...new Set(need)]
@@ -726,6 +724,7 @@ export function panels(
         )
       }
       case 'gift':
+        const odds = p.r >= 2 ? [52, 28, 15, 5] : p.r ? [52, 28, 20] : [52, 48]
         return (
           '<div class="center">' +
           face(p.lastGift, 'heroFace') +
@@ -738,16 +737,11 @@ export function panels(
           cast[p.lastGift].base * 40 +
           ' Wen</p><h3>Next drop in ' +
           time(18000 - (s.t % 18000)) +
-          '</h3>Race to the beam, grab it and take it home. Epic from Cycle 1 · Legendary from Cycle 2.</div>' +
-          tiers
-            .map((v, j) =>
-              row(
-                v,
-                [52, p.r ? 28 : 48, p.r ? (p.r >= 2 ? 15 : 20) : 0, p.r >= 2 ? 5 : 0, 0, 0, 0, 0][j] +
-                  '%',
-              ),
-            )
-            .join('') +
+          '</h3>Race to the beam, grab it and take it home. Epic from Cycle 2 · Legendary from Cycle 3.</div>' +
+          odds.map((value, j) => row(tiers[j], value + '%')).join('') +
+          '<p>' +
+          tiers[odds.length] +
+          ' and up · 0% in Practice</p>' +
           '<small>Welcome draw · 80% Common / 20% Rare</small>'
         )
       case 'book':
@@ -933,8 +927,8 @@ export function panels(
                   '</b><span class="grow">' +
                   (s.crown === b.i ? '♛ ' : '') +
                   names[b.i] +
-                  '<small>R' +
-                  b.r +
+                  '<small>Cycle ' +
+                  (b.r + 1) +
                   ' · ' +
                   b.deliveries +
                   ' placed · ' +
@@ -1002,8 +996,8 @@ export function panels(
                 date(v.date) +
                   ' · ' +
                   time(v.duration) +
-                  ' · R' +
-                  v.cycle +
+                  ' · Cycle ' +
+                  (v.cycle + 1) +
                   ' · ' +
                   v.deliveries +
                   ' placed · ' +

@@ -519,3 +519,11 @@ body:has(.net-pop) #toast:not(:empty) {
     transition: opacity 0.14s;
   }
 }
+#labels :is(.float[data-go], .net-label[data-crown], .net-label[data-seat]) {
+  min-height: 44px;
+  min-width: 44px;
+  padding-block: 6px;
+}
+#labels .dimLabel:is([data-go], [data-crown], [data-seat]) {
+  pointer-events: none;
+}

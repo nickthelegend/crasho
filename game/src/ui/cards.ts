@@ -57,7 +57,7 @@ export async function card(s: State, r?: Receipt) {
   } else {
     text('MY BASE IS WORTH', 48, 204, 47)
     text(short(value(p)) + ' Wen', 48, 314, 102, '#b5ff41', 708)
-    text(short(income(s, p)) + ' Wen/s  ·  R' + p.r + '  ·  ' + skins[p.skin], 48, 390, 39)
+    text(short(income(s, p)) + ' Wen/s  ·  Cycle ' + (p.r + 1) + '  ·  ' + skins[p.skin], 48, 390, 39)
     text(p.seen.length + '/64 found  ·  ' + p.losses + ' times rugged', 48, 453, 36)
     text(
       c ? tiers[c.tier] + ' · ' + c.name : 'Pre-revenue. Post-confidence.',

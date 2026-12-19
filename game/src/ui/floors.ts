@@ -1,20 +1,23 @@
-import { rules } from '@crasho/sdk'
 import { buildText } from '../game/home'
+import { rules } from '@crasho/sdk'
+import { icon } from './icons'
 export function picker(level: number, occupied: (j: number) => boolean, best: number | undefined) {
   let rows = ''
   for (let f = level; f >= 0; f--) {
     rows += '<div><b>F' + (f + 1) + '</b>'
     for (let i = 0; i < rules.padsPerFloor; i++) {
-      const j = f * 4 + i
+      const j = f * 4 + i,
+        locked = occupied(j)
       rows +=
         '<button data-go="spot:' +
         j +
         '" class="' +
         (best === j ? 'lime' : '') +
         '" ' +
-        (occupied(j) ? 'disabled' : '') +
+        (locked ? 'disabled aria-label="Spot ' + (j + 1) + ' unavailable"' : '') +
         '>' +
-        (occupied(j) ? '×' : j + 1) +
+        (locked ? icon('LockKeyhole', 14) : '') +
+        (j + 1) +
         '</button>'
     }
     rows += '</div>'

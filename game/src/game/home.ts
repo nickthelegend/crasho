@@ -31,6 +31,5 @@ export function nearestSpot(
     .filter((j) => !occupied(j))
     .sort((a, b) => cost(a) - cost(b) || rules.floorOf(b) - rules.floorOf(a))[0]
 }
-export const buildText = (level: number) =>
-  'Build floor ' + (level + 2) + ' · ' + rules.upgradeCost(2, level).toLocaleString('en-US') + ' Wen'
+export const buildText = (level: number) => 'Build floor ' + (level + 2)
 export const holdTicks = (slot: number) => Math.round(rules.yoinkHoldMs(slot) * 0.06)

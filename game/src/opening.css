@@ -634,3 +634,12 @@ body.dusk {
 #live {
   text-align: center;
 }
+#hero .choice small:not(:empty) {
+  display: block;
+  font: 900 12px/1.05 Nunito;
+  color: var(--ink);
+  margin: 0;
+}
+#hero .choice small:empty {
+  display: none;
+}

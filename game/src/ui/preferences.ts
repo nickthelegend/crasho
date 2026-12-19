@@ -37,7 +37,7 @@ export function preferences(state: State, audio: Sound, after: () => void) {
   window.addEventListener(
     'keydown',
     (e) => {
-      if (!prefs.page) return
+      if (!prefs.page || e.key === 'Tab') return
       e.stopImmediatePropagation()
       if (!prefs.rebind(e.code) && e.code === 'Escape') prefs.close()
     },

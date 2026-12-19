@@ -1,12 +1,15 @@
+import { SponsorLimit } from './sponsor'
+
 // A fresh queue ticket can create a second billable room. Only retry a failed
 // launch after checking the existing seat. Never replay gameplay actions.
 export const delays = [2000, 5000, 10000]
 export const attempts = delays.length + 1
 export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 export function transient(error: unknown) {
+  if (SponsorLimit.from(error)) return false
   const text = error instanceof Error ? error.message : String(error)
   if (
-    /sponsorship limit|devnet rooms rest|setup required|mismatch|wrong room|one sponsored session|wallet|invalid session|changed networks|unauthorized|forbidden/i.test(
+    /setup required|mismatch|wrong room|one sponsored session|wallet|invalid session|changed networks|unauthorized|forbidden/i.test(
       text,
     )
   )

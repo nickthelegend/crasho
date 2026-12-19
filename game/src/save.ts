@@ -1,14 +1,15 @@
 import { rules } from '@crasho/sdk'
 import { disconnect, legacy, create, empty, type State } from './game/state'
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const defaults = {
   volume: 80,
   music: 55,
   effects: 75,
   voice: 85,
   mute: false,
-  reduce: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  shake: true,
-  flash: true,
+  reduce,
+  shake: !reduce,
+  flash: !reduce,
   contrast: false,
   captions: true,
   scale: 100,

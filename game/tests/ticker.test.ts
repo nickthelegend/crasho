@@ -17,10 +17,21 @@ test("ticker puts the player's pad coins first, by best producer, without duplic
   assert.equal(new Set([...owned, ...other]).size, coins.length)
   assert.equal(owned.length + other.length, coins.length)
 })
-test('phone rotates only through pad coins and uses SOL with no occupied pads', () => {
-  assert.deepEqual(
-    [0, 1, 2, 3].flatMap((i) => tickerPage(pads, i, 1)),
-    ['BONK', 'ETH', 'XAG', 'BONK'],
-  )
+test('phone prefers the top earner, falling back to SOL on micro prices and closures', () => {
+  const read =
+    (value: number, closed = false) =>
+    () => ({ value, move: null, closed })
+  assert.deepEqual(tickerPage(pads, 2, 1, read(2)), ['BONK'])
+  assert.deepEqual(tickerPage(pads, 0, 1, read(0.000004)), ['SOL'])
+  assert.deepEqual(tickerPage(pads, 0, 1, read(2, true)), ['SOL'])
   assert.deepEqual(tickerPage([], 1, 1), ['SOL'])
+})
+test('closed markets stay off the strip unless on a pad', () => {
+  const page = tickerPage(pads, 0, 100, (symbol) => ({
+    closed: ['AAPL', 'XAU', 'XAG'].includes(symbol),
+    move: null,
+  }))
+  assert.ok(page.includes('XAG'))
+  assert.ok(!page.includes('AAPL') && !page.includes('XAU'))
+  assert.equal(new Set(page).size, page.length)
 })

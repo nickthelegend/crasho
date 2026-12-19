@@ -44,6 +44,7 @@ import {
   wait,
   type RoomRecord,
 } from './retry'
+import { SponsorLimit, readQuota, sponsorCopy } from './sponsor'
 import { snapshot } from './snapshot'
 
 export function start(mode: Mode) {
@@ -119,25 +120,41 @@ export function start(mode: Mode) {
       1,
     )
   }
-  const error = (e: unknown) => {
+  function joinReason(e: unknown) {
+    const message = reason(e)
+    return /failed on attempt|Room failed:/i.test(message) ? 'The room couldn’t open.' : message
+  }
+  const error = async (e: unknown) => {
     if (cancelled) return
     clearInterval(probe)
     phase = 'error'
     game?.stop()
     socket?.close()
-    const message = reason(e)
-    const detail = message.startsWith('Devnet rooms rest')
-      ? ''
-      : '<small>' + escape(step) + ' · Attempt ' + attempt + ' of ' + attempts + '</small>'
+    const limit = SponsorLimit.from(e)
+    const raw = limit?.detail ?? (e instanceof Error ? e.message : String(e))
+    const message = limit
+      ? sponsorCopy(await readQuota(server)).card
+      : !navigator.onLine
+        ? 'You’re offline. Reconnect, then choose Retry.'
+        : joinReason(e)
+    if (cancelled) return
+    const detail = [
+      step,
+      'Attempt ' + attempt + ' of ' + attempts,
+      raw.replace(/token=[^&\s]+/gi, 'token=…'),
+    ].join(' · ')
     screen(
-      'Can’t join',
-      detail +
-        '<p role="alert" class="net-error">' +
-        (navigator.onLine ? escape(message) : 'You’re offline. Reconnect, then choose Retry.') +
+      limit ? 'Online rooms resting' : 'Can’t join',
+      '<p role="alert" class="net-error">' +
+        escape(message) +
         '</p>' +
-        btn('retry', icon('RotateCw') + 'Retry', 'lime') +
-        btn('back', 'Choose another wallet') +
-        btn('cancel', 'Back to title'),
+        (limit ? btn('practice', icon('Play') + 'Practice', 'lime') : '') +
+        btn('retry', icon('RotateCw') + 'Retry', limit ? '' : 'lime') +
+        (limit ? btn('connect', 'Connect wallet') : btn('back', 'Choose another wallet')) +
+        btn('cancel', 'Back to title') +
+        '<details><summary>Details</summary><small>' +
+        escape(detail) +
+        '</small></details>',
       2,
     )
   }
@@ -145,8 +162,10 @@ export function start(mode: Mode) {
   ui.onclick = (e) => {
     const a = (e.target as Element).closest('button')?.dataset.go
     if (a === 'cancel') back()
+    if (a === 'practice' && phase === 'error') location.replace('?practice')
     if (a === 'retry' && phase === 'error') void begin()
     if (a === 'connect') {
+      phase = 'wallet'
       const w = (listed = wallets())
       screen(
         'Connect wallet',
@@ -191,6 +210,7 @@ export function start(mode: Mode) {
   async function begin() {
     phase = 'auth'
     for (attempt = 1; attempt <= attempts && !cancelled; attempt++) {
+      launchError = undefined
       screen(
         'Finding runners',
         '<small id="net-attempt"></small><p id="net-status" role="status"></p><div class="net-loader"></div><div id="net-seats"></div>' +
@@ -218,7 +238,6 @@ export function start(mode: Mode) {
           sessionStorage.setItem('crasho.owner', String(identity.owner))
           sessionStorage.setItem('crasho.wallet', identity.wallet!)
         }
-        launchError = undefined
         const m = await findRoom(access)
         if (cancelled) return
         if (m.mode !== mode) throw Error('Matchmaker returned the wrong room mode.')
@@ -268,9 +287,10 @@ export function start(mode: Mode) {
       } catch (e) {
         closeTicket()
         if (cancelled) return
-        if (!transient(e) || attempt === attempts) return error(e)
+        const failure = SponsorLimit.from(launchError) ?? SponsorLimit.from(e) ?? e
+        if (!transient(failure) || attempt === attempts) return error(failure)
         const delay = delays[attempt - 1]
-        progress(step, reason(e) + ' Retrying in ' + delay / 1000 + 's.')
+        progress(step, joinReason(e) + ' Retrying in ' + delay / 1000 + 's.')
         await wait(delay)
       }
     }
@@ -408,7 +428,7 @@ export function start(mode: Mode) {
           } else if (msg.type === 'error') {
             sent = false
             uncertainUntil = 0
-            launchError = Error(msg.message)
+            launchError = SponsorLimit.from(msg.message) ?? Error(msg.message)
             if (game) {
               game.offline = true
               game.toast(reason(launchError), 'deny')

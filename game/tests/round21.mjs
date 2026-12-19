@@ -99,7 +99,7 @@ try {
   })
   if (['all', 'early'].includes(mode)) {
     await p.goto(url)
-    await p.waitForFunction(() => document.querySelector('#live')?.innerText.includes('rest until'))
+    await p.waitForFunction(() => document.querySelector('#live')?.innerText.includes('Free online rooms used up'))
     assert.equal(await p.locator('nav button:disabled').count(), 2)
     await p.waitForTimeout(1450)
     await snap('01-rest')

@@ -290,7 +290,6 @@ h1:before {
   border-radius: 19px;
   font: 400 23px var(--heavy);
 }
-.practice,
 .bottomnote,
 .hint {
   position: absolute;
@@ -300,14 +299,6 @@ h1:before {
   color: white;
   font-size: 14px;
   text-shadow: 0 1px 4px #231430;
-}
-.practice {
-  bottom: 22px;
-  left: 28px;
-  background: #28144bc2;
-  padding: 8px 14px;
-  border-radius: 25px;
-  border: 1px solid #fff4;
 }
 .glass,
 .timeline,
@@ -981,13 +972,6 @@ progress {
     min-height: 46px;
     font-size: 19px;
   }
-  .practice {
-    bottom: 12px;
-    font-size: 13px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-  }
   .tmenu {
     right: 12px;
     top: 9px;
@@ -1285,8 +1269,7 @@ progress {
   #goal,
   .gift,
   .slogan,
-  #cargo,
-  .practice {
+  #cargo {
     display: none;
   }
   .launch {
@@ -1403,7 +1386,7 @@ h1 span:before {
 }
 @keyframes pop {
   from {
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(10px);
     opacity: 0.75;
   }
 }
@@ -2504,5 +2487,92 @@ body:has(#hud.overview) #toast {
   }
   #hud.storm .danger {
     font-size: 18px;
+  }
+}
+
+#ui .spot-picker button {
+  width: 44px;
+  gap: 2px;
+  padding-inline: 1px;
+  color: var(--ink);
+  text-shadow: none;
+}
+#ui .spot-picker button:disabled {
+  color: #6b5a86;
+  background: #fff5de;
+  opacity: 1;
+  box-shadow: none;
+}
+@media (height < 700px) {
+  #ui :is(#hud, #net-play) .spot-picker {
+    position: fixed;
+    bottom: 160px;
+    right: 12px;
+    max-height: calc(100dvh - 278px);
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  #ui #hud:has(.spot-picker:not(:empty)) .touch {
+    height: 84px;
+    bottom: 60px;
+  }
+  #ui #net-play:has(.spot-picker:not(:empty)) #net-action {
+    bottom: 65px;
+  }
+  .mirror #ui #hud .spot-picker {
+    left: 12px;
+    right: auto;
+  }
+}
+.noFlash .crash-chart {
+  box-shadow: none;
+}
+.noFlash .crash-chart i {
+  animation: none;
+}
+@media (width < 768px) {
+  #ui .wave-moving .crash-chart {
+    display: none;
+  }
+  #ui .crash-chart {
+    position: fixed;
+    inset: max(58px, calc(env(safe-area-inset-top) + 51px)) 0 auto;
+    padding: 0;
+    height: min(4vh, 45px);
+    opacity: 0.6;
+    overflow: hidden;
+    box-shadow: none;
+  }
+  .crash-chart i {
+    top: calc(4px + var(--drop) * 0.32);
+    height: 7px;
+  }
+  .crash-chart i:before {
+    height: 13px;
+    top: -4px;
+  }
+}
+@media (width < 475px) {
+  #ui #hud.shortWave.surge #pAlert {
+    top: calc(54px + min(4vh, 45px));
+  }
+  #ui #net-play.surge:not(.wave-moving) #net-alarm {
+    top: calc(var(--edge, 7px) + 54px + min(4vh, 45px));
+  }
+}
+@media (height < 700px) and (width < 475px) {
+  #ui .spot-picker {
+    width: 137px;
+  }
+  #ui .spot-picker > div {
+    display: grid;
+    grid-template-columns: auto 44px 44px;
+    gap: 5px;
+  }
+  #ui .spot-picker > div b {
+    grid-row: span 2;
+  }
+  #ui .spot-picker small {
+    display: block;
   }
 }

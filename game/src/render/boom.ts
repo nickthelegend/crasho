@@ -1,3 +1,4 @@
+import type { PerspectiveCamera } from 'three'
 import { Box3, Ray, Vector3 } from 'three'
 import { storey } from '../game/home'
 
@@ -64,4 +65,13 @@ export function springArm(plots: readonly (readonly number[])[], practice = fals
     reach = limit <= reach ? limit : limit + (reach - limit) * Math.exp(-dt * 7)
     ray.at(reach, camera)
   }
+}
+
+// At narrow aspect ratios the shoulder offset can outgrow the shortened boom.
+const chest = new Vector3()
+export function keepRunnerInFrame(cam: PerspectiveCamera, x: number, y: number, z: number) {
+  chest.set(x, y, z).project(cam)
+  if (Math.abs(chest.x) <= 0.83 && Math.abs(chest.y) <= 0.8 && Math.abs(chest.z) < 1) return
+  cam.lookAt(x, y, z)
+  cam.updateMatrixWorld()
 }

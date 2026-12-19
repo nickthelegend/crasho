@@ -1,6 +1,14 @@
 import { pumpWatcher } from './lane'
 
-import { escapeTimes, raidTarget, destination, stockGoal, waypoint } from '../game/guide'
+import {
+  grabPrompt,
+  lessonProgress,
+  escapeTimes,
+  raidTarget,
+  destination,
+  stockGoal,
+  waypoint,
+} from '../game/guide'
 import { touchUI } from './guide'
 import { contested, atHome, price, caps, tracks } from '../game/state'
 import { WAVE, rules } from '@crasho/sdk'
@@ -51,7 +59,7 @@ export function title(s: State, fly: boolean) {
  <h1 aria-label="CRASHO">${[...'CRASHO'].map((c, i) => '<span data-letter="' + c + '"  style="--i:' + i + ';--r:' + [-9, -5, -2, 2, 6, 10][i] + 'deg;--y:' + [6, 0, -3, -3, 0, 6][i] + '%">' + c + '</span>').join('')}</h1>
  <div class="slogan">GRAB. RUN. <em>GET RICH.</em></div></div>
  <div class="start modes">${btn('pvp', icon('Users', 30) + 'Play online (PvP)', 'play')}${btn('bots', icon('Bot', 25) + 'Solo vs 7 bots (online)', 'learn blue')}${btn('play', icon('Play', 23) + 'Practice (offline)', 'learn')}</div></div>
- <div class="practice">${icon('ShieldCheck', 17)} ${practice}</div></section>`
+ </section>`
 }
 export const nav = { pin: 0, base: -1, pawn: false }
 export function direction(p: Point, q: Point, yaw: number) {
@@ -168,6 +176,8 @@ export function fill(id: string, t: string) {
   }
 }
 const watchPumps = pumpWatcher()
+const progress = lessonProgress()
+let grabId = 0
 export function updateHud(s: State, yaw: number, overview = false) {
   const p = s.ps[0],
     t = s.t,
@@ -184,6 +194,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
     'practice-place',
     c.verb === 'Place all' ? picker(p.up[2], (j) => reserved(s, p, j), preferred(s, p)) : '',
   )
+  $('hud').classList.toggle('noFlash', store.prefs.reduce || !store.prefs.flash)
   $('hud').classList.toggle('surge', s.wave.active && remaining > 0)
   const lockedNow = locked(s, p),
     warn = s.wave.active && remaining > 0
@@ -255,6 +266,19 @@ export function updateHud(s: State, yaw: number, overview = false) {
     .map((n, i) => ({ n, i, v: price(p, i) }))
     .filter((o) => p.up[o.i] < caps[o.i])
     .sort((a, b) => a.v - b.v)[0]
+  const grab =
+    c.verb === 'Grab' && c.id && (label === 'Grab it!' || label === 'Grab now!')
+      ? s.stock.find((o) => o.item.uid === c.id)
+      : undefined
+  grabId = grab && grabPrompt(dist(p, grab), grabId === c.id) ? c.id : 0
+  const [title, gain] = innerWidth < 475 && homeSeconds ? label.split(' · +') : [label]
+  const prompt = !grabId && grab ? 'Run to this brainrot' : title
+  const phase =
+    !$('modal').hasChildNodes() && !s.auto && s.lesson && s.lesson !== 3 && !s.wave.active
+      ? s.lesson + '/' + p.bag.length
+      : ''
+  const stuck = progress(phase, dist(p, step), performance.now(), !!phase && label === 'Hold to steal')
+  $('guide').classList.toggle('stuck', stuck)
   const hint =
     escape && !safe(s, p)
       ? 'Home ' + escape.home.toFixed(1) + ' s / wave ' + escape.wave.toFixed(1) + ' s'
@@ -290,9 +314,21 @@ export function updateHud(s: State, yaw: number, overview = false) {
     (k ? face(k) : icon('MapPin')) +
       '<span>' +
       (s.auto ? 'Auto · ' : '') +
-      label +
+      prompt +
       '<small>' +
-      (homeSeconds ? 'Home ~' + homeSeconds + ' s' : hint) +
+      (stuck
+        ? 'Stuck? Tap to walk me there'
+        : s.wave.active && innerWidth >= 900
+          ? near < -2.5
+            ? 'Clear · Keep running'
+            : safe(s, p)
+              ? 'Safe · Hold here'
+              : escape
+                ? hint
+                : 'Climb a green candle!'
+          : homeSeconds
+            ? (gain ? '+' + gain.replace(' Wen/s', '/s') + ' · ' : '') + 'Home ~' + homeSeconds + ' s'
+            : hint) +
       '</small></span>' +
       (here && dist(p, goal) < 1.6
         ? ''

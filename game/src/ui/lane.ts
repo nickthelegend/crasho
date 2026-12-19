@@ -25,22 +25,36 @@ export function announce(html: string, ms = 2100, priority = false) {
   queue.push({ html, ms })
   if (!timer) pump()
 }
-// Sample the lane once, before projecting the world labels.
-let alarm: DOMRect | undefined, toast: DOMRect | undefined
+type Bounds = Pick<DOMRect, 'left' | 'right' | 'bottom' | 'top'>
+let covers: Bounds[] = []
 export function measureLane() {
-  const el = document.getElementById('toast')
+  const toast = document.getElementById('toast')
   const above = document.getElementById('net-alarm') || document.getElementById('pAlert')
-  alarm = above?.hasChildNodes() ? above.getBoundingClientRect() : undefined
-  toast = undefined
-  if (!el?.childElementCount) return
+  const alarm = above?.hasChildNodes() ? above.getBoundingClientRect() : undefined
+  covers = alarm?.width ? [alarm] : []
+  for (const el of document.querySelectorAll(
+    '#skipLesson:not([hidden]),.marketRank,.marketGift,.pMenu,#proof summary,#guide,#net-tip',
+  )) {
+    const r = el.getBoundingClientRect()
+    if (r.width) covers.push(r)
+  }
+  if (!toast?.childElementCount) return
   const y = Math.max(innerWidth < 900 ? 123 : 157, (alarm?.bottom || 0) + 10)
-  if (el.style.top !== y + 'px') el.style.top = y + 'px'
-  toast = el.getBoundingClientRect()
+  if (toast.style.top !== y + 'px') toast.style.top = y + 'px'
+  covers.push(toast.getBoundingClientRect())
 }
-function overlaps(r: DOMRect | undefined, x: number, y: number) {
-  return !!r && r.width > 0 && x > r.left - 80 && x < r.right + 80 && y > r.top - 32 && y < r.bottom + 32
+export const behindLane = (r: Bounds) =>
+  covers.some((c) => r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top)
+export function reserveSign(rect: Bounds) {
+  if (behindLane(rect)) return false
+  covers.push(rect)
+  return true
 }
-export const behindLane = (x: number, y: number) => overlaps(alarm, x, y) || overlaps(toast, x, y)
+export function fadeLabels(labels: HTMLElement) {
+  // Batch geometry reads before changing classes, even on frames that reuse the labels.
+  const states = Array.from(labels.children, (el) => behindLane(el.getBoundingClientRect()))
+  states.forEach((dim, i) => labels.children[i].classList.toggle('dimLabel', dim))
+}
 export function pumpWatcher() {
   const hot = new Set<string>()
   const last = new Map<string, number>()

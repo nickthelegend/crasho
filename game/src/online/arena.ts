@@ -1,7 +1,7 @@
 import { fadeMaterial, auras, framePad, dropHeight, armFade, moodChip } from '../render/payoff'
-import { measureLane, behindLane } from '../ui/lane'
+import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
-import { springArm, stackLift } from '../render/boom'
+import { keepRunnerInFrame, springArm, stackLift } from '../render/boom'
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
 import { spotXZ, storey } from '../game/home'
@@ -338,7 +338,7 @@ export async function arena() {
       delete item.dataset.seat
       delete item.dataset.pos
     }
-    const className = 'net-label ' + cls + (behindLane(sx, sy) ? ' dimLabel' : '')
+    const className = 'net-label ' + cls + (item.classList.contains('dimLabel') ? ' dimLabel' : '')
     if (item.className !== className) item.className = className
     const transform =
       'translate(' +
@@ -448,6 +448,7 @@ export async function arena() {
       store.prefs.reduce || overview,
     )
     cam.updateMatrixWorld()
+    if (!overview && reveal < 0) keepRunnerInFrame(cam, x, high + 1.1, z)
     measureLane()
     glow.reset()
     armFade(cam, x, 1.1 + rise, z, overview)
@@ -681,6 +682,7 @@ export async function arena() {
     }
     for (let i = count; i < pool.length; i++) pool[i].visible = false
     for (const child of world.children) child.userData.clip?.(frustum, cam, 82)
+    fadeLabels(labels)
     renderer.render(world, cam)
   }
   return draw

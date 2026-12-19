@@ -1,0 +1,82 @@
+{
+  "screens": {
+    "p-quota-title": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "targets": 8,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "p-title-settings": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "targets": 18,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "p-quota-network": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "targets": 5,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "p-quota-details": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "targets": 5,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "p-quota-day": {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "targets": 5,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    }
+  },
+  "events": [
+    {
+      "time": "2026-12-19T16:01:54.132Z",
+      "name": "isolated per-network budget",
+      "detail": "Free online rooms used up on this network. They reset at 00:00 UTC, in 7 h 59 m."
+    },
+    {
+      "time": "2026-12-19T16:01:55.042Z",
+      "name": "isolated daily budget",
+      "detail": "Free online rooms used up for everyone. They reset at 00:00 UTC, in 7 h 59 m."
+    }
+  ],
+  "errors": []
+}

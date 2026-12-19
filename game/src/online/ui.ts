@@ -1,3 +1,4 @@
+import { proof, seal, updateProof } from './proof'
 import { moonReveal } from '../ui/shared'
 import { portrait } from '../render/runner'
 import { pumpWatcher, clearLane } from '../ui/lane'
@@ -7,13 +8,13 @@ import { traditional } from '../market/accounts'
 import { dashboard, season, album } from './home'
 
 import { picker, crashChart } from '../ui/floors'
-import { rules, WAVE, P, PROGRAM_ID, CATALOG, MAP } from '@crasho/sdk'
+import { rules, WAVE, P, CATALOG, MAP } from '@crasho/sdk'
 import { icon, btn, ico } from '../ui/icons'
 import { face } from '../ui/hud'
 import { logo, short as amount } from '../ui/format'
 import { store } from '../save'
 import type { Game } from './match'
-import { address, short, now, escape, read } from './network'
+import { address, now, escape, read } from './network'
 import {
   protection,
   canSend,
@@ -39,81 +40,13 @@ export function fill(id: string, html: string) {
   }
 }
 const time = (n: number) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
-const money = (v: bigint | number) => Number(v).toLocaleString('en-US')
+const money = (v: bigint | number) => amount(Number(v))
 const win = (g: Game) =>
   ranks({ ...g.r, points: g.over?.points ?? g.r.points }).map(({ i, points }) => ({
     i,
     points,
     worth: rules.netWorth(g.homes[i]),
   }))
-const txLink = (sig: string, rollup?: string) =>
-  '<a href="https://explorer.solana.com/tx/' +
-  encodeURIComponent(sig) +
-  (rollup
-    ? '?cluster=custom&amp;customUrl=' + encodeURIComponent(rollup.split('?')[0])
-    : '?cluster=devnet') +
-  '" title="' +
-  sig +
-  '" target="_blank" rel="noopener noreferrer">' +
-  short(sig) +
-  ' ↗</a>'
-function seal(g: Game) {
-  if (g.attestation === undefined) return 'Checking TEE…'
-  if (!g.attestation) return '<strong class="tee-warning">⚠ TEE unverified</strong>'
-  return 'Street sealed in TEE · attested'
-}
-function proof(g: Game) {
-  const r = g.r,
-    url = g.m.erUrl.split('?')[0]
-  return (
-    '<details id="proof"><summary>' +
-    icon('ShieldCheck', 19) +
-    ' Proof</summary><div class="net-proof"><b>Solana devnet · Seat ' +
-    g.seat +
-    '</b>' +
-    [
-      '<span id="tee-check">' + seal(g) + '</span>',
-      'Program ' + address(PROGRAM_ID),
-      'Room #' + r.id + ' ' + address(g.key),
-      'Home ' + address(g.base.key),
-      'Position <span id="coords"></span>',
-      'Wave <span id="proof-wave"></span>',
-      'Avatar ' + address(g.me.key),
-      'Owner ' + address(g.me.authority),
-      'Session ' + address(g.access.session.token),
-      'Sponsor tx ' + txLink(g.access.signature),
-      'VRF seed <span id="net-seed"></span>',
-      'Seat resyncs <span id="net-syncs"></span>',
-      'Reseeds <span id="net-reseed"></span> · Ticks <span id="net-ticks"></span>',
-      escape(url),
-      '<b>MagicBlock rollup transactions</b>',
-      '<div id="net-txs"></div>',
-    ]
-      .map((a) => '<div>' + a + '</div>')
-      .join('') +
-    '</div></details>'
-  )
-}
-function updateProof(g: Game) {
-  fill(
-    'tee-check',
-    seal(g) +
-      (g.attestation
-        ? '<br>Intel TDX quote and fresh challenge verified · ' + escape(g.attestation)
-        : ''),
-  )
-  fill('net-seed', Buffer.from(g.r.seed).toString('hex').slice(0, 8))
-  fill('net-reseed', String(g.r.reseeds))
-  fill('coords', [g.me.x, g.me.z, g.me.level].join(','))
-  fill('proof-wave', WAVE.names[g.r.crashKind])
-  fill('net-syncs', String(g.resyncs))
-  fill('net-ticks', String(g.r.ticks))
-  fill(
-    'net-txs',
-    g.sigs.map((s) => '<div>' + s.name + ' ' + txLink(s.sig, g.m.erUrl) + '</div>').join('') ||
-      'No moves yet',
-  )
-}
 const feedIndex = new Map<string, number>(CATALOG.coins.map((c, i) => [c.symbol, i]))
 function marketPrice(g: Game, c: number, t = now()) {
   const m = g.market,
@@ -157,7 +90,7 @@ function standings(g: Game) {
         money(g.over?.points?.[i] ?? g.r.points[i]) +
         ' pts · ' +
         money(worth) +
-        ' Wen</b>' +
+        (g.ended || g.pendingEnd ? ' net worth · ' + money(g.r.score[i]) + ' Wen earned' : ' net worth') + '</b>' +
         (g.ended || g.pendingEnd ? '</div>' : '</button>'),
     )
     .join('')
@@ -179,7 +112,7 @@ function panel(g: Game) {
   } else if (g.panel === 'market') {
     title = 'Live market'
     body =
-      '<p>Rising coins earn 50% more. Falling coins earn 30% less. Send It needs a minute of fresh prices. If updates stop, boosts pause and your base keeps earning.</p>' +
+      '<p><b>Devnet price feeds</b> · Rising coins earn 50% more. Falling coins earn 30% less. Send It needs a minute of fresh prices. If updates stop, boosts pause and your base keeps earning.</p>' +
       CATALOG.coins
         .map(
           (c, i) =>
@@ -192,7 +125,7 @@ function panel(g: Game) {
   } else if (g.panel === 'scores') {
     title = 'Match points'
     body =
-      '<p>+25 per banked steal · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100). Wen includes bank, pile and pads. Bounties follow production.</p>' +
+      '<p>+25 per banked steal · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100). Net worth includes bank, pile and pads. Bounties follow production.</p>' +
       standings(g)
   } else {
     title = 'Match in progress'
@@ -259,7 +192,8 @@ export function hud(g: Game) {
   const hand = get('net-action') as HTMLButtonElement,
     lock = get('net-lock') as HTMLButtonElement
   const watchPumps = pumpWatcher()
-  let lastPanel = ''
+  let lastPanel = '',
+    lastPage = ''
   ui.onclick = (e) => {
     const a = (e.target as Element).closest<HTMLButtonElement>('button')?.dataset.go
     if (!a) return
@@ -334,6 +268,7 @@ export function hud(g: Game) {
     const alarm = !!r.crashEnd && t < r.crashEnd
     const eta = r.crashAt + MAP.crash.warn + (rules.arrivalMs(a.z, r.crashKind) ?? 0) / 1000 - t
     get('net-play').classList.toggle('surge', alarm)
+    get('net-play').classList.toggle('noFlash', !store.prefs.flash || store.prefs.reduce)
     get('net-play').classList.toggle('wave-moving', alarm && t >= r.crashAt + MAP.crash.warn)
     const rate = homeRate(g.market, b, t)
     fill(
@@ -350,7 +285,9 @@ export function hud(g: Game) {
           ? 'Crash ' + (wave === null ? 'in ' + Math.max(0, r.crashAt + 5 - t) + 's' : 'LIVE')
           : 'Crash ' + (r.crashAt > t && r.crashAt < r.endsAt ? time(r.crashAt - t) : 'clear')) +
         '</small><small class="tee-state">' +
-        seal(g) +
+        (innerWidth < 900 && g.attestation !== undefined && !g.attestation
+          ? '<strong class="tee-warning">⚠ Unverified</strong>'
+          : seal(g, innerWidth < 900)) +
         '</small>',
     )
     const shield = protection(r, b, t)
@@ -396,7 +333,7 @@ export function hud(g: Game) {
         const prize = r.street.find((o) => o.airdrop && o.creature)
         if (prize) return prize.listedAt > t ? time(prize.listedAt - t) : 'Grab!'
         const next = r.started + 100 + 300 * Math.max(0, Math.ceil((t - r.started - 100) / 300))
-        return rules.airdropDue(b) ? 'Welcome' : next < r.endsAt ? time(next - t) : 'Next room'
+        return next < r.endsAt ? time(next - t) : rules.airdropDue(b) ? 'Welcome' : 'Next room'
       })(),
       mute: store.prefs.mute,
       pads: b.pads
@@ -442,13 +379,14 @@ export function hud(g: Game) {
     let tip = ''
     if (goal) {
       const priority = goal.priority
+      const [title, gain] = innerWidth < 475 && goal.eta ? goal.label.split(' · +') : [goal.label]
       const d = length(xy(g.xy), goal.at)
       const angle = Math.atan2(goal.at[0] - g.xy.x, g.xy.z - goal.at[1]) - g.yaw
       tip =
         (goal.id ? face(goal.id) : '') +
         '<div>' +
         (priority
-          ? goal.label
+          ? title
           : c.cmd === 'place'
             ? g.preferred === 255
               ? 'Place best · Bench overflow'
@@ -457,23 +395,32 @@ export function hud(g: Game) {
               ? rules.creature((c.id === MAP.insiderSlot ? r.insider : r.street[c.id!]).creature).name
               : g.coaching && c.cmd === 'yoink'
                 ? 'Hold to steal'
-                : goal.label) +
+                : title) +
         '<small>' +
         (danger
           ? 'Home ' + danger.home.toFixed(1) + ' s / wave ' + danger.wave.toFixed(1) + ' s'
-          : goal.defend
-            ? 'Touch to tag'
-            : juke
-              ? touchUI()
-                ? 'Tap Juke!'
-                : 'Space · Juke!'
-              : a.carrying
-                ? loot(a)
-                  ? 'Carrying loot: -25% speed'
-                  : a.carrying + '/' + rules.carryCap(b.upgrades[1]) + ' carried'
-                : goal.eta
-                  ? 'Home ~' + goal.eta + ' s'
-                  : shopping || (shield > 0 ? 'Shield ' + time(shield) : 'Shields down')) +
+          : alarm && innerWidth >= 900
+            ? a.level === 4 || a.z > MAP.streetTop
+              ? 'Safe · Hold here'
+              : eta < -MAP.crash.tailMs / 1000
+                ? 'Clear · Keep running'
+                : 'Climb a green candle!'
+            : goal.defend
+              ? 'Touch to tag'
+              : juke
+                ? touchUI()
+                  ? 'Tap Juke!'
+                  : 'Space · Juke!'
+                : a.carrying
+                  ? loot(a)
+                    ? 'Carrying loot: -25% speed'
+                    : a.carrying + '/' + rules.carryCap(b.upgrades[1]) + ' carried'
+                  : goal.eta
+                    ? (gain ? '+' + gain.replace(' Wen/s', '/s') + ' · ' : '') +
+                      'Home ~' +
+                      goal.eta +
+                      ' s'
+                    : shopping || (shield > 0 ? 'Shield ' + time(shield) : 'Shields down')) +
         '</small></div>' +
         (d > 4 && (priority || !['grab', 'place', 'yoink', 'tag'].includes(c.cmd))
           ? '<i style="transform:rotate(' +
@@ -548,27 +495,14 @@ export function hud(g: Game) {
                 : 'Place ' + (g.preferred + 1)
               : c.label),
     )
-    updateProof(g)
+    updateProof(g, fill)
     const overlay = get('net-overlay'),
       scroll = overlay.querySelector('.net-scroll')?.scrollTop || 0
     const next = panel(g)
     if (lastPanel !== next) {
       // Keep the pointer target stable as the crank changes cash every second.
-      if (
-        !g.panel ||
-        !overlay.childElementCount ||
-        overlay.querySelector('header')?.textContent !==
-          (
-            {
-              reveal: 'Moonswap',
-              scores: 'Match points',
-              base: 'Your base',
-              exit: 'Match in progress',
-              market: 'Live market',
-              book: 'Collection',
-            } as Record<string, string>
-          )[g.panel]
-      ) {
+      if (!g.panel || !overlay.childElementCount || lastPage !== g.panel) {
+        lastPage = g.panel
         overlay.innerHTML = next
         lastPanel = ''
       } else {
@@ -623,7 +557,7 @@ export function results(g: Game) {
       if (a === 'home') location.replace(location.pathname)
     }
   }
-  updateProof(g)
+  updateProof(g, fill)
   const rows = win(g),
     rank = rows.findIndex((row) => row.i === g.seat) + 1,
     steals = g.r.yoinks[g.seat],

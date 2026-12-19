@@ -1,5 +1,5 @@
 import { bankBar, collection, row, badge } from '../ui/shared'
-import { time, logo, precisePrice } from '../ui/format'
+import { time, logo, precisePrice, short as n } from '../ui/format'
 import { rules, MAP, CATALOG, type HomeState, type WeekState } from '@crasho/sdk'
 import { address, now } from './network'
 import { claimButton, claimedAssets, rescueButton } from './rescue'
@@ -10,7 +10,6 @@ import { floorTitle } from '../ui/floors'
 import { discoveries, canRestore, sources, settled, xy, fresh, canSend, line, income } from './rules'
 
 import type { Game } from './match'
-const n = (a: number) => a.toLocaleString('en-US')
 /** weekOf() counts Monday-00:00-UTC weeks since the epoch; show the Monday's date, not the raw counter. */
 export const weekLabel = (w: number) =>
   'Week of ' +
@@ -86,7 +85,7 @@ export function dashboard(h: HomeState, g?: Game) {
     n(h.seasonPoints) +
     ' pts</span></div>' +
     '<div class="net-row">Cycle ' +
-    h.cycle +
+    (h.cycle + 1) +
     ' · Lock: ' +
     time(duration * 60) +
     (rules.airdropDue(h)
@@ -104,7 +103,7 @@ export function dashboard(h: HomeState, g?: Game) {
       .map((name, i) => {
         const max = u[i] >= rules.upgradeMax[i],
           cost = rules.upgradeCost(i, u[i]),
-          label = i === 2 ? floorTitle(u[i]).split(' · ')[0] : name,
+          label = i === 2 ? floorTitle(u[i]) : name,
           hint = max
             ? 'Max level'
             : !at && g
@@ -112,7 +111,7 @@ export function dashboard(h: HomeState, g?: Game) {
               : h.cash < cost
                 ? h.cash + h.pile >= cost
                   ? 'Collect first'
-                  : 'Need ' + n(cost - h.cash) + ' more'
+                  : 'Need ' + n(cost - h.cash) + ' Wen more'
                 : '',
           price = n(cost) + ' Wen'
         return row(
@@ -125,7 +124,7 @@ export function dashboard(h: HomeState, g?: Game) {
             rules.carryCap(u[1]) + (u[1] ? ' riders' : ' rider'),
             cap + ' spots',
             time(duration * 60),
-          ][i] + (hint && !max ? ' · ' + price : ''),
+          ][i] + (hint && !max && !hint.startsWith('Need') ? ' · ' + price : ''),
         )
       })
       .join('') +

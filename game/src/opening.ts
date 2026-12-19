@@ -1,4 +1,4 @@
-import { restMessage } from '../../backend/sdk/src/quota'
+import { readQuota, sponsorCopy } from './online/sponsor'
 import { preferences } from './ui/preferences'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
@@ -42,7 +42,7 @@ const byId = (id: string) => document.getElementById(id)!
 const mode = (key: string, label: string, symbol: Parameters<typeof icon>[0]) =>
   btn(
     key,
-    icon(symbol, 27) + '<span>' + label + '</span>' + icon('ChevronRight', 23),
+    icon(symbol, 27) + '<span>' + label + '<small></small></span>' + icon('ChevronRight', 23),
     'choice mode-' + key,
   )
 const link = (key: string, label: string, symbol: Parameters<typeof icon>[0]) =>
@@ -70,20 +70,17 @@ function watchLobby() {
   let resting = false
   modes.forEach((button) => (button.disabled = true))
   async function quota() {
-    try {
-      const response = await fetch(server + '/quota', {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(5000),
+    const q = await readQuota(server)
+    if (q) {
+      const copy = sponsorCopy(q)
+      if (resting && q.available) byId('live').textContent = 'Checking Degen Street…'
+      resting = !q.available
+      if (resting) byId('live').textContent = copy.title
+      modes.forEach((button) => {
+        button.querySelector('small')!.textContent = resting ? copy.mode : ''
       })
-      if (!response.ok) return
-      const q = await response.json()
-      resting = q.available === false
-      if (resting) byId('live').textContent = restMessage(q.resetSeconds)
-    } catch {
-      /* Lobby status still handles offline and older servers. */
-    } finally {
-      modes.forEach((button) => (button.disabled = resting))
     }
+    modes.forEach((button) => (button.disabled = resting))
   }
   const status = new Worker(new URL('./liveStrip.worker.ts', import.meta.url), { type: 'module' })
   status.onmessage = ({ data }) => {

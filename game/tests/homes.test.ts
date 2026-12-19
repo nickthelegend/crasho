@@ -12,8 +12,8 @@ test('every level buys four spots and the complete stair bays fit inside a base'
   const s = create(5, Date.UTC(2026, 11, 18, 6)),
     p = s.ps[0]
   assert.deepEqual([0, 1, 2].map(rules.padCap), [4, 8, 12])
-  assert.equal(buildText(0), 'Build floor 2 · 46,280 Wen')
-  assert.equal(buildText(1), 'Build floor 3 · 303,301 Wen')
+  assert.equal(buildText(0), 'Build floor 2')
+  assert.equal(buildText(1), 'Build floor 3')
   for (const cost of [46280, 303301]) {
     assert.equal(price(p, 2), cost)
     p.bank = wen(cost - 1)

@@ -498,3 +498,23 @@
 #ui:has(.net-pop) ~ #moment {
   display: none;
 }
+
+#hud #guide.stuck {
+  border-color: #baff41;
+}
+#hud #guide.stuck span {
+  max-width: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce) #hud #guide.stuck {
+    animation: guidePulse 1.4s ease-out 3;
+  }
+}
+@keyframes guidePulse {
+  0% {
+    box-shadow: 0 0 0 2px #baff41;
+  }
+  100% {
+    box-shadow: 0 0 0 9px #baff4100;
+  }
+}

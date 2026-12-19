@@ -14,8 +14,14 @@ function enter(el: HTMLElement) {
   el.tabIndex = -1
   ;(controls(el)[0] || el).focus({ preventScroll: true })
 }
+function currentDialog() {
+  return (
+    document.querySelector<HTMLElement>('#modal [role=dialog]') ??
+    document.querySelector<HTMLElement>('.net-pop article')
+  )
+}
 function sync() {
-  const next = document.querySelector<HTMLElement>('#modal [role=dialog],.net-pop article')
+  const next = currentDialog()
   if (next === active) {
     // Live updates can remove the focused button, e.g. opening a book detail.
     if (next && document.activeElement === document.body) enter(next)
@@ -45,8 +51,10 @@ document.addEventListener(
 document.addEventListener(
   'keydown',
   (e) => {
-    if (e.key !== 'Tab' || !active) return
-    const list = controls(active),
+    if (e.key !== 'Tab') return
+    const dialog = currentDialog()
+    if (!dialog) return
+    const list = controls(dialog),
       index = list.indexOf(document.activeElement as HTMLElement)
     e.preventDefault()
     e.stopPropagation()
@@ -57,7 +65,7 @@ document.addEventListener(
             ? list.length - 1
             : 0
           : (index + (e.shiftKey ? -1 : 1) + list.length) % list.length
-      ] || active
+      ] || dialog
     ).focus()
   },
   true,

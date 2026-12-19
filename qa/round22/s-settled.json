@@ -1,0 +1,48 @@
+{
+  "screens": {
+    "s-market": {
+      "width": 375,
+      "height": 667,
+      "overflow": [],
+      "worldTargets": [],
+      "targets": 11,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 110,
+      "hudPercent": 16.5,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "s-settings-settled": {
+      "width": 375,
+      "height": 667,
+      "overflow": [],
+      "worldTargets": [],
+      "targets": 13,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "s-controls-settled": {
+      "width": 375,
+      "height": 667,
+      "overflow": [],
+      "worldTargets": [],
+      "targets": 2,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    }
+  },
+  "events": [],
+  "errors": []
+}

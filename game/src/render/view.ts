@@ -1,7 +1,7 @@
 import { auras, framePad, dropHeight, armFade, moodChip } from './payoff'
-import { measureLane, behindLane } from '../ui/lane'
+import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
-import { springArm, stackLift } from './boom'
+import { keepRunnerInFrame, springArm, stackLift } from './boom'
 import { rules } from '@crasho/sdk'
 import { store } from '../save'
 import { bearWave } from './candles'
@@ -217,7 +217,6 @@ export function createView() {
     html +=
       '<div class="float ' +
       cls +
-      (behindLane(x, h) ? ' dimLabel' : '') +
       '" style="left:' +
       x +
       'px;top:' +
@@ -345,6 +344,7 @@ export function createView() {
     )
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
+    if (!title && !opt.overview && reveal < 0) keepRunnerInFrame(cam, p.x, p.y + 1.1, -p.d)
     measureLane()
     glow.reset()
     armFade(cam, p.x, p.y + 1.1, -p.d, !!(title || opt.overview))
@@ -773,6 +773,7 @@ export function createView() {
         if (a.mesh.instanceColor) a.mesh.instanceColor.needsUpdate = true
       }
     }
+    fadeLabels(labels)
     renderer.render(world, cam)
   }
   return {

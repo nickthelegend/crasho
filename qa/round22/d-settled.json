@@ -1,0 +1,109 @@
+{
+  "screens": {
+    "d-market": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "worldTargets": [
+        [
+          "base:0",
+          93.7,
+          44
+        ]
+      ],
+      "targets": 16,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 146,
+      "hudPercent": 16.2,
+      "labels": 3,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-settings-settled": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "worldTargets": [],
+      "targets": 18,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 1,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-controls-settled": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "worldTargets": [],
+      "targets": 18,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 1,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-pins": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "worldTargets": [
+        [
+          "pin:4",
+          168,
+          59.8
+        ]
+      ],
+      "targets": 15,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 146,
+      "hudPercent": 16.2,
+      "labels": 1,
+      "dimmed": 0,
+      "unfaded": 0
+    }
+  },
+  "events": [
+    {
+      "time": "2026-12-19T16:11:28.111Z",
+      "name": "Minimum dimensions during sheet entry",
+      "detail": [
+        [
+          "Heist menu",
+          44
+        ],
+        [
+          "Settings",
+          43.99998474121094
+        ],
+        [
+          "Settings",
+          43.99998474121094
+        ],
+        [
+          "Settings",
+          44
+        ],
+        [
+          "Controls",
+          44
+        ],
+        [
+          "Controls",
+          44
+        ],
+        [
+          "Controls",
+          44
+        ]
+      ]
+    }
+  ],
+  "errors": []
+}

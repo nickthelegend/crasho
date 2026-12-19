@@ -135,3 +135,22 @@ export function waypoint(s: State, target: Point) {
   if (p.d >= 0 && target.d < 0) return route(s, p, point(-3, -1))
   return route(s, p, target)
 }
+
+// Keep the prompt inside the real reach of the hand even at the outer edge.
+export const grabPrompt = (distance: number, showing: boolean) =>
+  distance <= (showing ? 2.08 : 2.08 - 0.3)
+
+export function lessonProgress() {
+  let last = '',
+    baseline = Infinity,
+    since = 0
+  return (phase: string, distance: number, now: number, hold: boolean) => {
+    const key = hold ? 'hold' : phase
+    if (last !== key || (!hold && baseline - distance >= 1)) {
+      last = key
+      baseline = distance
+      since = now
+    }
+    return !!phase && now - since >= (hold ? 30000 : 12000)
+  }
+}

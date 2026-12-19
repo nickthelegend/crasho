@@ -1,4 +1,4 @@
-import { attest } from './attest'
+import { attestRoom } from './attest'
 import { store } from '../save'
 import { pointToast, scoreLines } from '../ui/points'
 import { announce } from '../ui/lane'
@@ -206,7 +206,7 @@ export class Game {
   private async verifyStreet() {
     const client = this.access.client
     this.attestation = undefined
-    const result = await attest(client.er.rpcEndpoint).catch(() => false as const)
+    const result = await attestRoom(client.er.rpcEndpoint, new PublicKey(this.m.room)).catch(() => false as const)
     if (client === this.access.client) this.attestation = result
   }
   constructor(
@@ -909,6 +909,10 @@ export class Game {
     if (kind === 'gift' || (!this.panel && (kind !== 'liquid' || msg.endsWith(this.names[this.seat]))))
       celebrate({ kind, msg, k: id, i: this.seat })
     this.sound.event({ kind, msg, k: id, i: this.seat })
+    // A delayed bell event can arrive after the results card has replaced play.
+    if (msg === 'GAME OVER' && document.getElementById('net-results')) return
+    // On small phones the alarm pill already names the wave and escape route.
+    if (msg.startsWith('MARGIN CALL!') && innerWidth < 475 && !this.panel) return
     if (this.panel && kind === 'liquid' && !msg.endsWith(this.names[this.seat])) return
     announce((id ? face(id) : '') + escape(msg), 2250, msg === 'GAME OVER' || kind === 'warning')
   }

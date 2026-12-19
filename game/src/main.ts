@@ -11,7 +11,7 @@ import './ui/round14.css'
 import './ui/marketHud.css'
 import './ui/dialogs'
 import { dist, empty, home, incoming, point, shop } from './game/state'
-import { loaded, clamp } from './game/physics'
+import { context, loaded, clamp } from './game/physics'
 import { action } from './game/economy'
 import { tick } from './game/tick'
 import { subscribe, type Feed } from './market/oracle'
@@ -137,7 +137,7 @@ function play() {
 function suspend() {
   if (!running || paused) return
   paused = true
-  s.auto = false
+  autoOff()
   reset()
   stop?.()
   stop = undefined
@@ -160,7 +160,16 @@ function leave() {
   titleAt = performance.now()
   layout()
 }
+// One assisted leg ends at the hand prompt. A second request on the pad
+// lets the same Auto controller finish just that hold.
+function lessonAction() {
+  const c = context(s, p)
+  if (c.verb === 'Grab') return c.id && (s.lesson === 1 || (s.lesson === 5 && p.d >= 14)) ? 'Grab' : ''
+  return (s.lesson === 4 && c.verb === 'Yoink') || c.verb === 'Place all' ? c.verb : ''
+}
+let assisted: { lesson: number; bags: number; verb: string } | undefined
 function autoOff() {
+  assisted = undefined
   if (s.auto) {
     s.auto = false
     p.think = empty()
@@ -174,6 +183,7 @@ function event(raw: string) {
     return
   }
   if (raw === 'skipLesson') {
+    if (assisted) autoOff()
     s.lesson = 0
     if (!s.wave.active) s.wave.launch = s.t + 2700
     return
@@ -220,6 +230,13 @@ function event(raw: string) {
     return
   }
   if (raw === 'goal') {
+    if (s.lesson && $('guide').classList.contains('stuck')) {
+      assisted = { lesson: s.lesson, bags: p.bag.length, verb: lessonAction() }
+      Object.assign(nav, { pawn: false, base: -1, pin: 0 })
+      reset()
+      s.usedAuto = s.auto = true
+      return
+    }
     if (nav.pawn || nav.base !== -1 || nav.pin) {
       Object.assign(nav, { pawn: false, base: -1, pin: 0 })
       return
@@ -475,6 +492,16 @@ function step(utc: number) {
     if (feed) s.feed = feed
     return
   }
+  if (assisted) {
+    const verb = lessonAction()
+    if (
+      !s.auto ||
+      s.lesson !== assisted.lesson ||
+      p.bag.length !== assisted.bags ||
+      (verb && verb !== assisted.verb)
+    )
+      autoOff()
+  }
   tick(s, input, feed, utc)
   feed = undefined
   input.jump = input.press = input.collect = input.lock = false
@@ -650,12 +677,22 @@ if (!debug && navigator.locks)
   })
 layout()
 async function boot() {
+  const stage = async (text: string, width: string) => {
+    $('loadStep').textContent = text
+    $('loading').style.setProperty('--p', width)
+    // Paint the current milestone before synchronous GPU work.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
+  }
+  await stage('Loading runners and artwork…', '30%')
   await Promise.all([
     prepareLOD,
     document.fonts.load('32px "Lilita One"'),
     document.fonts.load('16px Nunito'),
   ])
   try {
+    await stage('Building Degen Street…', '65%')
     view = createView()
     view.canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault()
@@ -663,6 +700,7 @@ async function boot() {
       ui.open('restore')
     })
     view.canvas.addEventListener('webglcontextrestored', () => ui.open('pause'))
+    await stage('Drawing the first frame…', '90%')
     draw(performance.now())
   } catch (e) {
     if (import.meta.env.DEV) console.warn(e)

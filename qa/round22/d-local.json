@@ -1,0 +1,529 @@
+{
+  "screens": {
+    "d-title": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 8,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-title-settings": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 18,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-settings-bottom": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 18,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-loader": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 0,
+      "minTarget": null,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 0,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-guide": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 8,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 146,
+      "hudPercent": 16.2,
+      "labels": 1,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-stuck": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 8,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 146,
+      "hudPercent": 16.2,
+      "labels": 2,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-grab": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 8,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 144,
+      "hudPercent": 16,
+      "labels": 5,
+      "dimmed": 3,
+      "unfaded": 0
+    },
+    "d-carry-help": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 8,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 144,
+      "hudPercent": 16,
+      "labels": 1,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-picker": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 11,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 144,
+      "hudPercent": 16,
+      "labels": 2,
+      "dimmed": 2,
+      "unfaded": 0
+    },
+    "d-raid": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 8,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 146,
+      "hudPercent": 16.2,
+      "labels": 2,
+      "dimmed": 1,
+      "unfaded": 0
+    },
+    "d-hud": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 17,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 146,
+      "hudPercent": 16.2,
+      "labels": 2,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-home": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 19,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 2,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-upgrade": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 11,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 2,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-scores": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 14,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 2,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-cycle": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 5,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 2,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-gift": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 1,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 2,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-settings": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 18,
+      "minTarget": 44,
+      "small": [
+        [
+          "close",
+          44,
+          44
+        ],
+        [
+          "close",
+          163.2,
+          44
+        ],
+        [
+          "help",
+          163.2,
+          44
+        ],
+        [
+          "bind",
+          163.2,
+          44
+        ],
+        [
+          "set:mute",
+          111.2,
+          44
+        ],
+        [
+          "",
+          128.9,
+          44
+        ],
+        [
+          "",
+          128.9,
+          44
+        ],
+        [
+          "",
+          128.9,
+          44
+        ],
+        [
+          "",
+          128.9,
+          44
+        ],
+        [
+          "",
+          128.9,
+          44
+        ],
+        [
+          "quality:Auto",
+          70.1,
+          44
+        ],
+        [
+          "quality:High",
+          68.7,
+          44
+        ],
+        [
+          "quality:Low",
+          64.5,
+          44
+        ],
+        [
+          "scale:100",
+          76.2,
+          44
+        ],
+        [
+          "scale:125",
+          76.2,
+          44
+        ],
+        [
+          "scale:150",
+          76.2,
+          44
+        ],
+        [
+          "set:reduce",
+          57.2,
+          44
+        ],
+        [
+          "set:captions",
+          54.6,
+          44
+        ]
+      ],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 3,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-controls": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 18,
+      "minTarget": 43.1,
+      "small": [
+        [
+          "close",
+          43.1,
+          43.1
+        ],
+        [
+          "settings",
+          68,
+          43.1
+        ],
+        [
+          "bindkey:0",
+          49.1,
+          43.1
+        ],
+        [
+          "bindkey:1",
+          43.1,
+          43.1
+        ],
+        [
+          "bindkey:2",
+          43.3,
+          43.1
+        ],
+        [
+          "bindkey:3",
+          43.7,
+          43.1
+        ],
+        [
+          "bindkey:4",
+          76.3,
+          43.1
+        ],
+        [
+          "bindpad:4",
+          74.2,
+          43.1
+        ],
+        [
+          "bindkey:5",
+          43.1,
+          43.1
+        ],
+        [
+          "bindpad:5",
+          74.2,
+          43.1
+        ],
+        [
+          "bindkey:6",
+          43.1,
+          43.1
+        ],
+        [
+          "bindpad:6",
+          74.2,
+          43.1
+        ],
+        [
+          "bindkey:7",
+          43.1,
+          43.1
+        ],
+        [
+          "bindpad:7",
+          74.2,
+          43.1
+        ],
+        [
+          "bindkey:8",
+          44,
+          43.1
+        ],
+        [
+          "bindpad:8",
+          83.6,
+          43.1
+        ],
+        [
+          "bindkey:9",
+          43.1,
+          43.1
+        ],
+        [
+          "bindpad:9",
+          83.6,
+          43.1
+        ]
+      ],
+      "hudBottom": 0,
+      "hudPercent": 0,
+      "labels": 3,
+      "dimmed": 0,
+      "unfaded": 0
+    },
+    "d-alarm": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 18,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 190,
+      "hudPercent": 21.1,
+      "chart": [
+        866,
+        "1",
+        884,
+        150
+      ],
+      "labels": 3,
+      "dimmed": 1,
+      "unfaded": 0
+    },
+    "d-wave": {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "targets": 19,
+      "minTarget": 44,
+      "small": [],
+      "hudBottom": 146,
+      "hudPercent": 16.2,
+      "labels": 3,
+      "dimmed": 0,
+      "unfaded": 0
+    }
+  },
+  "events": [
+    {
+      "time": "2026-12-19T16:05:15.337Z",
+      "name": "30 Tabs from Close",
+      "detail": [
+        "close",
+        "help",
+        "bind",
+        "set:mute",
+        "volume",
+        "music",
+        "effects",
+        "voice",
+        "sens",
+        "quality:Auto",
+        "quality:High",
+        "quality:Low",
+        "scale:100",
+        "scale:125",
+        "scale:150",
+        "set:reduce",
+        "set:captions",
+        "set:shake",
+        "set:flash",
+        "set:contrast",
+        "set:mirror",
+        "set:big",
+        "set:invert",
+        "reset",
+        "close",
+        "close",
+        "help",
+        "bind",
+        "set:mute",
+        "volume"
+      ]
+    },
+    {
+      "time": "2026-12-19T16:05:41.277Z",
+      "name": "assistance",
+      "detail": "Run to this brainrot\nStuck? Tap to walk me there\n15 m"
+    },
+    {
+      "time": "2026-12-19T16:05:58.577Z",
+      "name": "assistance",
+      "detail": "Return to the blue stripe\nStuck? Tap to walk me there\n14 m"
+    },
+    {
+      "time": "2026-12-19T16:06:03.752Z",
+      "name": "picker",
+      "detail": {
+        "picker": {
+          "x": 1150.1875,
+          "y": 618,
+          "width": 249.8125,
+          "height": 131,
+          "top": 618,
+          "right": 1400,
+          "bottom": 749,
+          "left": 1150.1875
+        },
+        "hand": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "fg": "rgb(107, 90, 134)",
+        "bg": "rgb(255, 245, 222)"
+      }
+    }
+  ],
+  "errors": []
+}

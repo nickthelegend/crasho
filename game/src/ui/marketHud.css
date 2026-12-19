@@ -30,9 +30,6 @@
   top: 80px;
   font: 17px var(--heavy);
 }
-.marketGift b {
-  font-weight: 400;
-}
 .marketHud .marketSound {
   top: 18px;
   right: 78px;
@@ -240,12 +237,16 @@
     line-height: 1;
     font-size: 13px;
   }
-  #ui .marketGift svg {
-    width: 17px;
-    height: 17px;
+  #ui .marketOn .marketGift {
+    gap: 1px;
   }
-  .marketGift b {
-    display: none;
+  #ui .marketGift svg {
+    width: 15px;
+    height: 15px;
+  }
+  #ui .marketGift span {
+    font: 12px/1 var(--heavy);
+    white-space: normal;
   }
   #ui .marketPill {
     display: flex;
