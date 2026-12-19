@@ -8,9 +8,9 @@ coin's holders get. Source portraits use blank discs. Round 7 makes two exceptio
 | Tier | Count | Base $/s | Where it spawns | Spawn share | Colour |
 |---|---|---|---|---|---|
 | Common | 14 | 5-9 | Green zone | 50% | lime |
-| Rare | 12 | 25-45 | Yellow zone | 25% | sky blue |
+| Rare | 11 | 25-45 | Yellow zone | 25% | sky blue |
 | Epic | 11 | 120-200 | Orange zone | 13% | violet |
-| Legendary | 9 | 600-900 | Red zone | 7% | gold |
+| Legendary | 10 | 600-900 | Red zone | 7% | gold |
 | Mythic | 7 | 3,000-4,500 | Rug Vault (timed door) | 3.5% | rainbow-red |
 | Whale | 5 | 15k-20k | Rug Vault during a real-market Mega Crash, or Moonswap only | 1.2% | deep ocean teal + gold |
 | Insider | 4 (secret) | 60k-80k | Hidden spots and secret conditions; silhouettes stay "???" in the book until found | 0.25% | black + neon green |
@@ -35,7 +35,7 @@ Every brainrot shows "$X/s" above its head and its price tag in the Pawn Shop (4
 | 12 | Common | Ethena Depegasus | ENA | Winged green dollar-sign pony dangling over a cliff edge by its underpants from a single wooden clothespin | "The peg's holding. The pants aren't." |
 | 13 | Common | Litecoin Diet Soda | LTC | A huge sad silver soda can fizzes in front while a tiny gold can flexes far behind it, half out of frame | "Zero calories. Zero hype." |
 | 14 | Common | Apple Polish Pro | AAPL | Smug red apple in a white bathrobe buffing its own shine with a tiny cloth on a giant $19 price tag | "It's a cloth. It's $19. You'll buy two." |
-| 15 | Rare | Mertpooh | SOL | Mert from Helius as the Mertpooh meme: bald shiny head, thick dark beard and a deadpan stare on a chubby yellow honey-bear toy body in a too-small red crop tee, one honey-sticky paw replying on a phone, a pot of glowing SOL honey under the other arm | "Silly old bear market." |
+| 15 | Legendary | Mertpooh | SOL | Mert from Helius as the Mertpooh meme: bald shiny head, thick dark beard and a deadpan stare on a chubby yellow honey-bear toy body in a too-small red crop tee, one honey-sticky paw replying on a phone, a pot of glowing SOL honey under the other arm | "Silly old bear market." |
 | 16 | Rare | PENGU Slush Fund | PENGU | Horrified penguin-shaped ice popsicle on a stick, sitting in a spreading puddle of its own melted bottom | "My assets were frozen this morning." |
 | 17 | Rare | Doge Ding-a-Ling | DOGE | Drooling golden puppy whose whole head is a giant brass notification bell, vibrating out of its sneakers | "Someone posted a comma. BUY." |
 | 18 | Rare | ETH Bridge Troll | ETH | Squat glossy troll under a toy bridge between two tiny islands, holding a sign with a 7-day clock, palm out for a toll | "Seven days, friend. Rules are rules." |

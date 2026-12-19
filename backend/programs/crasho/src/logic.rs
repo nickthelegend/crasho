@@ -584,7 +584,7 @@ mod tests {
     #[test]
     fn catalog_is_whole() {
         let sizes: Vec<u8> = (0..8).map(tier_size).collect();
-        assert_eq!(sizes, vec![14, 12, 11, 9, 7, 5, 4, 2]);
+        assert_eq!(sizes, vec![14, 11, 11, 10, 7, 5, 4, 2]);
         assert_eq!(rate(1), 5);
         assert_eq!(sell_value(1), 200);
         assert!(creature(0).is_none() && creature(65).is_none());

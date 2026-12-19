@@ -158,8 +158,8 @@ export const cast = [
   {
     name: 'Mertpooh',
     coin: 'SOL',
-    tier: 1,
-    base: 25,
+    tier: 3,
+    base: 600,
     look: 'Mert from Helius as the Mertpooh meme: bald shiny head, thick dark beard and a deadpan stare on a chubby yellow honey-bear toy body in a too-small red crop tee, one honey-sticky paw replying on a phone, a pot of glowing SOL honey under the other arm',
     line: 'Silly old bear market.',
     art: 'mertpooh',

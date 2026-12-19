@@ -154,10 +154,10 @@ export const CATALOG = {
   {
    "id": 15,
    "name": "Mertpooh",
-   "tier": 1,
+   "tier": 3,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 25,
+   "rate": 600,
    "look": "Mert from Helius as the Mertpooh meme: bald shiny head, thick dark beard and a deadpan stare on a chubby yellow honey-bear toy body in a too-small red crop tee, one honey-sticky paw replying on a phone, a pot of glowing SOL honey under the other arm",
    "line": "Silly old bear market."
   },
@@ -167,7 +167,7 @@ export const CATALOG = {
    "tier": 1,
    "coin": 19,
    "symbol": "PENGU",
-   "rate": 27,
+   "rate": 25,
    "look": "Horrified penguin-shaped ice popsicle on a stick, sitting in a spreading puddle of its own melted bottom",
    "line": "My assets were frozen this morning."
   },
@@ -177,7 +177,7 @@ export const CATALOG = {
    "tier": 1,
    "coin": 9,
    "symbol": "DOGE",
-   "rate": 29,
+   "rate": 27,
    "look": "Drooling golden puppy whose whole head is a giant brass notification bell, vibrating out of its sneakers",
    "line": "Someone posted a comma. BUY."
   },
@@ -187,7 +187,7 @@ export const CATALOG = {
    "tier": 1,
    "coin": 2,
    "symbol": "ETH",
-   "rate": 30,
+   "rate": 29,
    "look": "Squat glossy troll under a toy bridge between two tiny islands, holding a sign with a 7-day clock, palm out for a toll",
    "line": "Seven days, friend. Rules are rules."
   },
@@ -197,7 +197,7 @@ export const CATALOG = {
    "tier": 1,
    "coin": 6,
    "symbol": "AVAX",
-   "rate": 32,
+   "rate": 31,
    "look": "Snowball bunny sprinting downhill, chased by an avalanche of identical, ever tinier snowball bunnies",
    "line": "I left two alone for one block."
   },
@@ -207,7 +207,7 @@ export const CATALOG = {
    "tier": 1,
    "coin": 23,
    "symbol": "SUI",
-   "rate": 34,
+   "rate": 33,
    "look": "Panicking blue walrus plugging two holes in a bursting coin sack with its tusks while a third hole sprays coins in its face",
    "line": "I'm out of tusks."
   },
@@ -217,7 +217,7 @@ export const CATALOG = {
    "tier": 1,
    "coin": 14,
    "symbol": "LINK",
-   "rate": 36,
+   "rate": 35,
    "look": "Furious blue chain-link locomotive racing full steam around a ridiculously tiny circular track",
    "line": "All aboard. Next stop: here."
   },
@@ -227,7 +227,7 @@ export const CATALOG = {
    "tier": 1,
    "coin": 4,
    "symbol": "AAVE",
-   "rate": 38,
+   "rate": 37,
    "look": "Gummy toothless shark grinning, its giant dentures locked inside a little glass vault it hugs",
    "line": "I put my teeth up as collateral."
   },
@@ -237,7 +237,7 @@ export const CATALOG = {
    "tier": 1,
    "coin": 18,
    "symbol": "ONDO",
-   "rate": 40,
+   "rate": 39,
    "look": "Duck in a tie whose bill is a rolled-up treasury bill, carrying a tiny briefcase, deeply unimpressed",
    "line": "Four percent. Quack."
   },
@@ -387,7 +387,7 @@ export const CATALOG = {
    "tier": 3,
    "coin": 1,
    "symbol": "BTC",
-   "rate": 600,
+   "rate": 633,
    "look": "A pile of golden meatballs shooting red laser beams from their eyes, very serious",
    "line": "Laser eyes till a million."
   },
@@ -397,7 +397,7 @@ export const CATALOG = {
    "tier": 3,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 638,
+   "rate": 667,
    "look": "Supercar of lasagna layers, cheese dripping from the wheels",
    "line": "Wen lambo? Lasagna."
   },
@@ -407,7 +407,7 @@ export const CATALOG = {
    "tier": 3,
    "coin": 1,
    "symbol": "BTC",
-   "rate": 675,
+   "rate": 700,
    "look": "Enormous ancient orange whale with a floor-length white beard, wearing a baby bonnet and bib, sucking a pacifier",
    "line": "I'm only four halvings old."
   },
@@ -417,7 +417,7 @@ export const CATALOG = {
    "tier": 3,
    "coin": 29,
    "symbol": "XAG",
-   "rate": 712,
+   "rate": 733,
    "look": "Dizzy silver toothpaste tube squeezed flat, its paste shot up in a spiral to a $100 flag and splatted back on the floor",
    "line": "Squeezed to a hundred. Splat."
   },
@@ -427,7 +427,7 @@ export const CATALOG = {
    "tier": 3,
    "coin": 0,
    "symbol": "SOL",
-   "rate": 750,
+   "rate": 767,
    "look": "Anatoly as the Toly Bot meme: bald head, salt-and-pepper beard and a tired stare on a retro tin robot body with a red antenna bulb, ribbed arms, claw hands and a chest screen counting 400 ms, power-walking down a glowing fibre-optic cable",
    "line": "Sleep mode not found."
   },
@@ -437,7 +437,7 @@ export const CATALOG = {
    "tier": 3,
    "coin": 12,
    "symbol": "HYPE",
-   "rate": 788,
+   "rate": 800,
    "look": "Big sweaty llama balancing on two absurdly tall leverage stilts that bend and wobble, eyes huge with panic; the llama fills the frame",
    "line": "Long llama. Short life."
   },
@@ -447,7 +447,7 @@ export const CATALOG = {
    "tier": 3,
    "coin": 24,
    "symbol": "TAO",
-   "rate": 825,
+   "rate": 833,
    "look": "Glossy burrito serpent eagerly swallowing its own foil-wrapped tail in a perfect circle, tiny glowing brain inside",
    "line": "Source? Me."
   },
@@ -457,7 +457,7 @@ export const CATALOG = {
    "tier": 3,
    "coin": 17,
    "symbol": "NVDA",
-   "rate": 862,
+   "rate": 867,
    "look": "Chipmunk with cheeks stuffed so full of graphics cards their fans stick out, SOLD OUT tag round its neck",
    "line": "Shortage? Mmph-mmph."
   },

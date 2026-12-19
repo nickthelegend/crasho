@@ -320,7 +320,7 @@ mod tests {
             ..Default::default()
         };
         h.pads[1] = Pad {
-            creature: 15,
+            creature: 16,
             held_since: 0,
             ..Default::default()
         };
@@ -336,7 +336,7 @@ mod tests {
             vec![1],
             "Common after 1 h; Rare needs 3 h; a lifted copy waits"
         );
-        assert_eq!(mature(&mut h, 3 * 3_600).collect::<Vec<_>>(), vec![15]);
+        assert_eq!(mature(&mut h, 3 * 3_600).collect::<Vec<_>>(), vec![16]);
         assert_eq!(h.pads[2].owned, 0);
     }
 

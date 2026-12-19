@@ -341,7 +341,7 @@ test('all portraits, tiers, visible marks and 33 accounts are represented', asyn
   const { coins } = await import('../src/market/accounts')
   assert.deepEqual(
     groups.map((g) => g.length),
-    [14, 12, 11, 9, 7, 5, 4, 2],
+    [14, 11, 11, 10, 7, 5, 4, 2],
   )
   assert.equal(coins.length, 33)
   assert.equal(new Set(cast.slice(1).map((c) => c.coin)).size, 33)
@@ -364,7 +364,7 @@ test('ownership counts active pads, survives a tag and prevents stealing even du
   const s = init(),
     [p, v] = s.ps
   assert.deepEqual(
-    [1, 15, 27, 38, 47, 54, 59, 63].map((k) => ownTicks(make(s, k)) / 216000),
+    [1, 16, 27, 38, 47, 54, 59, 63].map((k) => ownTicks(make(s, k)) / 216000),
     [1, 3, 6, 12, 24, 24, 24, 24],
   )
   const a = v.items[0]
