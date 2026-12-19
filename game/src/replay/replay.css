@@ -1,0 +1,96 @@
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #52226c, #180e2e) fixed;
+  color: #fff5dc;
+  font:
+    900 16px Nunito,
+    sans-serif;
+}
+main {
+  width: min(880px, 91%);
+  margin: 24px auto 80px;
+}
+header,
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  color: #ffc650;
+}
+h1,
+h2 {
+  font:
+    400 clamp(29px, 5vw, 46px) 'Lilita One',
+    sans-serif;
+  margin-bottom: 14px;
+}
+h2 {
+  font-size: 28px;
+}
+#status,
+article {
+  padding: clamp(14px, 3vw, 25px);
+  border: 3px solid #120d24;
+  box-shadow: 0 5px #120d24;
+  border-radius: 21px;
+}
+#status {
+  background: #29163f;
+  font-size: 20px;
+}
+article {
+  color: #241833;
+  background: #fff5dc;
+}
+p:first-child {
+  margin-top: 0;
+}
+a,
+summary {
+  color: #62269c;
+  cursor: pointer;
+}
+details {
+  margin: 18px 0;
+}
+code {
+  display: block;
+  margin: 6px 0;
+  font: 700 13px/1.4 monospace;
+  overflow-wrap: anywhere;
+}
+.row {
+  border-top: 1px solid #e3cdac;
+  padding: 9px 0;
+  font-size: 14px;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.6fr) auto;
+}
+.good {
+  color: #006543;
+}
+.bad {
+  color: #ae1640;
+}
+#status.good {
+  background: #baff41;
+}
+#status.bad {
+  background: #ffdfda;
+}
+.note {
+  color: #8b4707;
+}
+@media (max-width: 500px) {
+  .row {
+    font-size: 12px;
+    gap: 6px;
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .row code {
+    font-size: 11px;
+  }
+}

@@ -8,7 +8,7 @@ The game runs on Solana through MagicBlock:
 - Prices are recorded every second by a second crank from **MagicBlock's oracle**.
 - The match is settled on Solana by a **Magic Action**, which writes the profiles and the season Week.
 - Moonswaps and Airdrops are rolled by the rollup VRF with a callback.
-- Players act through **session keys**: one wallet signature per match.
+- Players approve a sponsored **session key** for gameplay. Core claims and owner-paid Solana rescues require separate signatures.
 
 Every player owns a persistent **Home**: 3 floors, the bank, Bench, Cold Wallet, upgrades, Cycles, the Collection and
 season points. The Home is delegated into each match and comes back afterwards.
@@ -30,7 +30,7 @@ season points. The Home is delegated into each match and comes back afterwards.
                                                   └─ wrapUp                         + settle Magic Action (Profiles + Week)
                                                                                   release_homes / release_avatars /
                                                                                   release_secret (4 accounts per commit)
-                                                                         Solana  close_room (bot Homes, secret, avatars)
+                                                                         Solana  close_room (receipt, rent recovery)
 ```
 
 ## Layout
@@ -60,14 +60,61 @@ season points. The Home is delegated into each match and comes back afterwards.
 | `Profile` (per wallet) | games, wins, best worth, yoinks |
 | `Config`, `Keeper` | settings; a delegated PDA that signs and pays both cranks |
 
+## Owned copies and Home compatibility
+
+The online hold clock uses unbroken pad tenure, including time between matches. After the Home returns to Solana
+and its room binding clears, the owner may call `claim_owned(src, id, seq)` on an eligible pad, Bench or Cold Wallet
+copy. The program checks the owner signature, settled state, ID, maturity and sequence. A successful Metaplex Core
+CreateV1 consumes that copy and increments the sequence atomically. The wallet pays devnet fees and rent. This
+keeps minting independent of the settle Magic Action, which can run before the Home returns from the rollup.
+The asset and its update authority are the PDA derived from `["owned-v1", owner, seq_u32_le]`. The program
+has no update instruction. The metadata lives at `https://crasho.vercel.app/owned/v1/{id}.json`.
+
+Treat `programs/crasho/src/catalog_v1.rs`, the 64 metadata files and their referenced art as a release contract.
+Compilation checks the generated roster's tier, coin index and rate at every ID against v1. Keep v1 mappings and
+URLs stable for existing copies. A different price schedule needs explicit versioning and a migration plan.
+A program upgrade or a change to the web host remains a trust boundary.
+
+Home remains 912 bytes including its discriminator. The three existing padding bytes on each of 12 pads form
+a 36-byte Home journal. Zero means no prior losses, bot deliveries or claims. Use `Home::replace` to preserve
+the journal across item movement, liquidation and Cycle resets. The layout test pins every Home and Pad offset.
+
+- A human losing a copy to another human records the counterparty for 300 seconds. A reverse delivery in
+  that window cannot earn insurance, even with new seats in a later room. Same-room pending claims can still
+  be cancelled. Previously paid Wen stays paid. Three 32-bit wallet fingerprints fit. Collisions or overflow
+  may suppress an unrelated reward through the evicted expiry.
+- Each human Home may bank three bot thefts per UTC day. Carried bot copies reserve capacity. Successful
+  deliveries count normally toward progression. The fourth is refused until the next UTC day.
+- Owner rescue uses `owner_release_home` on the rollup or `unjoin_home` for a Home already back on Solana.
+  Ended and settled rooms qualify immediately. Open and seeded rooms use creation plus 600 seconds and live
+  rooms use scheduled end plus 600 seconds. A delegated room's stale base clock cannot authorize release.
+  Only the owner can clear a matching closed room PDA with empty data, zero lamports and system ownership.
+
+## Street verification and tick budget
+
+After finalization, `/replay/<room>` reads the ordered VRF callback bytes, sirens, refreshes and hidden draws
+from the released RoomSecret. A new secret keeps the original 248-byte prefix and appends a length and private
+transcript. A 300-second match allocates 1,114 bytes. On Solana, `close_room` logs the used bytes with tag
+`crasho-v1` before closing. Above 6,000 transcript bytes it retains the PDA and its rent. An incomplete
+transcript fails verification. Older rooms require both the undelegation payload and archived TEE transactions.
+The game checks draw consistency against the returned history. It relies on the VRF callback and RPC history
+and makes no independent determination of randomness quality or live transaction confidentiality.
+
+On connection the browser verifies the TEE endpoint's Intel TDX quote and challenge. See the game README for
+the result and limits. The server's health endpoint reports operational status only.
+
+Odd ticks may refresh listings. Even ticks mature at most one copy per Home. A refresh defers elapsed income
+until the next income pass. All eight Avatars are validated and read, and only changed seats are serialized
+during normal play. See [the local benchmark](../qa/round19/REPORT.md) for measured CU and reproduction.
+
 ## Anti-cheat on chain
 - **Speed:** run speed is 8 m/s plus 12% per Speed level, and **75% while carrying stolen loot**. Each step spends running credit that refills at run speed (rollup slots elapsed × `slot_ms`). Changing
   height costs credit. Floors are allowed only inside a base, and green candles only standing on one.
 - **Reach:** grab, place, yoink, tag, sell and Moonswap check distances and height on chain. The Rug Vault wall
   refuses steps while the door is shut.
-- **Ticks:** they run only as the keeper's scheduled crank (checked through the instructions sysvar).
+- **Ticks:** the program checks the scheduled tick path through the instructions sysvar.
 - **Hidden information:**
-  - The street draws come from a private account no RPC client can read, seeded by the rollup VRF.
+  - The street draws use a rollup VRF seed in a TEE account with a no-members read permission.
   - The vault's face shows only through an open door.
   - The Insider shows only to a runner on foot within 6 m.
 - **Market data:** only fresh, forward-moving oracle observations are recorded. Send It needs a live price window.
@@ -79,7 +126,7 @@ season points. The Home is delegated into each match and comes back afterwards.
   - Owned copies (hold-to-own) can't be stolen.
 
 ## Bear waves
-Every 48 s a bear-candle wave rolls up the street. It comes in three speeds: **Slow** (65% of base speed), **Medium**
+The normal Crash interval is 48 seconds. Low-volatility Solo uses 80 seconds. A Mega can interrupt the schedule. It comes in three speeds: **Slow** (65% of base speed), **Medium**
 (100%) and **Fast** (150%). The room's secret RNG picks the kind at the siren, with odds set by the market: calm
 markets mostly send Slow waves, wild ones mostly Fast (60/30/10, 25/50/25, 10/30/60 by volatility band), and a Mega
 wave is always Fast. The kind is stored as `Room.crash_kind` and sent in the `CrashSiren` event so clients can show it
@@ -89,7 +136,7 @@ and time the arrival (`waveSpeed`, `arrivalMs` in the SDK).
 ```bash
 npm install
 npm run test:unit                  # program rules (cargo); also writes target/rules-fixture.json
-npm test                           # SDK rule mirrors vs the program
+npm test                           # SDK rule mirrors vs the program, capacity, journal, claim and rescue
 scripts/build-v3.sh                # SBPF v3 build (Agave 4.5 CLI)
 CRASHO_KEYS=.keys scripts/deploy-devnet.sh
 CRASHO_HOST_KEY=.keys/devnet-host.json npm run setup:devnet
@@ -114,7 +161,7 @@ Dev tools in `scripts/dev/`:
 - `market-crank.ts`: schedules or tops up the market crank.
 - `recover-room.ts <id>`: brings a room abandoned by a crashed server home (the server also runs this itself when a
   room fails). A room that never started is aborted on the rollup (`abort_room`), its Homes released and the room
-  closed; without that, its Homes free themselves 600 s after it was created.
+  closed. Owners can request rescue 600 seconds after creation if an unopened room stalls.
 - `escrow.ts [--top-up SOL]`: the keeper's and host's Magic Action escrows (they pay for the settle action on
   Solana; `setup.ts` funds them).
 - `peek-rooms.ts <from> [to]`: each room's status on Solana and on the rollup.
@@ -126,16 +173,27 @@ Dev tools in `scripts/dev/`:
 
 ## Matchmaking protocol (ws `/mm`)
 ```
-→ {type:'queue', mode:'pvp'|'bots', wallet, name?}
-← {type:'queued', position}
+→ {type:'queue', mode:'pvp'|'bots', wallet, signer}
+← {type:'challenge', nonce}
+→ {type:'proof', signature}
+← {type:'queued', mode, position, blocked}
 ← {type:'matched', players, bots, status}            room is being opened + seeded
+← {type:'join', id, seat, blockhash}
+→ {type:'consent', signature}
 ← {type:'match', roomId, room, seat, erUrl, baseUrl, avatar, home}
 ← {type:'over', roomId, winner, points, settledBy}
 ← {type:'error', message}
 ```
 - **PvP:** once two humans are queued, the room starts after `CRASHO_PVP_WAIT_MS` (or as soon as 8 are queued). A lone
   player gets bots after `CRASHO_LONE_WAIT_MS`.
-- **Solo (`bots`):** one human and seven bots, at once.
+- **Solo (`bots`)** seats one human and seven bots when capacity is free.
+- The single matchmaker reserves one starting or live room per IP and wallet before opening it. Different wallets
+  behind the same IP may share one PvP room. Blocked tickets keep their queue position while eligible groups
+  pass. The server repeats positions every 15 seconds. A lost socket does not free a starting or live seat.
+  Reservations are in memory. Startup recovery runs before the server listens. Resolve any recovery alerts
+  before reopening traffic. Use a single host and set `CRASHO_TRUST_PROXY` to the immediate proxy's socket IP
+  only when that proxy appends the real client IP as the rightmost forwarded hop. Otherwise the socket peer
+  counts as the client. Shared networks share this limit.
 
 ## Read API
 | Route | Returns |

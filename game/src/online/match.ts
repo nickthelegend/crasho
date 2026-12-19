@@ -1,3 +1,4 @@
+import { attest } from './attest'
 import { store } from '../save'
 import { announce } from '../ui/lane'
 import { placed } from '../render/payoff'
@@ -194,13 +195,21 @@ export class Game {
     }
     if (prev) for (const { name, data } of deriveEvents(this.seat, prev, next)) this.event(name, data)
   }
+  attestation?: string | false
   private drawUI = () => {}
+  private async verifyStreet() {
+    const client = this.access.client
+    this.attestation = undefined
+    const result = await attest(client.er.rpcEndpoint).catch(() => false as const)
+    if (client === this.access.client) this.attestation = result
+  }
   constructor(
     readonly access: Access,
     readonly m: Match,
     readonly draw: Awaited<ReturnType<typeof arena>>,
     readonly sound: Sound,
   ) {
+    this.verifyStreet()
     this.key = new PublicKey(m.room)
     this.seat = m.seat
     this.names = MAP.bases.map((_, i) =>
@@ -489,6 +498,7 @@ export class Game {
     )
       throw Error('Waiting for a newer rollup tick.')
     this.access.client = next
+    void this.verifyStreet()
     this.av = av
     this.homes = homes
     this.reset()

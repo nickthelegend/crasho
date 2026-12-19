@@ -1,0 +1,6 @@
+{
+  "method": "verifyTeeRpcIntegrity",
+  "endpoint": "https://devnet-tee.magicblock.app",
+  "client": "Chromium / Vite production bundle",
+  "verified": "2026-12-19T15:00:23.770Z"
+}

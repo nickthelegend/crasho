@@ -333,6 +333,102 @@
       ]
     },
     {
+      "name": "claim_owned",
+      "docs": [
+        "Solana only. Base ownership and in_room both have to be clear before export."
+      ],
+      "discriminator": [
+        20,
+        24,
+        45,
+        192,
+        195,
+        88,
+        14,
+        140
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "home",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  109,
+                  101,
+                  50
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  119,
+                  110,
+                  101,
+                  100,
+                  45,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "seq"
+              }
+            ]
+          }
+        },
+        {
+          "name": "core",
+          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "src",
+          "type": "u8"
+        },
+        {
+          "name": "id",
+          "type": "u8"
+        },
+        {
+          "name": "seq",
+          "type": "u32"
+        }
+      ]
+    },
+    {
       "name": "close_room",
       "docs": [
         "Remaining accounts: initialized bot Homes (writable), then joined human Homes (read only), each in seat order."
@@ -2868,7 +2964,7 @@
       "name": "mature_home",
       "docs": [
         "Solana, anyone: a Home at rest keeps its hold-to-own clocks; this marks every copy whose tenure is long enough",
-        "as Owned (in a match the crank does it every tick)."
+        "as Owned (in a match the crank checks on alternate ticks)."
       ],
       "discriminator": [
         108,
@@ -6399,6 +6495,16 @@
       "code": 6055,
       "name": "WrongWeek",
       "msg": "Wrong or missing season Week."
+    },
+    {
+      "code": 6056,
+      "name": "BotQuota",
+      "msg": "Three bot steals banked today. Raid a human or come back at UTC midnight."
+    },
+    {
+      "code": 6057,
+      "name": "ClaimUnavailable",
+      "msg": "This Owned copy is unavailable or has already been claimed. Refresh My Base."
     }
   ],
   "types": [
@@ -7583,12 +7689,15 @@
           {
             "name": "owned",
             "docs": [
-              "Hold-to-own finished: steal-proof (practice ownership, no minting, no money)."
+              "Hold-to-own finished: steal-proof and claimable on Solana."
             ],
             "type": "u8"
           },
           {
             "name": "_pad",
+            "docs": [
+              "Home journal bytes. Use Home::replace when moving or clearing a copy."
+            ],
             "type": {
               "array": [
                 "u8",

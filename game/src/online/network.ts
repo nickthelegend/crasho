@@ -98,10 +98,10 @@ export function reason(e: unknown) {
     .slice(0, 210)
 }
 // Keep the escape hatch available even if the matchmaker itself is gone.
-export function rescueClient() {
+export function rescueClient(delegated = false) {
   return CrashoClient.connect({
     baseUrl: 'https://rpc.magicblock.app/devnet',
-    erUrl: 'https://devnet-tee.magicblock.app',
+    erUrl: delegated ? 'https://devnet-tee.magicblock.app' : 'https://rpc.magicblock.app/devnet',
     wallet: Keypair.generate(),
   })
 }
@@ -112,23 +112,21 @@ export async function read(path: string) {
     return await r.json()
   } catch (err) {
     if (!path.startsWith('/home/')) throw err
-    const client = await rescueClient()
-    const key = P.home(new PublicKey(path.slice(6)))
-    const base = await client.base.getAccountInfo(key, 'confirmed')
-    if (!base) throw err
-    const delegated = base.owner.equals(DELEGATION_PROGRAM)
-    const home = await client.home(key, delegated ? 'er' : 'base')
-    if (!home) throw err
-    const room =
-      delegated && !home.inRoom.equals(PublicKey.default) && (await client.room(home.inRoom, 'er'))
-    const since = room && (room.status === 'live' ? room.endsAt : room.created)
-    const rescue =
-      room &&
-      (room.status === 'ended' ||
-        room.status === 'settled' ||
-        (since && since > 0 && now() >= since + 600))
+    const { home, rescue } = await homeForOwner(new PublicKey(path.slice(6)))
     return { ...home, rescue: Boolean(rescue) }
   }
+}
+export async function homeForOwner(owner: PublicKey) {
+  let client = await rescueClient()
+  const key = P.home(owner)
+  const base = await client.base.getAccountInfo(key, 'confirmed')
+  const delegated = base?.owner.equals(DELEGATION_PROGRAM) ?? false
+  if (!delegated && !base?.owner.equals(PROGRAM_ID)) throw Error('Home unavailable.')
+  if (delegated) client = await rescueClient(true)
+  const home = await client.home(key, delegated ? 'er' : 'base')
+  if (!home?.owner.equals(owner)) throw Error('Home owner mismatch.')
+  const rescue = await client.rescueReady(home, delegated, now())
+  return { home, client, rescue, delegated }
 }
 export function guest(): Identity {
   const key = 'crasho.devnet.guest'
@@ -183,7 +181,7 @@ export async function connect(
   oneShot = false,
 ): Promise<Identity> {
   if (!w) throw Error('Wallet unavailable. Reopen your wallet, then reconnect.')
-  const wrongNetwork = 'Switch your wallet to Solana devnet, then reconnect. No funds are needed.'
+  const wrongNetwork = 'Switch your wallet to Solana devnet, then reconnect.'
   if (!w.chains.includes('solana:devnet')) throw Error(wrongNetwork)
   const f = w.features as StandardConnectFeature &
     SolanaSignTransactionFeature &
@@ -237,7 +235,7 @@ export async function connect(
         !result.signatures.some((x) => x.publicKey.equals(owner) && !!x.signature) ||
         !result.verifySignatures(false)
       )
-        throw Error('Wallet changed or did not sign the session request.')
+        throw Error('Wallet changed or did not sign the transaction.')
       return result
     },
   }

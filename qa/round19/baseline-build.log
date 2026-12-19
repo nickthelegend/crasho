@@ -1,0 +1,2 @@
+[2026-12-19T14:31:17.414167000Z WARN  cargo_build_sbf] Package 'crasho' has two crate types defined: cdylib and lib. This setting precludes link-time optimizations (LTO). Use cdylib for programs to be deployed and rlib for packages to be imported by other programs as libraries.
+    Finished `release` profile [optimized] target(s) in 0.69s

@@ -25,6 +25,7 @@ import idl from './idl/crasho.json' with { type: 'json' };
 import { CATALOG } from './catalog.ts';
 
 export { CATALOG };
+export const CORE = new PublicKey('CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d');
 export const PROGRAM_ID = new PublicKey(idl.address);
 export const SESSION_PROGRAM = new PublicKey('KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5');
 export const DELEGATION_PROGRAM = new PublicKey('DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh');
@@ -93,6 +94,11 @@ export const P = {
   secret: (room: PublicKey) => pda(Buffer.from('secret'), room.toBuffer()),
   avatar: (room: PublicKey, seat: number) => pda(Buffer.from('avatar'), room.toBuffer(), Buffer.from([seat])),
   avatars: (room: PublicKey) => Array.from({ length: SEATS }, (_, i) => P.avatar(room, i)),
+  owned: (owner: PublicKey, seq: number) => {
+    const counter = Buffer.alloc(4);
+    counter.writeUInt32LE(seq);
+    return pda(Buffer.from('owned-v1'), owner.toBuffer(), counter);
+  },
   home: (owner: PublicKey) => pda(Buffer.from('home2'), owner.toBuffer()),
   botHome: (room: PublicKey, seat: number) => pda(Buffer.from('bothome2'), room.toBuffer(), Buffer.from([seat])),
   profile: (owner: PublicKey) => pda(Buffer.from('profile'), owner.toBuffer()),
@@ -153,6 +159,7 @@ export type Pad = {
 };
 export type HomeState = {
   key: PublicKey; owner: PublicKey; inRoom: PublicKey; cash: number; pile: number; earned: number; seasonPoints: number;
+  claimSeq?: number; botDay?: number; botCount?: number;
   collectRem: number; discoveredBits?: string; discovered: number; lockUntil: number; lockReady: number; robbedAt: number; lastSettled: number;
   airdropNext: number; sendReady: number; pads: Pad[]; timesYoinked: number[]; shieldMs: number; activeS: number;
   cycle: number; airdrops: number; upgrades: number[]; bench: number[]; cold: number[]; robbedBy: number; seat: number;
@@ -186,7 +193,10 @@ export function decodeRoom(program: Program, key: PublicKey, data: Buffer): Room
 }
 export function decodeHome(program: Program, key: PublicKey, data: Buffer): HomeState {
   const raw = program.coder.accounts.decode('home', data);
-  return { ...plain(raw), discoveredBits: raw.discovered.toString(), key };
+  // Pad._pad is a Home journal. Read the bytes directly so Anchor field
+  // name conversion cannot discard a leading underscore.
+  const journal = Buffer.from(Array.from({ length: 36 }, (_, k) => data[8 + 160 + Math.floor(k / 3) * 48 + 37 + k % 3]));
+  return { ...plain(raw), claimSeq: journal.readUInt32LE(32), botDay: journal.readUIntLE(29, 3), botCount: journal[28], discoveredBits: raw.discovered.toString(), key };
 }
 export function decodeAvatar(program: Program, key: PublicKey, data: Buffer): AvatarState {
   return { ...plain(program.coder.accounts.decode('avatar', data)), key };
@@ -276,6 +286,13 @@ export const rules = {
   },
   netWorth: (h: HomeState) => h.cash + h.pile + h.pads.reduce((s, p) => s + rules.sellValue(p.creature), 0),
 };
+
+export const rescueReady = (status: string, created: number, end: number, now: number) =>
+  status === 'ended' ||
+  status === 'settled' ||
+  (status === 'live'
+    ? end > 0 && now >= end + 600
+    : (status === 'seeded' || status === 'open') && created > 0 && now >= created + 600);
 
 export type ClientOpts = { baseUrl: string; erUrl: string; wallet: Keypair; commitment?: anchor.web3.Commitment };
 
@@ -589,6 +606,42 @@ export class CrashoClient {
     const sig = await this.er.sendRawTransaction(signed.serialize());
     await confirm(this.er, sig);
     return sig;
+  }
+
+  /** Solana owner actions use the wallet as fee payer. Sessions and host sponsorship are deliberately absent. */
+  private async ownerTx(ix: TransactionInstruction, user: { owner: PublicKey; sign(tx: Transaction): Promise<Transaction> }) {
+    const { blockhash } = await this.base.getLatestBlockhash('confirmed');
+    const tx = new Transaction({ feePayer: user.owner, recentBlockhash: blockhash }).add(ix);
+    const message = tx.serializeMessage();
+    const signed = await user.sign(tx);
+    if (!message.equals(signed.serializeMessage()) || !signed.verifySignatures()) throw Error('Wallet changed the transaction.');
+    const sig = await this.base.sendRawTransaction(signed.serialize());
+    await confirm(this.base, sig);
+    return sig;
+  }
+
+  async unjoinHome(room: PublicKey, user: { owner: PublicKey; sign(tx: Transaction): Promise<Transaction> }) {
+    const ix = await (this.program.methods as any).unjoinHome()
+      .accountsStrict({ signer: user.owner, config: P.config, room, home: P.home(user.owner) }).instruction();
+    return this.ownerTx(ix, user);
+  }
+
+  async claimOwned(src: number, id: number, seq: number, user: { owner: PublicKey; sign(tx: Transaction): Promise<Transaction> }) {
+    const owner = user.owner;
+    const asset = P.owned(owner, seq);
+    const ix = await (this.program.methods as any).claimOwned(src, id, seq)
+      .accountsStrict({ owner, home: P.home(owner), asset, core: CORE, systemProgram: SystemProgram.programId }).instruction();
+    return { asset, signature: await this.ownerTx(ix, user) };
+  }
+
+  /** A delegated Room on base has a stale clock. Only its ER clock may authorize ER release. */
+  async rescueReady(home: HomeState, delegated: boolean, now: number) {
+    if (home.inRoom.equals(PublicKey.default)) return false;
+    const account = await (delegated ? this.er : this.base).getAccountInfo(home.inRoom, 'confirmed');
+    if (!account) return !delegated;
+    if (!account.owner.equals(PROGRAM_ID)) return false;
+    const r = decodeRoom(this.program, home.inRoom, account.data);
+    return rescueReady(r.status, r.created, r.endsAt, now);
   }
 
   /** Movement: fire-and-forget at ~10 Hz (the chain refuses anything faster than you can run). `level`: 0 street, 1-3

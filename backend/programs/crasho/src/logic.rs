@@ -247,16 +247,7 @@ pub fn run_speed(speed_lvl: u8, carrying_loot: bool) -> i64 {
 pub const STRIDE_BANK_MS: i64 = 1_500;
 
 pub fn isqrt(n: i64) -> i64 {
-    if n <= 0 {
-        return 0;
-    }
-    let mut x = n;
-    let mut y = (x + 1) / 2;
-    while y < x {
-        x = y;
-        y = (x + n / x) / 2;
-    }
-    x
+    (n.max(0) as u64).isqrt() as i64
 }
 
 /// Spends running credit on a step from `from` to `to`, `dt_ms` after the last one. Returns the credit left, or None
@@ -542,6 +533,15 @@ pub fn net_worth(cash: u64, pads: &[u8]) -> u64 {
 #[cfg(test)]
 mod stride_tests {
     use super::*;
+
+    #[test]
+    fn distance_sqrt_rounds_down() {
+        for n in [-1, 0, 1, 2, 9999, 10000, 10001, i64::MAX] {
+            let root = isqrt(n) as i128;
+            let squared = n.max(0) as i128;
+            assert!(root * root <= squared && squared < (root + 1) * (root + 1));
+        }
+    }
 
     #[test]
     fn bunched_steps_pass_but_teleports_fail() {

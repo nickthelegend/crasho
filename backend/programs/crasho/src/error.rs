@@ -114,4 +114,8 @@ pub enum CrashoError {
     ReplayedTick,
     #[msg("Wrong or missing season Week.")]
     WrongWeek,
+    #[msg("Three bot steals banked today. Raid a human or come back at UTC midnight.")]
+    BotQuota,
+    #[msg("This Owned copy is unavailable or has already been claimed. Refresh My Base.")]
+    ClaimUnavailable,
 }

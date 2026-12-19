@@ -1,0 +1,12 @@
+{"humans":1,"phase":"income","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 77855 of 392578 compute units","err":null,"liquidations":4}
+{"humans":1,"phase":"listing","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 96879 of 392578 compute units","err":null,"liquidations":1}
+{"humans":1,"phase":"liquidate","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 77855 of 392578 compute units","err":null,"liquidations":4}
+{"humans":1,"phase":"sweep","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 77930 of 392578 compute units","err":null,"liquidations":4}
+{"humans":1,"phase":"rain","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 90866 of 392578 compute units","err":null,"liquidations":4}
+{"humans":1,"phase":"collision","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 110310 of 392578 compute units","err":null,"liquidations":1}
+{"humans":8,"phase":"income","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 83917 of 392578 compute units","err":null,"liquidations":4}
+{"humans":8,"phase":"listing","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 102941 of 392578 compute units","err":null,"liquidations":1}
+{"humans":8,"phase":"liquidate","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 83917 of 392578 compute units","err":null,"liquidations":4}
+{"humans":8,"phase":"sweep","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 83992 of 392578 compute units","err":null,"liquidations":4}
+{"humans":8,"phase":"rain","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 97126 of 392578 compute units","err":null,"liquidations":4}
+{"humans":8,"phase":"collision","cu":"Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 116207 of 392578 compute units","err":null,"liquidations":1}

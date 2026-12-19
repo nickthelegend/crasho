@@ -191,7 +191,7 @@ pub fn set_pad(h: &mut Home, p: usize, id: u8, now: i64) -> u32 {
     if p >= MAX_PADS {
         economy::overflow(h, p - MAX_PADS, id, now);
     } else {
-        h.pads[p] = Pad { creature: id, placed_at: now, held_since: now, ..Default::default() };
+        h.replace(p, Pad { creature: id, placed_at: now, held_since: now, ..Default::default() });
     }
     economy::discover(h, id)
 }
@@ -229,15 +229,22 @@ pub fn deliver(
         prior.pending = 0;
         prior.revenge_used = true;
     }
-    if insured && !reverse {
+    if insured && !reverse && !thief.reverse(victim.owner, now) {
         loss.pending += sell_value(id).min(economy::premium(id) * 4);
+    }
+    if thief.bot == 0 {
+        if victim.bot != 0 {
+            thief.bank_bot(now)?;
+        } else {
+            victim.record_loss(thief.owner, now);
+        }
     }
     loss.insured = insured;
     loss.at = now;
     loss.tier = tier(id);
     // Never chain revenge tickets from a counterraid.
     loss.revenge_used = reverse;
-    victim.pads[from_pad as usize] = Pad::default();
+    victim.replace(from_pad as usize, Pad::default());
     victim.robbed_at = now;
     victim.robbed_by = thief_seat as u8 + 1;
     let slot = id.saturating_sub(1) as usize;
@@ -354,7 +361,7 @@ pub fn tier_pts(table: &[u32; 5], id: u8) -> u32 {
 /// LIQUIDATED: the pad is cleared and the brainrot leaps its gate and runs (a runaway anyone can grab).
 pub fn liquidate_pad(r: &mut Room, h: &mut Home, seat: usize, pad: usize, now: i64, room: Pubkey, price: u64) {
     let p = h.pads[pad];
-    h.pads[pad] = Pad::default();
+    h.replace(pad, Pad::default());
     h.send_ready = now + SEND_IT_COOLDOWN;
     r.liquidated[seat] += 1;
     r.runaway_ids += 1;
@@ -447,17 +454,21 @@ impl<'a> SecretRng<'a> {
     }
 }
 
-/// The minute's refresh (GD §3 Stock): every unclaimed listing and the hidden vault/Insider are replaced by the next
-/// bag row; sockets shuffled within each block; one of the first two Green pairs always active; the Rug Vault's draw
-/// stays hidden until its door opens; maybe an Insider hides; in the Dev hour maybe a Genesis takes the vault.
-pub fn refresh_listings(r: &mut Room, s: &mut RoomSecret, room: Pubkey, now: i64, dev_hour: bool) {
-    let mode = if dev_hour {
+fn listing_mode(r: &Room, dev_hour: bool) -> usize {
+    if dev_hour {
         MODE_DEV
     } else if r.dump_bonus != 0 {
         MODE_DUMP
     } else {
         MODE_NORMAL
-    };
+    }
+}
+
+/// The minute's refresh (GD §3 Stock): every unclaimed listing and the hidden vault/Insider are replaced by the next
+/// bag row; sockets shuffled within each block; one of the first two Green pairs always active; the Rug Vault's draw
+/// stays hidden until its door opens; maybe an Insider hides; in the Dev hour maybe a Genesis takes the vault.
+pub fn refresh_listings(r: &mut Room, s: &mut RoomSecret, room: Pubkey, now: i64, dev_hour: bool) {
+    let mode = listing_mode(r, dev_hour);
     // Dev odds already include the Rare boost: a pending dump bonus is consumed without stacking
     r.dump_bonus = 0;
     r.dev_hour = dev_hour as u8;
@@ -589,6 +600,7 @@ pub fn run_tick(
     m: &Market,
     now: i64,
     dev_hour: bool,
+    changes: &mut crate::replay::Changes,
 ) -> bool {
     r.ticks += 1;
     if let Some(p) = market::live(m, 0, now) {
@@ -598,6 +610,7 @@ pub fn run_tick(
     // the rollup's 400k CU budget in busy rooms (round 10 room 46, round 11 room 56). The last <= 0.5 s of income and
     // street events before the bell are not played; finish() returns everything carried and held.
     if now >= r.ends_at {
+        changes.dirty = u8::MAX;
         finish(r, room, avatars, homes, now);
         return true;
     }
@@ -609,7 +622,7 @@ pub fn run_tick(
 
     // income onto each Home's pile: coin mood x any live Send It (paused while carried away or the coin isn't live)
     let elapsed = (now - r.last_income).max(0);
-    let refresh = now >= r.next_listing && (elapsed == 0 || now > r.next_listing || r.ticks == 1);
+    let refresh = r.ticks & 1 == 1 && now >= r.next_listing;
     let dt = if refresh { 0 } else { elapsed };
     if dt > 0 {
         for i in 0..SEATS {
@@ -646,12 +659,12 @@ pub fn run_tick(
         }
         r.last_income = now;
     }
-    // Bound simultaneous Owned logs. One half of the seats per tick, one new badge per Home.
+    // Bound simultaneous Owned logs. One new badge per Home on even ticks.
     // Keep the listing refresh separate from maturity and, at 2 Hz, from income.
-    if !refresh {
-        for (i,h) in homes.iter_mut().enumerate().skip((r.ticks & 1) as usize).step_by(2) {
-            if let Some(id) = economy::mature(h,now).next() {
-                emit!(Owned { room, seat:i as u8, creature:id });
+    if r.ticks & 1 == 0 {
+        for (i, h) in homes.iter_mut().enumerate() {
+            if let Some(id) = economy::mature(h, now).next() {
+                emit!(Owned { room, seat: i as u8, creature: id });
             }
         }
     }
@@ -696,6 +709,7 @@ pub fn run_tick(
     for a in avatars.iter_mut() {
         if let Some(s) = base_at((a.x, a.z)) {
             if s != a.seat as usize && now < r.gate_until[s] {
+                changes.touch(a);
                 (a.x, a.z) = eject_point((a.x, a.z), s);
                 a.level = 0;
                 a.respawns += 1;
@@ -712,6 +726,7 @@ pub fn run_tick(
         let pad = a.yoink_pad as usize;
         if check_yoink(a, 2, v, homes[v], pad, now, false).is_err() && !hands_full_only(a, v, homes[v], pad, now) {
             emit!(YoinkBroken { room, thief: a.seat, victim: v as u8, pad: pad as u8 });
+            changes.touch(a);
             drop_hold(a, homes[v]);
         }
     }
@@ -723,6 +738,7 @@ pub fn run_tick(
         while k < t.carrying as usize {
             let from = t.carry_from[k];
             if from != 0 && from != t.seat + 1 && within((t.x, t.z), pos[from as usize - 1], TAG_RADIUS) {
+                changes.touch(t);
                 let (id, _, pad, _) = take_carry(t, k);
                 t.tag_slots[from as usize - 1] = crate::safety::last_slot(r);
                 give_back(homes[from as usize - 1], pad, t.seat, now);
@@ -771,6 +787,7 @@ pub fn run_tick(
         if mega {
             stock_whale(r, s);
         }
+        changes.siren(mega, s);
         emit!(CrashSiren {
             room,
             n: r.crashes,
@@ -792,11 +809,13 @@ pub fn run_tick(
                 }
                 if sheltered((a.x, a.z), a.level) {
                     if a.crash_n != n {
+                        changes.touch(a);
                         a.crash_n = n;
                         a.crash_state = 1;
                         a.saved_riders = a.carrying;
                     }
                 } else if !(a.crash_n == n && a.crash_state == 2) {
+                    changes.touch(a);
                     a.crash_n = n;
                     a.crash_state = 2;
                     sweep(r, a, homes, room, now);
@@ -815,6 +834,7 @@ pub fn run_tick(
             let mut saved = 0u8;
             for a in avatars.iter_mut() {
                 if a.crash_n == n && a.crash_state == 1 {
+                    changes.touch(a);
                     a.crash_state = 3;
                     saved += 1;
                     let pts = SURVIVE_PTS + RIDER_PTS * a.saved_riders as u32 + if mega { MEGA_SURVIVE_PTS } else { 0 };
@@ -883,7 +903,9 @@ pub fn run_tick(
 
     // listings: every minute, the next bag row (GD §3)
     if refresh {
+        let mode = listing_mode(r, dev_hour);
         refresh_listings(r, s, room, now, dev_hour);
+        changes.listing(mode as u8, r.crash_mega != 0 || r.mega_pending != 0, r, s);
         r.next_listing = now + LISTING_EVERY;
     }
     reveal(r, s, avatars, room, now);
@@ -936,6 +958,19 @@ pub fn can_release(status: u8, ends_at: i64, now: i64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn run_tick(
+        r: &mut Room,
+        room: Pubkey,
+        avatars: &mut [Avatar],
+        homes: &mut [&mut Home],
+        s: &mut RoomSecret,
+        m: &Market,
+        now: i64,
+        dev_hour: bool,
+    ) -> bool {
+        super::run_tick(r, room, avatars, homes, s, m, now, dev_hour, &mut Default::default())
+    }
 
     fn room() -> Room {
         let mut r: Room = bytemuck::Zeroable::zeroed();
@@ -1580,6 +1615,128 @@ mod tests {
         assert_eq!(r.ticks, ticks + 1);
         assert_eq!(hs[0].pile, pile, "no income is played on the bell tick");
         assert_eq!(r.last_income, 3_600);
+    }
+
+    #[test]
+    fn cross_room_reciprocity_survives_new_avatars() {
+        let (mut a, mut b) = (home(0), home(1));
+        a.owner = Pubkey::new_unique();
+        b.owner = Pubkey::new_unique();
+        set_pad(&mut a, 0, 42, 900);
+        a.pads[0].lifted = 2;
+        a.pads[0].insured_until = 1200;
+        let mut first = Loss::default();
+        deliver(
+            &mut room(),
+            &mut b,
+            1,
+            &mut a,
+            0,
+            0,
+            42,
+            0,
+            0,
+            1000,
+            &mut Loss::default(),
+            &mut first,
+        )
+        .unwrap();
+        assert!(first.pending > 0);
+        crate::safety::release(&mut a, 1100);
+        crate::safety::release(&mut b, 1100);
+        b.pads[0].lifted = 1;
+        b.pads[0].insured_until = 1400;
+        let mut second = Loss::default();
+        deliver(
+            &mut room(),
+            &mut a,
+            0,
+            &mut b,
+            1,
+            0,
+            42,
+            0,
+            0,
+            1300,
+            &mut Loss::default(),
+            &mut second,
+        )
+        .unwrap();
+        assert_eq!(second.pending, 0);
+    }
+
+    #[test]
+    fn bot_quota_counts_reserved_copies_and_refuses_fourth_delivery_before_scoring() {
+        let (mut player, mut bot) = (home(0), home(1));
+        bot.bot = 1;
+        let mut a = avatar(0, BASES[1], 1);
+        a.carrying = 2;
+        a.carry_from = [2, 0, 0];
+        let mut r = room();
+        for i in 0..4 {
+            set_pad(&mut bot, 0, 1, 900);
+            bot.pads[0].lifted = 1;
+            assert_eq!(player.check_bot_quota(&a, 2, 1000).is_ok(), i < 2);
+            let points = r.points[0];
+            let placed = deliver(
+                &mut r,
+                &mut player,
+                0,
+                &mut bot,
+                1,
+                0,
+                1,
+                0,
+                i,
+                1000,
+                &mut Loss::default(),
+                &mut Loss::default(),
+            );
+            assert_eq!(placed.is_ok(), i < 3);
+            if i == 3 {
+                assert_eq!(r.points[0], points);
+                assert_eq!(player.pads[i].creature, 0);
+                assert_eq!(bot.pads[0].creature, 1);
+            }
+        }
+        assert!(player.check_bot_quota(&a, 2, 86_400).is_ok());
+    }
+
+    #[test]
+    fn tick_tracks_only_changed_avatars_and_splits_maturity() {
+        let (mut r, mut hs, mut av, mut sc) = (room(), eight(), crowd(), sec());
+        let mut changes = crate::replay::Changes::default();
+        r.next_listing = 4000;
+        set_pad(&mut hs[0], 0, 1, 0);
+        super::run_tick(
+            &mut r,
+            Pubkey::default(),
+            &mut av,
+            &mut refs(&mut hs),
+            &mut sc,
+            &mk(),
+            4000,
+            false,
+            &mut changes,
+        );
+        assert_eq!((changes.dirty, changes.draws.len(), hs[0].pads[0].owned), (0, 88, 0));
+        av[3].x = 0;
+        av[3].z = STREET_END_Z;
+        r.crashes = 1;
+        r.crash_at = 3995;
+        r.crash_end = 4010;
+        super::run_tick(
+            &mut r,
+            Pubkey::default(),
+            &mut av,
+            &mut refs(&mut hs),
+            &mut sc,
+            &mk(),
+            4000,
+            false,
+            &mut changes,
+        );
+        assert_eq!((changes.dirty, hs[0].pads[0].owned), (1 << 3, 1));
     }
 
     #[test]

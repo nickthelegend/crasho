@@ -283,10 +283,18 @@ export function start(mode: Mode) {
     // A ticket can be accepted just before the socket closes. /rooms lists
     // rooms after delegation, so allow time for the missing assignment to appear.
     let history: RoomRecord[]
+    let otherRoom: RoomRecord | undefined
     do {
       const { live, recent }: { live: RoomRecord[]; recent: RoomRecord[] } = await read('/rooms')
       if (cancelled) throw Error('Cancelled')
       history = recent
+      otherRoom = live.find(
+        (r) =>
+          !r.error &&
+          r.players.includes(owner) &&
+          r.mode !== mode &&
+          ['delegated', 'live'].includes(r.status),
+      )
       const existing = live.find(
         (r) =>
           !r.error &&
@@ -337,7 +345,8 @@ export function start(mode: Mode) {
         break
       }
       if (!home.owner.equals(access.session.owner)) throw Error('Home owner mismatch.')
-      if (home.inRoom.equals(PublicKey.default)) break
+      // The matchmaker holds the other mode's seat until release and reports our queue position.
+      if (home.inRoom.equals(PublicKey.default) || String(home.inRoom) === otherRoom?.room) break
       bound = true
       const failed = failedOpening(history, String(home.inRoom), owner)
       const elapsed = Math.floor((Date.now() - startedWaiting) / 1000)
@@ -434,7 +443,11 @@ export function start(mode: Mode) {
             timer = window.setTimeout(timeout, 55000)
             progress(
               'Queue position #' + msg.position,
-              mode === 'pvp' ? 'Looking for humans' : 'Calling the bots',
+              msg.blocked
+                ? 'Waiting for the room on this wallet or network to finish'
+                : mode === 'pvp'
+                  ? 'Looking for humans'
+                  : 'Calling the bots',
             )
           } else if (msg.type === 'matched' && !matched) {
             roster = msg.players

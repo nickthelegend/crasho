@@ -9,10 +9,13 @@ export default {
       allow: [local('.'), local('../backend/sdk/src'), realpathSync(local('node_modules/@fontsource'))],
     },
   },
-  base: './',
+  base: '/',
   define: { 'process.env.ANCHOR_BROWSER': 'true', global: 'globalThis' },
   resolve: {
     alias: {
+      'crasho-tee-verify': local(
+        'node_modules/@magicblock-labs/ephemeral-rollups-sdk/lib/access-control/verify.js',
+      ),
       '@crasho/sdk': local('../backend/sdk/src/index.ts'),
       // The full MagicBlock barrel includes node-only attestation utilities.
       '@magicblock-labs/ephemeral-rollups-sdk': local(
@@ -23,6 +26,8 @@ export default {
   },
   optimizeDeps: {
     include: [
+      '@noble/hashes/sha2',
+      'crasho-tee-verify',
       'buffer',
       '@coral-xyz/anchor',
       '@solana/web3.js',

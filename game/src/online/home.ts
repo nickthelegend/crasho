@@ -2,7 +2,7 @@ import { bankBar, collection, row, badge } from '../ui/shared'
 import { time, logo, precisePrice } from '../ui/format'
 import { rules, MAP, CATALOG, type HomeState, type WeekState } from '@crasho/sdk'
 import { address, now } from './network'
-import { rescueButton } from './rescue'
+import { claimButton, claimedAssets, rescueButton } from './rescue'
 import { face } from '../ui/hud'
 
 import { btn } from '../ui/icons'
@@ -66,7 +66,12 @@ export function dashboard(h: HomeState, g?: Game) {
     fee = rules.moonswapFee(picked)
   const claims = g?.me.losses?.reduce((sum, loss) => sum + loss.pending, 0) || 0
   let content =
-    (!g ? rescueButton(h) : '') +
+    (!g ? rescueButton(h) + claimedAssets(h) : '') +
+    (h.botDay === undefined
+      ? ''
+      : '<small>Bot steals banked today · ' +
+        (h.botDay === Math.floor(t / 86400) ? h.botCount : 0) +
+        ' / 3 · Resets at midnight UTC</small>') +
     (claims
       ? '<p>Insurance pending · ' +
         n(claims) +
@@ -145,7 +150,9 @@ export function dashboard(h: HomeState, g?: Game) {
     if (!id) return '<span class="empty">#' + (j + 1) + ' · Empty</span>'
     const c = rules.creature(id),
       ready = settled(h, j),
-      owned = p ? p.owned : rules.stored([...h.bench, ...h.cold][j - 12]).owned
+      owned = p
+        ? p.owned || (!g && ready && t >= p.heldSince + rules.ownAfter(c.tier))
+        : rules.stored([...h.bench, ...h.cold][j - 12]).owned
     const text = p
       ? p.lifted
         ? 'In transit'
@@ -170,6 +177,7 @@ export function dashboard(h: HomeState, g?: Game) {
           ? ' · Own in ' + time((p.heldSince + rules.ownAfter(c.tier) - t) * 60)
           : '') +
       '</small>'
+    if (!g && ready && owned) out += claimButton(h, j, id)
     if (j < 20)
       out +=
         button('sell:' + j + ':' + id, 'Sell +' + n(rules.sellValue(id)), shop && ready, 'yellow') +
@@ -301,7 +309,7 @@ export function dashboard(h: HomeState, g?: Game) {
   const card = rules.cards[h.cycle]
   return (
     content +
-    '<small>Insurance pays up to 4× your premium at the bell. Raiding the thief back within 5 minutes voids the claim.</small>' +
+    '<small>Insurance pays up to 4× your premium at the bell. A counterraid within 5 minutes voids a pending claim and blocks reciprocal payouts across rooms.</small>' +
     '<h3>Next Cycle</h3>' +
     (card
       ? n(card[0]) +

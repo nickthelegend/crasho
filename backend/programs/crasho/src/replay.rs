@@ -1,0 +1,126 @@
+//! The RoomSecret prefix stays readable. A variable tail holds the ordered draw
+//! transcript under the same TEE permission. Only close_room publishes it on L1.
+use crate::state::*;
+use anchor_lang::prelude::*;
+
+// Per minute: one 88-byte refresh, two sirens and two callbacks, plus opening.
+// Sirens normally have a 48 s minimum interval. An extra Mega needs a 300 s cooldown.
+pub fn space(seconds: u32) -> usize {
+    SECRET_SPACE + 2 + 64 + seconds.div_ceil(60) as usize * 160
+}
+
+#[derive(Default)]
+pub struct Changes {
+    pub dirty: u8,
+    pub draws: Vec<u8>,
+}
+
+impl Changes {
+    pub fn touch(&mut self, a: &Avatar) {
+        self.dirty |= 1 << a.seat;
+    }
+
+    pub fn siren(&mut self, mega: bool, s: &RoomSecret) {
+        self.draws.push(if mega { 2 } else { 1 });
+        if mega {
+            self.draws.extend([s.vault, s.vault_socket]);
+        }
+    }
+
+    pub fn listing(&mut self, mode: u8, mega: bool, r: &Room, s: &RoomSecret) {
+        self.draws.push(8 + mode + 4 * mega as u8);
+        self.draws.extend(r.street.iter().map(|l| l.creature));
+        self.draws.extend(r.street.iter().map(|l| l.socket));
+        self.draws.extend([s.vault, s.vault_socket, s.insider]);
+        for v in [s.insider_x, s.insider_z] {
+            self.draws
+                .extend((if s.insider == 0 { 0 } else { v as i16 }).to_le_bytes());
+        }
+    }
+}
+
+pub fn append(secret: &AccountInfo, record: &[u8]) -> Result<()> {
+    if record.is_empty() {
+        return Ok(());
+    }
+    let mut data = secret.try_borrow_mut_data()?;
+    let tail = &mut data[SECRET_SPACE..];
+    if !tail.is_empty() {
+        write(tail, record);
+    }
+    Ok(())
+}
+
+fn write(tail: &mut [u8], record: &[u8]) {
+    let n = u16::from_le_bytes([tail[0], tail[1]]) as usize;
+    let end = n + record.len();
+    // Do not wedge a crank or publish a partial transcript as a complete one.
+    if end > tail.len() - 2 {
+        tail[..2].copy_from_slice(&u16::MAX.to_le_bytes());
+        return;
+    }
+    tail[2 + n..2 + end].copy_from_slice(record);
+    tail[..2].copy_from_slice(&(end as u16).to_le_bytes());
+}
+
+/// If a long match would overflow Solana's log budget, keep its committed PDA instead.
+pub fn publish(secret: &AccountInfo) -> Result<bool> {
+    let data = secret.try_borrow_data()?;
+    if data.len() < SECRET_SPACE + 2 {
+        return Ok(false);
+    }
+    let n = u16::from_le_bytes([data[SECRET_SPACE], data[SECRET_SPACE + 1]]) as usize;
+    if n > 6000 {
+        return Ok(true);
+    }
+    if n != 0 {
+        anchor_lang::solana_program::log::sol_log_data(&[b"crasho-v1", &data[..SECRET_SPACE + 2 + n]]);
+    }
+    Ok(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use anchor_lang::Discriminator;
+    #[test]
+    fn shared_draw_fixture() {
+        use crate::game::{refresh_listings, stock_whale, SecretRng};
+        let mut r: Room = bytemuck::Zeroable::zeroed();
+        let mut s: RoomSecret = bytemuck::Zeroable::zeroed();
+        let mut changes = Changes::default();
+        for (i, mode) in [0, 1, 2, 0, 2, 0, 0, 0].into_iter().enumerate() {
+            let random = [i as u8 + 7; 32];
+            changes.draws.push(0);
+            changes.draws.extend(random);
+            s.seed = solana_sha256_hasher::hashv(&[&s.seed, &random]).to_bytes();
+            SecretRng::new(&mut s).below(100);
+            let mega = i % 2 == 1;
+            if mega {
+                stock_whale(&mut r, &mut s);
+            }
+            changes.siren(mega, &s);
+            r.dump_bonus = (mode == 1) as u8;
+            r.crash_mega = mega as u8;
+            refresh_listings(&mut r, &mut s, Pubkey::default(), 1000, mode == 2);
+            changes.listing(mode, mega, &r, &s);
+        }
+        let mut bytes = Vec::from(RoomSecret::DISCRIMINATOR);
+        bytes.extend(bytemuck::bytes_of(&s));
+        bytes.extend((changes.draws.len() as u16).to_le_bytes());
+        bytes.extend(changes.draws);
+        let hex = bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+        assert_eq!(hex, include_str!("../../../sdk/bench/replay-v1.hex").trim());
+    }
+
+    #[test]
+    fn ordered_receipt_and_overflow() {
+        assert!(space(3600) <= 10240);
+        let mut tail = [0; 6];
+        write(&mut tail, &[1]);
+        write(&mut tail, &[2, 54, 92]);
+        assert_eq!(tail, [4, 0, 1, 2, 54, 92]);
+        write(&mut tail, &[1]);
+        assert_eq!(&tail[..2], &[255, 255]);
+    }
+}

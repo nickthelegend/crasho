@@ -24,7 +24,7 @@ npm run build
 npm run preview
 ```
 
-Serve the **contents of `dist/`** over HTTP or HTTPS. Asset URLs are relative, so a subdirectory works. The build bundles the fonts, art and audio synthesis. A restrictive content security policy needs to allow connections to both MagicBlock hosts below. HTTPS or localhost enables clipboard and native share support where available. The cards can also be saved as PNGs.
+Serve the **contents of `dist/`** over HTTP or HTTPS. Serve from the origin root. Rewrite `/replay/:room` to `/index.html` as in `vercel.json`. Keep the room number in the browser URL. The build bundles the fonts, art and audio synthesis. A restrictive content security policy must allow the game server, the MagicBlock RPCs and `https://pccs.phala.network` for quote collateral. HTTPS or localhost enables clipboard and native share support where available. The cards can also be saved as PNGs.
 
 ## Play online
 
@@ -45,6 +45,28 @@ The default matchmaker is `http://localhost:8787`. Set `VITE_CRASHO_SERVER` to t
 - F collects the pile. **Base & shop** (U) manages upgrades, insurance, storage, Airdrops and Next Cycle. Four pads are free. Extra floors cost 46,280 and 303,301 Wen. Sell or Moonswap three matching Common, Rare or Epic copies at the gold circle in the plaza. Send It requires a complete live minute for the coin. M opens quotes, Tab shows points, H previews your Home and Escape opens options.
 - Between matches, **My Base** reads the selected wallet’s persistent Home. **Leaderboard** includes the season table and Coin Wars. The winner has the most points, with ties broken by deliveries then seat number. Proof lists the address links and recent MagicBlock rollup signatures. The settlement line follows the matchmaker receipt.
 - Run `npm run preview -- --host 127.0.0.1 --port 4183` after building and start the matchmaker. With Playwright Chromium installed, `npm run qa:online -- bots` and `npm run qa:online -- pvp` use real sponsored sessions. `GAME_URL` overrides the preview URL. Set `QA_OUT` to a fresh directory ending in a slash to keep earlier captures. See the [online evidence](../qa/round5/REPORT.md).
+
+## Online claims, rescue and proof
+
+- One starting or live room per wallet and network address. Several people on the same network can share
+  one PvP room. Other requests wait with a queue position. A wallet can bank three stolen bot copies per
+  UTC day. Reversing a human theft within five minutes blocks insurance even in a later room.
+- After release, open **My Base** with the owning wallet. **Claim in wallet** exchanges one settled Owned
+  copy for a Metaplex Core asset on Solana devnet. It leaves the Home and stops earning Wen. The wallet
+  signs separately and pays devnet fees and rent. The confirmation links to the asset. Reopen My Base for
+  the updated count and up to 20 recent claim links. These are historical claims, so transferred assets
+  still appear. Use a connected wallet for claims. Never fund a disposable guest.
+- **Rescue my Home** checks the binding again before signing. It can release a delegated Home on the rollup
+  or clear a stale binding directly on Solana, including a room already closed. The Solana transaction costs
+  a network fee. Live and unopened rooms have a recovery timeout. Reopen My Base to refresh.
+- **Proof** shows the browser's fresh `verifyTeeRpcIntegrity` result for `https://devnet-tee.magicblock.app`.
+  The SDK checks an Intel TDX quote and the challenge. This does not pin a specific game build or verify
+  the room's permission list. A timeout, unexpected endpoint or failed check leaves a visible warning.
+- **Verify room** on the results screen opens `/replay/<number>`. After finalized closure the browser
+  redraws listings, vaults and Insiders from the recorded VRF outputs and compares the final seed and
+  draw counter. Green means the evidence matches. Red shows differences or a verification error.
+  Older rooms such as `/replay/85` require archived rollup history and may take hundreds of reads.
+  Unrevealed legacy outcomes without evidence are marked **Unrecorded**. No wallet or matchmaker is needed.
 
 ## Practice first run
 
@@ -82,7 +104,7 @@ On a phone, drag the stick to run and swipe the open scene to turn. Use the chev
 
 ## Hold it to own it
 
-**Owned = practice. Real ownership comes later.**
+**Practice Owned copies stay in this browser. Only online copies can be claimed on devnet.**
 
 The timer on each copy runs during active play on a production pad. The bench, Cold Wallet, transit and closing the game pause it. A tag restores progress to the defender. A banked theft restarts the timer for the thief. The Owned badge blocks future Yoinks. Selling, combining, liquidation and Next Cycle can still remove the copy. Collection discoveries persist.
 

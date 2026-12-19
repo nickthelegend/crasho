@@ -105,8 +105,9 @@ pub struct Pad {
     pub lifted: u8,
     /// Seat + 1 of a runner holding a yoink on it right now.
     pub claim: u8,
-    /// Hold-to-own finished: steal-proof (practice ownership, no minting, no money).
+    /// Hold-to-own finished: steal-proof and claimable on Solana.
     pub owned: u8,
+    /// Home journal bytes. Use Home::replace when moving or clearing a copy.
     pub _pad: [u8; 3],
     /// Rug Insurance on this copy runs until then (0 = none).
     pub insured_until: i64,

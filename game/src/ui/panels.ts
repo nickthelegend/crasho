@@ -347,7 +347,7 @@ export function panels(
         return (
           '<div class="tip">' +
           practice +
-          '<br>Owned = practice. Real ownership comes later.' +
+          '<br>Practice copies stay local. Claim online Owned copies in My Base.' +
           '</div><div class="actions">' +
           btn('close', h.gaming() ? 'Resume' : 'Back', 'lime') +
           btn('help', 'How to play') +
@@ -459,7 +459,7 @@ export function panels(
               (s.t < 36000 ? ' · Shield ' + time(36000 - s.t) : '') +
               (s.crown === 0 ? ' · Bounty +25%' : ''),
           ) +
-          '<p class="ownHint">Top floor = 3.0 s to steal. Hold a spot to own it. Owned = practice. Real ownership comes later.</p><h3>Printing · ' +
+          '<p class="ownHint">Top floor = 3.0 s to steal. Hold a spot to own it. Practice copies stay local. Claim online Owned copies in My Base.</p><h3>Printing · ' +
           short(income(s, p)) +
           ' Wen/s</h3><small>Tap a creature for Send It, insurance or Cold Wallet. ★ marks a Cycle ingredient.</small><div class="grid pads">' +
           Array.from({ length: 12 }, (_, j) => {
@@ -920,7 +920,7 @@ export function panels(
               ),
             )
             .join('') +
-          '<p>Owned = practice. Real ownership comes later.</p>'
+          '<p>Practice copies stay local. Claim online Owned copies in My Base.</p>'
         )
       }
       case 'scores':

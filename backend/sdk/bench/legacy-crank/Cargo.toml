@@ -1,0 +1,13 @@
+[workspace]
+
+[package]
+name = "legacy-crank"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+anchor-lang = "=0.32.1"

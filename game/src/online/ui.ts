@@ -56,6 +56,11 @@ const txLink = (sig: string, rollup?: string) =>
   '" target="_blank" rel="noopener noreferrer">' +
   short(sig) +
   ' ↗</a>'
+function seal(g: Game) {
+  if (g.attestation === undefined) return 'Checking TEE…'
+  if (!g.attestation) return '<strong class="tee-warning">⚠ TEE unverified</strong>'
+  return 'Street sealed in TEE · attested'
+}
 function proof(g: Game) {
   const r = g.r,
     url = g.m.erUrl.split('?')[0]
@@ -66,6 +71,7 @@ function proof(g: Game) {
     g.seat +
     '</b>' +
     [
+      '<span id="tee-check">' + seal(g) + '</span>',
       'Program ' + address(PROGRAM_ID),
       'Room #' + r.id + ' ' + address(g.key),
       'Home ' + address(g.base.key),
@@ -88,6 +94,13 @@ function proof(g: Game) {
   )
 }
 function updateProof(g: Game) {
+  fill(
+    'tee-check',
+    seal(g) +
+      (g.attestation
+        ? '<br>Intel TDX quote and fresh challenge verified · ' + escape(g.attestation)
+        : ''),
+  )
   fill('net-seed', Buffer.from(g.r.seed).toString('hex').slice(0, 8))
   fill('net-reseed', String(g.r.reseeds))
   fill('coords', [g.me.x, g.me.z, g.me.level].join(','))
@@ -323,6 +336,8 @@ export function hud(g: Game) {
         (alarm
           ? 'Crash ' + (wave === null ? 'in ' + Math.max(0, r.crashAt + 5 - t) + 's' : 'LIVE')
           : 'Crash ' + (r.crashAt > t && r.crashAt < r.endsAt ? time(r.crashAt - t) : 'clear')) +
+        '</small><small class="tee-state">' +
+        seal(g) +
         '</small>',
     )
     const shield = protection(r, b, t)
@@ -573,7 +588,7 @@ export function results(g: Game) {
     ui.innerHTML =
       '<div class="net-screen final"><section id="net-results" class="net-card"><div class="net-eyebrow">GAME OVER · ROOM ' +
       g.r.id +
-      '</div><h2 id="winner"></h2><div id="personal"></div><div id="podium"></div><div id="settlement"></div><div class="recap"><div id="net-ranks"></div><details><summary>Season, profile & leaderboard</summary><div id="week"></div><h3>' +
+      '</div><h2 id="winner"></h2><div id="personal"></div><div id="podium"></div><div id="settlement"></div><div id="replay-link"></div><div class="recap"><div id="net-ranks"></div><details><summary>Season, profile & leaderboard</summary><div id="week"></div><h3>' +
       address(P.profile(g.me.authority), 'Your profile') +
       '</h3><div id="net-profile">Waiting for settlement…</div><h3>Devnet leaderboard</h3><div id="net-leaders">Loading…</div></details></div><div class="net-actions">' +
       btn('again', icon('RotateCw') + 'Play again', 'lime') +
@@ -662,6 +677,16 @@ export function results(g: Game) {
           : !g.ended
             ? 'Provisional scores · Waiting for the rollup to close'
             : 'Settling on Solana…',
+  )
+  fill(
+    'replay-link',
+    seal(g) +
+      (g.attestation ? ' · Intel TDX quote and challenge verified' : '') +
+      ' · <a href="/replay/' +
+      g.r.id +
+      '" target="_blank" rel="noopener">Verify room ' +
+      g.r.id +
+      ' ↗</a>',
   )
   const final = g.over
   void read('/week')

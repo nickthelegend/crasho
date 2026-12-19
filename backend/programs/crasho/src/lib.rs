@@ -4,8 +4,8 @@
 //! room and its avatars are delegated to an Ephemeral Rollup. There every move, grab, yoink, lock and Send It is a
 //! gasless rollup transaction (signed by the player's wallet or a MagicBlock session key), and a MagicBlock crank ticks
 //! the room twice a second: income, listings, the Crash (its wave height driven by the live SOL price from MagicBlock's
-//! oracle), Green Candle Rain, the Rug Vault door. Every Crash re-rolls the seed with the rollup's VRF. At the bell the
-//! crank commits and undelegates everything, and a Magic Action settles each player's Profile on Solana.
+//! oracle), Green Candle Rain, the Rug Vault door. The host requests rollup VRF randomness at each siren. At the bell the
+//! crank returns the Room for the settle Magic Action. The host releases the other accounts separately.
 
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::instruction::{AccountMeta, Instruction};
@@ -33,6 +33,8 @@ pub mod market;
 pub mod price;
 pub mod state;
 mod safety;
+mod ownership;
+mod replay;
 
 use catalog::FEEDS;
 use error::CrashoError;
@@ -558,7 +560,19 @@ pub mod crasho {
         let mut h = ctx.accounts.home.load_mut()?;
         require!(signer == h.owner || signer == ctx.accounts.config.host, CrashoError::Unauthorized);
         require_keys_eq!(ctx.accounts.room.key(), h.in_room, CrashoError::WrongHome);
-        safety::release_clock(room_clock(&ctx.accounts.room.to_account_info()), Clock::get()?.unix_timestamp)?;
+        let room = ctx.accounts.room.to_account_info();
+        // Only the owner may clear a closed (system-owned empty) PDA. A delegated
+        // room or a malformed program account is never proof that play ended.
+        if !closed_rescue(
+            signer,
+            h.owner,
+            *room.owner,
+            room.data_is_empty(),
+            room.lamports(),
+            h.in_room,
+        ) {
+            safety::release_clock(room_clock(&room), now)?;
+        }
         safety::release(&mut h, now);
         Ok(())
     }
@@ -715,9 +729,13 @@ pub mod crasho {
         }
         let m = ctx.accounts.market.load()?;
         let mut sc = ctx.accounts.secret.load_mut()?;
+        let mut changes = replay::Changes::default();
         play_tick(&ctx.accounts.room, ctx.remaining_accounts, |r, avatars, homes| {
-            game::run_tick(r, room_key, avatars, homes, &mut sc, &m, now, dev_hour_at(now))
+            game::run_tick(r, room_key, avatars, homes, &mut sc, &m, now, dev_hour_at(now), &mut changes);
+            changes.dirty
         })?;
+        drop(sc);
+        replay::append(&ctx.accounts.secret.to_account_info(), &changes.draws)?;
         Ok(())
     }
 
@@ -741,7 +759,7 @@ pub mod crasho {
         }
         play_tick(&ctx.accounts.room, ctx.remaining_accounts, |r, avatars, homes| {
             game::finish(r, room_key, avatars, homes, now);
-            true
+            u8::MAX
         })?;
         let action = {
             let r = ctx.accounts.room.load()?;
@@ -772,7 +790,7 @@ pub mod crasho {
         }
         play_tick(&ctx.accounts.room, ctx.remaining_accounts, |r, avatars, homes| {
             game::finish(r, room_key, avatars, homes, now);
-            true
+            u8::MAX
         })?;
         let action = { let r = ctx.accounts.room.load()?; settle_action(&r, room_key, ctx.accounts.host.to_account_info()) };
         let home = vec![ctx.accounts.room.to_account_info()];
@@ -870,6 +888,8 @@ pub mod crasho {
             let mut r = ctx.accounts.room.load_mut()?;
             require!(r.status == room_status::SEEDED || r.status == room_status::LIVE, CrashoError::WrongStatus);
             require!(r.vrf_pending == 0, CrashoError::VrfInflight);
+            // One opening seed and at most one new callback per siren.
+            require!(r.reseeds <= r.crashes, CrashoError::VrfInflight);
             require!(ctx.accounts.secret.load()?.sealed == 1, CrashoError::SecretNotReady);
             r.vrf_pending = 1;
         }
@@ -898,6 +918,10 @@ pub mod crasho {
         r.vrf_pending = 0;
         sc.seed = hashv(&[&sc.seed, &randomness]).to_bytes();
         sc.seeded = 1;
+        drop(sc);
+        let mut record = [0u8; 33];
+        record[1..].copy_from_slice(&randomness);
+        replay::append(&ctx.accounts.secret.to_account_info(), &record)?;
         r.reseeds += 1;
         emit!(RoomSeeded { room, on_rollup: true });
         Ok(())
@@ -1035,6 +1059,9 @@ pub mod crasho {
         check_home(&r, a.seat as usize, &ctx.accounts.home.key())?;
         check_home(&r, victim as usize, &ctx.accounts.victim_home.key())?;
         let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
+        if r.bots & (1 << victim) != 0 && !a.bot {
+            ctx.accounts.home.load()?.check_bot_quota(a, r.bots, clock.unix_timestamp)?;
+        }
         let mut v = ctx.accounts.victim_home.load_mut()?;
         safety::rehold(a, victim as usize, clock.slot, ctx.accounts.config.slot_ms as u64)?;
         let bounty = game::start_hold(
@@ -1075,6 +1102,9 @@ pub mod crasho {
         let held = (clock.slot.saturating_sub(a.yoink_slot) as i64) * slot_ms;
         require!(held >= yoink_hold_ms(a.yoink_pad as usize), CrashoError::HoldLonger);
         let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
+        if r.bots & (1 << victim) != 0 && !a.bot {
+            ctx.accounts.home.load()?.check_bot_quota(a, r.bots, clock.unix_timestamp)?;
+        }
         let mut v = ctx.accounts.victim_home.load_mut()?;
         let id = game::lift(a, carry_lvl, &mut v, clock.unix_timestamp)?;
         emit!(Yoinked { room: room_key, thief: a.seat, victim: victim as u8, creature: id });
@@ -1356,7 +1386,7 @@ pub mod crasho {
         let (id, owned) = economy::settled(&h, i, now).ok_or(CrashoError::Empty)?;
         let bay = h.cold.iter().position(|&c| c == 0).ok_or(CrashoError::BaseFull)?;
         h.cold[bay] = id | if owned { economy::OWNED_BIT } else { 0 };
-        h.pads[i] = Pad::default();
+        h.replace(i, Pad::default());
         if h.cold_scored == 0 {
             h.cold_scored = 1;
             game::award(&mut r, seat, economy::FIRST_COLD_PTS);
@@ -1390,7 +1420,7 @@ pub mod crasho {
         };
         economy::take(&mut h, s);
         // a voluntary move never grants fresh protection; Owned stays Owned
-        h.pads[p] = Pad { creature: id, placed_at: now - FRESH_SAFE, held_since: now, owned: owned as u8, ..Default::default() };
+        h.replace(p, Pad { creature: id, placed_at: now - FRESH_SAFE, held_since: now, owned: owned as u8, ..Default::default() });
         if back != 0 {
             if s < economy::SRC_COLD {
                 h.bench[s - economy::SRC_BENCH] = back;
@@ -1588,8 +1618,29 @@ pub mod crasho {
         Ok(())
     }
 
+    /// Solana only. Base ownership and in_room both have to be clear before export.
+    pub fn claim_owned(ctx: Context<ClaimOwned>, src: u8, id: u8, seq: u32) -> Result<()> {
+        let a = &ctx.accounts;
+        let owner = a.owner.key();
+        a.home
+            .load_mut()?
+            .consume_owned(owner, src, id, seq, Clock::get()?.unix_timestamp)?;
+        let ix = ownership::create(a.asset.key(), owner, id);
+        anchor_lang::solana_program::program::invoke_signed(
+            &ix,
+            &[
+                a.asset.to_account_info(),
+                a.owner.to_account_info(),
+                a.system_program.to_account_info(),
+                a.core.to_account_info(),
+            ],
+            &[&[b"owned-v1", owner.as_ref(), &seq.to_le_bytes(), &[ctx.bumps.asset]]],
+        )?;
+        Ok(())
+    }
+
     /// Solana, anyone: a Home at rest keeps its hold-to-own clocks; this marks every copy whose tenure is long enough
-    /// as Owned (in a match the crank does it every tick).
+    /// as Owned (in a match the crank checks on alternate ticks).
     pub fn mature_home(ctx: Context<MatureHome>) -> Result<()> {
         let now = Clock::get()?.unix_timestamp;
         let mut h = ctx.accounts.home.load_mut()?;
@@ -1638,7 +1689,11 @@ pub mod crasho {
         let host = ctx.accounts.host.to_account_info();
         // PDA constraints pin every address. Allow an absent secret on a partially opened room.
         let a = &ctx.accounts;
+        let retain = a.secret.owner == &crate::ID && replay::publish(&a.secret.to_account_info())?;
         for part in [&a.a0, &a.a1, &a.a2, &a.a3, &a.a4, &a.a5, &a.a6, &a.a7, &a.secret] {
+            if retain && part.key() == a.secret.key() {
+                continue;
+            }
             if part.owner == &crate::ID {
                 close_account(&part.to_account_info(), &host)?;
             } else {
@@ -1667,16 +1722,16 @@ fn check_home(r: &Room, seat: usize, key: &Pubkey) -> Result<()> {
 }
 
 /// Loads a live room's 8 avatars and 8 Homes (`rem`: avatars, then Homes, in seat order), runs `f` over them and
-/// writes the avatars back (the Homes are zero-copy: written in place).
-fn play_tick<'info, F>(room: &AccountLoader<'info, Room>, rem: &'info [AccountInfo<'info>], f: F) -> Result<bool>
+/// writes only the avatars flagged by the returned seat mask. Homes are zero-copy.
+fn play_tick<'info, F>(room: &AccountLoader<'info, Room>, rem: &'info [AccountInfo<'info>], f: F) -> Result<()>
 where
-    F: FnOnce(&mut Room, &mut [Avatar], &mut [&mut Home]) -> bool,
+    F: FnOnce(&mut Room, &mut [Avatar], &mut [&mut Home]) -> u8,
 {
     require!(rem.len() == 2 * SEATS, CrashoError::WrongAvatar);
     let room_key = room.key();
     let mut avatars = load_avatars(&rem[..SEATS], &room_key)?;
     let loaders = rem[SEATS..].iter().map(AccountLoader::<Home>::try_from).collect::<Result<Vec<_>>>()?;
-    let over = {
+    let dirty = {
         let mut r = room.load_mut()?;
         for (i, l) in loaders.iter().enumerate() {
             require_keys_eq!(l.key(), r.homes[i], CrashoError::WrongHome);
@@ -1685,8 +1740,7 @@ where
         let mut homes: Vec<&mut Home> = refs.iter_mut().map(|h| &mut **h).collect();
         f(&mut r, &mut avatars, &mut homes)
     };
-    store_avatars(&rem[..SEATS], &avatars)?;
-    Ok(over)
+    store_avatars(&rem[..SEATS], &avatars, dirty)
 }
 
 fn read_i64(data: &[u8], at: usize) -> i64 {
@@ -1783,8 +1837,11 @@ fn load_avatars(infos: &[AccountInfo], room: &Pubkey) -> Result<Vec<Avatar>> {
     infos.iter().enumerate().map(|(i, info)| read_avatar(info, room, i)).collect()
 }
 
-fn store_avatars(infos: &[AccountInfo], avatars: &[Avatar]) -> Result<()> {
+fn store_avatars(infos: &[AccountInfo], avatars: &[Avatar], dirty: u8) -> Result<()> {
     for (info, a) in infos.iter().zip(avatars) {
+        if dirty & (1 << a.seat) == 0 {
+            continue;
+        }
         let mut data = info.try_borrow_mut_data()?;
         a.try_serialize(&mut &mut data[..])?;
     }
@@ -2062,6 +2119,22 @@ pub struct OwnerReleaseHome<'info> {
 }
 
 #[derive(Accounts)]
+#[instruction(src: u8, id: u8, seq: u32)]
+pub struct ClaimOwned<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+    #[account(mut, seeds = [HOME_SEED, owner.key().as_ref()], bump = home.load()?.bump)]
+    pub home: AccountLoader<'info, Home>,
+    /// CHECK: Core creates this fresh deterministic asset using our signature.
+    #[account(mut, seeds = [b"owned-v1", owner.key().as_ref(), &seq.to_le_bytes()], bump)]
+    pub asset: UncheckedAccount<'info>,
+    /// CHECK: pinned Metaplex Core executable
+    #[account(address = ownership::CORE, executable)]
+    pub core: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
 pub struct UnjoinHome<'info> {
     pub signer: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
@@ -2223,7 +2296,7 @@ pub struct OpenSecret<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
     pub room: AccountLoader<'info, Room>,
-    #[account(init, payer = host, space = SECRET_SPACE, seeds = [SECRET_SEED, room.key().as_ref()], bump)]
+    #[account(init, payer = host, space = replay::space(config.match_secs), seeds = [SECRET_SEED, room.key().as_ref()], bump)]
     pub secret: AccountLoader<'info, RoomSecret>,
     pub system_program: Program<'info, System>,
 }
@@ -2647,4 +2720,20 @@ mod bell_tests {
         // Already ended by the host's fallback: no-op.
         assert!(!bell_due(room_status::LIVE + 1, ends + 30, ends).unwrap());
     }
+}
+
+fn closed_rescue(signer: Pubkey, owner: Pubkey, program: Pubkey, empty: bool, lamports: u64, room: Pubkey) -> bool {
+    room != Pubkey::default() && signer == owner && program == anchor_lang::system_program::ID && empty && lamports == 0
+}
+#[test]
+fn owner_rescues_only_closed_base_pda() {
+    let o = Pubkey::new_unique();
+    let r = Pubkey::new_unique();
+    let sys = anchor_lang::system_program::ID;
+    assert!(closed_rescue(o, o, sys, true, 0, r));
+    assert!(!closed_rescue(r, o, sys, true, 0, r));
+    assert!(!closed_rescue(o, o, DELEGATION_PROGRAM_ID, true, 0, r));
+    assert!(!closed_rescue(o, o, sys, false, 0, r));
+    assert!(!closed_rescue(o, o, sys, true, 0, Pubkey::default()));
+    assert!(!closed_rescue(o, o, sys, true, 1, r));
 }

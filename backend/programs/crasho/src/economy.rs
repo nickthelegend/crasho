@@ -43,7 +43,12 @@ pub fn apply_cycle(wen: u64, r: u16) -> u64 {
     if r == 0 {
         return wen;
     }
-    ((wen as u128 * POW3[r]) >> r).min(u64::MAX as u128) as u64
+    // Even 3^40 fits a u64. Only very late Cycles need a wide product.
+    let factor = POW3[r] as u64;
+    match wen.checked_mul(factor) {
+        Some(product) => product >> r,
+        None => ((wen as u128 * factor as u128) >> r).min(u64::MAX as u128) as u64,
+    }
 }
 
 // ---------------------------------------------------------------- hold to own (EARNING.md)
@@ -119,7 +124,7 @@ pub fn promotion_pad(h: &Home, id: u8, now: i64) -> Option<usize> {
 pub fn overflow(h: &mut Home, b: usize, id: u8, now: i64) -> Placed {
     if let Some(i) = promotion_pad(h, id, now) {
         h.bench[b] = h.pads[i].creature;
-        h.pads[i] = Pad { creature: id, placed_at: now, held_since: now, ..Default::default() };
+        h.replace(i, Pad { creature: id, placed_at: now, held_since: now, ..Default::default() });
         Placed::Pad(i)
     } else {
         h.bench[b] = id;
@@ -131,7 +136,7 @@ pub fn overflow(h: &mut Home, b: usize, id: u8, now: i64) -> Placed {
 pub fn place_new(h: &mut Home, id: u8, now: i64) -> Placed {
     let cap = pad_cap(h.upgrades[2]);
     if let Some(p) = (0..cap).find(|&p| h.pads[p].creature == 0 && h.pads[p].lifted == 0) {
-        h.pads[p] = Pad { creature: id, placed_at: now, held_since: now, ..Default::default() };
+        h.replace(p, Pad { creature: id, placed_at: now, held_since: now, ..Default::default() });
         return Placed::Pad(p);
     }
     if let Some(b) = h.bench.iter().position(|&x| x == 0) {
@@ -186,7 +191,7 @@ pub fn settled(h: &Home, i: usize, now: i64) -> Option<(u8, bool)> {
 
 pub fn take(h: &mut Home, i: usize) {
     if i < MAX_PADS {
-        h.pads[i] = Pad::default();
+        h.replace(i, Pad::default());
     } else if i < SRC_COLD {
         h.bench[i - SRC_BENCH] = 0;
     } else if i < SRC_END {
@@ -269,7 +274,9 @@ pub fn next_cycle(h: &mut Home) {
     h.cash = 0;
     h.pile = 0;
     h.collect_rem = 0;
-    h.pads = [Pad::default(); MAX_PADS];
+    for i in 0..MAX_PADS {
+        h.replace(i, Pad::default());
+    }
     h.bench = [0; BENCH];
     h.cold = [0; COLD_WALLET];
     h.upgrades = [0; 4];
@@ -363,15 +370,15 @@ mod tests {
     fn moonswap_rules() {
         let mut h = home();
         for (i, id) in [1u8, 2, 3, 15, 47].iter().enumerate() {
-            h.pads[i] = Pad { creature: *id, ..Default::default() };
+            h.replace(i, Pad { creature: *id, ..Default::default() });
         }
         h.bench[0] = 4;
         assert_eq!(moonswap_quote(&h, [0, 1, 2], 0), Some((1, (10 * (5 + 5 + 6) as u64).div_ceil(3))));
         assert_eq!(moonswap_quote(&h, [0, 1, SRC_BENCH as u8], 0), Some((1, 54)), "a Bench copy counts");
         assert_eq!(moonswap_quote(&h, [0, 0, 1], 0), None, "distinct instances");
         assert_eq!(moonswap_quote(&h, [0, 1, 3], 0), None, "one tier");
-        h.pads[5] = Pad { creature: 47, ..Default::default() };
-        h.pads[6] = Pad { creature: 48, ..Default::default() };
+        h.replace(5, Pad { creature: 47, ..Default::default() });
+        h.replace(6, Pad { creature: 48, ..Default::default() });
         assert_eq!(moonswap_quote(&h, [4, 5, 6], 0), None, "no Mythic input");
         h.pads[1].claim = 2;
         assert_eq!(moonswap_quote(&h, [0, 1, 2], 0), None, "a contested pad isn't settled");
@@ -401,7 +408,7 @@ mod tests {
     fn next_cycle_needs_distinct_copies_and_resets() {
         let mut h = home();
         h.cash = 549_999;
-        h.pads[0] = Pad { creature: 17, ..Default::default() };
+        h.replace(0, Pad { creature: 17, ..Default::default() });
         h.cold[0] = 27 | OWNED_BIT;
         assert!(!card_ready(&h, 0));
         h.cash = 550_000;
@@ -419,7 +426,7 @@ mod tests {
         h.cycle = 5;
         h.cash = 27_000_000;
         for (i, id) in [16u8, 39, 40, 48].iter().enumerate() {
-            h.pads[i] = Pad { creature: *id, ..Default::default() };
+            h.replace(i, Pad { creature: *id, ..Default::default() });
         }
         assert!(!card_ready(&h, 0));
         h.bench[3] = 16;
@@ -467,7 +474,7 @@ mod tests {
             {
                 let mut h = home();
                 for (i, id) in [1u8, 2, 3].iter().enumerate() {
-                    h.pads[i] = Pad { creature: *id, ..Default::default() };
+                    h.replace(i, Pad { creature: *id, ..Default::default() });
                 }
                 moonswap_quote(&h, [0, 1, 2], 0).unwrap().1
             },

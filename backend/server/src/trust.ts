@@ -173,12 +173,7 @@ export class Offers {
     return (o.receipt = tx.serialize().toString('base64'));
   }
 }
-export const rescueReady = (status: string, created: number, end: number, now: number) =>
-  status === 'ended' ||
-  status === 'settled' ||
-  (status === 'live'
-    ? end > 0 && now >= end + 600
-    : (status === 'seeded' || status === 'open') && created > 0 && now >= created + 600);
+export { rescueReady } from '../../sdk/src/index.ts';
 
 // A room contains its opening-time Home references, which can be absent
 // (opening failed) or already bound to a later room (independent rescue).

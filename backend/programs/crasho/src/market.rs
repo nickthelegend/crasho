@@ -56,17 +56,24 @@ fn sol_head(m: &Market, now: i64) -> Option<i64> {
 /// None when the window isn't complete (GD: then v = 0 for sizing, and nothing invented is shown).
 pub fn sol_v_bp(m: &Market, now: i64) -> Option<u16> {
     let head = sol_head(m, now)?;
-    let mut sum: i128 = 0;
+    let mut sum = 0u64;
     let mut prev = sol_at(m, head - 60)?;
+    let cap = RV_CAP_PPB as u64;
     for s in (head - 59)..=head {
         let p = sol_at(m, s)?;
-        // r in parts per billion
-        let r = (p as i128 - prev as i128) * 1_000_000_000 / prev as i128;
-        sum += r * r;
+        // Only the magnitude matters after squaring. Saturate at the volatility
+        // cap, but still check every timestamp before accepting the window.
+        if sum < cap * cap {
+            let delta = p.abs_diff(prev);
+            let r = match delta.checked_mul(1_000_000_000) {
+                Some(n) => (n / prev).min(cap),
+                None => ((delta as u128 * 1_000_000_000 / prev as u128).min(cap as u128)) as u64,
+            };
+            sum += r * r;
+        }
         prev = p;
     }
-    let rv = isqrt128(sum);
-    Some((rv * 10_000 / RV_CAP_PPB).min(10_000) as u16)
+    Some((sum.isqrt() * 10_000 / cap).min(10_000) as u16)
 }
 
 /// SOL's five-minute move class from 301 consecutive closes: -1 strictly below -1%, +1 strictly above +1%, 0 inside
@@ -74,8 +81,17 @@ pub fn sol_v_bp(m: &Market, now: i64) -> Option<u16> {
 pub fn sol_5m(m: &Market, now: i64) -> Option<i8> {
     let head = sol_head(m, now)?;
     let old = sol_at(m, head - 300)?;
-    for s in (head - 299)..head {
-        sol_at(m, s)?;
+    // Check consecutive timestamps in physical ring order. Signed remainder
+    // per sample costs more than the actual comparison on SBF.
+    let mut i = (head - 299).rem_euclid(SOL_RING as i64) as usize;
+    for sec in head - 299..head {
+        if m.sol_sec[i] as i64 != sec || m.sol[i] == 0 {
+            return None;
+        }
+        i += 1;
+        if i == SOL_RING {
+            i = 0;
+        }
     }
     let new = sol_at(m, head)? as u128;
     let old = old as u128;
@@ -91,13 +107,19 @@ pub fn sol_5m(m: &Market, now: i64) -> Option<i8> {
 /// Coin `c`'s price 60 s ago (its bucket 12 back), if that bucket and every one since were filled.
 fn coin_minute_ago(m: &Market, c: usize, now: i64) -> Option<u64> {
     let b = now.div_euclid(BUCKET_SECS);
-    for k in 0..BUCKETS as i64 {
-        let i = (b - k).rem_euclid(BUCKETS as i64) as usize;
-        if m.bucket_no[c][i] as i64 != b - k || m.bucket[c][i] == 0 {
+    let oldest = b - (BUCKETS as i64 - 1);
+    let start = oldest.rem_euclid(BUCKETS as i64) as usize;
+    let mut i = start;
+    for expected in oldest..=b {
+        if m.bucket_no[c][i] as i64 != expected || m.bucket[c][i] == 0 {
             return None;
         }
+        i += 1;
+        if i == BUCKETS {
+            i = 0;
+        }
     }
-    Some(m.bucket[c][(b - (BUCKETS as i64 - 1)).rem_euclid(BUCKETS as i64) as usize])
+    Some(m.bucket[c][start])
 }
 
 /// Coin `c`'s live price at `now` (None if stale or missing: "market closed").
@@ -117,19 +139,6 @@ pub fn mood(m: &Market, c: usize, now: i64) -> u64 {
         (Some(p), Some(old)) => crate::logic::mood_bps(p, old),
         _ => 10_000,
     }
-}
-
-fn isqrt128(n: i128) -> i128 {
-    if n <= 0 {
-        return 0;
-    }
-    let mut x = n;
-    let mut y = (x + 1) / 2;
-    while y < x {
-        x = y;
-        y = (x + n / x) / 2;
-    }
-    x
 }
 
 #[cfg(test)]
@@ -180,6 +189,18 @@ mod tests {
             record(&mut m, 0, 100_000_000, 40_000 + s, 40_000 + s);
         }
         assert_eq!(sol_v_bp(&m, 40_060), None);
+    }
+
+    #[test]
+    fn extreme_volatility_still_requires_every_close() {
+        let mut m = market();
+        for s in 0..=60 {
+            let p = if s == 0 { 1 } else { u64::MAX };
+            record(&mut m, 0, p, 60_000 + s, 60_000 + s);
+        }
+        assert_eq!(sol_v_bp(&m, 60_060), Some(10_000));
+        m.sol_sec[60_050 % SOL_RING] = 0;
+        assert_eq!(sol_v_bp(&m, 60_060), None);
     }
 
     #[test]

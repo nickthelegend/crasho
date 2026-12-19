@@ -1,7 +1,9 @@
 import { Buffer } from 'buffer'
 Object.assign(globalThis, { Buffer })
 const mode = new URLSearchParams(location.search).get('online')
-if (mode === 'bots' || mode === 'pvp')
+const replayRoom = location.pathname.match(/^\/replay\/(\d+)\/?$/)
+if (replayRoom) void import('./replay').then(({ replay }) => replay(Number(replayRoom[1])))
+else if (mode === 'bots' || mode === 'pvp')
   import('./online')
     .then(({ start }) => {
       document.querySelector('#loading')?.remove()

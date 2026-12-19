@@ -6,7 +6,7 @@
  *   GET /health    /rooms    /rooms/:id    /profile/:wallet    /home/:wallet    /week[/:n]    /leaderboard
  *
  * PvP: the queue waits up to CRASHO_PVP_WAIT_MS for more humans once two are in (up to 8), and a lone player gets bots
- * after CRASHO_LONE_WAIT_MS. Solo: one human and seven bots, at once. Every room runs on MagicBlock: VRF seed on
+ * after CRASHO_LONE_WAIT_MS. Solo: one human and seven bots when capacity is free. Every room runs on MagicBlock: VRF seed on
  * Solana, the hidden street seeded by the rollup VRF in a private TEE account, the match on an Ephemeral Rollup ticked
  * by a MagicBlock crank, prices recorded by a second crank from MagicBlock's oracle, settlement (profiles + the season
  * Week) by a Magic Action.
@@ -17,9 +17,10 @@ import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Transaction } from '@solana/web3.js';
 import { CrashoClient, P, createSessionIx, weekOf } from '../../sdk/src/index.ts';
+import { Capacity } from './capacity.ts';
 import { Host, log } from './host.ts';
 import { diagnostic, transportFailure } from './reliability.ts';
-import { Budget, Challenge, Journal, Offers, clientIp, rescueReady, verifySession, type Consent, type Mode } from './trust.ts';
+import { Budget, Challenge, Journal, Offers, clientIp, verifySession, type Consent, type Mode } from './trust.ts';
 import { DELEGATION_PROGRAM } from '../../sdk/src/index.ts';
 import { RoomRunner, type RoomInfo } from './rooms.ts';
 
@@ -67,8 +68,8 @@ const cuts = new Budget(dir, Number(env('CRASHO_IP_LAMPORTS', '50000000')), Numb
 const offers = new Offers();
 const sessionRent = await c.base.getMinimumBalanceForRentExemption(144);
 const journal = new Journal<RoomInfo[]>(dir, 'recovering');
-const occupied = new Set<string>();
-type Ticket = { consent: Consent; ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
+const capacity = new Capacity();
+type Ticket = { ip: string; consent: Consent; ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
 const queue: Ticket[] = [];
 const rooms = new Map<number, RoomRunner>();
 const history: RoomInfo[] = [];
@@ -183,27 +184,44 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
       }
     }
   } finally {
-    for(const t of tickets)occupied.delete(String(t.wallet));
+    // A transport failure can leave a live room on the rollup after recovery retries expire.
+    if (runner.info.release === 'escalated') void waitForEnd(runner.info.id, tickets);
+    else capacity.release(tickets);
     if (!registered) starting--;
     rooms.delete(runner.info.id);
   }
 }
 
+async function waitForEnd(id: number, tickets: Ticket[]) {
+  const room = P.room(id);
+  for (;;) {
+    try {
+      const account = await c.base.getAccountInfo(room, 'confirmed');
+      if (!account) break;
+      const state = await c.room(room, account.owner.equals(DELEGATION_PROGRAM) ? 'er' : 'base');
+      if (state?.status === 'ended' || state?.status === 'settled') break;
+    } catch {
+      // Keep the reservation while the room clock is unreachable.
+    }
+    await new Promise(resolve => setTimeout(resolve, 15000));
+  }
+  capacity.release(tickets);
+}
+
+function positions() {
+  // Also a heartbeat for clients waiting longer than the socket timeout.
+  queue.forEach((ticket, i) => send(ticket.ws, {
+    type: 'queued', mode: ticket.mode, position: i + 1, blocked: capacity.blocked(ticket),
+  }));
+}
+setInterval(positions, 15000);
+
 function matchmake() {
   if (rooms.size + starting >= MAX_ROOMS) return;
-  const now = Date.now();
-  const solo = queue.findIndex((t) => t.mode === 'bots');
-  if (solo >= 0) return void launch(queue.splice(solo, 1), 'bots');
-  const pvp = queue.filter((t) => t.mode === 'pvp');
-  if (pvp.length === 0) return;
-  const oldest = pvp[0].at;
-  const full = pvp.length >= 8;
-  const ready = pvp.length >= 2 && now - pvp[1].at >= PVP_WAIT_MS;
-  const lone = pvp.length === 1 && now - oldest >= LONE_WAIT_MS;
-  if (full || ready || lone) {
-    const take = pvp.slice(0, 8);
-    take.forEach((t) => queue.splice(queue.indexOf(t), 1));
-    void launch(take, 'pvp');
+  const tickets = capacity.take(queue, Date.now(), PVP_WAIT_MS, LONE_WAIT_MS);
+  if (tickets.length) {
+    void launch(tickets, tickets[0].mode);
+    positions();
   }
 }
 setInterval(matchmake, 500);
@@ -288,8 +306,7 @@ const server = createServer(async (req, res) => {
       const delegated = base?.owner.equals(DELEGATION_PROGRAM);
       const h = base && (await c.home(key, delegated ? 'er' : 'base'));
       if (!h) return json(res, 404, { error: 'no Home yet: it is created on first play' });
-      const r = delegated && !h.inRoom.equals(PublicKey.default) && (await c.room(h.inRoom, 'er'));
-      const rescue = !!r && rescueReady(r.status, r.created, r.endsAt, Math.floor(Date.now() / 1000));
+      const rescue = await c.rescueReady(h, delegated, Math.floor(Date.now() / 1000));
       return json(res, 200, { ...h, rescue });
     }
     const wm = url.pathname.match(/^\/week(?:\/(\d+))?$/);
@@ -322,7 +339,7 @@ wss.on('connection', (ws, req) => {
     challenge = undefined;
     pending?.();
     const i = queue.findIndex((t) => t.ws === ws);
-    if (i >= 0) occupied.delete(String(queue.splice(i, 1)[0].wallet));
+    if (i >= 0) queue.splice(i, 1);
   };
   ws.on('close', leave);
   ws.on('error', leave);
@@ -348,7 +365,6 @@ wss.on('connection', (ws, req) => {
       const token = await c.base.getAccountInfo(P.sessionToken(signer, wallet), 'confirmed');
       verifySession(wallet, signer, token, Math.floor(Date.now() / 1000));
       if (left || ws.readyState !== ws.OPEN) return;
-      if (occupied.has(String(wallet))) throw Error('Already queued or playing.');
       const consent: Consent = {
         signer,
         charge: (amount) => cuts.reserve(ip, amount),
@@ -365,9 +381,8 @@ wss.on('connection', (ws, req) => {
             send(ws, { type: 'join', ...request });
           }),
       };
-      occupied.add(String(wallet));
-      queue.push({ ws, wallet, consent, name: 'degen', mode, at: Date.now() });
-      send(ws, { type: 'queued', mode, position: queue.filter((t) => t.mode === mode).length });
+      queue.push({ ip, ws, wallet, consent, name: 'degen', mode, at: Date.now() });
+      send(ws, { type: 'queued', mode, position: queue.length, blocked: capacity.blocked(queue.at(-1)!) });
     } catch (e) {
       send(ws, { type: 'error', message: diagnostic(e) });
     }

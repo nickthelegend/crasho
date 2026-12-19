@@ -1,0 +1,20 @@
+[
+  'Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN invoke [1]',
+  'Program log: Instruction: ClaimOwned',
+  'Program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d invoke [2]',
+  'Program log: Instruction: Create',
+  'Program 11111111111111111111111111111111 invoke [3]',
+  'Program 11111111111111111111111111111111 success',
+  'Program log: programs/mpl-core/src/state/asset.rs:155:Approve',
+  'Program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d consumed 7744 of 187642 compute units',
+  'Program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d success',
+  'Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN consumed 20709 of 200000 compute units',
+  'Program CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN success'
+]
+{
+  asset: 'BW1TUct2Jox9WMNgW7zXcevbVb3GQwSyGvoKQF5tDjT',
+  owner: '9XJfNJ5Hej7WDSDs26QqxXC2DST38YgNMwi3NB8NvWJn',
+  cu: 20709,
+  consumed: true,
+  sequence: 1
+}

@@ -576,7 +576,7 @@ body:has(#net-play) #toast {
     border-radius: 13px;
   }
   #net-ticker {
-    top: 76px;
+    top: 91px;
     left: 50%;
     transform: translateX(-50%);
     right: auto;
@@ -587,7 +587,7 @@ body:has(#net-play) #toast {
   }
   #net-tip,
   #net-alarm {
-    top: 117px;
+    top: 132px;
     left: 50%;
     transform: translateX(-50%);
     max-width: 96vw;
@@ -852,5 +852,22 @@ body:has(#net-play) #toast {
   }
   .net-help {
     display: none;
+  }
+}
+#net-clock .tee-state {
+  font-size: 11px;
+  color: #baff41;
+  letter-spacing: 0;
+}
+.tee-warning {
+  color: #fff;
+  background: #a6113d;
+  border-radius: 5px;
+  padding: 1px 4px;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  #net-clock .tee-state {
+    max-width: 100px;
+    font-size: 9px;
   }
 }
