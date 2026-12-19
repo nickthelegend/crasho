@@ -8,6 +8,13 @@ import type {
 } from '@wallet-standard/features'
 import type { SolanaSignTransactionFeature } from '@solana/wallet-standard-features'
 import bs58 from 'bs58'
+import {
+  SolanaMobileWalletAdapterWalletName,
+  createDefaultAuthorizationCache,
+  createDefaultChainSelector,
+  createDefaultWalletNotFoundHandler,
+  registerMwa,
+} from '@solana-mobile/wallet-standard-mobile'
 import { deadline } from './retry'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 
@@ -97,6 +104,19 @@ export function guest(): Identity {
     },
   }
 }
+// Solana Mobile: on Android Chrome (Seeker, or any phone with Seed Vault, Phantom or Solflare) the Mobile Wallet
+// Adapter registers as one more Wallet Standard wallet. It only registers in a secure context on Android, so desktop
+// is unchanged. The app identity is what the phone wallet shows on its approval sheet.
+if (typeof window !== 'undefined')
+  registerMwa({
+    appIdentity: { name: 'CRASHO', uri: new URL('./', location.href).href, icon: 'brand/favicon-64.png' },
+    authorizationCache: createDefaultAuthorizationCache(),
+    chains: ['solana:devnet'],
+    chainSelector: createDefaultChainSelector(),
+    onWalletNotFound: createDefaultWalletNotFoundHandler(),
+  })
+export const walletLabel = (name: string) =>
+  name === SolanaMobileWalletAdapterWalletName ? 'Phone wallet (Solana Mobile)' : name
 const registry = getWallets()
 export const wallets = () =>
   registry.get().filter((w) => w.features['standard:connect'] && w.features['solana:signTransaction'])
@@ -152,7 +172,12 @@ export async function connect(w: Wallet | undefined, onLost?: () => void): Promi
     valid,
     sign: async (tx) => {
       if (!valid()) throw Error('Wallet disconnected. Reconnect to play.')
-      const [signed] = await f['solana:signTransaction'].signTransaction({
+      // A phone wallet reports its real capabilities only after it connects; one that can only sign-and-send
+      // would broadcast the sponsor's transaction itself, so refuse it plainly instead.
+      const signer = (w.features as Partial<SolanaSignTransactionFeature>)['solana:signTransaction']
+      if (!signer)
+        throw Error('This wallet can’t sign without sending. Use Seed Vault, Phantom or Solflare.')
+      const [signed] = await signer.signTransaction({
         account,
         chain: 'solana:devnet',
         transaction: tx.serialize({ requireAllSignatures: false }),

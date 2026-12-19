@@ -13,6 +13,7 @@ import {
   address,
   guest,
   wallets,
+  walletLabel,
   connect,
   disconnectWallet,
   read,
@@ -162,7 +163,7 @@ function controls() {
         owner ? 'Wallet connected' : 'Choose a wallet',
         (owner
           ? '<p>' +
-            escape(sessionStorage.getItem('crasho.wallet')) +
+            escape(walletLabel(sessionStorage.getItem('crasho.wallet') || '')) +
             ' · ' +
             address(owner) +
             '</p>' +
@@ -171,8 +172,8 @@ function controls() {
           '<p>Guest wallet - devnet, no real money</p>' +
           btn('guest', 'Play as guest', 'lime') +
           '<h3>Connect wallet</h3>' +
-          (w.map((item, i) => btn('connect:' + i, escape(item.name))).join('') ||
-            'Enable a Wallet Standard wallet on Solana devnet to connect.'),
+          (w.map((item, i) => btn('connect:' + i, escape(walletLabel(item.name)))).join('') ||
+            'Enable a Solana wallet on devnet to connect. On Android, open CRASHO in Chrome to use your phone wallet.'),
       )
     }
     const lost = () => {

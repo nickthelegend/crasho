@@ -16,6 +16,7 @@ import {
   connect,
   authorize,
   wallets,
+  walletLabel,
   address,
   escape,
   server,
@@ -94,12 +95,12 @@ export function start(mode: Mode) {
         : 'Pick your wallet',
       '<p>One signature. The server pays the fees.<br>Every move runs on MagicBlock.</p>' +
         (connected && selected >= 0
-          ? btn('wallet:' + selected, 'Continue with ' + escape(connected), 'yellow')
+          ? btn('wallet:' + selected, 'Continue with ' + escape(walletLabel(connected)), 'yellow')
           : '') +
         btn('guest', icon('Rocket') + 'Play as guest', 'lime') +
         '<small>Guest wallet - devnet, no real money</small>' +
         btn('connect', icon('Wallet') + 'Connect wallet') +
-        '<small>Wallet Standard · Solana devnet</small>',
+        '<small>Browser or phone wallet · Solana devnet</small>',
       1,
     )
   }
@@ -136,9 +137,9 @@ export function start(mode: Mode) {
       screen(
         'Connect wallet',
         w.length
-          ? w.map((v, i) => btn('wallet:' + i, icon('Wallet') + escape(v.name), 'lime')).join('') +
+          ? w.map((v, i) => btn('wallet:' + i, icon('Wallet') + escape(walletLabel(v.name)), 'lime')).join('') +
               btn('back', 'Back')
-          : '<p>No compatible wallet found. Enable a Solana Wallet Standard wallet or play as guest.</p>' +
+          : '<p>No compatible wallet found. Enable a Solana wallet, open CRASHO in Chrome on Android, or play as guest.</p>' +
               btn('back', 'Back'),
       )
     }
