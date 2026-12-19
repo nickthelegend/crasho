@@ -19,6 +19,10 @@ import {
   refuges,
   sockets,
   stride,
+  bagEscape,
+  raidGoal,
+  jukeReady,
+  promotion,
   settled,
   canRestore,
   sweepDue,
@@ -152,6 +156,13 @@ export class Game {
     const next = { r: this.r, av: this.av.slice(), homes: this.homes.slice() }
     const prev = this.previous
     this.previous = next
+    if (prev && prev.homes[this.seat] !== this.base) {
+      const u = promotion(prev.homes[this.seat], this.base)
+      if (u)
+        this.once('promotion:' + u.pad + ':' + u.at, () => {
+          this.promoted = { ...u, expires: performance.now() + 15000 }
+        })
+    }
     if (prev) for (const { name, data } of deriveEvents(this.seat, prev, next)) this.event(name, data)
   }
   private drawUI = () => {}
@@ -179,7 +190,36 @@ export class Game {
   }
   coaching = false
   private showIncomeUntil = 0
-  private trackedWave = -1
+  private megaWaves = new Set<number>()
+  rides = 0
+  private jukeUntil = 0
+  private spent = false
+  get canJuke() {
+    return !this.spent && jukeReady(this.me)
+  }
+  get danger() {
+    return bagEscape(this.r, this.me, this.base.upgrades[0], Date.now() / 1000)
+  }
+  private promoted?: NonNullable<ReturnType<typeof promotion>> & { expires: number }
+  get undo() {
+    const u = this.promoted
+    if (!u || performance.now() >= u.expires) return
+    const p = this.base.pads[u.pad]
+    if (
+      p.creature === u.id &&
+      p.placedAt === u.at &&
+      this.base.bench[u.src - 12] === u.benched &&
+      !p.insuredUntil &&
+      !p.lev &&
+      !p.claim &&
+      !p.lifted
+    )
+      return u
+  }
+  undoPromotion() {
+    const u = this.undo
+    if (u && !this.busy && rules.atBase(xy(this.me), this.seat)) void this.act('unstore', u.src, u.pad)
+  }
   private grabReady = 0
   private raidReady = new Map<number, number>()
   get intent(): ReturnType<typeof context> {
@@ -212,17 +252,46 @@ export class Game {
     if (!goal) return null
     return { ...goal, at: aroundGates(xy(this.xy), goal.at, this.r.gateUntil, now()) }
   }
-  private get destination(): { at: XY; label: string; id?: number } | null {
+  private get destination(): {
+    at: XY
+    label: string
+    id?: number
+    priority?: boolean
+    defend?: boolean
+  } | null {
     const r = this.r,
       a = this.me,
       pos = xy(this.xy),
       thief = thiefOf(this.av, this.seat)
-    if (thief) return { at: xy(thief), label: 'Catch ' + this.names[thief.seat] }
+    const raider = this.av.find((b) => b.yoinkSeat === this.seat + 1)
     const arrival = r.crashAt + MAP.crash.warn + rules.arrivalMs(a.z, r.crashKind)! / 1000 - now()
-    if (r.crashEnd && a.z <= MAP.streetTop && arrival < 7 && arrival > -MAP.crash.tailMs / 1000) {
+    if (
+      r.crashEnd &&
+      a.z <= MAP.streetTop &&
+      (a.level === 4 || this.danger || arrival < 7) &&
+      arrival > -MAP.crash.tailMs / 1000
+    ) {
       const p = [...refuges].sort((a, b) => length(pos, [a[0], a[1]]) - length(pos, [b[0], b[1]]))[0]
-      return { at: [p[0], p[1]], label: a.level === 4 ? 'High ground · Safe' : 'Nearest green candle' }
+      return {
+        priority: true,
+        at: [p[0], p[1]],
+        label:
+          a.level === 4
+            ? 'High ground · Safe'
+            : this.danger
+              ? 'You won’t make it. Climb, then home'
+              : 'Nearest green candle',
+      }
     }
+    if (thief)
+      return { priority: true, defend: true, at: xy(thief), label: 'Catch ' + this.names[thief.seat] }
+    if (raider)
+      return {
+        priority: true,
+        defend: true,
+        at: xy(raider),
+        label: 'Tag ' + this.names[raider.seat] + ' · Pad ' + (raider.yoinkPad + 1),
+      }
     if (a.carrying)
       return {
         at:
@@ -235,13 +304,16 @@ export class Game {
     const rival = MAP.bases.findIndex((_, i) => i !== this.seat && rules.atBase(xy(a), i))
     if (rival >= 0 && !a.carrying) {
       const c = this.intent
-      if (c.cmd === 'yoink')
+      if (
+        c.cmd === 'yoink' &&
+        (!this.coaching || r.yoinks[this.seat] || length(xy(this.av[rival]), MAP.bases[rival]) > 150)
+      )
         return {
           at: MAP.bases[rival],
           label: 'Hold to Yoink',
           id: this.homes[rival].pads[c.pad!].creature,
         }
-      if (c.label !== 'Empty')
+      if (a.yoinkSeat || (!this.coaching && c.label !== 'Empty'))
         return { at: MAP.bases[rival], label: this.names[rival] + ' · ' + c.label }
     }
     if (a.z <= MAP.vaultWallZ && r.vaultOpenUntil <= now())
@@ -251,18 +323,28 @@ export class Game {
       if (now() < this.showIncomeUntil)
         return { at: MAP.bases[this.seat], label: 'Wen is ticking · Tap your bank' }
       if (!r.yoinks[this.seat]) {
-        const raid = MAP.bases
-          .map((at, i) => ({ at, i }))
-          .filter(
-            ({ i }) =>
-              i !== this.seat &&
-              this.homes[i].pads
-                .slice(0, 4)
-                .some((_, j) => eligible(this.homes[i], j, now(), this.seat)),
-          )
-          .sort((a, b) => length(pos, a.at) - length(pos, b.at))[0]
-        if (raid) return { at: raid.at, label: 'Raid ' + this.names[raid.i] + ' · Hold to steal' }
+        const raid = raidGoal(
+          this.av,
+          this.homes,
+          this.seat,
+          pos,
+          now(),
+          (i) => (this.raidReady.get(i) ?? 0) > performance.now() || r.gateUntil[i] > now(),
+        )
+        if (raid)
+          return {
+            priority: true,
+            at: raid.at,
+            label: 'Raid ' + this.names[raid.i] + ' · Hold to steal',
+          }
       }
+    }
+    const h = this.base
+    if (h.pads.slice(0, rules.padCap(h.upgrades[2])).every((p) => p.creature)) {
+      const f = h.upgrades[2]
+      if (f < 2 && h.cash + h.pile >= rules.upgradeCost(2, f))
+        return { priority: true, at: MAP.bases[this.seat], label: 'Build floor ' + (f + 2) }
+      return { priority: true, at: MAP.pawnShop, label: 'Pads full · Sell or Moonswap' }
     }
     const candidate = this.intent
     if (candidate.cmd === 'grab') {
@@ -480,12 +562,7 @@ export class Game {
           this.liquidation(o.id, o.from - 1, o.creature)
       }
     }
-    if (this.live && this.r?.crashEnd && !r.crashEnd && this.trackedWave >= 0) {
-      if (r.swept[this.seat] === this.trackedWave) this.toast('Safe! You beat the wave.', 'clear')
-      this.trackedWave = -1
-    }
-    if (r.crashEnd && this.me?.z <= MAP.streetTop && this.trackedWave < 0)
-      this.trackedWave = r.swept[this.seat]
+    if (r.crashMega && r.crashEnd) this.megaWaves.add(r.crashes)
     this.r = r
     this.accountEvents()
     if (r.status === 'ended' || r.status === 'settled') {
@@ -517,6 +594,19 @@ export class Game {
     this.av[a.seat] = a
     this.accountEvents()
     if (a.seat !== this.seat) return
+    if (!loot(a)) {
+      this.spent = false
+      this.jukeUntil = 0
+    }
+    // The decoder includes the crank's crash_n and saved_riders. State 3 is
+    // the paid transition. Being dry in the plaza never earns these points.
+    const paid = a as AvatarState & { crashN: number; savedRiders: number }
+    if (a.crashState === 3 && paid.crashN)
+      this.once('ride:' + paid.crashN, () => {
+        this.rides++
+        const points = 35 + 15 * paid.savedRiders + (this.megaWaves.has(paid.crashN) ? 50 : 0)
+        this.toast('Safe! +' + points + ' pts · Candle ride', 'clear')
+      })
     if ((a.grabbedSlot || 0) > (old.grabbedSlot || 0)) this.grabReady = performance.now() + 250
     a.tagSlots?.forEach((slot, victim) => {
       if (slot > (old.tagSlots?.[victim] || 0)) this.raidReady.set(victim, performance.now() + 8000)
@@ -556,7 +646,8 @@ export class Game {
   private confirmedActions = new Set<string>()
   private lastAction = 0
   private sendStep(t: number) {
-    if (t - this.lastPacket < 124) return
+    const dash = t < this.jukeUntil && loot(this.me)
+    if (t - this.lastPacket < (dash ? 70 : 124)) return
     const dt = t - this.lastPacket
     this.lastPacket = t
     if (this.pending.length && t - this.lastAck > 1400) {
@@ -565,8 +656,9 @@ export class Game {
     }
     const lvl = this.base.upgrades[0],
       stolen = loot(this.me)
-    this.credit = stride(this.credit, dt, lvl, stolen)
-    const dest = limited(this.sent, xy(this.xy), dt, lvl, stolen)
+    const runMs = dt + (dash ? Math.min(130, dt) : 0)
+    this.credit = stride(this.credit, runMs, lvl, stolen)
+    const dest = limited(this.sent, xy(this.xy), runMs, lvl, stolen)
     const site = MAP.bases.findIndex((_, i) => rules.atBase(dest, i))
     let level = rules.onHighGround(dest) ? 4 : site >= 0 ? 1 + Math.round(this.floor) : 0
     if (this.level !== 4 && level !== 4)
@@ -598,7 +690,7 @@ export class Game {
     this.pending.push(dest)
     const generation = this.watchGeneration
     void this.access.client
-      .step(this.actor, dest[0], dest[1], level)
+      .step(this.actor, dest[0], dest[1], level | (dash ? 0x80 : 0))
       .then((sig) => this.transaction('Step', sig))
       .catch((e) => {
         if (generation !== this.watchGeneration) return
@@ -628,7 +720,7 @@ export class Game {
       a = this.me
     if (!this.stale && t >= this.stunnedUntil && now() < this.r.endsAt) {
       const speed = rules.runSpeed(this.base.upgrades[0], loot(a))
-      const s = (0.8 * speed * dt) / l
+      const s = (0.8 * speed * dt * (t < this.jukeUntil && loot(a) ? 2 : 1)) / l
       const { minX, maxX, minZ, maxZ } = MAP.bounds
       const x = Math.max(
         minX,
@@ -749,7 +841,10 @@ export class Game {
         k,
       )
     if (name === 'yoinkAlert' && d.victim === i)
-      this.toast('Raid! ' + this.names[d.thief] + ' is in your Home.', 'warning')
+      this.toast(
+        'Raid! ' + this.names[d.thief] + ' · Pad ' + (d.pad + 1) + ' · Tag to defend!',
+        'warning',
+      )
     if (name === 'rainCoin' && d.seat === i) this.toast('Rain · +' + d.value + ' Wen', 'coin')
     if (name === 'yoinkBroken' && d.thief === i) {
       this.raid = -1
@@ -766,7 +861,7 @@ export class Game {
       this.toast('Yoink banked!' + (d.bonus == null ? '' : ' +' + d.bonus + ' Wen bonus'), 'win', k)
     if (name === 'tagged' && (d.owner === i || d.thief === i))
       this.toast(
-        d.owner === i ? 'Tagged! Bag recovered.' : 'Tagged! Bag returned.',
+        d.owner === i ? 'Tagged! Bag recovered. +80 pts' : 'Tagged! Bag returned.',
         d.owner === i ? 'return' : 'hit',
         k,
       )
@@ -840,7 +935,10 @@ export class Game {
         icon = a.carry[a.carrying - 1]
         tx = c.place(s, id, from ? r.homes[from - 1] : null, from ? from - 1 : undefined)
         if (!from)
-          label = id === 255 ? 'Stored on Bench' : 'Placed · Floor ' + a.level + ' · Spot ' + (id + 1)
+          label =
+            id === 255
+              ? 'Delivered · Check your base'
+              : 'Placed · Floor ' + a.level + ' · Spot ' + (id + 1)
         break
       }
       case 'yoink':
@@ -1020,6 +1118,14 @@ export class Game {
       o = { signal: abort.signal }
     this.cleanup = () => abort.abort()
     const jump = () => {
+      if (this.canJuke) {
+        if (!this.stale && !this.panel) {
+          this.spent = true
+          this.jukeUntil = performance.now() + 1200
+          this.toast('Juke! · 1.2 s', 'juke')
+        }
+        return
+      }
       if (performance.now() > this.jump) this.jump = performance.now() + 570
     }
     window.addEventListener(

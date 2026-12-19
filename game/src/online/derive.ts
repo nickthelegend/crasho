@@ -1,5 +1,7 @@
 import { rules, type AvatarState, type HomeState, type RoomState } from '@crasho/sdk'
 
+import { promotion } from './rules'
+
 // The decoder spreads the complete Anchor account, including these two hold fields.
 type Runner = AvatarState & { yoinkSlot?: number; yoinkBounty?: number }
 export type Snapshot = { r: RoomState; homes: HomeState[]; av: Runner[] }
@@ -7,12 +9,16 @@ type Fields = Record<string, unknown>
 export type DerivedEvent = { name: string; data: Fields & { stateId: string } }
 
 function landing(old: HomeState, h: HomeState) {
+  const swap = promotion(old, h)
   const added: { creature: number; to: number }[] = []
   h.pads.forEach((p, to) => {
     if (p.creature && !old.pads[to].creature) added.push({ creature: p.creature, to })
   })
   h.bench.forEach((id, i) => {
-    if (id && !old.bench[i]) added.push({ creature: id & 127, to: 12 + i })
+    if (id && !old.bench[i])
+      added.push(
+        swap?.src === 12 + i ? { creature: swap.id, to: swap.pad } : { creature: id & 127, to: 12 + i },
+      )
   })
   // A full inventory converts to cash. A coalesced update can also hide the destination.
   return added.length === 1 ? added[0] : undefined

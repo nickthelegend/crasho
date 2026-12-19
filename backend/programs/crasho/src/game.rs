@@ -42,7 +42,6 @@ pub fn bounty_on(r: &Room, victim: usize) -> bool {
 pub fn check_yoink(a: &Avatar, carry_lvl: u8, victim: usize, v: &Home, pad: usize, now: i64, starting: bool) -> Result<()> {
     require!(victim < SEATS && pad < MAX_PADS, CrashoError::Empty);
     require!(victim != a.seat as usize, CrashoError::SelfRob);
-    require!(v.shield_ms == 0, CrashoError::Shielded);
     require!(now >= gate_until(v), CrashoError::Locked);
     require!(at_base((a.x, a.z), victim), CrashoError::TooFar);
     require!(a.level as usize == floor_of(pad) + 1, CrashoError::WrongFloor);
@@ -61,6 +60,9 @@ pub fn check_yoink(a: &Avatar, carry_lvl: u8, victim: usize, v: &Home, pad: usiz
 
 /// Starts a hold: reserves the pad for this thief. Returns whether the Bounty was on (frozen now).
 pub fn start_hold(r: &Room, a: &mut Avatar, carry_lvl: u8, victim: usize, v: &mut Home, pad: usize, now: i64, slot: u64) -> Result<bool> {
+    // A shield can only count down during a room. Check at reservation time.
+    // Solo never overwrites the persistent PvP protection clock.
+    require!(v.shield_ms == 0 || (r.mode == 1 && now >= r.started + SOLO_SHIELD), CrashoError::Shielded);
     require!(a.yoink_seat == 0, CrashoError::AlreadyHolding);
     check_yoink(a, carry_lvl, victim, v, pad, now, true)?;
     v.pads[pad].claim = a.seat + 1;
@@ -98,11 +100,38 @@ pub fn lift(a: &mut Avatar, carry_lvl: u8, v: &mut Home, now: i64) -> Result<u8>
     a.carry[k] = id;
     a.carry_from[k] = victim as u8 + 1;
     a.carry_pad[k] = pad as u8;
-    a.carry_flags[k] = if a.yoink_bounty != 0 { FLAG_BOUNTY } else { 0 };
+    // A second stolen bag shares the current dash, never grants another one.
+    let shared = juke_state(a);
+    a.carry_flags[k] = shared | (a.yoink_bounty & FLAG_BOUNTY);
     a.carrying += 1;
     a.yoink_seat = 0;
     a.yoink_bounty = 0;
     Ok(id)
+}
+
+// carry_flags bit 0 is the immutable Bounty. Bits 1..7 are shared across
+// overlapping thefts: 0 unused, 1 spent, 2..121 remaining centiseconds + 1.
+fn juke_state(a: &Avatar) -> u8 {
+    (0..a.carrying as usize).find(|&k| a.carry_from[k] != 0)
+        .map_or(0, |k| a.carry_flags[k] & !FLAG_BOUNTY)
+}
+
+/// Additional running time earned in this step. The activation flag is idempotent
+/// so a lost packet can be retried. Idle time before activation earns no boost.
+pub fn juke_ms(a: &mut Avatar, activate: bool, dt: i64) -> i64 {
+    let state = juke_state(a) >> 1;
+    let remaining = if state == 0 && activate { 120 } else { state.saturating_sub(1) };
+    if remaining == 0 { return 0; }
+    let used = dt.clamp(0, if state == 0 { 130 } else { 1200 }).min(remaining as i64 * 10);
+    let next = (remaining - ((used + 9) / 10) as u8 + 1) << 1;
+    let mut loot = false;
+    for k in 0..a.carrying as usize {
+        if a.carry_from[k] != 0 {
+            loot = true;
+            a.carry_flags[k] = next | (a.carry_flags[k] & FLAG_BOUNTY);
+        }
+    }
+    if loot { used } else { 0 }
 }
 
 /// Takes carried item `k` off an avatar: (creature, from seat + 1, source pad, flags).
@@ -160,7 +189,7 @@ pub fn pick_spot(h: &Home, level: u8, spot: u8) -> Result<usize> {
 /// `p` >= MAX_PADS puts it on the Bench (slot p - MAX_PADS) instead. Returns the Collection score it earned.
 pub fn set_pad(h: &mut Home, p: usize, id: u8, now: i64) -> u32 {
     if p >= MAX_PADS {
-        h.bench[p - MAX_PADS] = id;
+        economy::overflow(h, p - MAX_PADS, id, now);
     } else {
         h.pads[p] = Pad { creature: id, placed_at: now, held_since: now, ..Default::default() };
     }
@@ -240,22 +269,40 @@ pub fn deliver(
     Ok(bonus)
 }
 
-/// Puts a brainrot back on the street: a free socket of its tier's block, in a free listing entry.
+/// Relist in the original block. Scan the street only once even if a whole
+/// squad gets swept. A reroll during the trip may have filled the last slot:
+/// rotate the oldest listing in that block rather than silently eating the bag.
 pub fn relist(r: &mut Room, id: u8, now: i64) -> bool {
     let b = tier_block(tier(id)) as usize;
-    let Some(k) = r.street.iter().position(|l| l.creature == 0) else {
-        return false;
+    let (lo, hi) = (BLOCK_START[b], BLOCK_START[b + 1]);
+    let mut free = None;
+    let mut oldest = None;
+    let mut earliest = i64::MAX;
+    let mut taken = 0u32; // no block has more than 24 sockets
+    for (k, listing) in r.street.iter().enumerate() {
+        let sock = listing.socket as usize;
+        if listing.creature == 0 {
+            if free.is_none() { free = Some(k); }
+        } else if (lo..hi).contains(&sock) {
+            taken |= 1 << (sock - lo);
+            if listing.listed_at < earliest {
+                earliest = listing.listed_at;
+                oldest = Some(k);
+            }
+        }
+    }
+    let open = lo + taken.trailing_ones() as usize;
+    let (k, socket) = match (free, oldest) {
+        (Some(k), _) if open < hi => (k, open as u8),
+        (_, Some(k)) => (k, r.street[k].socket),
+        _ => return false,
     };
-    let taken = |sock: usize, r: &Room| r.street.iter().any(|l| l.creature != 0 && l.socket as usize == sock);
-    let Some(sock) = (BLOCK_START[b]..BLOCK_START[b + 1]).find(|&x| !taken(x, r)) else {
-        return false;
-    };
-    r.street[k] = Listing { listed_at: now, creature: id, socket: sock as u8, _pad: [0; 6] };
+    r.street[k] = Listing { listed_at: now, creature: id, socket, _pad: [0; 6] };
     true
 }
 
 /// Empties an avatar's hands: yoinked brainrots fly back to their reserved pads, street finds go back on the street.
-/// (A Crash erases street riders instead: `erase_street`.)
+/// A human caught in a Crash loses street riders instead (`erase_street`).
 pub fn drop_all(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], now: i64, erase_street: bool) -> u8 {
     let lost = a.carrying;
     while a.carrying > 0 {
@@ -518,9 +565,10 @@ pub fn listing_at(r: &Room, slot: usize) -> Option<(u8, (i32, i32))> {
     (l.creature != 0).then(|| (l.creature, socket_pos(l.socket as usize)))
 }
 
-/// Swept by a Crash: stolen copies fly home, street riders are lost, the hold ends, back to the home mark.
+/// Stolen copies always fly home. Swept bots drop their street finds back into
+/// street listings. Human losses cannot be farmed for repeat delivery points.
 pub fn sweep(r: &mut Room, a: &mut Avatar, homes: &mut [&mut Home], room: Pubkey, now: i64) {
-    let lost = drop_all(r, a, homes, now, true);
+    let lost = drop_all(r, a, homes, now, !a.bot);
     let seat = a.seat as usize;
     a.x = BASES[seat].0;
     a.z = BASES[seat].1;
@@ -776,7 +824,7 @@ pub fn run_tick(
             emit!(CrashClear { room, n, saved });
             r.crash_end = 0;
             r.crash_mega = 0;
-            r.crash_at = if r.mega_pending != 0 { now + MEGA_GAP } else { r.crash_at + CRASH_EVERY };
+            r.crash_at = if r.mega_pending != 0 { now + MEGA_GAP } else { r.crash_at + crash_interval(r.mode, mega, r.crash_v) };
         }
     }
 
@@ -1770,6 +1818,83 @@ mod tests {
                 eprintln!("LOAD {phase} {filled} {} {}", times[99], times[189]);
             }
         }
+    }
+
+    #[test]
+    fn solo_clocks_are_local_and_pvp_stays_intense() {
+        let mut r = room();
+        let mut h = home(1);
+        h.shield_ms = PLAYER_SHIELD_MS;
+        set_pad(&mut h, 0, 5, 900);
+        let mut a = avatar(0, BASES[1], 1);
+        assert!(start_hold(&r, &mut a, 0, 1, &mut h, 0, 1120, 10).is_err());
+        r.mode = 1;
+        assert!(start_hold(&r, &mut a, 0, 1, &mut h, 0, 1089, 10).is_err());
+        start_hold(&r, &mut a, 0, 1, &mut h, 0, 1090, 11).unwrap();
+        lift(&mut a, 0, &mut h, 1092).unwrap();
+        assert_eq!(h.shield_ms, PLAYER_SHIELD_MS);
+        assert_eq!(crash_interval(1, false, 0), 80);
+        assert_eq!(crash_interval(1, true, 0), 48);
+        assert_eq!(crash_interval(1, false, 7000), 48);
+        assert_eq!(crash_interval(0, false, 0), 48);
+    }
+
+    #[test]
+    fn juke_is_shared_bounded_and_preserves_bounties() {
+        let mut a = avatar(0, BASES[1], 1);
+        assert_eq!(juke_ms(&mut a, true, 1000), 0);
+        a.carrying = 1;
+        a.carry_from[0] = 2;
+        a.carry_flags[0] = FLAG_BOUNTY;
+        assert_eq!(juke_ms(&mut a, false, 200), 0);
+        assert_eq!(juke_ms(&mut a, true, 2000), 130);
+        let mut h = home(2);
+        set_pad(&mut h, 0, 5, 900);
+        (a.x, a.z) = BASES[2];
+        start_hold(&room(), &mut a, 1, 2, &mut h, 0, 1200, 11).unwrap();
+        lift(&mut a, 1, &mut h, 1202).unwrap();
+        assert_eq!(take_carry(&mut a, 0).3 & FLAG_BOUNTY, 1);
+        assert_eq!(juke_ms(&mut a, true, 1200), 1070);
+        assert_eq!(juke_ms(&mut a, true, 500), 0);
+        take_carry(&mut a, 0);
+        assert_eq!(juke_state(&a), 0);
+    }
+
+    #[test]
+    fn washed_bot_relists_a_real_grabbable_copy() {
+        let mut r = room();
+        let mut hs = eight();
+        let mut a = avatar(2, (0, 0), 0);
+        a.bot = true;
+        a.carrying = 1;
+        a.carry[0] = 9;
+        sweep(&mut r, &mut a, &mut refs(&mut hs), Pubkey::default(), 1050);
+        assert_eq!(a.carrying, 0);
+        assert_eq!(listing_at(&r, 0).unwrap().0, 9);
+        assert_eq!(r.swept[2], 1);
+        // A stock refresh filled the street while the bot was carrying.
+        for (k, listing) in r.street.iter_mut().enumerate() {
+            *listing = Listing { creature: 1, socket: k as u8, listed_at: 1051, _pad: [0; 6] };
+        }
+        r.street[3].listed_at = 1050;
+        assert!(relist(&mut r, 1, 1052));
+        assert_eq!(r.street[3].listed_at, 1052);
+        assert_eq!(r.street[3].socket, 3);
+    }
+
+    #[test]
+    fn promotion_respects_claims_and_contracts() {
+        let mut h = home(0);
+        for i in 0..4 { set_pad(&mut h, i, 1, 700); }
+        h.pads[0].claim = 3;
+        h.pads[1].lev = 2;
+        h.pads[2].insured_until = 1300;
+        set_pad(&mut h, MAX_PADS, 32, 1100);
+        assert_eq!(h.pads[3].creature, 32);
+        assert_eq!(h.bench[0], 1);
+        assert_eq!(h.pads[0].claim, 3);
+        assert_eq!(economy::place_new(&mut h, 1, 1101), economy::Placed::Bench(1));
+        assert_eq!(h.pads[3].creature, 32);
     }
 
     #[test]

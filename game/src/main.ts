@@ -1,5 +1,5 @@
 import { celebrate } from './ui/moments'
-import { disconnect } from './game/state'
+import { disconnect, undoPromotion } from './game/state'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import './style.css'
@@ -167,6 +167,10 @@ function autoOff() {
 }
 function event(raw: string) {
   if (!raw) return
+  if (raw === 'undoPromotion') {
+    if (!undoPromotion(s)) toast('Pad changed · Check your base')
+    return
+  }
   if (raw === 'skipLesson') {
     s.lesson = 0
     if (!s.wave.active) s.wave.launch = s.t + 2700
@@ -524,7 +528,7 @@ function effects() {
     if (['rug', 'hold', 'swap', 'warning'].includes(a.kind)) $('toast').innerHTML = ''
     if (
       !incoming(s, p) &&
-      !['warning', 'crash', 'hold', 'rug', 'swap'].includes(a.kind) &&
+      !['warning', 'crash', 'hold', 'rug', 'raid', 'swap'].includes(a.kind) &&
       (pf.captions || a.kind !== 'grab')
     )
       toast(a.msg, a.kind === 'cycle' ? 0 : a.k || undefined, a.kind === 'clear' ? 3000 : 2350)

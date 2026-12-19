@@ -4,7 +4,7 @@ import { logo, pct, short } from './format'
 import { btn, ico, icon } from './icons'
 
 type PadCoin = { coin: string; rate: number }
-type Price = { value?: number; move: number | null; closed?: boolean }
+type Price = { samples?: number; value?: number; move: number | null; closed?: boolean }
 
 // Highest individual producer first. Duplicate pads do not buy extra ticker space.
 export function tickerCoins(pads: PadCoin[]) {
@@ -94,7 +94,8 @@ export function updateMarket(root: HTMLElement, guided: boolean, read: () => Opt
   const page = Math.floor((now - Number(host.dataset.start)) / (mobile ? 4000 : 6000))
   const symbols = tickerPage(data.pads, page, mobile ? 1 : Math.max(3, Math.floor((width - 140) / 216)))
   const quotes = symbols.map((s) => data.quote(s))
-  const live = quotes.some((q) => q.value && !q.closed)
+  const live = quotes.some((q) => q.value && !q.closed && q.move !== null)
+  const warming = Math.max(0, ...quotes.filter((q) => !q.closed).map((q) => q.samples ?? 0))
   const fill = (selector: string, html: string) => {
     const el = host.querySelector<HTMLElement>(selector)!
     if (el.dataset.render !== html) {
@@ -118,7 +119,11 @@ export function updateMarket(root: HTMLElement, guided: boolean, read: () => Opt
       '.marketStrip',
       '<strong>' +
         icon('ChartNoAxesCombined', 19) +
-        (live ? 'Live · 1m' : 'Market') +
+        (live
+          ? 'Live · 1m'
+          : warming
+            ? 'Market warming · 0:' + String(Math.min(59, warming - 1)).padStart(2, '0')
+            : 'Market') +
         '</strong>' +
         cells,
     )

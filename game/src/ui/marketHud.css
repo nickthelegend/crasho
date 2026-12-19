@@ -318,3 +318,60 @@
     font-size: 9px;
   }
 }
+
+#ui :is(#guide, #net-tip).atRisk {
+  background: #8c132f;
+  border-color: #ffac7b;
+}
+#ui :is(#guide, #net-tip).atRisk small {
+  color: white;
+}
+#ui :is(#promotion, #net-promotion, #send-ready) {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  top: max(35%, calc(25% + 76px));
+  padding: 7px 14px;
+  font: 17px var(--heavy);
+  white-space: nowrap;
+}
+#ui #send-ready {
+  top: auto;
+  bottom: 140px;
+  left: 160px;
+  transform: none;
+  font-size: 15px;
+  color: #aaff54;
+}
+#ui #hud.overview #send-ready {
+  display: none;
+}
+@media (max-width: 899px) {
+  #ui :is(#promotion, #net-promotion) {
+    top: 23%;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  #moment {
+    top: 44%;
+  }
+  #ui #send-ready {
+    left: 10px;
+    bottom: 242px;
+    font-size: 13px;
+  }
+  #ui :is(#guide, #net-tip).atRisk {
+    font-size: 12px;
+    white-space: normal;
+  }
+  #ui :is(#guide, #net-tip).atRisk small {
+    font-size: 10px;
+  }
+}
+
+/* A banked steal can promote a copy at the same time as its celebration. */
+body:has(:is(#promotion, #net-promotion):not([hidden])) #moment {
+  top: 48%;
+}

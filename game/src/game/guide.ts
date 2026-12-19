@@ -1,5 +1,17 @@
-import { atHome, cast, dist, home, pad, point, visibleTo, type State, type Point } from './state'
-import { context, eta, loaded, refuge, route, safe } from './physics'
+import {
+  atHome,
+  lot,
+  names,
+  cast,
+  dist,
+  home,
+  pad,
+  point,
+  visibleTo,
+  type State,
+  type Point,
+} from './state'
+import { eligible, speed, context, eta, loaded, refuge, route, safe } from './physics'
 
 export type Destination = [Point, string, number]
 export function stockGoal(s: State, pin = 0) {
@@ -19,13 +31,46 @@ export function stockGoal(s: State, pin = 0) {
     (a, b) => score(a) - score(b),
   )[0]
 }
+export function escapeTimes(s: State) {
+  const p = s.ps[0]
+  if (!p.bag.length || p.d < 0 || !s.wave.active) return
+  const wave = eta(s, p),
+    homeTime = dist(p, home(0)) / speed(p) + 1.5
+  if (wave > -2.5 && homeTime >= wave) return { home: homeTime, wave: Math.max(0, wave) }
+}
+export function lessonTarget(s: State) {
+  const p = s.ps[0]
+  return s.ps
+    .slice(1)
+    .flatMap((v) =>
+      v.items
+        .filter(
+          (a) =>
+            a.slot >= 0 &&
+            a.slot < 4 &&
+            (p.hold?.uid === a.uid || (dist(v, home(v.i)) > 15 && eligible(s, p, v, a))),
+        )
+        .map((a) => ({ a, v, at: pad(v.i, a.slot) })),
+    )
+    .sort((a, b) => dist(p, a.at) - dist(p, b.at))[0]
+}
 export function destination(s: State): Destination | null {
   const p = s.ps[0],
     c = context(s, p)
-  if (s.wave.active && p.d >= 0 && eta(s, p) > -2.5 && (s.lesson === 6 || eta(s, p) < 7))
+  const escape = escapeTimes(s)
+  if (
+    s.wave.active &&
+    p.d >= 0 &&
+    eta(s, p) > -2.5 &&
+    (escape || s.lesson === 6 || (!p.bag.length && eta(s, p) < 7))
+  )
     return safe(s, p) && Math.abs(p.x) > 9.8
       ? [p, 'Safe · Stay here', 0]
-      : [refuge(p), 'Climb a green candle!', 0]
+      : [
+          refuge(p),
+          escape && s.lesson !== 6 ? 'You won’t make it. Climb, then home' : 'Climb a green candle!',
+          0,
+        ]
   if (p.bag.length && (s.lesson || loaded(p) || p.bag.length > p.up[1]))
     return [
       home(0),
@@ -35,8 +80,10 @@ export function destination(s: State): Destination | null {
   if (!s.lesson) return null
   if (s.lesson === 3) return [p, 'You’re earning Wen!', p.items.at(-1)?.k ?? 0]
   if (s.lesson === 4) {
-    const a = s.ps[2].items.find((a) => a.slot >= 0 && a.slot < 4)
-    if (a) return [pad(2, a.slot), c.verb === 'Yoink' ? 'Hold to steal' : 'Raid the next base', a.k]
+    const target = lessonTarget(s)
+    if (target)
+      return [target.at, c.verb === 'Yoink' ? 'Hold to steal' : 'Raid ' + names[target.v.i], target.a.k]
+    return [point(-9, -10), 'Scout an open base', 0]
   }
   const o = stockGoal(s)
   return o
@@ -53,6 +100,7 @@ export function destination(s: State): Destination | null {
 }
 export function waypoint(s: State, target: Point) {
   const p = s.ps[0]
+  if (lot(p) >= 0 && lot(p) !== lot(target)) return route(s, p, target)
   if (p.d >= 0 && target.d < 0) return route(s, p, point(-3, -1))
   return route(s, p, target)
 }

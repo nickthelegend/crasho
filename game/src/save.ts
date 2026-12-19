@@ -127,7 +127,13 @@ export function restore(): State {
       disconnect(s)
       store.history = history
       store.prefs = { ...defaults, ...prefs, reduce: defaults.reduce || prefs.reduce }
+      s.defence ??= null
+      s.defended ??= false
+      s.promotion ??= null
       s.ps.forEach((p: State['ps'][number]) => {
+        p.juked ??= false
+        p.jukeUntil ??= 0
+        p.pursueAt ??= 0
         p.think = empty()
         p.hold = null
       })

@@ -1,0 +1,4392 @@
+[
+  {
+    "shot": "start",
+    "tick": 1,
+    "wall": 0.052,
+    "lesson": 1,
+    "x": -14.49,
+    "d": -5.99,
+    "goal": "Run to this brainrot",
+    "verb": "Home",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 1,
+        "kind": "gift",
+        "msg": "Airdrop! ETH Bridge Troll",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        0,
+        null,
+        null
+      ]
+    },
+    "score": 115,
+    "pads": [
+      [
+        18,
+        0
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "tick": 241,
+    "wall": 4.288,
+    "lesson": 2,
+    "x": -10.15,
+    "d": -4.24,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 133,
+        "kind": "grab",
+        "msg": "Chain abstraction? I can't see any chain.",
+        "delta": 5
+      }
+    ],
+    "samples": {
+      "ETH": [
+        3,
+        1797687739,
+        1557.39358417
+      ]
+    },
+    "score": 120,
+    "pads": [
+      [
+        18,
+        0
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "tick": 361,
+    "wall": 5.699,
+    "lesson": 3,
+    "x": -14.3,
+    "d": -5.88,
+    "goal": "You’re earning Wen!",
+    "verb": "Home",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 284,
+        "kind": "place",
+        "msg": "NEAR-sighted Mole · Printing Wen",
+        "delta": 120
+      }
+    ],
+    "samples": {
+      "ETH": [
+        5,
+        1797687741,
+        1557.37765
+      ],
+      "NEAR": [
+        5,
+        1797687741,
+        2.38672121
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "hold",
+    "tick": 645,
+    "wall": 9.994,
+    "lesson": 4,
+    "x": -23.89,
+    "d": -19.46,
+    "goal": "Hold to steal",
+    "verb": "Yoink",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "target": 2,
+        "away": 45.66788253344804
+      }
+    ],
+    "samples": {
+      "ETH": [
+        9,
+        1797687745,
+        1557.45012004
+      ],
+      "NEAR": [
+        9,
+        1797687745,
+        2.3867259
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "lift",
+    "tick": 734,
+    "wall": 13.41,
+    "lesson": 4,
+    "x": -24.1,
+    "d": -19.57,
+    "goal": "Run home · Loot −25%",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 734,
+        "kind": "lift",
+        "msg": "Get home · −25% speed",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        11,
+        1797687749,
+        1557.56876328
+      ],
+      "NEAR": [
+        11,
+        1797687748,
+        2.38672064
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "tick": 854,
+    "wall": 15.489,
+    "lesson": 4,
+    "x": -14.8,
+    "d": -18.62,
+    "goal": "Run home · Loot −25%",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 852,
+        "kind": "juke",
+        "msg": "Juke! · 1.2 s",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        13,
+        1797687751,
+        1557.59430181
+      ],
+      "NEAR": [
+        13,
+        1797687750,
+        2.38672056
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "banked",
+    "tick": 922,
+    "wall": 16.916,
+    "lesson": 4,
+    "x": -14.16,
+    "d": -7.85,
+    "goal": "Scout an open base",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 922,
+        "kind": "win",
+        "msg": "Yoink banked! Hostile acquisition.",
+        "delta": 150
+      }
+    ],
+    "samples": {
+      "ETH": [
+        14,
+        1797687752,
+        1557.62748416
+      ],
+      "NEAR": [
+        14,
+        1797687751,
+        2.38672056
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ]
+    },
+    "score": 390,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "siren",
+    "tick": 1186,
+    "wall": 21.96,
+    "lesson": 6,
+    "x": -3.1,
+    "d": 15.8,
+    "goal": "Climb a green candle!",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 1,
+    "notes": [
+      {
+        "tick": 1185,
+        "kind": "grab",
+        "msg": "Restarting… still faster.",
+        "delta": 5
+      },
+      {
+        "tick": 1186,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        19,
+        1797687757,
+        1557.57736683
+      ],
+      "NEAR": [
+        19,
+        1797687757,
+        2.38681053
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ]
+    },
+    "score": 395,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "tick": 1546,
+    "wall": 26.924,
+    "lesson": 6,
+    "x": -10.05,
+    "d": 10.32,
+    "goal": "Safe · Stay here",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 361,
+    "notes": [
+      {
+        "tick": 1486,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        24,
+        1797687762,
+        1557.37275732
+      ],
+      "NEAR": [
+        24,
+        1797687762,
+        2.38668763
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ]
+    },
+    "score": 395,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "tick": 1666,
+    "wall": 28.338,
+    "lesson": 6,
+    "x": -10.05,
+    "d": 10.32,
+    "goal": "Safe · Stay here",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 481,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        25,
+        1797687763,
+        1557.34538729
+      ],
+      "NEAR": [
+        25,
+        1797687763,
+        2.38669718
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ]
+    },
+    "score": 395,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "survived",
+    "tick": 1912,
+    "wall": 32.569,
+    "lesson": 0,
+    "x": -3.28,
+    "d": 10.24,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 726,
+    "notes": [
+      {
+        "tick": 1912,
+        "kind": "clear",
+        "msg": "Safe! +50 pts · 6/8 survived",
+        "delta": 50
+      }
+    ],
+    "samples": {
+      "ETH": [
+        29,
+        1797687767,
+        1557.61042691
+      ],
+      "NEAR": [
+        29,
+        1797687767,
+        2.38672899
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ]
+    },
+    "score": 445,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "tick": 2152,
+    "wall": 36.124,
+    "lesson": 0,
+    "x": -14.25,
+    "d": -5.72,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 726,
+    "notes": [
+      {
+        "tick": 2139,
+        "kind": "place",
+        "msg": "Solana Outage Otter · Printing Wen",
+        "delta": 120
+      }
+    ],
+    "samples": {
+      "ETH": [
+        32,
+        1797687771,
+        1557.51254003
+      ],
+      "NEAR": [
+        32,
+        1797687771,
+        2.38672383
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "SOL": [
+        32,
+        1797687771,
+        60.06022686
+      ]
+    },
+    "score": 565,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "tick": 2392,
+    "wall": 38.949,
+    "lesson": 0,
+    "x": 1.71,
+    "d": 11.15,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 726,
+    "notes": [
+      {
+        "tick": 2382,
+        "kind": "grab",
+        "msg": "Privacy coin. Public wallet.",
+        "delta": 5
+      }
+    ],
+    "samples": {
+      "ETH": [
+        35,
+        1797687774,
+        1557.48843375
+      ],
+      "NEAR": [
+        35,
+        1797687774,
+        2.38672063
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "SOL": [
+        35,
+        1797687774,
+        60.06022177
+      ]
+    },
+    "score": 570,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "tick": 2512,
+    "wall": 40.361,
+    "lesson": 0,
+    "x": -2.5,
+    "d": 0.37,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 726,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        36,
+        1797687775,
+        1557.64310756
+      ],
+      "NEAR": [
+        36,
+        1797687775,
+        2.38672056
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "SOL": [
+        36,
+        1797687775,
+        60.06121019
+      ]
+    },
+    "score": 570,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "promotion",
+    "tick": 2647,
+    "wall": 43.18,
+    "lesson": 0,
+    "x": -14.18,
+    "d": -5.84,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 726,
+    "notes": [
+      {
+        "tick": 2647,
+        "kind": "place",
+        "msg": "Transparent Zcash Panda · Printing Wen",
+        "delta": 120
+      }
+    ],
+    "samples": {
+      "ETH": [
+        39,
+        1797687778,
+        1557.85353635
+      ],
+      "NEAR": [
+        39,
+        1797687778,
+        2.38672073
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        39,
+        1797687778,
+        668.06525963
+      ]
+    },
+    "score": 690,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 3367,
+    "wall": 52.122,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 726,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        48,
+        1797687787,
+        1558.07839725
+      ],
+      "NEAR": [
+        48,
+        1797687787,
+        2.38756847
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        48,
+        1797687787,
+        667.97591346
+      ]
+    },
+    "score": 690,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 5407,
+    "wall": 63.454,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 726,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        59,
+        1797687798,
+        1558.44459258
+      ],
+      "NEAR": [
+        59,
+        1797687798,
+        2.38753853
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        59,
+        1797687798,
+        667.94537021
+      ]
+    },
+    "score": 690,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "ready",
+    "tick": 5708,
+    "wall": 66.281,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 726,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        62,
+        1797687801,
+        1558.46173131
+      ],
+      "NEAR": [
+        62,
+        1797687801,
+        2.38753577
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        62,
+        1797687801,
+        667.9619966
+      ]
+    },
+    "score": 690,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 6008,
+    "wall": 68.36,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 749,
+    "notes": [
+      {
+        "tick": 5986,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        64,
+        1797687803,
+        1558.48948389
+      ],
+      "NEAR": [
+        64,
+        1797687803,
+        2.38754286
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        64,
+        1797687803,
+        667.96664015
+      ]
+    },
+    "score": 691,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 6308,
+    "wall": 69.779,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 1049,
+    "notes": [
+      {
+        "tick": 6286,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        65,
+        1797687804,
+        1558.49273408
+      ],
+      "NEAR": [
+        65,
+        1797687804,
+        2.3875603
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        65,
+        1797687804,
+        668.14599
+      ]
+    },
+    "score": 691,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 7508,
+    "wall": 75.453,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2249,
+    "notes": [
+      {
+        "tick": 7376,
+        "kind": "drop",
+        "msg": "Washed ashore · Grab it!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        70,
+        1797687810,
+        1558.32316001
+      ],
+      "NEAR": [
+        70,
+        1797687810,
+        2.38766753
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        70,
+        1797687810,
+        668.04529471
+      ]
+    },
+    "score": 691,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 7808,
+    "wall": 76.882,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2308,
+    "notes": [
+      {
+        "tick": 7568,
+        "kind": "clear",
+        "msg": "Stayed home · 6/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        71,
+        1797687812,
+        1558.27730684
+      ],
+      "NEAR": [
+        71,
+        1797687811,
+        2.38766753
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        71,
+        1797687812,
+        668.05198029
+      ]
+    },
+    "score": 691,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 9908,
+    "wall": 82.644,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2308,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        76,
+        1797687818,
+        1558.18329051
+      ],
+      "NEAR": [
+        76,
+        1797687817,
+        2.38774065
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        76,
+        1797687818,
+        668.14521921
+      ]
+    },
+    "score": 691,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 10808,
+    "wall": 82.687,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2331,
+    "notes": [
+      {
+        "tick": 10786,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        76,
+        1797687818,
+        1558.18329051
+      ],
+      "NEAR": [
+        76,
+        1797687817,
+        2.38774065
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        76,
+        1797687818,
+        668.14521921
+      ]
+    },
+    "score": 691,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 11108,
+    "wall": 82.701,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2631,
+    "notes": [
+      {
+        "tick": 11086,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        76,
+        1797687818,
+        1558.18329051
+      ],
+      "NEAR": [
+        76,
+        1797687817,
+        2.38774065
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        76,
+        1797687818,
+        668.14521921
+      ]
+    },
+    "score": 691,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 12308,
+    "wall": 82.779,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 3831,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        76,
+        1797687818,
+        1558.18329051
+      ],
+      "NEAR": [
+        76,
+        1797687817,
+        2.38774065
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        76,
+        1797687818,
+        668.14521921
+      ]
+    },
+    "score": 692,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 12608,
+    "wall": 82.799,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 3890,
+    "notes": [
+      {
+        "tick": 12368,
+        "kind": "clear",
+        "msg": "Stayed home · 7/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        76,
+        1797687818,
+        1558.18329051
+      ],
+      "NEAR": [
+        76,
+        1797687817,
+        2.38774065
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        76,
+        1797687818,
+        668.14521921
+      ]
+    },
+    "score": 692,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 14708,
+    "wall": 82.972,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 3890,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        76,
+        1797687818,
+        1558.18329051
+      ],
+      "NEAR": [
+        76,
+        1797687817,
+        2.38774065
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        76,
+        1797687818,
+        668.14521921
+      ]
+    },
+    "score": 692,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 15608,
+    "wall": 83.046,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 3913,
+    "notes": [
+      {
+        "tick": 15586,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        76,
+        1797687818,
+        1558.18329051
+      ],
+      "NEAR": [
+        76,
+        1797687817,
+        2.38774065
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        76,
+        1797687818,
+        668.14521921
+      ]
+    },
+    "score": 692,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 15908,
+    "wall": 83.104,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 4213,
+    "notes": [
+      {
+        "tick": 15886,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        77,
+        1797687818,
+        668.14855993
+      ]
+    },
+    "score": 692,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 17108,
+    "wall": 83.199,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5413,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        77,
+        1797687818,
+        668.14855993
+      ]
+    },
+    "score": 693,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 17408,
+    "wall": 83.224,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5472,
+    "notes": [
+      {
+        "tick": 17168,
+        "kind": "clear",
+        "msg": "Stayed home · 7/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "ZEC": [
+        77,
+        1797687818,
+        668.14855993
+      ]
+    },
+    "score": 693,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 15,
+      "benched": 14,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3247
+    }
+  },
+  {
+    "shot": "",
+    "tick": 18008,
+    "wall": 83.254,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5472,
+    "notes": [
+      {
+        "tick": 18000,
+        "kind": "gift",
+        "msg": "Airdrop! XRP Stood-Up Lobster",
+        "delta": 115
+      }
+    ],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 808,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 19508,
+    "wall": 83.332,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5472,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 809,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 20408,
+    "wall": 83.429,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5495,
+    "notes": [
+      {
+        "tick": 20386,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 810,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 20708,
+    "wall": 83.471,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5795,
+    "notes": [
+      {
+        "tick": 20686,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 810,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 21908,
+    "wall": 83.615,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 6995,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 811,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 22208,
+    "wall": 83.636,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7054,
+    "notes": [
+      {
+        "tick": 21968,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 811,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 24308,
+    "wall": 83.866,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7054,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 813,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 25208,
+    "wall": 83.917,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7077,
+    "notes": [
+      {
+        "tick": 25186,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 813,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 25508,
+    "wall": 83.939,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7377,
+    "notes": [
+      {
+        "tick": 25486,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 813,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 26708,
+    "wall": 84.028,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 8577,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        77,
+        1797687818,
+        1558.11847365
+      ],
+      "NEAR": [
+        77,
+        1797687818,
+        2.3877391
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        77,
+        1797687818,
+        0.79298124
+      ]
+    },
+    "score": 814,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 27608,
+    "wall": 84.189,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 9245,
+    "notes": [
+      {
+        "tick": 27377,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 815,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 29108,
+    "wall": 84.383,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 9245,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 816,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 30008,
+    "wall": 84.464,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 9268,
+    "notes": [
+      {
+        "tick": 29986,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 817,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 30308,
+    "wall": 84.494,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 9568,
+    "notes": [
+      {
+        "tick": 30286,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 817,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 31508,
+    "wall": 84.629,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 10768,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 818,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 32408,
+    "wall": 84.724,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11436,
+    "notes": [
+      {
+        "tick": 32177,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 819,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 33908,
+    "wall": 84.844,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11436,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 820,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 34808,
+    "wall": 84.955,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11459,
+    "notes": [
+      {
+        "tick": 34786,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 821,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 35108,
+    "wall": 84.99,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11759,
+    "notes": [
+      {
+        "tick": 35086,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 821,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "shield",
+    "tick": 36000,
+    "wall": 85.132,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 12651,
+    "notes": [
+      {
+        "tick": 36000,
+        "kind": "gift",
+        "msg": "Airdrop! Transparent Zcash Panda",
+        "delta": 15
+      }
+    ],
+    "samples": {
+      "ETH": [
+        78,
+        1797687820,
+        1558.00797736
+      ],
+      "NEAR": [
+        78,
+        1797687819,
+        2.38769857
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        78,
+        1797687819,
+        0.79288632
+      ]
+    },
+    "score": 836,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 36300,
+    "wall": 86.188,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 12951,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        79,
+        1797687821,
+        1558.0039235
+      ],
+      "NEAR": [
+        79,
+        1797687820,
+        2.38772297
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        79,
+        1797687820,
+        0.79287416
+      ]
+    },
+    "score": 837,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 37200,
+    "wall": 86.227,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13627,
+    "notes": [
+      {
+        "tick": 36977,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        79,
+        1797687821,
+        1558.0039235
+      ],
+      "NEAR": [
+        79,
+        1797687820,
+        2.38772297
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        79,
+        1797687820,
+        0.79287416
+      ]
+    },
+    "score": 837,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 38700,
+    "wall": 86.401,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13627,
+    "notes": [],
+    "samples": {
+      "ETH": [
+        79,
+        1797687822,
+        1557.9757441
+      ],
+      "NEAR": [
+        79,
+        1797687822,
+        2.38771998
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        79,
+        1797687822,
+        0.79293066
+      ]
+    },
+    "score": 839,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "incoming",
+    "tick": 39600,
+    "wall": 86.519,
+    "lesson": 0,
+    "x": -14.56,
+    "d": -6.01,
+    "goal": "Intercept Short Sally",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13642,
+    "notes": [
+      {
+        "tick": 39586,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      },
+      {
+        "tick": 39600,
+        "kind": "raid",
+        "msg": "Short Sally is raiding pad 1! Tag her!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "ETH": [
+        79,
+        1797687822,
+        1557.9757441
+      ],
+      "NEAR": [
+        79,
+        1797687822,
+        2.38771998
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        79,
+        1797687822,
+        0.79293066
+      ]
+    },
+    "score": 839,
+    "pads": [
+      [
+        18,
+        0
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "defend",
+    "tick": 39876,
+    "wall": 87.075,
+    "lesson": 0,
+    "x": -25.77,
+    "d": -8.07,
+    "goal": "Tag Short Sally",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13918,
+    "notes": [
+      {
+        "tick": 39787,
+        "kind": "hold",
+        "msg": "Short Sally is raiding · Lock now!",
+        "delta": 0
+      },
+      {
+        "tick": 39876,
+        "kind": "rug",
+        "msg": "YOU GOT RUGGED! Short Sally",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        79,
+        1797687822,
+        2.38771998
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        79,
+        1797687822,
+        0.79293066
+      ]
+    },
+    "score": 839,
+    "pads": [
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "tagged",
+    "tick": 39877,
+    "wall": 87.822,
+    "lesson": 0,
+    "x": -25.77,
+    "d": -8.07,
+    "goal": "Build floor 2",
+    "verb": "Inspect",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 13919,
+    "notes": [
+      {
+        "tick": 39877,
+        "kind": "return",
+        "msg": "Recovered · transaction reversed",
+        "delta": 80
+      },
+      {
+        "tick": 39877,
+        "kind": "return",
+        "msg": "Tagged! Bag recovered. +80 pts",
+        "delta": 80
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        79,
+        1797687822,
+        2.38771998
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        79,
+        1797687822,
+        0.79293066
+      ],
+      "ETH": [
+        79,
+        1797687822,
+        1557.9757441
+      ]
+    },
+    "score": 919,
+    "pads": [
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        18,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 40177,
+    "wall": 88.307,
+    "lesson": 0,
+    "x": -14.46,
+    "d": -5.92,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 14219,
+    "notes": [
+      {
+        "tick": 39886,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        80,
+        1797687823,
+        2.38772297
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        80,
+        1797687823,
+        0.79290939
+      ],
+      "ETH": [
+        80,
+        1797687823,
+        1557.9655886
+      ]
+    },
+    "score": 920,
+    "pads": [
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        18,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 40777,
+    "wall": 88.377,
+    "lesson": 0,
+    "x": -14.46,
+    "d": -5.92,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 14819,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        80,
+        1797687823,
+        2.38772297
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        80,
+        1797687823,
+        0.79290939
+      ],
+      "ETH": [
+        80,
+        1797687823,
+        1557.9655886
+      ]
+    },
+    "score": 920,
+    "pads": [
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        18,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 41977,
+    "wall": 88.515,
+    "lesson": 0,
+    "x": -14.46,
+    "d": -5.92,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 15818,
+    "notes": [
+      {
+        "tick": 41777,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        80,
+        1797687823,
+        2.38772297
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        80,
+        1797687823,
+        0.79290939
+      ],
+      "ETH": [
+        80,
+        1797687823,
+        1557.9655886
+      ]
+    },
+    "score": 921,
+    "pads": [
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        18,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 43177,
+    "wall": 88.602,
+    "lesson": 0,
+    "x": -14.46,
+    "d": -5.92,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 15818,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        80,
+        1797687823,
+        2.38772297
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        80,
+        1797687823,
+        0.79290939
+      ],
+      "ETH": [
+        80,
+        1797687823,
+        1557.9655886
+      ]
+    },
+    "score": 922,
+    "pads": [
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        18,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "tick": 43200,
+    "wall": 88.605,
+    "lesson": 0,
+    "x": -14.46,
+    "d": -5.92,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 15818,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        80,
+        1797687823,
+        2.38772297
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62
+      ],
+      "XRP": [
+        80,
+        1797687823,
+        0.79290939
+      ],
+      "ETH": [
+        80,
+        1797687823,
+        1557.9655886
+      ]
+    },
+    "score": 922,
+    "pads": [
+      [
+        9,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        35,
+        2
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        18,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 250,
+      "benched": 15,
+      "pad": 2,
+      "gain": 174,
+      "expires": 18600
+    },
+    "done": true
+  }
+]

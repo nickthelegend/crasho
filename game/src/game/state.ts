@@ -137,6 +137,9 @@ export const player = (i: number) => ({
   coyote: 0,
   jump: 0,
   stun: 0,
+  jukeUntil: 0,
+  juked: false,
+  pursueAt: 0,
   lastE: 0,
   grabUntil: 0,
   bank: 0n,
@@ -245,6 +248,15 @@ export function initial(seed: number, utc: number) {
     started: false,
     lesson: 0,
     lessonAt: 0,
+    defence: null as { thief: number; uid: number; expires: number } | null,
+    defended: false,
+    promotion: null as {
+      promoted: number
+      benched: number
+      pad: number
+      gain: number
+      expires: number
+    } | null,
     waveStart: 264,
     dirty: false,
     banter: 0,
@@ -373,7 +385,11 @@ export function refresh(s: State) {
     counts[2] += 5
     counts[3] += 3
   }
-  const whale = s.stock.find((o) => cast[o.item.k].tier === 5 && s.wave.active && s.wave.mega)
+  // Keep recent washed pickups available after the tail even across a reroll.
+  const washed = s.stock.filter((o) => o.owner > 0 && s.t - o.start < 1800)
+  const whale = s.stock.find(
+    (o) => o.owner < 0 && cast[o.item.k].tier === 5 && s.wave.active && s.wave.mega,
+  )
   s.stock = []
   counts.forEach((count, z) => {
     const loc = mix(
@@ -418,6 +434,7 @@ export function refresh(s: State) {
         s.windows.push(id)
       }
     }
+  s.stock.push(...washed)
 }
 export const price = (p: Player, j: number) =>
   j === 2 ? rules.upgradeCost(2, p.up[2]) : Math.round(prices[j] * 1.6 ** p.up[j])
@@ -451,6 +468,20 @@ export function rate(s: State, p: Player, a: Item) {
 export const income = (s: State, p: Player) => p.items.reduce((v, a) => v + rate(s, p, a), 0)
 export const value = (p: Player) => amt(p.bank + p.pile) + p.items.reduce((n, a) => n + sale(a), 0)
 export function own(s: State, p: Player, a: Item, slot = free(s, p)) {
+  if (!p.i && slot === -1) {
+    // Never shuffle a reserved, insured, locked-in or contracted copy.
+    const low = p.items
+      .filter((o) => o.slot >= 0 && !contested(s, o) && !active(p, o) && o.policy <= s.t && !owned(o))
+      .sort((x, y) => rate(s, p, x) - rate(s, p, y))[0]
+    if (low) {
+      const gain = rate(s, p, { ...a, slot: low.slot }) - rate(s, p, low)
+      if (gain > 0) {
+        slot = low.slot
+        low.slot = -1
+        s.promotion = { promoted: a.uid, benched: low.uid, pad: slot, gain, expires: s.t + 600 }
+      }
+    }
+  }
   Object.assign(a, { slot, from: -1, safe: slot < 0 ? 0 : s.t + 1800, policy: 0 })
   p.items.push(a)
   if (a.edition && !p.editions.includes(a.edition)) p.editions.push(a.edition)
@@ -487,3 +518,17 @@ export const pinned = (p: Player, a: Item) =>
     .sort((a, b) => a.slot - b.slot)
     .slice(0, needed(p).filter((k) => a.k === k).length)
     .includes(a)
+
+export function undoPromotion(s: State) {
+  const u = s.promotion,
+    p = s.ps[0]
+  if (!u || s.t > u.expires) return false
+  const a = p.items.find((o) => o.uid === u.promoted && o.slot === u.pad)
+  const b = p.items.find((o) => o.uid === u.benched && o.slot === -1)
+  if (!a || !b || contested(s, a) || active(p, a) || a.policy > s.t) return false
+  a.slot = -1
+  b.slot = u.pad
+  s.promotion = null
+  note(s, 'move', 'Original pad restored', b.k)
+  return true
+}

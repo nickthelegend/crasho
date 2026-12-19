@@ -324,6 +324,7 @@ export function deliver(s: State, p: Player) {
     if (a.crown) score(p, 40)
     p.bank += wen(bonus)
     p.steals++
+    if (!p.i && s.lesson === 4) s.lesson = 5
     p.season[0]++
     a.held = 0
     p.yoinks[a.k] = (p.yoinks[a.k] || 0) + 1

@@ -283,3 +283,60 @@ export function aroundGates(from: XY, to: XY, gates: readonly number[], t: numbe
   })
   return out
 }
+
+export function protection(
+  r: Pick<RoomState, 'mode' | 'started'>,
+  h: Pick<HomeState, 'shieldMs'>,
+  t: number,
+) {
+  const remaining = Math.ceil(h.shieldMs / 1000)
+  return r.mode === 'bots' ? Math.min(remaining, Math.max(0, r.started + 90 - t)) : remaining
+}
+export function bagEscape(r: RoomState, a: AvatarState, lvl: number, t: number) {
+  if (!a.carrying || !r.crashEnd || a.level === 4) return
+  const ms = rules.arrivalMs(a.z, r.crashKind)
+  if (ms === null) return
+  const wave = r.crashAt + MAP.crash.warn + ms / 1000 - t
+  const home = length(xy(a), MAP.bases[a.seat]) / (0.8 * rules.runSpeed(lvl, loot(a))) + 1.5
+  if (wave > -MAP.crash.tailMs / 1000 && home >= wave) return { home, wave: Math.max(0, wave) }
+}
+export function raidGoal(
+  av: AvatarState[],
+  homes: HomeState[],
+  seat: number,
+  pos: XY,
+  t: number,
+  blocked: (i: number) => boolean,
+) {
+  return MAP.bases
+    .map((at, i) => ({ at, i }))
+    .filter(
+      ({ i, at }) =>
+        i !== seat &&
+        !blocked(i) &&
+        length(xy(av[i]), at) > 150 &&
+        homes[i].pads.slice(0, 4).some((_, j) => eligible(homes[i], j, t, seat)),
+    )
+    .sort((a, b) => length(pos, a.at) - length(pos, b.at))[0]
+}
+export function jukeReady(a: AvatarState) {
+  return loot(a) && !a.carryFlags.slice(0, a.carrying).some((f) => f >> 1)
+}
+export function promotion(old: HomeState, h: HomeState) {
+  // A chain promotion fills a previously empty Bench slot with the displaced pad.
+  // Do not turn an explicit exchange or a cold withdrawal into another promotion.
+  for (const [pad, p] of h.pads.entries()) {
+    const before = old.pads[pad]
+    if (
+      !before.creature ||
+      !p.creature ||
+      p.placedAt <= before.placedAt ||
+      p.creature === before.creature
+    )
+      continue
+    const j = h.bench.findIndex((id, j) => !old.bench[j] && id === before.creature)
+    const gain = rules.rate(p.creature) - rules.rate(before.creature)
+    if (j >= 0 && gain > 0)
+      return { pad, src: 12 + j, benched: before.creature, id: p.creature, gain, at: p.placedAt }
+  }
+}

@@ -17,6 +17,30 @@ const PERSONAS: Persona[] = ['larry', 'sid', 'benny', 'carl', 'dan', 'andy', 'sa
 type P2 = [number, number];
 const BEAT_MS = 200;
 
+// Coordinates are decimetres. Freeze the reaction delay on first sight, rather
+// than continually moving the deadline as the gap grows.
+export const reactionMs = (dm: number) => Math.round(600 + 8 * Math.max(0, dm - 80));
+export const shielded = (r: Pick<RoomState,'mode'|'started'>, h: Pick<HomeState,'shieldMs'>, now: number) =>
+  h.shieldMs > 0 && (r.mode !== 'bots' || now < r.started + 90);
+export const patrolPoint = (seat: number, now: number): P2 => {
+  const angle = (seat + Math.floor(now / 6)) * Math.PI / 4;
+  return [Math.round(82 * Math.cos(angle)), 900 + Math.round(82 * Math.sin(angle))];
+};
+export function lessonPad(h: HomeState, now: number) {
+  if (now < opensAt(h)) return -1;
+  return h.pads.slice(0, rules.padCap(h.upgrades[2])).findIndex(p =>
+    p.creature && !p.lifted && !p.claim && !p.owned && now >= p.placedAt + 30);
+}
+export function raidWindow(r: Pick<RoomState,'mode'|'started'>, now: number) {
+  return r.mode === 'bots' && now >= r.started + 112;
+}
+export function riskRun(persona: Persona, carrying: number, z: number, secsLeft: number) {
+  // Greedy runners sometimes gamble on a straight sprint to dry ground.
+  return (persona === 'larry' || persona === 'carl') && carrying > 0 &&
+    z <= MAP.streetTop && secsLeft > -2.5;
+}
+
+
 // Bound new trips, never confiscate a catch, cancel a hold or prevent defence.
 // A slow room still advances every 80 seconds. Faster humans raise the ceiling.
 export function rivalPace(seconds: number, deliveries: number, points: number, upgrades: number) {
@@ -67,6 +91,8 @@ type Bot = {
   /** The last action sent and when: the same action isn't re-sent until the chain state has caught up. */
   last: { key: string; at: number; ok: boolean };
   yoinkAt: number;
+  chase?: { seat: number; after: number };
+  teaching?: boolean;
   respawns: number;
   stats: { steps: number; rejected: number; actions: Record<string, number>; failed: Record<string, number> };
 };
@@ -164,7 +190,7 @@ export class BotSquad {
     // A simultaneous delivery may have just auto-locked the target. Only
     // pay for another read on the boundary, not on every walking step.
     const entry = MAP.bases.findIndex((_, i) => rules.atBase(next, i) && !rules.atBase([me.x, me.z], i));
-    if (entry >= 0) {
+    if (entry >= 0 && entry !== b.me.seat) {
       if (this.room!.gateUntil[entry] * 1000 > Date.now()) return false;
       const current = await this.c.room(this.key);
       if (!current || current.status !== 'live' || !beforeBotBell(current.endsAt, Date.now()) ||
@@ -189,6 +215,27 @@ export class BotSquad {
       if (a) { this.avatars[b.me.seat] = a; b.pos = [a.x, a.z]; b.level = a.level; b.respawns = a.respawns; }
     });
     return k >= 1 && lvl === level;
+  }
+
+  private challenge?: { seat: number; pad: number; until: number };
+  private challenged = false;
+
+  // Assign one real runner, not a teleport or a free steal. Re-evaluate a
+  // blocked approach, and respect every lock, fresh timer and confirmed hold.
+  private challengeTarget(r: RoomState, now: number) {
+    const v = this.homes[0];
+    if (this.challenged || !raidWindow(r, now) || !v || shielded(r, v, now)) return;
+    const pad = lessonPad(v, now);
+    if (pad < 0 || now < r.gateUntil[0]) { this.challenge = undefined; return; }
+    if (this.challenge && this.challenge.until > now && this.challenge.pad === pad) return this.challenge;
+    const distance = (b: Bot) => Math.hypot(b.pos[0]-MAP.bases[0][0], b.pos[1]-MAP.bases[0][1]);
+    const thief = this.bots.filter(b => {
+      const a = this.avatars[b.me.seat];
+      return a && !a.carrying && !a.yoinkSeat && b.pos[1] > MAP.streetTop + 20 &&
+        this.homes[b.me.seat]?.bench.includes(0) && now * 1000 >= b.busyUntil &&
+        (!a.tagSlots?.[0] || b.last.key !== 'lesson.' + pad);
+    }).sort((x,y) => distance(x)-distance(y))[0];
+    if (thief) return this.challenge = { seat: thief.me.seat, pad, until: now+18 };
   }
 
   private pending = new Set<number>();
@@ -245,8 +292,10 @@ export class BotSquad {
       const arrive = rules.arrivalMs(b.pos[1], r.crashKind);
       const secsLeft = arrive === null ? 99 : launch + arrive / 1000 - Date.now() / 1000;
       const homeD = MAP.streetTop + 30 - b.pos[1];
+      if (riskRun(b.persona, me.carrying, b.pos[1], secsLeft))
+        return void (await this.walk(b, [0, MAP.streetTop + 40]));
       // run uphill out of the street if we beat the wave there; else climb the nearest candle
-      if (homeD / 7 < secsLeft - 1 && homeD < best.d) return void (await this.walk(b, [b.pos[0] * 0.5, MAP.streetTop + 40]));
+      if (homeD / 70 < secsLeft - 1 && homeD < best.d) return void (await this.walk(b, [b.pos[0] * 0.5, MAP.streetTop + 40]));
       return void (await this.walk(b, best.p, rules.onHighGround(b.pos) || best.d < 20 ? MAP.levelCandle : 0));
     }
     if (b.level === MAP.levelCandle) return void (await this.walk(b, b.pos, 0));
@@ -255,16 +304,22 @@ export class BotSquad {
     if (me.yoinkSeat) {
       const victimHome = r.homes[me.yoinkSeat - 1];
       if (now < r.gateUntil[me.yoinkSeat - 1] || !rules.atBase([me.x, me.z], me.yoinkSeat - 1)) return;
-      if (Date.now() - b.yoinkAt >= rules.yoinkHoldMs(me.yoinkPad) + 250) {
+      if (Date.now() - b.yoinkAt >= rules.yoinkHoldMs(me.yoinkPad) + (b.teaching ? 2200 : 250)) {
         if (!await this.raidReady(victimHome, me.yoinkPad, seat, false)) return;
         await this.act(b, 'yoinkFinish', () => this.c.yoinkFinish(b.me, victimHome));
       }
       return;
     }
 
+    b.teaching = false;
     // 3. tag a thief carrying our brainrot
     const thief = this.avatars.find((a) => a && a.seat !== seat && stolenFrom(a, seat));
-    if (thief && Math.hypot(thief.x - b.pos[0], thief.z - b.pos[1]) < 220) {
+    if (!thief) b.chase = undefined;
+    if (thief) {
+      const distance = Math.hypot(thief.x - b.pos[0], thief.z - b.pos[1]);
+      if (b.chase?.seat !== thief.seat)
+        b.chase = { seat: thief.seat, after: Date.now() + reactionMs(distance) };
+      if (Date.now() < b.chase.after) return;
       if (rules.within(b.pos, [thief.x, thief.z], MAP.tagRadius - 6)) {
         // Tick returns the loot at the same radius. Racing it with a manual
         // tag can lose even after a fresh read (room 55). Only intervene if
@@ -294,6 +349,18 @@ export class BotSquad {
     }
     if (atHome && b.level > 1 && !me.yoinkSeat) return void (await this.walk(b, home, b.level - 1));
 
+    const challenge = this.challengeTarget(r, now);
+    if (challenge?.seat === seat && !me.carrying) {
+      const floor = rules.floorOf(challenge.pad) + 1;
+      if (!rules.atBase(b.pos, 0) || b.level !== floor)
+        return void (await this.walk(b, [...MAP.bases[0]], rules.atBase(b.pos, 0) ? floor : 0));
+      if (!await this.raidReady(r.homes[0], challenge.pad, seat, true)) return;
+      b.yoinkAt = Date.now();
+      b.teaching = true;
+      if (await this.act(b, 'yoinkStart', () => this.c.yoinkStart(b.me, 0, challenge.pad, r.homes[0]), 'lesson.' + challenge.pad))
+        this.challenged = true;
+      return;
+    }
     // 5. bank the pile, lock, upgrade, insure, Send It (at home)
     if (h.pile >= 2_000 && (atHome || h.pile >= 20_000)) return void (await this.act(b, 'collect', () => this.c.collect(b.me)));
     if (atHome) {
@@ -310,7 +377,7 @@ export class BotSquad {
       }
       if (b.persona === 'larry' && now >= h.sendReady && h.pads.every((p) => !p.lev)) {
         const pad = h.pads.findIndex((p) => p.creature && !p.lifted && !p.claim);
-        if (pad >= 0) return void (await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10), `sendIt.${h.sendReady}`));
+        if (pad >= 0 && await this.act(b, 'sendIt', () => this.c.sendIt(b.me, pad, 10), `sendIt.${h.sendReady}`)) return;
       }
     }
 
@@ -340,8 +407,7 @@ export class BotSquad {
     }
 
     if (patrol && !me.carrying) {
-      const phase = (seat + Math.floor(now / 5)) % 4;
-      return void (await this.walk(b, [home[0] + [46, 0, -46, 0][phase], home[1] + [0, 46, 0, -46][phase]], 1));
+      return void (await this.walk(b, patrolPoint(seat, now)));
     }
     // 7. yoink: the richest open rival pad older than 30 s, on its own floor
     if (now >= r.started + 30 && me.carrying < cap && (b.persona === 'larry' || b.persona === 'carl' || b.persona === 'sally' || Math.random() < 0.25)) {
@@ -367,7 +433,7 @@ export class BotSquad {
       if (rules.within(b.pos, at, MAP.grabRadius - 6)) return void (await this.act(b, 'grab', () => this.c.grab(b.me, best), `grab${best}.${best === MAP.insiderSlot ? r.insider.listedAt : r.street[best].listedAt}`));
       return void (await this.walk(b, at));
     }
-    await this.walk(b, home, 0);
+    await this.walk(b, patrolPoint(seat, now));
   }
 
   private async intercept(b: Bot, r: RoomState, me: AvatarState, cap: number, now: number, wave: boolean) {
@@ -437,7 +503,7 @@ export class BotSquad {
   private async raidReady(key: PublicKey, pad: number, seat: number, starting: boolean) {
     const h = await this.c.home(key, 'er');
     const now = Math.floor(Date.now() / 1000);
-    if (!h || h.shieldMs || now < opensAt(h)) return false;
+    if (!h || !this.room || shielded(this.room, h, now) || now < opensAt(h)) return false;
     const p = h.pads[pad];
     if (!p?.creature || p.lifted || p.owned) return false;
     return starting ? !p.claim && now >= p.placedAt + 30 : p.claim === seat + 1;
@@ -446,7 +512,8 @@ export class BotSquad {
   private yoinkTarget(b: Bot, r: RoomState, now: number) {
     const options: { victim: number; pad: number; v: number }[] = [];
     this.homes.forEach((h, victim) => {
-      if (!h || victim === b.me.seat || h.shieldMs > 0 || now < Math.max(opensAt(h), r.gateUntil[victim])) return;
+      if (!h || victim === b.me.seat || shielded(r, h, now) || now < Math.max(opensAt(h), r.gateUntil[victim])) return;
+      if (r.mode === 'bots' && victim === 0 && (!this.challenged || now - r.started < 160)) return;
       h.pads.slice(0, rules.padCap(h.upgrades[2])).forEach((p, pad) => {
         if (!p.creature || p.lifted || p.owned || (p.claim && p.claim !== b.me.seat + 1) || now < p.placedAt + 30) return;
         if (victim < r.humans && now - r.started < 120 && rules.rate(p.creature) * 2 > r.prod[victim]) return;

@@ -8,6 +8,7 @@ import {
   calendar,
   cast,
   dist,
+  drop,
   empty,
   free,
   gift,
@@ -30,7 +31,7 @@ import {
   type State,
 } from './state'
 import { canTag, context, eta, clearIn, gateOpen, loaded, move, safe, stepTo } from './physics'
-import { ai } from './bots'
+import { ai, planDefence } from './bots'
 import { rv, type Feed } from '../market/oracle'
 function restore(s: State, a: Item) {
   const v = s.ps[a.from]
@@ -46,7 +47,15 @@ function hit(s: State, p: Player) {
   p.washed = p.bag.map((a) => ({ ...a }))
   p.hold = null
   p.stun = s.t + 72
-  for (const a of p.bag) if (a.from >= 0) restore(s, a)
+  for (const a of p.bag) {
+    if (a.from >= 0) restore(s, a)
+    else if (p.i) {
+      // Only street finds wash ashore. Stolen copies always return to their owner.
+      const d = Math.max(2, Math.min(230, p.d))
+      s.stock.push(drop(point((p.x < 0 ? -1 : 1) * 2, d), a, p.i, s.t))
+      if (dist(s.ps[0], p) < 30) note(s, 'drop', 'Washed ashore · Grab it!', a.k)
+    }
+  }
   p.bag = []
   p.raid = -1
   Object.assign(p, home(p.i), { y: 0, vy: 0, vx: 0, vd: 0, ground: true, yaw: p.i % 2 ? -0.95 : 0.95 })
@@ -62,9 +71,9 @@ function waves(s: State) {
       s.lessonAt = s.t
     }
     if (s.lesson === 3 && s.t - s.lessonAt >= 165) s.lesson = 4
-    if (s.lesson === 4 && (hero.steals || s.t - s.lessonAt > 1800)) s.lesson = 5
+    if (s.lesson === 4 && hero.steals) s.lesson = 5
     // Never trap an explorer in a lesson. The siren follows a real pickup.
-    if (hero.bag.length && ((s.lesson >= 5 && hero.d >= 2) || (s.t > 2100 && hero.d >= 14))) {
+    if (hero.bag.length && s.lesson >= 5 && hero.d >= 2) {
       s.lesson = 6
       s.waveStart = Math.min(264, hero.d + 26)
       w.launch = s.t + 300
@@ -119,7 +128,7 @@ function waves(s: State) {
     w.active = false
     if (w.mega) s.stock = s.stock.filter((o) => cast[o.item.k].tier !== 5)
     s.nextMega = s.t + 180
-    w.launch += 2880
+    w.launch += 60 * (w.mega || rv(s.feed.SOL) >= 0.004 ? 48 : 80)
   }
 }
 function plates(s: State, p: Player) {
@@ -226,6 +235,7 @@ function interact(s: State, p: Player, i: Input) {
     a.from = v.i
     a.crown = hold.crown
     p.bag.push(a)
+    v.pursueAt = s.t + Math.ceil(60 * (0.6 + 0.08 * Math.max(0, dist(p, v) - 8)))
     v.items.splice(v.items.indexOf(a), 1)
     p.hold = null
     p.raid = -1
@@ -237,7 +247,7 @@ function tags(s: State, p: Player) {
   if (!p.hold && !loaded(p)) return
   for (const v of s.ps) {
     if (v === p || !canTag(p, v)) continue
-    if (p.hold?.victim === v.i) {
+    if (v.i && p.hold?.victim === v.i) {
       p.hold = null
       v.season[1]++
       p.ban[v.i] = s.t + 480
@@ -251,7 +261,9 @@ function tags(s: State, p: Player) {
       p.ban[v.i] = s.t + 480
       v.tags++
       v.season[1]++
+      const before = v.score
       award(s, v, 'tag' + p.i, 80)
+      if (!v.i) note(s, 'return', 'Tagged! Bag recovered.' + (v.score > before ? ' +80 pts' : ''), a.k)
       note(s, 'tag', 'Tagged! Bags returned.', a.k, p.i)
     }
   }
@@ -269,6 +281,7 @@ export function tick(s: State, input: Input = empty(), feed?: Feed, utc?: number
   waves(s)
   if (s.gate === s.t)
     for (const p of s.ps) if (Math.abs(p.d - 240) <= 0.4) p.d = p.d > 240 ? 240.41 : 239.59
+  planDefence(s)
   const order = Array.from({ length: 8 }, (_, j) => s.ps[(s.t + j) % 8])
   for (const p of order) {
     if (!p.i && !s.auto) p.think = { ...input }

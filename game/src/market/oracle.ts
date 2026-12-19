@@ -6,6 +6,8 @@ export type Quote = {
   time: number
   price: number
   closed?: boolean
+  sampled?: number
+  gap?: boolean
 }
 export type Feed = Record<string, Quote[]>
 export function decode(data: string): Quote {
@@ -107,10 +109,34 @@ export function accept(prev: Feed, values: any[], now: number): Feed {
         q.time < (old.at(-1)?.time || 0)
       )
         return
-      feed[coin] = [...(old.at(-1)?.closed ? [] : old.slice(-300)), q]
+      feed[coin] = appendSample(old, q, now)
     } catch {}
   })
   return feed
+}
+// Keep raw observations across host changes. The game gets only the contiguous
+// suffix after a real gap. Never fill missing seconds with invented prices.
+export function appendSample(old: Quote[], q: Quote, now: number) {
+  const last = old.at(-1)
+  const gap =
+    !!last &&
+    (!!last.closed || now - (last.sampled ?? last.time * 1000) > 3000 || q.time - last.time > 3)
+  const same = last?.sampled !== undefined && Math.floor(last.sampled / 1000) === Math.floor(now / 1000)
+  return [
+    ...(last?.closed ? [] : same ? old.slice(-301, -1) : old.slice(-300)),
+    { ...q, sampled: now, gap: gap || !!(same && last?.gap) },
+  ]
+}
+export function continuous(row: Quote[]) {
+  const j = row.findLastIndex((q) => q.gap)
+  const usable = j > 0 ? row.slice(j) : row
+  // Rounding response times to seconds can put sample 61 slightly before
+  // the full minute. Keep it in history but wait before enabling leverage.
+  const first = usable[0]?.sampled,
+    last = usable.at(-1)?.sampled
+  return usable.length >= 61 && first !== undefined && last !== undefined && last - first < 60000
+    ? usable.slice(-60)
+    : usable
 }
 export function subscribe(send: (feed: Feed) => void) {
   const endpoints = ['https://devnet-tee.magicblock.app', 'https://mainnet-tee.magicblock.app']
@@ -118,16 +144,15 @@ export function subscribe(send: (feed: Feed) => void) {
     host = 0,
     back = 0,
     history: Feed = {},
-    last = 0
+    timer: ReturnType<typeof setTimeout>,
+    stopped = false
   async function poll() {
     const id = ++seq,
       now = Date.now()
     if (host && now - back >= 30000) {
       host = 0
-      history = {}
+      back = now
     }
-    if (now - last > 1650) history = {}
-    last = now
     try {
       const r = await fetch(endpoints[host], {
         method: 'POST',
@@ -138,27 +163,29 @@ export function subscribe(send: (feed: Feed) => void) {
           method: 'getMultipleAccounts',
           params: [Object.values(addresses), { encoding: 'base64' }],
         }),
-        signal: AbortSignal.timeout(900),
+        signal: AbortSignal.timeout(2400),
       })
       const data = await r.json()
       if (seq !== id) return
       if (!r.ok || data.id !== id || data.result?.value?.length !== coins.length) throw Error()
-      history = accept(history, data.result.value, Date.now())
-      if (!Object.values(history).some((row) => !row.at(-1)?.closed)) throw Error()
-      send(history)
+      const received = accept(history, data.result.value, Date.now())
+      Object.assign(history, received)
+      if (!Object.values(received).some((row) => !row.at(-1)?.closed)) throw Error()
+      send(Object.fromEntries(Object.entries(received).map(([coin, q]) => [coin, continuous(q)])))
     } catch {
       if (seq === id) {
-        history = {}
-        send(history)
+        send({})
         host = 1 - host
         back = now
       }
+    } finally {
+      if (!stopped) timer = setTimeout(poll, Math.max(30, 1000 - (Date.now() - now)))
     }
   }
-  poll()
-  const interval = setInterval(poll, 1000)
+  void poll()
   return () => {
     seq++
-    clearInterval(interval)
+    stopped = true
+    clearTimeout(timer)
   }
 }

@@ -11,7 +11,20 @@ import { logo, short as amount } from '../ui/format'
 import { store } from '../save'
 import type { Game } from './match'
 import { address, short, now, escape, read } from './network'
-import { minuteChange, income, ranks, loot, band, fresh, homeRate, length, xy, mood } from './rules'
+import {
+  protection,
+  canSend,
+  minuteChange,
+  income,
+  ranks,
+  loot,
+  band,
+  fresh,
+  homeRate,
+  length,
+  xy,
+  mood,
+} from './rules'
 
 export const ui = document.getElementById('ui')!
 const get = (id: string) => document.getElementById(id)!
@@ -198,6 +211,7 @@ export function hud(g: Game) {
     marketHud(true) +
     '<button id="skipLesson" data-go="skip">Skip guide</button><div id="net-place" class="spot-picker"></div><div id="net-house"></div>' +
     crashChart() +
+    '<button id="net-promotion" class="lime" data-go="undoPromotion" hidden></button><button id="send-ready" class="net-glass" data-go="base" hidden>Send It ready</button>' +
     '<div id="net-tip"></div><div id="net-alarm"></div><div id="net-controls"><div id="net-stick"><i></i></div>' +
     btn('jump', icon('ChevronsUp', 29), 'blue net-jump').replace('<button', '<button id="net-jump"') +
     btn('action', 'Grab', 'lime').replace('<button', '<button id="net-action"') +
@@ -233,6 +247,7 @@ export function hud(g: Game) {
     if (!a) return
     const [k, j, v, id] = a.split(':')
     if (k === 'skip') g.coaching = false
+    else if (k === 'undoPromotion') g.undoPromotion()
     else if (k === 'spot') void g.act('place', +j)
     else if (k === 'view') g.overview = !g.overview
     else if (k === 'preferences') g.changePanel('')
@@ -296,7 +311,32 @@ export function hud(g: Game) {
           : 'Crash ' + (r.crashAt > t && r.crashAt < r.endsAt ? time(r.crashAt - t) : 'clear')) +
         '</small>',
     )
-    const shield = Math.ceil(b.shieldMs / 1000)
+    const shield = protection(r, b, t)
+    const juke = g.canJuke,
+      danger = g.danger,
+      promo = g.undo
+    fill('net-jump', juke ? 'Juke!' : icon('ChevronsUp', 29))
+    get('net-jump').setAttribute('aria-label', juke ? 'Juke!' : 'Jump')
+    get('net-tip').classList.toggle('atRisk', !!danger)
+    const undo = get('net-promotion') as HTMLButtonElement
+    undo.hidden = !promo
+    undo.disabled = !home || g.busy || g.stale
+    if (promo)
+      fill(
+        'net-promotion',
+        'Promoted! +' + amount(promo.gain) + ' base Wen/s · ' + (home ? 'Undo' : 'Undo at home'),
+      )
+    get('send-ready').hidden =
+      g.coaching ||
+      g.overview ||
+      g.stale ||
+      b.sendReady > t ||
+      b.pads.some((p) => p.lev) ||
+      !b.pads.some((p) => {
+        if (!p.creature || p.lifted) return false
+        const coin = rules.creature(p.creature).coin
+        return g.validPrice(coin) && canSend(g.market, coin, t)
+      })
     const upgrade = b.upgrades
       .map((lvl, j) => ({ j, lvl, cost: rules.upgradeCost(j, lvl) }))
       .filter((u) => u.lvl < rules.upgradeMax[u.j])
@@ -360,28 +400,39 @@ export function hud(g: Game) {
     )
     let tip = ''
     if (goal) {
+      const priority = goal.priority
       const d = length(xy(g.xy), goal.at)
       const angle = Math.atan2(goal.at[0] - g.xy.x, g.xy.z - goal.at[1]) - g.yaw
       tip =
         (goal.id ? face(goal.id) : '') +
         '<div>' +
-        (c.cmd === 'place'
-          ? g.preferred === 255
-            ? 'Store on Bench'
-            : 'Place at your base'
-          : c.cmd === 'grab'
-            ? rules.creature((c.id === MAP.insiderSlot ? r.insider : r.street[c.id!]).creature).name
-            : g.coaching && c.cmd === 'yoink'
-              ? 'Hold to steal'
-              : goal.label) +
+        (priority
+          ? goal.label
+          : c.cmd === 'place'
+            ? g.preferred === 255
+              ? 'Place best · Bench overflow'
+              : 'Place at your base'
+            : c.cmd === 'grab'
+              ? rules.creature((c.id === MAP.insiderSlot ? r.insider : r.street[c.id!]).creature).name
+              : g.coaching && c.cmd === 'yoink'
+                ? 'Hold to steal'
+                : goal.label) +
         '<small>' +
-        (a.carrying
-          ? loot(a)
-            ? 'Carrying loot: -25% speed'
-            : a.carrying + '/' + rules.carryCap(b.upgrades[1]) + ' carried'
-          : shopping || (shield > 0 ? 'Shield ' + time(shield) : 'Shields down')) +
+        (danger
+          ? 'Home ' + danger.home.toFixed(1) + ' s / wave ' + danger.wave.toFixed(1) + ' s'
+          : goal.defend
+            ? 'Touch to tag'
+            : juke
+              ? touchUI()
+                ? 'Tap Juke!'
+                : 'Space · Juke!'
+              : a.carrying
+                ? loot(a)
+                  ? 'Carrying loot: -25% speed'
+                  : a.carrying + '/' + rules.carryCap(b.upgrades[1]) + ' carried'
+                : shopping || (shield > 0 ? 'Shield ' + time(shield) : 'Shields down')) +
         '</small></div>' +
-        (d > 4 && !['grab', 'place', 'yoink', 'tag'].includes(c.cmd)
+        (d > 4 && (priority || !['grab', 'place', 'yoink', 'tag'].includes(c.cmd))
           ? '<i style="transform:rotate(' +
             angle +
             'rad)">' +
@@ -421,7 +472,7 @@ export function hud(g: Game) {
             ? 'Signing…'
             : c.cmd === 'place'
               ? g.preferred === 255
-                ? 'Bench'
+                ? 'Place'
                 : 'Place ' + (g.preferred + 1)
               : c.label),
     )
@@ -504,8 +555,8 @@ export function results(g: Game) {
     drops = g.r.deliveries[g.seat]
   const best = steals
     ? 'Stole the show'
-    : g.r.crashes && !g.r.swept[g.seat]
-      ? 'Dodged every Crash'
+    : g.rides
+      ? 'Surfed the Crash'
       : drops
         ? drops + ' safe ' + (drops === 1 ? 'delivery' : 'deliveries')
         : 'Next heist · Bring a brainrot home'
@@ -523,7 +574,10 @@ export function results(g: Game) {
       steals +
       (steals === 1 ? ' steal' : ' steals') +
       '<br>' +
-      best,
+      best +
+      '<br>Candle rides ' +
+      g.rides +
+      ' · +35 pts each · +15 per bag · +50 Mega',
   )
   fill(
     'podium',

@@ -268,6 +268,14 @@ export function createView() {
       dz = -Math.cos(yaw),
       boom = (phone ? 7.4 : 6.4) + p.bag.length * 0.35
     eye.set(subject.x + dx * 0.6, sy + 1.25 + p.bag.length * 0.15, -subject.d + dz * 0.6)
+    // At the blue stripe the default sightline runs straight down the row of
+    // gate posts. Move the shoulder into the aisle before testing the spring
+    // arm so an escaping runner's sack doesn't fill the screen at each gate.
+    if (!title && p.d < 0 && !falling) {
+      const lane = 1 - T.MathUtils.smoothstep(Math.abs(Math.abs(eye.x) - 15.13), 0.32, 1.85)
+      const parallel = 1 - T.MathUtils.smoothstep(Math.abs(dx), 0.06, 0.4)
+      eye.x -= Math.sign(eye.x) * 1.15 * lane * parallel
+    }
     if (title) {
       const d = opt.reduce ? 14 : 12 + ((t * 5) % 157)
       cam.position.set(5 * Math.sin(t * 0.34), 8 + Math.sin(t * 0.54), -d + 14)

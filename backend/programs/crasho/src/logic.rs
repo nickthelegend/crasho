@@ -405,6 +405,11 @@ pub fn yoink_hold_ms(pad: usize) -> i64 {
 /// deck stands above it, so on chain "safe" means standing on a green candle (level 4).
 pub const FIRST_LAUNCH: i64 = 45;
 pub const CRASH_EVERY: i64 = 48;
+pub const SOLO_CRASH_EVERY: i64 = 80;
+pub const SOLO_SHIELD: i64 = 90;
+pub fn crash_interval(mode: u8, mega: bool, v_bp: u16) -> i64 {
+    if mode == 1 && !mega && v_bp < 6668 { SOLO_CRASH_EVERY } else { CRASH_EVERY }
+}
 pub const CRASH_WARN: i64 = 5;
 pub const CRASH_TAIL_MS: i64 = 2_500;
 pub const STREET_END_Z: i32 = -1000;

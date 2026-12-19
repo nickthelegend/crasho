@@ -376,7 +376,7 @@ pub struct Avatar {
     pub carry_from: [u8; MAX_CARRY],
     /// The victim's pad each yoinked brainrot is reserved on.
     pub carry_pad: [u8; MAX_CARRY],
-    /// Per carried brainrot: bit 0 = the Bounty was on when the hold started.
+    /// Per carried brainrot: bit 0 = Bounty at hold start, bits 1–7 = shared Juke budget (game::juke_ms).
     pub carry_flags: [u8; MAX_CARRY],
     pub carrying: u8,
     /// A yoink in progress: the victim's seat + 1, the pad and when the hold started.

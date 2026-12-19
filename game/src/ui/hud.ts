@@ -1,6 +1,6 @@
-import { destination, stockGoal, waypoint } from '../game/guide'
+import { escapeTimes, destination, stockGoal, waypoint } from '../game/guide'
 import { touchUI } from './guide'
-import { atHome, price, caps, tracks } from '../game/state'
+import { contested, atHome, price, caps, tracks } from '../game/state'
 import { WAVE, rules } from '@crasho/sdk'
 import { picker, crashChart } from './floors'
 import { reserved, preferred } from '../game/state'
@@ -25,7 +25,7 @@ import {
   type State,
 } from '../game/state'
 import { canCycle } from '../game/economy'
-import { context, eta, safe } from '../game/physics'
+import { loaded, context, eta, safe } from '../game/physics'
 import { logo } from './format'
 import { store } from '../save'
 import { art, short, time, clock } from './format'
@@ -68,14 +68,30 @@ export function focusGoal(s: State): [Point, string, number] {
   const p = s.ps[0],
     b = incoming(s, p),
     h = home(0)
-  if (b) return [b, 'Tag ' + names[b.i], b.bag.find((a) => !a.from)?.k || 0]
   const coached = destination(s)
+  if (coached && escapeTimes(s)) return coached
+  const raid = s.defence
+  if (raid && !b)
+    return [
+      s.ps[raid.thief],
+      'Intercept ' + names[raid.thief],
+      p.items.find((a) => a.uid === raid.uid)?.k ?? 0,
+    ]
+  if (b) return [b, 'Tag ' + names[b.i], b.bag.find((a) => !a.from)?.k || 0]
   if (coached && (s.wave.active || p.bag.length || !(nav.pin || nav.pawn || nav.base >= 0)))
     return coached
   if (nav.pawn) return [shop, 'Pawn Shop', 0]
   if (nav.base >= 0) return [home(nav.base), nav.base ? names[nav.base] : 'Your base', 0]
   const loose = s.loose.find((o) => !o.owner)
   if (loose) return [loose, 'LIQUIDATED! Grab it', loose.item.k]
+  const washed = s.stock.find(
+    (o) => o.owner > 0 && dist(p, o) < 24 && (!s.wave.active || eta(s, o) < -2.5),
+  )
+  if (washed && !nav.pin && !p.bag.length) return [washed, 'Washed ashore · Grab it!', washed.item.k]
+  if (!nav.pin && !p.bag.length && p.items.filter((a) => a.slot >= 0).length >= rules.padCap(p.up[2])) {
+    if (p.up[2] < 2 && amt(p.bank + p.pile) >= price(p, 2)) return [h, 'Build floor ' + (p.up[2] + 2), 0]
+    return [shop, 'Pads full · Sell or Moonswap', 0]
+  }
   const a = stockGoal(s, nav.pin)
   if (a)
     return [
@@ -103,6 +119,7 @@ export function hud(_s: State) {
  <button class="glass" id="pClock" data-go="report"></button>
  ${ico('menu', 'Menu', 'Menu', 'glass pMenu')}
  <button id="skipLesson" data-go="skipLesson">Skip guide</button>
+ <button id="promotion" class="lime" data-go="undoPromotion" hidden></button><button id="send-ready" class="glass" data-go="home" hidden>Send It ready</button>
  <button id="guide" data-go="goal" class="glass"></button>
  <div id="pAlert"></div>
  <div id="quick"><button data-go="lock" class="blue" id="pLock"></button>${btn('home', icon('House', 19) + 'Base & shop')}</div>
@@ -149,7 +166,23 @@ export function updateHud(s: State, yaw: number, overview = false) {
     step = waypoint(s, goal),
     here = dist(p, step) < 1.2
   const wave = s.wave.active && p.d >= 0 && near > -2.5
-  const hot = wave && (near < 7 || s.lesson === 6)
+  const escape = escapeTimes(s)
+  const hot = wave && (!!escape || near < 7 || s.lesson === 6)
+  const u = s.promotion
+  $('promotion').hidden =
+    !u ||
+    u.expires <= s.t ||
+    !p.items.some((a) => a.uid === u.promoted && a.slot === u.pad) ||
+    !p.items.some((a) => a.uid === u.benched && a.slot === -1)
+  if (u) fill('promotion', 'Promoted! +' + short(u.gain) + ' Wen/s · Undo')
+  const juke = loaded(p) && !p.juked
+  fill('jump', juke ? 'Juke!' : icon('ChevronsUp', 32))
+  $('jump').setAttribute('aria-label', juke ? 'Juke!' : 'Jump')
+  $('send-ready').hidden =
+    !!s.lesson ||
+    !!p.order ||
+    p.sendReady > t ||
+    !p.items.some((a) => a.slot >= 0 && !contested(s, a) && s.feed[cast[a.k].coin]?.length >= 61)
   const shield = 36000 - t
   $('skipLesson').hidden = !s.lesson
   updateMarket($('hud'), !!s.lesson, () => ({
@@ -162,7 +195,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
     quote: (coin) => {
       const samples = s.feed[coin],
         q = samples?.at(-1)
-      return { value: q?.price, move: change(samples), closed: q?.closed }
+      return { samples: samples?.length, value: q?.price, move: change(samples), closed: q?.closed }
     },
   }))
   if (view) view.hidden = !overview && (touch || !!s.lesson || !atHome(p))
@@ -190,25 +223,35 @@ export function updateHud(s: State, yaw: number, overview = false) {
     .map((n, i) => ({ n, i, v: price(p, i) }))
     .filter((o) => p.up[o.i] < caps[o.i])
     .sort((a, b) => a.v - b.v)[0]
-  const hint = hot
-    ? 'Stay high until it passes'
-    : p.bag.length
-      ? p.bag.length + '/' + (1 + p.up[1]) + ' carried'
-      : s.lesson === 1
-        ? touch
-          ? 'Left stick · Tap hand'
-          : 'WASD to run · E to grab'
-        : s.lesson === 3
-          ? 'Watch your bank grow'
-          : s.lesson === 4
-            ? (touch ? 'Hold the hand' : 'Hold ' + alias(5)) + ' on the pad'
-            : s.lesson === 5
-              ? 'Watch for lava'
-              : canCycle(s, p)
-                ? 'Next Cycle ready!'
-                : next
-                  ? next.n + ' · ' + short(next.v) + ' Wen' + (amt(p.bank) >= next.v ? ' ✓' : '')
-                  : 'All upgrades built'
+  const hint =
+    escape && !safe(s, p)
+      ? 'Home ' + escape.home.toFixed(1) + ' s / wave ' + escape.wave.toFixed(1) + ' s'
+      : b || s.defence
+        ? 'Touch to tag'
+        : juke
+          ? touch
+            ? 'Tap Juke!'
+            : alias(4) + ' · Juke!'
+          : hot
+            ? 'Stay high until it passes'
+            : p.bag.length
+              ? p.bag.length + '/' + (1 + p.up[1]) + ' carried'
+              : s.lesson === 1
+                ? touch
+                  ? 'Left stick · Tap hand'
+                  : 'WASD to run · E to grab'
+                : s.lesson === 3
+                  ? 'Watch your bank grow'
+                  : s.lesson === 4
+                    ? (touch ? 'Hold the hand' : 'Hold ' + alias(5)) + ' on the pad'
+                    : s.lesson === 5
+                      ? 'Watch for lava'
+                      : canCycle(s, p)
+                        ? 'Next Cycle ready!'
+                        : next
+                          ? next.n + ' · ' + short(next.v) + ' Wen' + (amt(p.bank) >= next.v ? ' ✓' : '')
+                          : 'All upgrades built'
+  $('guide').classList.toggle('atRisk', !!escape && !safe(s, p))
   const angle = Math.atan2(step.x - p.x, step.d - p.d) - yaw
   fill(
     'guide',
@@ -219,7 +262,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
       '<small>' +
       hint +
       '</small></span>' +
-      (here
+      (here && dist(p, goal) < 1.6
         ? ''
         : '<i style="transform:rotate(' +
           angle +
@@ -236,17 +279,24 @@ export function updateHud(s: State, yaw: number, overview = false) {
         ' bear wave · ' +
         Math.max(0, near).toFixed(1) +
         's'
-    : warn
-      ? 'MARGIN CALL! · ' + WAVE.names[s.wave.kind] + ' wave'
-      : shield > 0 && shield <= 900
-        ? 'Shield ends in ' + time(shield) + ' · Guard your base!'
-        : s.rainActive
-          ? 'Green Candle Rain · ' + s.rain + 's'
-          : b
-            ? 'Tag the thief!'
-            : s.dev
-              ? 'Dev is doing something'
-              : ''
+    : s.defence
+      ? names[s.defence.thief] +
+        ' is raiding pad ' +
+        ((p.items.find((a) => a.uid === s.defence?.uid)?.slot ?? 0) + 1) +
+        '! Tag ' +
+        (s.defence.thief === 7 ? 'her' : 'them') +
+        '!'
+      : warn
+        ? 'MARGIN CALL! · ' + WAVE.names[s.wave.kind] + ' wave'
+        : shield > 0 && shield <= 900
+          ? 'Shield ends in ' + time(shield) + ' · Guard your base!'
+          : s.rainActive
+            ? 'Green Candle Rain · ' + s.rain + 's'
+            : b
+              ? 'Tag the thief!'
+              : s.dev
+                ? 'Dev is doing something'
+                : ''
   fill('pAlert', store.error || store.bad ? btn('retry', 'Save failed · Retry') : alert)
   const lock = $('pLock') as HTMLButtonElement
   lock.disabled = !atHome(p) || lockedNow || t < p.ready || amt(p.bank) < 500

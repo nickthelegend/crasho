@@ -248,3 +248,12 @@ test('release and sale cannot look like recovery, a new listing or a VRF callbac
   n.r.nextListing += 60
   assert.deepEqual(deriveEvents(0, p, n), [])
 })
+
+test('VRF promotion identifies the stronger arrival rather than the displaced Bench copy', () => {
+  const p = state(),
+    n = state()
+  n.homes[0].airdrops = 1
+  Object.assign(n.homes[0].pads[5], { creature: 42, placedAt: 105 })
+  n.homes[0].bench[0] = 15
+  one(p, n, 'airdropLanded', { seat: 0, n: 1, creature: 42, to: 5 })
+})

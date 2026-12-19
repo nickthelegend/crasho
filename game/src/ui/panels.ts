@@ -962,7 +962,7 @@ export function panels(
       }
       case 'scores':
         return (
-          '<div class="tip">♛ Richest base · ' +
+          '<div class="tip">+35 pts per Crash ridden out · +15 per bag · +50 Mega</div><div class="tip">♛ Richest base · ' +
           (names[s.crown] || 'Pending') +
           ' · Yoink for +25% of sale price</div><div class="scores">' +
           ranking(s)

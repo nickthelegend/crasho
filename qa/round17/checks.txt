@@ -1,0 +1,209 @@
+cargo test
+
+test economy::tests::hold_to_own_needs_unbroken_tenure ... ok
+test bell_tests::bell_task_first_run_is_a_noop_and_the_second_rings ... ok
+test economy::tests::airdrop_odds_and_schedule ... ok
+test game::tests::a_dump_brings_a_mega_crash_once ... ok
+test economy::tests::gd_upgrade_curves ... ok
+test economy::tests::new_copies_fill_pads_then_the_bench_and_complete_the_collection ... ok
+test economy::tests::next_cycle_needs_distinct_copies_and_resets ... ok
+test economy::tests::moonswap_rules ... ok
+test game::tests::captured_market_tick_workload ... ignored, run explicitly with the devnet Market snapshot
+test game::tests::a_full_base_overflows_to_the_bench ... ok
+test game::tests::delivery_scores_and_consumes_revenge ... ok
+test game::tests::an_insider_shows_itself_to_a_runner_on_foot ... ok
+test game::tests::delivery_moves_it_and_locks_the_victim ... ok
+test game::tests::attacks_are_refused ... ok
+test game::tests::double_insured_round_trip_loses_both_premiums_even_with_bounty ... ok
+test game::tests::a_mega_stocks_a_whale_and_a_dump_doubles_rares_once ... ok
+test game::tests::insurance_pays_on_a_completed_theft ... ok
+test game::tests::juke_is_shared_bounded_and_preserves_bounties ... ok
+test game::tests::income_goes_to_the_pile_and_the_shield_runs_down ... ok
+test economy::tests::rules_fixture_for_the_sdk ... ok
+test game::tests::levels ... ok
+test game::tests::heavy_tick_splits_refill_then_credits_all_96_pads ... ok
+test game::tests::no_revenge_for_lower_tier_expired_or_insured_loss ... ok
+test game::tests::release_guard ... ok
+test game::tests::promotion_respects_claims_and_contracts ... ok
+test game::tests::reciprocal_insurance_window_includes_the_300_second_boundary ... ok
+test game::tests::solo_clocks_are_local_and_pvp_stays_intense ... ok
+test game::tests::spots_and_floors ... ok
+test game::tests::send_it_survives_and_scores ... ok
+test game::tests::green_candle_rain_pays_the_first_runner_once ... ok
+test game::tests::a_normal_bag_lists_gd_counts_and_one_mythic ... ok
+test game::tests::send_it_liquidates_into_a_runaway_and_pauses_while_carried ... ok
+test game::tests::sweep_grab_and_pair_specific_tag_boundaries ... ok
+test game::tests::the_long_game_runs_in_the_tick ... ok
+test game::tests::the_crank_breaks_holds_tags_and_ejects ... ok
+test game::tests::the_vault_door_needs_a_held_plate_and_rearms ... ok
+test logic::tests::bases_are_on_the_ring_and_dry ... ok
+test game::tests::washed_bot_relists_a_real_grabbable_copy ... ok
+test game::tests::yoink_lift_and_return_never_destroys ... ok
+test logic::stride_tests::bunched_steps_pass_but_teleports_fail ... ok
+test logic::tests::catalog_is_whole ... ok
+test logic::tests::carrying_loot_slows_you ... ok
+test logic::tests::dev_hour_is_saturday_1800_utc ... ok
+test logic::tests::net_worth_counts_the_base ... ok
+test game::tests::the_vault_shows_its_face_only_through_an_open_door ... ok
+test logic::tests::running_speed_is_enforced ... ok
+test logic::tests::the_lock_grows_with_the_base ... ok
+test logic::tests::the_market_sets_the_odds_of_each_wave ... ok
+test game::tests::the_crash_sweeps_the_street_and_pays_the_saved ... ok
+test logic::tests::the_wave_follows_gd ... ok
+test logic::tests::the_street_matches_gd ... ok
+test logic::tests::upgrades_compound ... ok
+test market::tests::mood_and_windows ... ok
+test market::tests::stale_future_and_backwards_prices_are_refused ... ok
+test price::tests::rolling_reference ... ok
+test safety::tests::base_abort_only_before_play ... ok
+test market::tests::volatility_needs_a_complete_minute ... ok
+test logic::tests::species_stay_in_their_tier ... ok
+test safety::tests::cancel_checks_status_and_own_home ... ok
+test safety::tests::closure_never_removes_a_bound_homes_clock ... ok
+test safety::tests::account_size_fences ... ok
+test safety::tests::lost_callbacks_are_compensated_exactly_once ... ok
+test market::tests::five_minute_events_are_strict ... ok
+test safety::tests::regular_tick_locks_only_room_parts_and_rejects_replays ... ok
+test game::tests::the_secret_stream_depends_on_the_seed ... ok
+test safety::tests::release_requires_proven_terminal_or_elapsed_room_clock ... ok
+test safety::tests::send_it_ignores_cached_samples_and_expires_before_liquidation ... ok
+test safety::tests::season_and_settlement_authority_are_mandatory ... ok
+test test_id ... ok
+test safety::tests::owner_signature_or_exact_unexpired_program_session ... ok
+test economy::tests::cycle_multiplier_is_exact ... ok
+test logic::tests::mood_and_send_it ... ok
+test result: ok. 71 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+backend · npx tsc --noEmit -p . && npm test && npx tsx --test server/src/bots.test.ts
+
+✔ queue proof binds owner, key, mode, nonce and expires after one use (102.14525ms)
+✔ real SessionTokenV2 account pairs its public owner and signer with the game and expiry (3.013166ms)
+✔ session signer approves one canonical join only, with no third signer or wallet prompt (404.680583ms)
+✔ only an issued session message signed by BOTH keys gets the host signature, exact retry is free (72.307708ms)
+✔ per-IP and aggregate lamport limits survive restart, owner cooldown crosses midnight (42.800542ms)
+✔ recovery journal survives restart, plans release for every actual 32/33/35/38 binding and skips changed owners (25.939375ms)
+✔ rescue respects elapsed time and fails closed on incomplete room clocks (0.207458ms)
+✔ actual IDL distinguishes read-only tick from commit and includes a compulsory start Week (0.913ms)
+✔ captured settlement uses the configured validator and delegation CPI at depth two (1.5415ms)
+✔ liquidation scan skips armed, lifted and expired positions through the last pre-send check (0.193625ms)
+✔ room 68 dispatches during approach and meets the first legal street position (13.560584ms)
+✔ temporary RPC outages permit another state read, permanent program errors do not (0.573666ms)
+✔ new runners get one rival trip, steady progress unlocks a race (0.892375ms)
+✔ bot locks require the confirmed avatar inside its own circle (0.23875ms)
+✔ a Crash is read from the room counter: only a rise after the first reading counts (1.142333ms)
+✔ the failure that lost rooms 79-81 is retried (0.775417ms)
+✔ a step whose transaction landed but whose confirmation was lost is not sent again (756.090458ms)
+✔ a step that never got through is sent again after a dropped fetch (2104.250833ms)
+✔ a real program error is not retried (1.026208ms)
+✔ street sockets match the program (2.686917ms)
+✔ green candle decks match the program (0.431542ms)
+✔ GD upgrade curves match the program (0.261875ms)
+✔ the wave reaches the street when the program says (0.274292ms)
+✔ radii, the vault plate, insurance and the Moonswap fee match (0.193959ms)
+✔ room 55 Airdrops must stop before the bell even when the subscription still says live (2.200833ms)
+✔ opening retries include the full room 45 preflight and VRF, but exclude unrelated simulation failures (1.059958ms)
+✔ runaway gate leg uses Rust signed truncation and excludes the exact street mouth (0.589208ms)
+✔ runaway matches the room 49 grab window, room 53 catch and return from the vault (0.206541ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4231.966667
+✔ the chase starts late, in decimetres, and patrols leave the pad open (1.18575ms)
+✔ only Solo shortens protection, with time to prepare before the first attack (0.123084ms)
+✔ training raid waits for a legal pad, a downed lock and the robbed cooldown (0.601667ms)
+✔ only loaded risk-takers gamble on the street (0.287833ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 639.157708
+
+game · npx tsc --noEmit && npm test && npm run build
+
+✔ listing tick, not grab, ordinary refresh or initial baseline (1.342709ms)
+✔ split deliveries of claim, hold, lift and tag on the second floor (0.436334ms)
+✔ only ejection proves a broken hold, not a cancel, sweep or lift (0.124875ms)
+✔ robbery receipt works for victim and thief even when avatar arrived first (0.177ms)
+✔ VRF counter, bench ownership bit, full inventory and release reset (0.263041ms)
+✔ Send It arms once, filling or rebasing entry is not another arm (0.116791ms)
+✔ rain uses both exact bit words and refuses ambiguous recipients (0.158292ms)
+✔ bell even if polling skips ended, never twice at settlement (0.108875ms)
+✔ banking bonus needs the original carry flags, insurance and revenge history (0.201875ms)
+✔ same thief, pad and victim in another slot is a new hold even across an unseen cancellation (0.140833ms)
+✔ release and sale cannot look like recovery, a new listing or a VRF callback (0.757667ms)
+✔ VRF promotion identifies the stronger arrival rather than the displaced Bench copy (0.394ms)
+✔ MagicBlock devnet slot 1081755042 · real SOL and BONK accounts (6.894834ms)
+✔ real live account sequence crosses fixed 10x liquidation line, never during outage (17.242042ms)
+✔ 2,000 normal draws keep special rules and all tier quotas when eligible (9.615375ms)
+✔ precise fee, upgrade, insurance, cold storage, sale and cycle reset (0.955958ms)
+✔ hold, lock beats lift, 90 ticks, tag, auto lock, bounty and insurance (21.348083ms)
+✔ timed vault opening and first wave shelter (191.216ms)
+✔ 600-second shield, deterministic ten-minute sim, unique custody (1581.310667ms)
+✔ exact ±20 bp boundaries and incomplete histories (0.249375ms)
+✔ only a real-window crossing qualifies, Mega doubles height and has one bonus (2.876041ms)
+✔ rain has exactly 20 bursts, one per block, and freezes on outage (11.007875ms)
+✔ gate activation, cooldown and owner cannot enter before expiry (200.694292ms)
+✔ ordinary Crash destroys riders and preserves pads and balances (37.415375ms)
+✔ robbed gate, insurance, bounty and revenge settle once, only on delivery (0.644625ms)
+✔ all ten cards, including duplicate requirements, retain score, history and exact fractional production (1.843417ms)
+✔ scheduled unique editions retire, acquired editions stay with player (1.096375ms)
+✔ all portraits, tiers, visible marks and 33 accounts are represented (56.759625ms)
+✔ ownership counts active pads, survives a tag and prevents stealing even during a hold (0.639459ms)
+✔ season resets on UTC fortnight, bounty is net worth and not production (0.5535ms)
+✔ traditional markets preserve stale verified prints and rebuild neutral history on reopen (3.4ms)
+✔ only Mega Crash or three Mythics unlock Whale, Genesis honors UTC SOL move or Dev hour (0.811583ms)
+✔ every level buys four spots and the complete stair bays fit inside a base (26.049541ms)
+✔ stairs require an approach at the correct landing, and work in both directions (0.229084ms)
+✔ floor 1 requires 90 uninterrupted Practice ticks (4.441667ms)
+✔ floor 2 requires 135 uninterrupted Practice ticks (2.652917ms)
+✔ floor 3 requires 180 uninterrupted Practice ticks (9.886875ms)
+✔ oracle display is fixed above one dollar and four significant digits below (0.308042ms)
+✔ Practice siren, surge, hold and clearance stay in phase with the SDK (183.127875ms)
+✔ the 64 online IDs use the same portraits, names and coin symbols as Practice (0.972959ms)
+✔ predicted steps respect speed, loot slowdown, stalls and arena bounds (6.84475ms)
+✔ Send It uses integer oracle units and rounds down to the liquidatable price (1.796916ms)
+✔ the moving bear band leaves each point dry after its 2.5 second tail (0.453708ms)
+✔ a full bank of stride is bounded, and loot slows credit accrual (0.267417ms)
+✔ Send It requires a complete 13-bucket window in addition to a live price (0.494459ms)
+✔ the bell uses points, then deliveries, then seat order (0.186792ms)
+✔ liquidated copies only become loose after crossing the street mouth (0.220625ms)
+✔ catch and sweep guards account for a rollup second crossing in flight (0.274375ms)
+✔ matchmaking retries transient failures with a finite, increasing delay (1.59875ms)
+✔ a stalled operation has a deadline and a completed operation retains its value (12.580083ms)
+✔ a missed settlement requires the same closed room, seat, owner and an explicit receipt (11.684417ms)
+✔ a failed opening is only attributed to the bound Home and its player (3.143417ms)
+✔ the playable guide really delivers, raids and saves a carried brainrot within one minute (210.306667ms)
+✔ Practice owners cannot remote lock, including bots (0.314583ms)
+✔ waypoints lead through gates, out of the street, and around locked circles (0.463542ms)
+✔ spring arm stops short of a post and a built ceiling and releases smoothly (0.368584ms)
+✔ the raid lesson waits for a bank, even after 30 seconds and a street grab (12.711292ms)
+✔ Space boosts a stolen bag once and rearms only after the loot is gone (1.336583ms)
+✔ early bag warning beats the fixed seven-second warning in both maps (2.052916ms)
+✔ auto-promotion increases production, keeps the displaced copy, and undo is reversible only once (8.123792ms)
+✔ single missed poll retains history, a long gap isolates history, 60 seconds unlocks the minute quote (2.448792ms)
+✔ Solo protection is capped on the HUD and first-raid routing skips close owners and shut gates (1.454166ms)
+✔ 24 fresh Practice seeds bank a guided steal in at most two holds without a guaranteed tag exemption (513.872417ms)
+✔ Practice delays the challenge through a lock and selects a legal pad only when open (2.650125ms)
+✔ a swept street copy survives an immediate stock reroll and can actually be picked up (5.274875ms)
+✔ street batches retain whole indexed pieces as the camera moves through the fog (5.604834ms)
+✔ street instances restore hidden poses and avoid unchanged buffer uploads (62.458292ms)
+✔ ticker puts the player's pad coins first, by best producer, without duplicates (28.189208ms)
+✔ phone rotates only through pad coins and uses SOL with no occupied pads (0.23ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 69
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3124.526917
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+✓ built in 6.75s

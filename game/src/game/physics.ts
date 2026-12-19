@@ -1,6 +1,7 @@
 import { rules, MAP } from '@crasho/sdk'
 import { walkFloor, storey } from './home'
 import {
+  note,
   houseLocal,
   owned,
   atHome,
@@ -51,9 +52,9 @@ export function route(s: State, p: Player, target: Point): Point {
   if (
     there >= 0 &&
     here !== there &&
-    (Math.abs(p.d - home(there).d) > 1.1 || Math.abs(p.x) < 13 || p.x * target.x < 0)
+    (Math.abs(p.d - home(there).d) > 1.1 || Math.abs(p.x) < 14.3 || p.x * target.x < 0)
   )
-    return point(side(there) * 13.8, home(there).d)
+    return point(side(there) * 14.6, home(there).d)
   // Exit a stair bay before aiming at a distant gate. Otherwise a closed vault can pull
   // runners directly into the next solid riser and keep them there until the next wave.
   if (p.d >= 0 && Math.abs(p.x) > 3.74 && Math.abs(target.d - p.d) > 3)
@@ -94,7 +95,7 @@ export function eligible(s: State, p: Player, b: Player, a: Item) {
     !(p.ban[b.i] > s.t) &&
     !locked(s, b) &&
     !incoming(s, b) &&
-    !canTag(p, b)
+    (!b.i || !canTag(p, b))
   )
 }
 export const closest = <T extends Point>(p: Point, arr: T[], max = Infinity) => {
@@ -168,7 +169,15 @@ function allowed(s: State, p: Player, q: Point) {
 const quant = (n: number) => (Math.sign(n) * Math.round(Math.abs(n) * 1e6)) / 1e6
 export function move(s: State, p: Player, i: Input) {
   if (p.stun > s.t) return
-  const v = speed(p) / Math.max(1, Math.hypot(i.x, i.d)),
+  if (!loaded(p)) {
+    p.juked = false
+    p.jukeUntil = 0
+  } else if (i.jump && !p.juked) {
+    p.juked = true
+    p.jukeUntil = s.t + 72
+    note(s, 'juke', 'Juke! · 1.2 s', 0, p.i)
+  }
+  const v = (speed(p) * (p.jukeUntil > s.t ? 2 : 1)) / Math.max(1, Math.hypot(i.x, i.d)),
     dx = i.x * v - p.vx,
     dd = i.d * v - p.vd
   const scale = Math.min(
@@ -177,7 +186,7 @@ export function move(s: State, p: Player, i: Input) {
   )
   p.vx = quant(p.vx + dx * scale)
   p.vd = quant(p.vd + dd * scale)
-  if (i.jump) p.jump = s.t + 7
+  if (i.jump && (!loaded(p) || s.t >= p.jukeUntil)) p.jump = s.t + 7
   if (p.jump >= s.t && (p.ground || p.coyote >= s.t)) {
     p.vy = 7
     p.jump = p.coyote = -1

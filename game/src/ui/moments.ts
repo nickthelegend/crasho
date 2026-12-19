@@ -3,6 +3,7 @@ import { store } from '../save'
 import { art } from './format'
 const scores = {
   legend: ['LEGENDARY!', [72, 76, 79, 84, 88], '#ffdf42'],
+  tag: ['TAGGED! BAG SAVED', [76, 68, 71, 76, 83], '#69ffbb'],
   heist: ['HEIST BANKED!', [60, 67, 63, 70, 75], '#9dff47'],
   escape: ['CRASH SURVIVED!', [62, 69, 74, 78], '#56ffce'],
   bust: ['LIQUIDATED!', [65, 61, 54, 42], '#ff7378'],
@@ -10,6 +11,7 @@ const scores = {
 } as const
 export function moment({ k, kind, msg }: Notice) {
   if (kind === 'grab' && cast[k]?.tier >= 4) return scores.legend
+  if (kind === 'return' && msg.startsWith('Tagged!')) return scores.tag
   if (kind === 'win' && msg.includes('Yoink')) return scores.heist
   if (kind === 'clear' && msg.startsWith('Safe')) return scores.escape
   if (kind === 'liquid') return scores.bust

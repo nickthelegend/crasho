@@ -4,6 +4,8 @@ import { side, housePoint, houseLocal, lot } from './state'
 import { action, canCycle, lock } from './economy'
 import {
   atHome,
+  note,
+  names,
   visibleTo,
   income,
   cardCost,
@@ -31,7 +33,7 @@ import {
 import { closest, context, eligible, eta, loaded, refuge, route, speed } from './physics'
 import { mood } from '../market/oracle'
 const margins = [2, -1.5, 5, 0.2, 0.5, 2, 1.25, 0.75],
-  delays = [0, 48, 12, 24, 36, 12, 36, 24]
+  defenceAt = 36000 + 60 * 60
 const quips = [
   '',
   'My stop loss is a pair of shoes.',
@@ -119,6 +121,46 @@ function shopBot(s: State, p: Player) {
   if (list.length && [2, 4, 6, 7].includes(p.i))
     action(s, p, 'sell', (p.i === 7 ? list[0] : list.at(-1)!).uid)
 }
+// One visible challenge after the tutorial shield. It uses the same movement,
+// hold, lock, return and tag checks as every other raid.
+export function planDefence(s: State) {
+  if (s.t < defenceAt || s.defended || s.t % 12) return
+  const victim = s.ps[0],
+    raid = s.defence
+  if (raid) {
+    const b = s.ps[raid.thief]
+    if (b.hold?.victim === 0 || loaded(b) || b.ban[0] > s.t) {
+      s.defended = true
+      s.defence = null
+    } else if (
+      s.t > raid.expires ||
+      locked(s, victim) ||
+      !victim.items.some((a) => a.uid === raid.uid && eligible(s, b, victim, a))
+    ) {
+      s.defence = null
+      b.raid = -1
+    }
+    return
+  }
+  if (incoming(s, victim)) return
+  const bots = s.ps
+    .slice(1)
+    .filter((b) => !b.hold && !b.bag.length && b.stun <= s.t && !incoming(s, b) && b.d < 1)
+    .sort((a, b) => Number(b.i === 7) - Number(a.i === 7) || dist(a, home(0)) - dist(b, home(0)))
+  for (const b of bots) {
+    const a = victim.items.filter((a) => eligible(s, b, victim, a)).sort((x, y) => x.slot - y.slot)[0]
+    if (!a) continue
+    b.raid = a.uid
+    s.defence = { thief: b.i, uid: a.uid, expires: s.t + 1200 }
+    note(
+      s,
+      'raid',
+      names[b.i] + ' is raiding pad ' + (a.slot + 1) + '! Tag ' + (b.i === 7 ? 'her' : 'them') + '!',
+      a.k,
+    )
+    break
+  }
+}
 export function ai(s: State, p: Player) {
   const i = p.i,
     h = home(i),
@@ -154,7 +196,8 @@ export function ai(s: State, p: Player) {
     }
     return go(dest[0], dest[1])
   }
-  if (i === 2 && s.lesson > 0 && s.lesson < 5 && !b && !p.bag.length) return go(point(1, 25), 'Scouting')
+  if (i === 2 && s.lesson > 0 && s.lesson < 5 && (!b || b.hold) && !p.bag.length)
+    return go(point(1, 25), 'Scouting')
   if (i && atHome(p) && p.ready <= t && !locked(s, p) && p.bank >= wen(500)) {
     if (
       i === 5 ||
@@ -170,9 +213,10 @@ export function ai(s: State, p: Player) {
     input.e = true
     return input
   }
+  const gamble = (i === 1 || i === 4) && p.bag.length && s.wave.active
   const time = eta(s, p),
     unsafe = p.d >= 0 && time < (dist(p, refuge(p)) + 7) / speed(p) + margins[i] + 0.7
-  if (unsafe && p.result !== 'washed') {
+  if (!gamble && unsafe && p.result !== 'washed') {
     if (p.d < 10 && time > p.d / speed(p) + 0.4) return go(h, 'Dry ground')
     return go(refuge(p), 'Shelter')
   }
@@ -196,12 +240,11 @@ export function ai(s: State, p: Player) {
     }
     return go(h, 'Get home')
   }
-  if (b && (!b.hold || t - b.hold.start >= delays[i])) {
-    // Tag a thief already on a pad. A distant owner cannot remotely lock them out.
-    const goal = b.hold ? b : home(b.i),
-      k = b.hold ? 0 : Math.min(0.85, ((dist(p, b) / Math.max(1, dist(b, goal))) * speed(b)) / speed(p))
-    return go(point(b.x + (goal.x - b.x) * k, b.d + (goal.d - b.d) * k), 'Intercept ' + b.i)
+  if (b && !b.hold) {
+    if (t < p.pursueAt) return input
+    return go(b, 'Chase ' + b.i)
   }
+  const assigned = s.defence?.thief === i
   if (p.bag.length && atHome(p)) {
     input.press = true
     p.wasHome = false
@@ -219,25 +262,36 @@ export function ai(s: State, p: Player) {
     }
   }
   if (!i && canCycle(s, p)) return go(h, 'Cycle ready!')
-  if (p.wait > t) return input
+  if (!assigned && p.wait > t) return input
   const human = s.ps[0]
   if (
     i &&
+    !assigned &&
     !p.bag.length &&
     (p.deliveries >= 1 + Math.floor(t / 4800 + human.deliveries * 1.2) ||
       p.score > human.score * 1.3 + 210 + t / 70)
   ) {
     p.raid = -1
     return go(
-      point(side(i) * (7 + 3 * Math.sin(t / 155 + i)), h.d + 3 * Math.cos(t / 120 + i)),
+      point(
+        -side(i) * (4 + 3 * Math.sin(t / 155 + i)),
+        -5 - 12 * ((i + 1) % 4) + 3 * Math.cos(t / 120 + i),
+      ),
       'Patrol',
     )
   }
-  if (i === 7 && t >= s.wave.launch - 300 && s.wave.launch + 1200 > t && p.raidAt <= t && p.d < 0) {
+  if (
+    !assigned &&
+    i === 7 &&
+    t >= s.wave.launch - 300 &&
+    s.wave.launch + 1200 > t &&
+    p.raidAt <= t &&
+    p.d < 0
+  ) {
     p.raidAt = s.wave.launch + 2580
     p.raid = -2
   }
-  if (i !== 7 && i && t >= p.raidAt && p.d < 0) {
+  if (!assigned && i !== 7 && i && t >= p.raidAt && p.d < 0) {
     p.raidAt = t + [0, 75, 600, 120, 60, 100, 300, 75][i] * 60
     if (i !== 2) p.raid = -2
   }
@@ -248,7 +302,7 @@ export function ai(s: State, p: Player) {
       for (const a of v.items) {
         if (
           (s.lesson && v.i === 2) ||
-          (i && !v.i && s.t < 72000 && printed(a) * 2 > income(s, v)) ||
+          (i && !v.i && !s.defended) ||
           !eligible(s, p, v, a) ||
           dist(v, pad(v.i, a.slot)) < 2.5 ||
           (i === 1 && cast[a.k].tier < 3) ||
@@ -274,8 +328,8 @@ export function ai(s: State, p: Player) {
   if (p.raid > 0) {
     const v = s.ps.find((v) => v.items.some((a) => a.uid === p.raid)),
       a = v?.items.find((a) => a.uid === p.raid)
-    if (a && v && eligible(s, p, v, a) && dist(v, pad(v.i, a.slot)) >= 2.5) {
-      if (context(s, p).verb === 'Yoink') {
+    if (a && v && eligible(s, p, v, a) && (assigned || dist(v, pad(v.i, a.slot)) >= 2.5)) {
+      if (context(s, p).verb === 'Yoink' && (!assigned || context(s, p).id === a.uid)) {
         input.e = input.press = true
         p.lastRaid = t
         return input

@@ -917,6 +917,9 @@ pub mod crasho {
         check_home(&r, seat, &ctx.accounts.home.key())?;
         safety::mobile(a, clock.slot, slot_ms as u64)?;
         let speed = ctx.accounts.home.load()?.upgrades[0];
+        // Bit 7 requests a Juke. The stored height and all gate checks use the low bits.
+        let activate = level & 0x80 != 0;
+        let level = level & 0x7f;
         require!(level_ok((x, z), a.level, level), CrashoError::BadLevel);
         if let Some(s) = base_at((x, z)) {
             require!(
@@ -935,6 +938,7 @@ pub mod crasho {
         };
         let loot = a.carry_from[..a.carrying as usize].iter().any(|&f| f != 0);
         let extra = if level != a.level { LEVEL_COST } else { 0 };
+        let dt_ms = if loot { dt_ms + game::juke_ms(a, activate, dt_ms) } else { dt_ms };
         let left = spend_stride_up(a.stride as i64, (a.x, a.z), (x, z), dt_ms, speed, loot, extra).ok_or(error!(CrashoError::TooFast))?;
         a.stride = left as i32;
         a.x = x;
@@ -998,6 +1002,8 @@ pub mod crasho {
         let pad = game::pick_spot(&h, a.level, spot)?;
         let last = a.carrying as usize - 1;
         let (id, from, from_pad, flags) = game::take_carry(a, last);
+        // Report where the new producer lands, not the displaced copy's Bench slot.
+        let destination = if pad >= MAX_PADS { economy::promotion_pad(&h, id, now).unwrap_or(pad) } else { pad };
         if from == 0 {
             let pts = game::tier_pts(&game::STREET_PTS, id) + game::set_pad(&mut h, pad, id, now);
             game::award(&mut r, seat, pts);
@@ -1013,7 +1019,7 @@ pub mod crasho {
                 &mut a.losses[victim], &mut va.losses[seat])?;
             emit!(Rugged { room: room_key, thief: seat as u8, victim: victim as u8, creature: id, bonus });
         }
-        emit!(Placed { room: room_key, seat: seat as u8, creature: id, pad: pad as u8 });
+        emit!(Placed { room: room_key, seat: seat as u8, creature: id, pad: destination as u8 });
         Ok(())
     }
 

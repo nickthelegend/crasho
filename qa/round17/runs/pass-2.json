@@ -1,0 +1,4258 @@
+[
+  {
+    "shot": "start",
+    "seed": 3809532226,
+    "tick": 1,
+    "wall": 0.027,
+    "lesson": 1,
+    "x": -14.49,
+    "d": -5.99,
+    "goal": "Run to this brainrot",
+    "verb": "Home",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 1,
+        "kind": "gift",
+        "msg": "Airdrop! NEAR-sighted Mole",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        0,
+        null,
+        null,
+        null
+      ]
+    },
+    "score": 115,
+    "pads": [
+      [
+        9,
+        0
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 241,
+    "wall": 3.321,
+    "lesson": 2,
+    "x": -10.15,
+    "d": -4.24,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 133,
+        "kind": "grab",
+        "msg": "Does nothing. Up 10x.",
+        "delta": 5
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        4,
+        1797688225,
+        2.38874577,
+        2645
+      ]
+    },
+    "score": 120,
+    "pads": [
+      [
+        9,
+        0
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 361,
+    "wall": 4.733,
+    "lesson": 3,
+    "x": -14.3,
+    "d": -5.88,
+    "goal": "You’re earning Wen!",
+    "verb": "Home",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 284,
+        "kind": "place",
+        "msg": "Useless Chocolate Teapot · Printing Wen",
+        "delta": 120
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        5,
+        1797688226,
+        2.38870761,
+        3648
+      ],
+      "USELESS": [
+        5,
+        1797688226,
+        0.100684,
+        3648
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "hold",
+    "seed": 3809532226,
+    "tick": 645,
+    "wall": 8.996,
+    "lesson": 4,
+    "x": -23.89,
+    "d": -19.46,
+    "goal": "Hold to steal",
+    "verb": "Yoink",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "target": 2,
+        "away": 45.66788253344804
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        9,
+        1797688230,
+        2.38874426,
+        7663
+      ],
+      "USELESS": [
+        9,
+        1797688230,
+        0.100684,
+        7663
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "lift",
+    "seed": 3809532226,
+    "tick": 734,
+    "wall": 11.992,
+    "lesson": 4,
+    "x": -24.1,
+    "d": -19.57,
+    "goal": "Run home · Loot −25%",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 734,
+        "kind": "lift",
+        "msg": "Get home · −25% speed",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        11,
+        1797688233,
+        2.38874521,
+        11267
+      ],
+      "USELESS": [
+        11,
+        1797688233,
+        0.10081428,
+        11267
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 854,
+    "wall": 14.129,
+    "lesson": 4,
+    "x": -14.8,
+    "d": -18.62,
+    "goal": "Run home · Loot −25%",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 852,
+        "kind": "juke",
+        "msg": "Juke! · 1.2 s",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        13,
+        1797688235,
+        2.38874494,
+        13294
+      ],
+      "USELESS": [
+        13,
+        1797688235,
+        0.10089343,
+        13294
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "banked",
+    "seed": 3809532226,
+    "tick": 922,
+    "wall": 15.544,
+    "lesson": 5,
+    "x": -14.16,
+    "d": -7.85,
+    "goal": "Grab one farther down",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 0,
+    "notes": [
+      {
+        "tick": 922,
+        "kind": "win",
+        "msg": "Yoink banked! Hostile acquisition.",
+        "delta": 150
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        14,
+        1797688236,
+        2.38874998,
+        14292
+      ],
+      "USELESS": [
+        14,
+        1797688236,
+        0.10096052,
+        14292
+      ],
+      "PEPE": [
+        14,
+        1797688236,
+        0.0000041701,
+        14292
+      ]
+    },
+    "score": 390,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "siren",
+    "seed": 3809532226,
+    "tick": 1171,
+    "wall": 20.521,
+    "lesson": 6,
+    "x": -3.59,
+    "d": 14.27,
+    "goal": "Climb a green candle!",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 1,
+    "notes": [
+      {
+        "tick": 1170,
+        "kind": "grab",
+        "msg": "Zero calories. Zero hype.",
+        "delta": 5
+      },
+      {
+        "tick": 1171,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        19,
+        1797688242,
+        2.38881142,
+        19858
+      ],
+      "USELESS": [
+        19,
+        1797688242,
+        0.10098296,
+        19858
+      ],
+      "PEPE": [
+        19,
+        1797688242,
+        0.0000041702,
+        19858
+      ]
+    },
+    "score": 395,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 1531,
+    "wall": 25.443,
+    "lesson": 6,
+    "x": -10.14,
+    "d": 10.33,
+    "goal": "Safe · Stay here",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 361,
+    "notes": [
+      {
+        "tick": 1471,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        24,
+        1797688247,
+        2.38875374,
+        24868
+      ],
+      "USELESS": [
+        24,
+        1797688247,
+        0.10096848,
+        24868
+      ],
+      "PEPE": [
+        24,
+        1797688247,
+        0.0000041698,
+        24868
+      ]
+    },
+    "score": 395,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 1651,
+    "wall": 26.851,
+    "lesson": 6,
+    "x": -10.14,
+    "d": 10.33,
+    "goal": "Safe · Stay here",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 481,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        25,
+        1797688248,
+        2.3887534,
+        25875
+      ],
+      "USELESS": [
+        25,
+        1797688248,
+        0.10096862,
+        25875
+      ],
+      "PEPE": [
+        25,
+        1797688248,
+        0.0000041694,
+        25875
+      ]
+    },
+    "score": 395,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "survived",
+    "seed": 3809532226,
+    "tick": 1886,
+    "wall": 29.673,
+    "lesson": 0,
+    "x": -3.37,
+    "d": 10.25,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "notes": [
+      {
+        "tick": 1886,
+        "kind": "clear",
+        "msg": "Safe! +50 pts · 6/8 survived",
+        "delta": 50
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        28,
+        1797688251,
+        2.38877145,
+        28984
+      ],
+      "USELESS": [
+        28,
+        1797688251,
+        0.10092341,
+        28984
+      ],
+      "PEPE": [
+        28,
+        1797688251,
+        0.0000041697,
+        28984
+      ]
+    },
+    "score": 445,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 2126,
+    "wall": 33.455,
+    "lesson": 0,
+    "x": -14.34,
+    "d": -5.67,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "notes": [
+      {
+        "tick": 2113,
+        "kind": "place",
+        "msg": "Litecoin Diet Soda · Printing Wen",
+        "delta": 120
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        31,
+        1797688254,
+        2.38972701,
+        32270
+      ],
+      "USELESS": [
+        31,
+        1797688254,
+        0.10095369,
+        32270
+      ],
+      "PEPE": [
+        31,
+        1797688254,
+        0.00000417,
+        32270
+      ],
+      "LTC": [
+        31,
+        1797688254,
+        43.2350075,
+        32270
+      ]
+    },
+    "score": 565,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 2366,
+    "wall": 36.275,
+    "lesson": 0,
+    "x": 2.05,
+    "d": 10.98,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "notes": [
+      {
+        "tick": 2357,
+        "kind": "grab",
+        "msg": "Chain abstraction? I can't see any chain.",
+        "delta": 5
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        34,
+        1797688257,
+        2.38976784,
+        35280
+      ],
+      "USELESS": [
+        34,
+        1797688257,
+        0.10088484,
+        35280
+      ],
+      "PEPE": [
+        34,
+        1797688257,
+        0.00000417,
+        35280
+      ],
+      "LTC": [
+        34,
+        1797688257,
+        43.23768504,
+        35280
+      ]
+    },
+    "score": 570,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 2606,
+    "wall": 39.091,
+    "lesson": 0,
+    "x": -12.74,
+    "d": -5.31,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        37,
+        1797688260,
+        2.38978901,
+        38291
+      ],
+      "USELESS": [
+        37,
+        1797688260,
+        0.10086935,
+        38291
+      ],
+      "PEPE": [
+        37,
+        1797688260,
+        0.0000041693,
+        38291
+      ],
+      "LTC": [
+        37,
+        1797688260,
+        43.23733115,
+        38291
+      ]
+    },
+    "score": 570,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "promotion",
+    "seed": 3809532226,
+    "tick": 2621,
+    "wall": 40.508,
+    "lesson": 0,
+    "x": -14.09,
+    "d": -5.92,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "notes": [
+      {
+        "tick": 2621,
+        "kind": "place",
+        "msg": "NEAR-sighted Mole · Printing Wen",
+        "delta": 20
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        38,
+        1797688261,
+        2.38973227,
+        39289
+      ],
+      "USELESS": [
+        38,
+        1797688261,
+        0.10084463,
+        39289
+      ],
+      "PEPE": [
+        38,
+        1797688261,
+        0.0000041689,
+        39289
+      ]
+    },
+    "score": 590,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 3461,
+    "wall": 50.811,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        48,
+        1797688272,
+        2.38976711,
+        49571
+      ],
+      "USELESS": [
+        48,
+        1797688272,
+        0.10093133,
+        49571
+      ],
+      "PEPE": [
+        48,
+        1797688272,
+        0.0000041685,
+        49571
+      ]
+    },
+    "score": 590,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 5501,
+    "wall": 62.129,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        60,
+        1797688284,
+        2.39073096,
+        61594
+      ],
+      "USELESS": [
+        60,
+        1797688284,
+        0.10100459,
+        61594
+      ],
+      "PEPE": [
+        60,
+        1797688284,
+        0.0000041685,
+        61594
+      ]
+    },
+    "score": 590,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "ready",
+    "seed": 3809532226,
+    "tick": 5502,
+    "wall": 63.54,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        61,
+        1797688285,
+        2.38922165,
+        62600
+      ],
+      "USELESS": [
+        61,
+        1797688285,
+        0.10098785,
+        62600
+      ],
+      "PEPE": [
+        61,
+        1797688285,
+        0.0000041685,
+        62600
+      ]
+    },
+    "score": 590,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 6102,
+    "wall": 66.625,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 847,
+    "notes": [
+      {
+        "tick": 5971,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        64,
+        1797688288,
+        2.38944585,
+        65612
+      ],
+      "USELESS": [
+        64,
+        1797688288,
+        0.10096298,
+        65612
+      ],
+      "PEPE": [
+        64,
+        1797688288,
+        0.000004172,
+        65612
+      ]
+    },
+    "score": 590,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 6402,
+    "wall": 68.045,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 1147,
+    "notes": [
+      {
+        "tick": 6271,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        65,
+        1797688289,
+        2.38944585,
+        66614
+      ],
+      "USELESS": [
+        65,
+        1797688289,
+        0.10096338,
+        66614
+      ],
+      "PEPE": [
+        65,
+        1797688289,
+        0.0000041723,
+        66614
+      ]
+    },
+    "score": 590,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 7602,
+    "wall": 73.701,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2347,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        71,
+        1797688295,
+        2.38939031,
+        72633
+      ],
+      "USELESS": [
+        71,
+        1797688295,
+        0.10094819,
+        72633
+      ],
+      "PEPE": [
+        71,
+        1797688295,
+        0.0000041724,
+        72633
+      ]
+    },
+    "score": 590,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 8202,
+    "wall": 76.527,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2906,
+    "notes": [
+      {
+        "tick": 8162,
+        "kind": "clear",
+        "msg": "Stayed home · 7/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        74,
+        1797688298,
+        2.38931115,
+        75638
+      ],
+      "USELESS": [
+        74,
+        1797688298,
+        0.10087641,
+        75638
+      ],
+      "PEPE": [
+        74,
+        1797688298,
+        0.0000041727,
+        75638
+      ]
+    },
+    "score": 590,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 10002,
+    "wall": 80.787,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2906,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 10902,
+    "wall": 80.81,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 3038,
+    "notes": [
+      {
+        "tick": 10771,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 11202,
+    "wall": 80.821,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 3338,
+    "notes": [
+      {
+        "tick": 11071,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 12402,
+    "wall": 80.864,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 4538,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 13002,
+    "wall": 80.884,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5097,
+    "notes": [
+      {
+        "tick": 12962,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 14802,
+    "wall": 80.945,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5097,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 15702,
+    "wall": 80.976,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5229,
+    "notes": [
+      {
+        "tick": 15571,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 16002,
+    "wall": 80.984,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5529,
+    "notes": [
+      {
+        "tick": 15871,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 17202,
+    "wall": 81.011,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 6729,
+    "notes": [],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 17802,
+    "wall": 81.024,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7288,
+    "notes": [
+      {
+        "tick": 17762,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ]
+    },
+    "score": 591,
+    "pads": [
+      [
+        9,
+        0
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 7,
+      "benched": 19,
+      "pad": 2,
+      "gain": 1,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 18102,
+    "wall": 81.033,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7288,
+    "notes": [
+      {
+        "tick": 18000,
+        "kind": "gift",
+        "msg": "Airdrop! Apple Polish Pro",
+        "delta": 115
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ],
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 706,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 19602,
+    "wall": 81.075,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7288,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ],
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 20502,
+    "wall": 81.094,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7420,
+    "notes": [
+      {
+        "tick": 20371,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ],
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 20802,
+    "wall": 81.102,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7720,
+    "notes": [
+      {
+        "tick": 20671,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ],
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 22002,
+    "wall": 81.134,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 8870,
+    "notes": [
+      {
+        "tick": 21953,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        78,
+        1797688302,
+        0.10087641,
+        79656
+      ],
+      "PEPE": [
+        78,
+        1797688302,
+        0.000004173,
+        79656
+      ],
+      "NEAR": [
+        78,
+        1797688302,
+        2.38944585,
+        79656
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 24402,
+    "wall": 81.193,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 8870,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 25302,
+    "wall": 81.214,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 9002,
+    "notes": [
+      {
+        "tick": 25171,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 25602,
+    "wall": 81.226,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 9302,
+    "notes": [
+      {
+        "tick": 25471,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 26802,
+    "wall": 81.263,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 10502,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 27402,
+    "wall": 81.28,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11061,
+    "notes": [
+      {
+        "tick": 27362,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 707,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 29202,
+    "wall": 81.33,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11061,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 708,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 30102,
+    "wall": 81.35,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11193,
+    "notes": [
+      {
+        "tick": 29971,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 708,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 30402,
+    "wall": 81.357,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11493,
+    "notes": [
+      {
+        "tick": 30271,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 708,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 31602,
+    "wall": 81.398,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 12643,
+    "notes": [
+      {
+        "tick": 31553,
+        "kind": "clear",
+        "msg": "Stayed home · 7/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 708,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 34002,
+    "wall": 81.453,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 12643,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 708,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 34902,
+    "wall": 81.478,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 12775,
+    "notes": [
+      {
+        "tick": 34771,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 708,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 35202,
+    "wall": 81.487,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13075,
+    "notes": [
+      {
+        "tick": 35071,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "PEPE": [
+        79,
+        1797688303,
+        0.0000041731,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 708,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 252,
+      "benched": 41,
+      "pad": 0,
+      "gain": 1,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "shield",
+    "seed": 3809532226,
+    "tick": 36000,
+    "wall": 81.515,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13848,
+    "notes": [
+      {
+        "tick": 35976,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      },
+      {
+        "tick": 36000,
+        "kind": "gift",
+        "msg": "Airdrop! Tesla Self-Driving Eel",
+        "delta": 115
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ]
+    },
+    "score": 823,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ],
+      [
+        32,
+        1
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 36300,
+    "wall": 81.781,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13848,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ]
+    },
+    "score": 824,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ],
+      [
+        32,
+        1
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 38700,
+    "wall": 81.847,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13848,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ]
+    },
+    "score": 825,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ],
+      [
+        32,
+        1
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "incoming",
+    "seed": 3809532226,
+    "tick": 39600,
+    "wall": 81.876,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Intercept Short Sally",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13878,
+    "notes": [
+      {
+        "tick": 39571,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      },
+      {
+        "tick": 39600,
+        "kind": "raid",
+        "msg": "Short Sally is raiding pad 1! Tag her!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ]
+    },
+    "score": 826,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        0
+      ],
+      [
+        32,
+        1
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "defend",
+    "seed": 3809532226,
+    "tick": 39876,
+    "wall": 82.17,
+    "lesson": 0,
+    "x": -24.29,
+    "d": -7.82,
+    "goal": "Tag Short Sally",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 14154,
+    "notes": [
+      {
+        "tick": 39787,
+        "kind": "hold",
+        "msg": "Short Sally is raiding · Lock now!",
+        "delta": 0
+      },
+      {
+        "tick": 39871,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      },
+      {
+        "tick": 39876,
+        "kind": "rug",
+        "msg": "YOU GOT RUGGED! Short Sally",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        79,
+        1797688303,
+        0.10087641,
+        80669
+      ],
+      "NEAR": [
+        79,
+        1797688303,
+        2.38971849,
+        80669
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ]
+    },
+    "score": 826,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        32,
+        1
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "tagged",
+    "seed": 3809532226,
+    "tick": 39877,
+    "wall": 82.759,
+    "lesson": 0,
+    "x": -24.29,
+    "d": -7.82,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Inspect",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 14155,
+    "notes": [
+      {
+        "tick": 39877,
+        "kind": "return",
+        "msg": "Recovered · transaction reversed",
+        "delta": 80
+      },
+      {
+        "tick": 39877,
+        "kind": "return",
+        "msg": "Tagged! Bag recovered. +80 pts",
+        "delta": 80
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        80,
+        1797688304,
+        0.10085224,
+        82222
+      ],
+      "NEAR": [
+        80,
+        1797688304,
+        2.3897184,
+        82222
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 906,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 40777,
+    "wall": 83.112,
+    "lesson": 0,
+    "x": -14.44,
+    "d": -5.92,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 15055,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        80,
+        1797688304,
+        0.10085224,
+        82222
+      ],
+      "NEAR": [
+        80,
+        1797688304,
+        2.3897184,
+        82222
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 906,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 41377,
+    "wall": 83.135,
+    "lesson": 0,
+    "x": -14.44,
+    "d": -5.92,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 15430,
+    "notes": [
+      {
+        "tick": 41153,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        80,
+        1797688304,
+        0.10085224,
+        82222
+      ],
+      "NEAR": [
+        80,
+        1797688304,
+        2.3897184,
+        82222
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 907,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 43177,
+    "wall": 83.18,
+    "lesson": 0,
+    "x": -14.44,
+    "d": -5.92,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 15430,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        80,
+        1797688304,
+        0.10085224,
+        82222
+      ],
+      "NEAR": [
+        80,
+        1797688304,
+        2.3897184,
+        82222
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 908,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 3809532226,
+    "tick": 43200,
+    "wall": 83.182,
+    "lesson": 0,
+    "x": -14.44,
+    "d": -5.92,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 15430,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        80,
+        1797688304,
+        0.10085224,
+        82222
+      ],
+      "NEAR": [
+        80,
+        1797688304,
+        2.3897184,
+        82222
+      ],
+      "TSLA": [
+        1,
+        1797641999,
+        393.525,
+        null
+      ],
+      "AAPL": [
+        1,
+        1797641999,
+        338.62,
+        null
+      ]
+    },
+    "score": 908,
+    "pads": [
+      [
+        9,
+        -1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        13,
+        -1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        14,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 460,
+      "benched": 43,
+      "pad": 1,
+      "gain": 152,
+      "expires": 36600
+    },
+    "done": true
+  }
+]

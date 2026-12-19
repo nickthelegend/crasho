@@ -107,6 +107,26 @@ pub enum Placed {
     Nowhere,
 }
 
+/// Only a strictly stronger incoming copy may displace an ordinary producer.
+/// The Bench slot is already reserved by pick_spot or place_new.
+pub fn promotion_pad(h: &Home, id: u8, now: i64) -> Option<usize> {
+    h.pads[..pad_cap(h.upgrades[2])].iter().enumerate()
+        .filter(|(_, p)| p.creature != 0 && p.claim == 0 && p.lifted == 0 && p.owned == 0
+            && p.lev == 0 && p.insured_until <= now && rate(p.creature) < rate(id))
+        .min_by_key(|(_, p)| rate(p.creature)).map(|(i, _)| i)
+}
+
+pub fn overflow(h: &mut Home, b: usize, id: u8, now: i64) -> Placed {
+    if let Some(i) = promotion_pad(h, id, now) {
+        h.bench[b] = h.pads[i].creature;
+        h.pads[i] = Pad { creature: id, placed_at: now, held_since: now, ..Default::default() };
+        Placed::Pad(i)
+    } else {
+        h.bench[b] = id;
+        Placed::Bench(b)
+    }
+}
+
 /// Lowest free open pad, then the Bench (GD: "Fill lowest free pad then Bench").
 pub fn place_new(h: &mut Home, id: u8, now: i64) -> Placed {
     let cap = pad_cap(h.upgrades[2]);
@@ -115,8 +135,7 @@ pub fn place_new(h: &mut Home, id: u8, now: i64) -> Placed {
         return Placed::Pad(p);
     }
     if let Some(b) = h.bench.iter().position(|&x| x == 0) {
-        h.bench[b] = id;
-        return Placed::Bench(b);
+        return overflow(h, b, id, now);
     }
     Placed::Nowhere
 }

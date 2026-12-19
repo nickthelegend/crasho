@@ -1,0 +1,4666 @@
+[
+  {
+    "shot": "start",
+    "seed": 907282373,
+    "tick": 1,
+    "wall": 0.174,
+    "lesson": 1,
+    "x": -14.49,
+    "d": -5.99,
+    "goal": "Run to this brainrot",
+    "verb": "Home",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "moving": 0,
+    "notes": [
+      {
+        "tick": 1,
+        "kind": "gift",
+        "msg": "Airdrop! Useless Chocolate Teapot",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        0,
+        null,
+        null,
+        null
+      ]
+    },
+    "score": 115,
+    "pads": [
+      [
+        5,
+        0
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 241,
+    "wall": 4.957,
+    "lesson": 2,
+    "x": -10.15,
+    "d": -4.24,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "moving": 0,
+    "notes": [
+      {
+        "tick": 133,
+        "kind": "grab",
+        "msg": "Privacy coin. Public wallet.",
+        "delta": 5
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        3,
+        1797688717,
+        0.10108935,
+        2002
+      ]
+    },
+    "score": 120,
+    "pads": [
+      [
+        5,
+        0
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 361,
+    "wall": 6.381,
+    "lesson": 3,
+    "x": -14.3,
+    "d": -5.88,
+    "goal": "You’re earning Wen!",
+    "verb": "Home",
+    "attempts": 0,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "moving": 0,
+    "notes": [
+      {
+        "tick": 284,
+        "kind": "place",
+        "msg": "Transparent Zcash Panda · Printing Wen",
+        "delta": 120
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        5,
+        1797688719,
+        0.10110929,
+        4110
+      ],
+      "ZEC": [
+        5,
+        1797688719,
+        669.45569079,
+        4110
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "hold",
+    "seed": 907282373,
+    "tick": 645,
+    "wall": 10.637,
+    "lesson": 4,
+    "x": -23.89,
+    "d": -19.46,
+    "goal": "Hold to steal",
+    "verb": "Yoink",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "moving": 0,
+    "notes": [
+      {
+        "target": 2,
+        "away": 45.66788253344804
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        8,
+        1797688723,
+        0.1010993,
+        8021
+      ],
+      "ZEC": [
+        8,
+        1797688723,
+        669.45758675,
+        8021
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "lift",
+    "seed": 907282373,
+    "tick": 734,
+    "wall": 13.335,
+    "lesson": 4,
+    "x": -24.1,
+    "d": -19.57,
+    "goal": "Run home · Loot −25%",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "moving": 0,
+    "notes": [
+      {
+        "tick": 734,
+        "kind": "lift",
+        "msg": "Get home · −25% speed",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        10,
+        1797688726,
+        0.10112,
+        10755
+      ],
+      "ZEC": [
+        10,
+        1797688726,
+        669.55751325,
+        10755
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "juke",
+    "seed": 907282373,
+    "tick": 852,
+    "wall": 16.362,
+    "lesson": 4,
+    "x": -14.98,
+    "d": -18.65,
+    "goal": "Run home · Loot −25%",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 0,
+    "tags": 0,
+    "live": 0,
+    "moving": 0,
+    "notes": [
+      {
+        "tick": 852,
+        "kind": "juke",
+        "msg": "Juke! · 1.2 s",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        12,
+        1797688729,
+        0.10112,
+        13823
+      ],
+      "ZEC": [
+        12,
+        1797688729,
+        669.64215413,
+        13823
+      ]
+    },
+    "score": 240,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "banked",
+    "seed": 907282373,
+    "tick": 922,
+    "wall": 18.284,
+    "lesson": 5,
+    "x": -14.16,
+    "d": -7.85,
+    "goal": "Grab one farther down",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 0,
+    "moving": 0,
+    "notes": [
+      {
+        "tick": 922,
+        "kind": "win",
+        "msg": "Yoink banked! +440 Wen",
+        "delta": 230
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        14,
+        1797688731,
+        0.10113166,
+        15931
+      ],
+      "ZEC": [
+        14,
+        1797688731,
+        669.64906282,
+        15931
+      ],
+      "TAO": [
+        14,
+        1797688731,
+        180.61876017,
+        15931
+      ]
+    },
+    "score": 470,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        25,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "siren",
+    "seed": 907282373,
+    "tick": 1171,
+    "wall": 23.035,
+    "lesson": 6,
+    "x": -3.59,
+    "d": 14.27,
+    "goal": "Climb a green candle!",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 1,
+    "moving": 0,
+    "notes": [
+      {
+        "tick": 1170,
+        "kind": "grab",
+        "msg": "The peg's holding. The pants aren't.",
+        "delta": 5
+      },
+      {
+        "tick": 1171,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        18,
+        1797688735,
+        0.10114253,
+        19839
+      ],
+      "ZEC": [
+        18,
+        1797688735,
+        669.6432091,
+        19839
+      ],
+      "TAO": [
+        18,
+        1797688735,
+        180.6123055,
+        19839
+      ]
+    },
+    "score": 475,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        25,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 1531,
+    "wall": 27.778,
+    "lesson": 6,
+    "x": -10.14,
+    "d": 10.33,
+    "goal": "Safe · Stay here",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 361,
+    "moving": 61,
+    "notes": [
+      {
+        "tick": 1471,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        22,
+        1797688740,
+        0.10113862,
+        24856
+      ],
+      "ZEC": [
+        22,
+        1797688740,
+        669.45763676,
+        24856
+      ],
+      "TAO": [
+        22,
+        1797688740,
+        180.61791123,
+        24856
+      ]
+    },
+    "score": 475,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        25,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 1651,
+    "wall": 29.19,
+    "lesson": 6,
+    "x": -10.14,
+    "d": 10.33,
+    "goal": "Safe · Stay here",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 481,
+    "moving": 181,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        24,
+        1797688742,
+        0.10117857,
+        26858
+      ],
+      "ZEC": [
+        24,
+        1797688742,
+        669.25773375,
+        26858
+      ],
+      "TAO": [
+        24,
+        1797688742,
+        180.61893024,
+        26858
+      ]
+    },
+    "score": 475,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        25,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "survived",
+    "seed": 907282373,
+    "tick": 1886,
+    "wall": 32.021,
+    "lesson": 0,
+    "x": -3.37,
+    "d": 10.25,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "moving": 415,
+    "notes": [
+      {
+        "tick": 1886,
+        "kind": "clear",
+        "msg": "Safe! +50 pts · 6/8 survived",
+        "delta": 50
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        26,
+        1797688744,
+        0.10113437,
+        28862
+      ],
+      "ZEC": [
+        26,
+        1797688744,
+        669.25239109,
+        28862
+      ],
+      "TAO": [
+        26,
+        1797688744,
+        180.62079876,
+        28862
+      ]
+    },
+    "score": 525,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        25,
+        1
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 2126,
+    "wall": 35.386,
+    "lesson": 0,
+    "x": -14.34,
+    "d": -5.67,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "moving": 415,
+    "notes": [
+      {
+        "tick": 2113,
+        "kind": "place",
+        "msg": "Ethena Depegasus · Printing Wen",
+        "delta": 120
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        29,
+        1797688748,
+        0.10112935,
+        32872
+      ],
+      "ZEC": [
+        29,
+        1797688748,
+        669.05789414,
+        32872
+      ],
+      "TAO": [
+        29,
+        1797688748,
+        180.71710566,
+        32872
+      ],
+      "ENA": [
+        29,
+        1797688748,
+        0.12466188,
+        32872
+      ]
+    },
+    "score": 645,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 2366,
+    "wall": 38.205,
+    "lesson": 0,
+    "x": 2.05,
+    "d": 10.98,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "moving": 415,
+    "notes": [
+      {
+        "tick": 2357,
+        "kind": "grab",
+        "msg": "Chain abstraction? I can't see any chain.",
+        "delta": 5
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        32,
+        1797688751,
+        0.10112935,
+        35877
+      ],
+      "ZEC": [
+        32,
+        1797688751,
+        669.14446421,
+        35877
+      ],
+      "TAO": [
+        32,
+        1797688751,
+        180.72055593,
+        35877
+      ],
+      "ENA": [
+        32,
+        1797688751,
+        0.1246567,
+        35877
+      ]
+    },
+    "score": 650,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 2606,
+    "wall": 41.029,
+    "lesson": 0,
+    "x": -12.74,
+    "d": -5.31,
+    "goal": "Return to the blue stripe",
+    "verb": "Full stack",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "moving": 415,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        34,
+        1797688753,
+        0.10112441,
+        37879
+      ],
+      "ZEC": [
+        34,
+        1797688753,
+        669.05253972,
+        37879
+      ],
+      "TAO": [
+        34,
+        1797688753,
+        180.71533741,
+        37879
+      ],
+      "ENA": [
+        34,
+        1797688753,
+        0.12465478,
+        37879
+      ]
+    },
+    "score": 650,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ]
+    ],
+    "promote": null
+  },
+  {
+    "shot": "promotion",
+    "seed": 907282373,
+    "tick": 2621,
+    "wall": 42.447,
+    "lesson": 0,
+    "x": -14.09,
+    "d": -5.92,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "moving": 415,
+    "notes": [
+      {
+        "tick": 2621,
+        "kind": "place",
+        "msg": "NEAR-sighted Mole · Printing Wen",
+        "delta": 120
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        36,
+        1797688755,
+        0.10112441,
+        39983
+      ],
+      "TAO": [
+        36,
+        1797688755,
+        180.71569865,
+        39983
+      ],
+      "ENA": [
+        36,
+        1797688755,
+        0.12465864,
+        39983
+      ],
+      "NEAR": [
+        36,
+        1797688755,
+        2.3848428,
+        39983
+      ]
+    },
+    "score": 770,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 3461,
+    "wall": 53.646,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "moving": 415,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        47,
+        1797688767,
+        0.10124312,
+        51235
+      ],
+      "TAO": [
+        47,
+        1797688767,
+        180.71489262,
+        51235
+      ],
+      "ENA": [
+        47,
+        1797688766,
+        0.12465866,
+        51235
+      ],
+      "NEAR": [
+        47,
+        1797688767,
+        2.38484499,
+        51235
+      ]
+    },
+    "score": 770,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 5501,
+    "wall": 64.951,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "moving": 415,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        58,
+        1797688777,
+        0.10128309,
+        62168
+      ],
+      "TAO": [
+        58,
+        1797688777,
+        180.711984,
+        62168
+      ],
+      "ENA": [
+        58,
+        1797688777,
+        0.12455838,
+        62168
+      ],
+      "NEAR": [
+        58,
+        1797688777,
+        2.38479252,
+        62168
+      ]
+    },
+    "score": 771,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "ready",
+    "seed": 907282373,
+    "tick": 5802,
+    "wall": 67.776,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 715,
+    "moving": 415,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        61,
+        1797688780,
+        0.10128748,
+        65182
+      ],
+      "TAO": [
+        61,
+        1797688780,
+        180.70885415,
+        65182
+      ],
+      "ENA": [
+        61,
+        1797688780,
+        0.12456307,
+        65182
+      ],
+      "NEAR": [
+        61,
+        1797688780,
+        2.38479687,
+        65182
+      ]
+    },
+    "score": 771,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 6102,
+    "wall": 69.619,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 847,
+    "moving": 415,
+    "notes": [
+      {
+        "tick": 5971,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        62,
+        1797688782,
+        0.10127332,
+        66287
+      ],
+      "TAO": [
+        62,
+        1797688782,
+        180.70544749,
+        66287
+      ],
+      "ENA": [
+        62,
+        1797688782,
+        0.12456556,
+        66287
+      ],
+      "NEAR": [
+        62,
+        1797688782,
+        2.38479761,
+        66287
+      ]
+    },
+    "score": 771,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 6402,
+    "wall": 69.646,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 1147,
+    "moving": 547,
+    "notes": [
+      {
+        "tick": 6271,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        62,
+        1797688782,
+        0.10127332,
+        66287
+      ],
+      "TAO": [
+        62,
+        1797688782,
+        180.70544749,
+        66287
+      ],
+      "ENA": [
+        62,
+        1797688782,
+        0.12456556,
+        66287
+      ],
+      "NEAR": [
+        62,
+        1797688782,
+        2.38479761,
+        66287
+      ]
+    },
+    "score": 771,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 7602,
+    "wall": 69.763,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2347,
+    "moving": 1747,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 771,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 8202,
+    "wall": 69.818,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2906,
+    "moving": 2306,
+    "notes": [
+      {
+        "tick": 8162,
+        "kind": "clear",
+        "msg": "Stayed home · 7/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 771,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 10002,
+    "wall": 70.002,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 2906,
+    "moving": 2306,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 772,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 10902,
+    "wall": 70.068,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 3038,
+    "moving": 2306,
+    "notes": [
+      {
+        "tick": 10771,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 772,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 11202,
+    "wall": 70.093,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 3338,
+    "moving": 2438,
+    "notes": [
+      {
+        "tick": 11071,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 772,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 12402,
+    "wall": 70.167,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 4538,
+    "moving": 3638,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 772,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 13002,
+    "wall": 70.197,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5097,
+    "moving": 4197,
+    "notes": [
+      {
+        "tick": 12962,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 772,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 14802,
+    "wall": 70.33,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5097,
+    "moving": 4197,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 773,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 15702,
+    "wall": 70.399,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5229,
+    "moving": 4197,
+    "notes": [
+      {
+        "tick": 15571,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 773,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 16002,
+    "wall": 70.425,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 5529,
+    "moving": 4329,
+    "notes": [
+      {
+        "tick": 15871,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 773,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 17202,
+    "wall": 70.495,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 6729,
+    "moving": 5529,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 773,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 17802,
+    "wall": 70.559,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7288,
+    "moving": 6088,
+    "notes": [
+      {
+        "tick": 17762,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "ENA": [
+        63,
+        1797688783,
+        0.12456547,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ]
+    },
+    "score": 774,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "promote": {
+      "promoted": 9,
+      "benched": 11,
+      "pad": 3,
+      "gain": 2,
+      "expires": 3221
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 18102,
+    "wall": 70.584,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7288,
+    "moving": 6088,
+    "notes": [
+      {
+        "tick": 18000,
+        "kind": "gift",
+        "msg": "Airdrop! Toly Bot",
+        "delta": 115
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ],
+      "SOL": [
+        63,
+        1797688783,
+        60.27067148,
+        67511
+      ]
+    },
+    "score": 889,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 19602,
+    "wall": 70.698,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Pads full · Sell or Moonswap",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7288,
+    "moving": 6088,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ],
+      "SOL": [
+        63,
+        1797688783,
+        60.27067148,
+        67511
+      ]
+    },
+    "score": 893,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 20502,
+    "wall": 70.754,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7420,
+    "moving": 6088,
+    "notes": [
+      {
+        "tick": 20371,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ],
+      "SOL": [
+        63,
+        1797688783,
+        60.27067148,
+        67511
+      ]
+    },
+    "score": 895,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 20802,
+    "wall": 70.789,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 7720,
+    "moving": 6220,
+    "notes": [
+      {
+        "tick": 20671,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        63,
+        1797688783,
+        0.101375,
+        67511
+      ],
+      "TAO": [
+        63,
+        1797688783,
+        180.70500325,
+        67511
+      ],
+      "NEAR": [
+        63,
+        1797688783,
+        2.38479759,
+        67511
+      ],
+      "SOL": [
+        63,
+        1797688783,
+        60.27067148,
+        67511
+      ]
+    },
+    "score": 896,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 22002,
+    "wall": 70.905,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 8870,
+    "moving": 7370,
+    "notes": [
+      {
+        "tick": 21953,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 898,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 24402,
+    "wall": 71.046,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 8870,
+    "moving": 7370,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 904,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 25302,
+    "wall": 71.096,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 9002,
+    "moving": 7370,
+    "notes": [
+      {
+        "tick": 25171,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 907,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 25602,
+    "wall": 71.116,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 9302,
+    "moving": 7502,
+    "notes": [
+      {
+        "tick": 25471,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 907,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 26802,
+    "wall": 71.214,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 10502,
+    "moving": 8702,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 910,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 27402,
+    "wall": 71.274,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11061,
+    "moving": 9261,
+    "notes": [
+      {
+        "tick": 27362,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 912,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 29202,
+    "wall": 71.446,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11061,
+    "moving": 9261,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 916,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 30102,
+    "wall": 71.543,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11193,
+    "moving": 9261,
+    "notes": [
+      {
+        "tick": 29971,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 918,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 30402,
+    "wall": 71.583,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 11493,
+    "moving": 9393,
+    "notes": [
+      {
+        "tick": 30271,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 919,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 31602,
+    "wall": 71.719,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 12693,
+    "moving": 10593,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 922,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 32202,
+    "wall": 71.769,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13252,
+    "moving": 11152,
+    "notes": [
+      {
+        "tick": 32162,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        64,
+        1797688784,
+        0.10126361,
+        68666
+      ],
+      "TAO": [
+        64,
+        1797688784,
+        180.70469275,
+        68666
+      ],
+      "NEAR": [
+        64,
+        1797688784,
+        2.38479761,
+        68666
+      ],
+      "SOL": [
+        64,
+        1797688784,
+        60.27067357,
+        68666
+      ]
+    },
+    "score": 923,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 34002,
+    "wall": 71.858,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13252,
+    "moving": 11152,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        65,
+        1797688785,
+        0.10130358,
+        69546
+      ],
+      "TAO": [
+        65,
+        1797688785,
+        180.70548401,
+        69546
+      ],
+      "NEAR": [
+        65,
+        1797688785,
+        2.3847976,
+        69546
+      ],
+      "SOL": [
+        65,
+        1797688785,
+        60.27067351,
+        69546
+      ]
+    },
+    "score": 928,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 34902,
+    "wall": 71.898,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13384,
+    "moving": 11152,
+    "notes": [
+      {
+        "tick": 34771,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        65,
+        1797688785,
+        0.10130358,
+        69546
+      ],
+      "TAO": [
+        65,
+        1797688785,
+        180.70548401,
+        69546
+      ],
+      "NEAR": [
+        65,
+        1797688785,
+        2.3847976,
+        69546
+      ],
+      "SOL": [
+        65,
+        1797688785,
+        60.27067351,
+        69546
+      ]
+    },
+    "score": 930,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 35202,
+    "wall": 71.921,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 13684,
+    "moving": 11284,
+    "notes": [
+      {
+        "tick": 35071,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        65,
+        1797688785,
+        0.10130358,
+        69546
+      ],
+      "TAO": [
+        65,
+        1797688785,
+        180.70548401,
+        69546
+      ],
+      "NEAR": [
+        65,
+        1797688785,
+        2.3847976,
+        69546
+      ],
+      "SOL": [
+        65,
+        1797688785,
+        60.27067351,
+        69546
+      ]
+    },
+    "score": 931,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "shield",
+    "seed": 907282373,
+    "tick": 36000,
+    "wall": 71.989,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 14482,
+    "moving": 12082,
+    "notes": [
+      {
+        "tick": 36000,
+        "kind": "gift",
+        "msg": "Airdrop! Hat Wif No Dog",
+        "delta": 115
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        65,
+        1797688785,
+        0.10130358,
+        69546
+      ],
+      "TAO": [
+        65,
+        1797688785,
+        180.70548401,
+        69546
+      ],
+      "NEAR": [
+        65,
+        1797688785,
+        2.3847976,
+        69546
+      ],
+      "SOL": [
+        65,
+        1797688785,
+        60.27067351,
+        69546
+      ]
+    },
+    "score": 1048,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 36300,
+    "wall": 75.862,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 14782,
+    "moving": 12382,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        68,
+        1797688788,
+        0.10131337,
+        73025
+      ],
+      "TAO": [
+        68,
+        1797688788,
+        180.6293154,
+        73025
+      ],
+      "NEAR": [
+        68,
+        1797688788,
+        2.38399279,
+        73025
+      ],
+      "SOL": [
+        68,
+        1797688788,
+        60.27066847,
+        73025
+      ]
+    },
+    "score": 1049,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 37200,
+    "wall": 75.939,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 15443,
+    "moving": 13043,
+    "notes": [
+      {
+        "tick": 36962,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        68,
+        1797688788,
+        0.10131337,
+        73025
+      ],
+      "TAO": [
+        68,
+        1797688788,
+        180.6293154,
+        73025
+      ],
+      "NEAR": [
+        68,
+        1797688788,
+        2.38399279,
+        73025
+      ],
+      "SOL": [
+        68,
+        1797688788,
+        60.27066847,
+        73025
+      ]
+    },
+    "score": 1051,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 38700,
+    "wall": 76.07,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 15443,
+    "moving": 13043,
+    "notes": [],
+    "samples": {
+      "USELESS": [
+        68,
+        1797688788,
+        0.10131337,
+        73025
+      ],
+      "TAO": [
+        68,
+        1797688788,
+        180.6293154,
+        73025
+      ],
+      "NEAR": [
+        68,
+        1797688788,
+        2.38399279,
+        73025
+      ],
+      "SOL": [
+        68,
+        1797688788,
+        60.27066847,
+        73025
+      ]
+    },
+    "score": 1054,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "incoming",
+    "seed": 907282373,
+    "tick": 39600,
+    "wall": 76.175,
+    "lesson": 0,
+    "x": -14.69,
+    "d": -5.99,
+    "goal": "Intercept Short Sally",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 15473,
+    "moving": 13043,
+    "notes": [
+      {
+        "tick": 39571,
+        "kind": "warning",
+        "msg": "MARGIN CALL!",
+        "delta": 0
+      },
+      {
+        "tick": 39600,
+        "kind": "raid",
+        "msg": "Short Sally is raiding pad 1! Tag her!",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "USELESS": [
+        68,
+        1797688788,
+        0.10131337,
+        73025
+      ],
+      "TAO": [
+        68,
+        1797688788,
+        180.6293154,
+        73025
+      ],
+      "NEAR": [
+        68,
+        1797688788,
+        2.38399279,
+        73025
+      ],
+      "SOL": [
+        68,
+        1797688788,
+        60.27066847,
+        73025
+      ]
+    },
+    "score": 1057,
+    "pads": [
+      [
+        5,
+        0
+      ],
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "defend",
+    "seed": 907282373,
+    "tick": 39864,
+    "wall": 77.989,
+    "lesson": 0,
+    "x": -24.47,
+    "d": -7.81,
+    "goal": "Tag Short Sally",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 0,
+    "live": 15737,
+    "moving": 13043,
+    "notes": [
+      {
+        "tick": 39775,
+        "kind": "hold",
+        "msg": "Short Sally is raiding · Lock now!",
+        "delta": 0
+      },
+      {
+        "tick": 39864,
+        "kind": "rug",
+        "msg": "YOU GOT RUGGED! Short Sally",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "TAO": [
+        70,
+        1797688790,
+        180.62035001,
+        75156
+      ],
+      "NEAR": [
+        70,
+        1797688790,
+        2.38374682,
+        75156
+      ],
+      "SOL": [
+        70,
+        1797688791,
+        60.27067348,
+        75156
+      ]
+    },
+    "score": 1057,
+    "pads": [
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "tagged",
+    "seed": 907282373,
+    "tick": 39865,
+    "wall": 78.493,
+    "lesson": 0,
+    "x": -24.47,
+    "d": -7.81,
+    "goal": "Build floor 2",
+    "verb": "Inspect",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 15738,
+    "moving": 13043,
+    "notes": [
+      {
+        "tick": 39865,
+        "kind": "return",
+        "msg": "Recovered · transaction reversed",
+        "delta": 80
+      },
+      {
+        "tick": 39865,
+        "kind": "return",
+        "msg": "Tagged! Bag recovered. +80 pts",
+        "delta": 80
+      }
+    ],
+    "samples": {
+      "TAO": [
+        70,
+        1797688790,
+        180.62035001,
+        75156
+      ],
+      "NEAR": [
+        70,
+        1797688790,
+        2.38374682,
+        75156
+      ],
+      "SOL": [
+        70,
+        1797688791,
+        60.27067348,
+        75156
+      ],
+      "USELESS": [
+        70,
+        1797688790,
+        0.10129929,
+        75156
+      ]
+    },
+    "score": 1137,
+    "pads": [
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 40165,
+    "wall": 80.092,
+    "lesson": 0,
+    "x": -14.33,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 16038,
+    "moving": 13338,
+    "notes": [
+      {
+        "tick": 39871,
+        "kind": "crash",
+        "msg": "The Crash",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "TAO": [
+        72,
+        1797688793,
+        180.62311227,
+        77311
+      ],
+      "NEAR": [
+        72,
+        1797688793,
+        2.38374682,
+        77311
+      ],
+      "SOL": [
+        72,
+        1797688793,
+        60.27067348,
+        77311
+      ],
+      "USELESS": [
+        72,
+        1797688793,
+        0.10129929,
+        77311
+      ]
+    },
+    "score": 1138,
+    "pads": [
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 40765,
+    "wall": 80.146,
+    "lesson": 0,
+    "x": -14.33,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 16638,
+    "moving": 13938,
+    "notes": [],
+    "samples": {
+      "TAO": [
+        72,
+        1797688793,
+        180.62311227,
+        77311
+      ],
+      "NEAR": [
+        72,
+        1797688793,
+        2.38374682,
+        77311
+      ],
+      "SOL": [
+        72,
+        1797688793,
+        60.27067348,
+        77311
+      ],
+      "USELESS": [
+        72,
+        1797688793,
+        0.10129929,
+        77311
+      ]
+    },
+    "score": 1140,
+    "pads": [
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 41965,
+    "wall": 80.265,
+    "lesson": 0,
+    "x": -14.33,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 17634,
+    "moving": 14934,
+    "notes": [
+      {
+        "tick": 41762,
+        "kind": "clear",
+        "msg": "Stayed home · 8/8 survived",
+        "delta": 0
+      }
+    ],
+    "samples": {
+      "TAO": [
+        72,
+        1797688793,
+        180.62311227,
+        77311
+      ],
+      "NEAR": [
+        72,
+        1797688793,
+        2.38374682,
+        77311
+      ],
+      "SOL": [
+        72,
+        1797688793,
+        60.27067348,
+        77311
+      ],
+      "USELESS": [
+        72,
+        1797688793,
+        0.10129929,
+        77311
+      ]
+    },
+    "score": 1142,
+    "pads": [
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 43165,
+    "wall": 80.341,
+    "lesson": 0,
+    "x": -14.33,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 17634,
+    "moving": 14934,
+    "notes": [],
+    "samples": {
+      "TAO": [
+        72,
+        1797688793,
+        180.62311227,
+        77311
+      ],
+      "NEAR": [
+        72,
+        1797688793,
+        2.38374682,
+        77311
+      ],
+      "SOL": [
+        72,
+        1797688793,
+        60.27067348,
+        77311
+      ],
+      "USELESS": [
+        72,
+        1797688793,
+        0.10129929,
+        77311
+      ]
+    },
+    "score": 1145,
+    "pads": [
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    }
+  },
+  {
+    "shot": "",
+    "seed": 907282373,
+    "tick": 43200,
+    "wall": 80.355,
+    "lesson": 0,
+    "x": -14.33,
+    "d": -6.01,
+    "goal": "Build floor 2",
+    "verb": "Home",
+    "attempts": 1,
+    "steals": 1,
+    "tags": 1,
+    "live": 17634,
+    "moving": 14934,
+    "notes": [],
+    "samples": {
+      "TAO": [
+        72,
+        1797688793,
+        180.62311227,
+        77311
+      ],
+      "NEAR": [
+        72,
+        1797688793,
+        2.38374682,
+        77311
+      ],
+      "SOL": [
+        72,
+        1797688793,
+        60.27067348,
+        77311
+      ],
+      "USELESS": [
+        72,
+        1797688793,
+        0.10129929,
+        77311
+      ]
+    },
+    "score": 1146,
+    "pads": [
+      [
+        11,
+        -1
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        42,
+        2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    "promote": {
+      "promoted": 251,
+      "benched": 3,
+      "pad": 2,
+      "gain": 667,
+      "expires": 18600
+    },
+    "done": true
+  }
+]
