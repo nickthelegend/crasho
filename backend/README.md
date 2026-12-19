@@ -147,3 +147,14 @@ Dev tools in `scripts/dev/`:
 | `/home/:wallet` | the wallet's persistent Home |
 | `/week` (or `/week/:n`) | the season table and Coin Wars totals |
 | `/leaderboard` | top profiles |
+
+## Hosting (devnet)
+
+| Piece | Where |
+|---|---|
+| Game | https://crasho.vercel.app (Vercel project `crasho`, built with `VITE_CRASHO_SERVER=https://crasho.201-18-198-162.sslip.io`) |
+| Server | https://crasho.201-18-198-162.sslip.io (`/health`, WebSocket `/mm`), Docker on the hackathon VPS in `/opt/hk/crasho`, `backend/deploy/` |
+| Host wallet | `BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx`, generated on the VPS and never copied off it |
+| Handover | `scripts/handover-host.ts` (admin moves the host role, funds it, tops up its Magic Action escrow): [tx](https://explorer.solana.com/tx/5GAUAHYGqEZYkWxnLzv1GznsoCpy6k7anhksfMdMcJXBmrGcVGz4P8x9dwWKMyufZnYKLcogUMrr4AK4g8mTcywU?cluster=devnet) |
+
+Running the server locally now needs the same host key, so local play points `VITE_CRASHO_SERVER` at the VPS.

@@ -1,0 +1,11 @@
+.keys
+.localnet
+target
+node_modules
+programs
+evidence
+tests
+viewer
+scripts
+*.env
+.env*

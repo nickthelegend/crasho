@@ -1,0 +1,27 @@
+name: crasho
+# CRASHO server on the hackathon VPS at /opt/hk/crasho, served at https://crasho.201-18-198-162.sslip.io (Traefik,
+# Let's Encrypt; WebSocket matchmaking on /mm). The host wallet lives only on the VPS in /opt/hk/crasho/keys/host.json
+# (mode 600, generated there). Rebuild: docker compose -f backend/deploy/docker-compose.yml up -d --build
+services:
+  crasho:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    image: hk-crasho:latest
+    volumes:
+      - ../../keys/host.json:/keys/host.json:ro
+    mem_limit: 512m
+    restart: unless-stopped
+    networks: [coolify]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.hk-crasho.rule=Host(`crasho.201-18-198-162.sslip.io`)
+      - traefik.http.routers.hk-crasho.entrypoints=https
+      - traefik.http.routers.hk-crasho.tls=true
+      - traefik.http.routers.hk-crasho.tls.certresolver=letsencrypt
+      - traefik.http.services.hk-crasho.loadbalancer.server.port=8787
+networks:
+  coolify: { external: true }
