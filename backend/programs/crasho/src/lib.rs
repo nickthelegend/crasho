@@ -682,7 +682,26 @@ pub mod crasho {
             TICK_MILLIS as i64,
             (duration / TICK_MILLIS as i64).max(1),
         )?;
+        Ok(())
+    }
 
+    /// Rollup, host: schedule the room's bell (commit, settle and release at the end of play). Split from
+    /// start_room so each transaction stays under the size and default compute limits with eight seats.
+    pub fn arm_bell<'info>(ctx: Context<'_, '_, 'info, 'info, ArmBell<'info>>) -> Result<()> {
+        let c = &ctx.accounts.config;
+        require_keys_eq!(ctx.accounts.host.key(), c.host, CrashoError::NotHost);
+        let room_key = ctx.accounts.room.key();
+        require!(ctx.remaining_accounts.len() == 2 * SEATS, CrashoError::WrongAvatar);
+        check_avatars(&ctx.remaining_accounts[..SEATS], &room_key)?;
+        {
+            let r = ctx.accounts.room.load()?;
+            require!(r.status == room_status::LIVE, CrashoError::WrongStatus);
+            for (i, info) in ctx.remaining_accounts[SEATS..].iter().enumerate() {
+                require_keys_eq!(info.key(), r.homes[i], CrashoError::WrongHome);
+            }
+        }
+        let a = &ctx.accounts;
+        let duration = c.match_secs as i64 * 1000;
         let mut bell = vec![
             a.keeper.to_account_info(),
             a.config.to_account_info(),
@@ -2595,12 +2614,6 @@ pub struct StartRoom<'info> {
     pub secret: AccountLoader<'info, RoomSecret>,
     #[account(mut, seeds = [KEEPER_SEED], bump = keeper.bump)]
     pub keeper: Box<Account<'info, Keeper>>,
-    /// CHECK: the pinned validator's magic fee vault (the keeper is a delegated fee payer).
-    #[account(mut, seeds = [b"magic-fee-vault", config.er_validator.as_ref()], bump, seeds::program = DELEGATION_PROGRAM_ID)]
-    pub magic_fee_vault: UncheckedAccount<'info>,
-    /// CHECK: MagicBlock's magic context.
-    #[account(mut, address = ephemeral_rollups_sdk::consts::MAGIC_CONTEXT_ID)]
-    pub magic_context: UncheckedAccount<'info>,
     /// CHECK: MagicBlock's magic program (schedules the crank).
     #[account(address = ephemeral_rollups_sdk::consts::MAGIC_PROGRAM_ID)]
     pub magic_program: UncheckedAccount<'info>,
@@ -2610,6 +2623,32 @@ pub struct StartRoom<'info> {
     /// CHECK: the configured rollup queue.
     #[account(mut, address = config.er_vrf_queue)]
     pub oracle_queue: UncheckedAccount<'info>,
+}
+
+/// Rollup, host: the bell for a live room; `remaining_accounts` are its 8 avatars, then its 8 Homes, in seat order.
+#[derive(Accounts)]
+pub struct ArmBell<'info> {
+    pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut)]
+    pub room: AccountLoader<'info, Room>,
+    #[account(seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.load()?.bump)]
+    pub secret: AccountLoader<'info, RoomSecret>,
+    #[account(mut, seeds = [KEEPER_SEED], bump = keeper.bump)]
+    pub keeper: Box<Account<'info, Keeper>>,
+    /// CHECK: the pinned validator's magic fee vault (the keeper is a delegated fee payer).
+    #[account(mut, seeds = [b"magic-fee-vault", config.er_validator.as_ref()], bump, seeds::program = DELEGATION_PROGRAM_ID)]
+    pub magic_fee_vault: UncheckedAccount<'info>,
+    /// CHECK: MagicBlock's magic context.
+    #[account(mut, address = ephemeral_rollups_sdk::consts::MAGIC_CONTEXT_ID)]
+    pub magic_context: UncheckedAccount<'info>,
+    /// CHECK: MagicBlock's magic program (schedules the crank).
+    #[account(address = ephemeral_rollups_sdk::consts::MAGIC_PROGRAM_ID)]
+    pub magic_program: UncheckedAccount<'info>,
+    /// CHECK: the instructions sysvar (the bell reads it).
+    #[account(address = anchor_lang::solana_program::sysvar::instructions::ID)]
+    pub instructions: UncheckedAccount<'info>,
 }
 
 /// The crank's tick. Account order is the order start_room schedules; the 8 avatars and 8 Homes follow.

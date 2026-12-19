@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Keypair, Transaction } from '@solana/web3.js';
+import { ComputeBudgetProgram, Keypair, Transaction, type TransactionInstruction } from '@solana/web3.js';
 import {
   CrashoClient,
   P,
@@ -19,39 +19,36 @@ const client = () =>
     wallet: Keypair.generate(),
   });
 
-test('the full 8-seat start with VRF and the bell fits a legacy packet', async () => {
+test('the 8-seat start with VRF and a 1M compute budget, and the separate bell, each fit a legacy packet', async () => {
   const c = await client(),
     room = P.room(23),
     host = key();
-  const ix = await (c.program.methods as any)
+  const seats = () =>
+    [...P.avatars(room), ...Array.from({ length: 8 }, key)].map((pubkey) => ({ pubkey, isWritable: true, isSigner: false }));
+  const start = await (c.program.methods as any)
     .startRoom()
     .accountsPartial({
-      host,
-      config: P.config,
-      week: P.week(1),
-      room,
-      market: P.market,
-      secret: P.secret(room),
-      keeper: P.keeper,
-      magicFeeVault: P.feeVault(key()),
-      magicContext: MAGIC_CONTEXT,
-      magicProgram: MAGIC_PROGRAM,
-      instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
-      oracleQueue: ER_VRF_QUEUE,
+      host, config: P.config, week: P.week(1), room, market: P.market, secret: P.secret(room), keeper: P.keeper,
+      magicProgram: MAGIC_PROGRAM, instructions: SYSVAR_INSTRUCTIONS_PUBKEY, oracleQueue: ER_VRF_QUEUE,
     })
-    .remainingAccounts(
-      [...P.avatars(room), ...Array.from({ length: 8 }, key)].map((pubkey) => ({
-        pubkey,
-        isWritable: true,
-        isSigner: false,
-      })),
-    )
+    .remainingAccounts(seats())
     .instruction();
-  const tx = new Transaction({ feePayer: host, recentBlockhash: String(key()) }).add(ix);
-  const size = tx.serialize({ requireAllSignatures: false }).length;
-  assert.equal(ix.keys.length, 32);
-  assert(size <= 1232);
-  console.log('StartRoom bytes', size);
+  const bell = await (c.program.methods as any)
+    .armBell()
+    .accountsPartial({
+      host, config: P.config, room, secret: P.secret(room), keeper: P.keeper, magicFeeVault: P.feeVault(key()),
+      magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM, instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+    })
+    .remainingAccounts(seats())
+    .instruction();
+  const bytes = (...ixs: TransactionInstruction[]) =>
+    new Transaction({ feePayer: host, recentBlockhash: String(key()) }).add(...ixs).serialize({ requireAllSignatures: false }).length;
+  const startSize = bytes(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }), start);
+  const bellSize = bytes(bell);
+  assert.equal(start.keys.length, 30);
+  assert(startSize <= 1232, `start ${startSize}`);
+  assert(bellSize <= 1232, `bell ${bellSize}`);
+  console.log('StartRoom + compute budget bytes', startSize, '· ArmBell bytes', bellSize);
 });
 
 test('the host co-signs one exact owner-approved claim and charges only once', async () => {

@@ -321,6 +321,10 @@ export class Host {
       throw Error('Cannot start until the settlement Week is open.');
     const ix = await this.em.startRoom().accountsPartial({
       host: this.host.publicKey, config: P.config, week, room, market: P.market, secret, keeper: P.keeper, oracleQueue: ER_VRF_QUEUE,
+      magicProgram: MAGIC_PROGRAM, instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+    }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
+    const bell = await this.em.armBell().accountsPartial({
+      host: this.host.publicKey, config: P.config, room, secret, keeper: P.keeper,
       magicFeeVault: P.feeVault(cfg.erValidator), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
     }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
@@ -336,7 +340,12 @@ export class Host {
       const r = await read();
       return r.status === 'live' && r;
     });
-    log(`room ${id} started on the rollup; crank scheduled`);
+    // The bell (end of play: commit, settle, release) is its own transaction since start_room grew past the
+    // size and compute limits. Without it a room never ends, so a failure here fails the room and recovers it.
+    await retryPhase(id, 'bell', async () => {
+      log(`room ${id} bell armed`, await this.er([bell]));
+    }, observe);
+    log(`room ${id} started on the rollup; crank and bell scheduled`);
     return live;
   }
 
