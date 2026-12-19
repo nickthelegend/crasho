@@ -265,7 +265,7 @@ function validate(tx: Transaction, host: PublicKey, owner: PublicKey) {
         k.isWritable !== expected.keys[i].isWritable,
     ) ||
     ix.data.length !== 19 ||
-    !Buffer.from(ix.data).subarray(0, 10).equals(expected.data.subarray(0, 10)) ||
+    Buffer.compare(ix.data.subarray(0, 10), expected.data.subarray(0, 10)) !== 0 ||
     ix.data[18] !== 0 ||
     expiry <= now() ||
     expiry > now() + 3660

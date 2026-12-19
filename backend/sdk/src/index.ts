@@ -459,9 +459,9 @@ export class CrashoClient {
       ix.keys.length !== expected.keys.length ||
       ix.keys.some((k, i) => !k.pubkey.equals(expected.keys[i].pubkey)) ||
       ix.data.length !== 19 ||
-      !ix.data.subarray(0, 10).equals(expected.data.subarray(0, 10)) ||
+      Buffer.compare(ix.data.subarray(0, 10), expected.data.subarray(0, 10)) !== 0 ||
       ix.data[18] !== 0 ||
-      Math.abs(Number(ix.data.readBigInt64LE(10) - expected.data.readBigInt64LE(10))) > 60
+      Math.abs(Number(Buffer.from(ix.data).readBigInt64LE(10) - expected.data.readBigInt64LE(10))) > 60
     )
       throw Error('Unexpected session terms.');
     tx.partialSign(signer);
