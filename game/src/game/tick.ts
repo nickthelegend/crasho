@@ -11,7 +11,7 @@ import {
   drop,
   empty,
   free,
-  gift,
+  airdrop,
   home,
   lot,
   names,
@@ -35,6 +35,7 @@ import { ai, planDefence } from './bots'
 import { rv, type Feed } from '../market/oracle'
 function restore(s: State, a: Item) {
   const v = s.ps[a.from]
+  v.lessonPad = null
   v.items.push(a)
   a.from = -1
   a.safe = s.t + 1800
@@ -107,11 +108,14 @@ function waves(s: State) {
   if (s.t === w.launch) note(s, 'crash', 'The Crash')
   s.rise = Math.min(4.6, Math.max(0, s.rise + ((w.active && w.mega ? 1 : -1) * 4.6) / 45))
   if (w.active && clearIn(s) <= 0) {
-    for (const p of s.ps)
+    for (const p of s.ps) {
+      const base = p.items.reduce((n, a) => n + (a.slot >= 0 ? cast[a.k].base : 0), 0)
+      score(s, p, Math.min(100, Math.floor(base / 100)), 'Crash income')
       if (p.result === 'safe') {
         p.season[3]++
-        score(p, 35 + 15 * p.saved + (w.mega ? 50 : 0))
+        score(s, p, 35 + 15 * p.saved + (w.mega ? 50 : 0), 'rode the Crash')
       }
+    }
     const p = s.ps[0]
     s.report =
       (p.result === 'safe'
@@ -145,7 +149,7 @@ function plates(s: State, p: Player) {
     s.shut = s.gate + 108
     if (p.opened !== Math.floor(s.t / 3600)) {
       p.opened = Math.floor(s.t / 3600)
-      score(p, 20)
+      score(s, p, 20, 'vault opened')
     }
     note(s, 'vault', 'Rug Vault · 8 seconds', 0, p.i)
   }
@@ -159,7 +163,7 @@ function hazards(s: State) {
       const p = s.ps.find((p) => p.y < 0.65 && dist(c, p) < 1.4)
       if (p) {
         p.bank += wen(c.value)
-        score(p, 1)
+        score(s, p, 1, 'rain')
         note(s, 'coin', '+' + c.value + ' Wen', 0, p.i)
       }
       return !p
@@ -190,14 +194,19 @@ function interact(s: State, p: Player, i: Input) {
       note(s, 'hold', names[p.i] + ' is raiding · Lock now!', 0, v)
     } else if (c.verb === 'Grab' && c.id) {
       const list = s.stock.some((o) => o.item.uid === c.id) ? s.stock : s.loose
+      const prize = list.find((o) => o.item.uid === c.id)?.landing
       const a = list.splice(
         list.findIndex((o) => o.item.uid === c.id),
         1,
       )[0].item
       p.grabUntil = 0
+      if (prize) {
+        p.lastGift = a.k
+        p.airBag = a.uid
+      }
       p.bag.push(a)
       p.lastE = s.t + 15
-      if (!a.rescued) score(p, 5)
+      if (!a.rescued) score(s, p, 5, 'grab')
       note(s, 'grab', a.rescued ? 'Position reopened. By hand.' : cast[a.k].line, a.k, p.i)
     } else if (c.verb === 'Place all') {
       for (const a of p.bag) {
@@ -207,7 +216,12 @@ function interact(s: State, p: Player, i: Input) {
             ? i.spot
             : (preferred(s, p) ?? -1)
         own(s, p, a, slot)
-        score(p, a.rescued ? 25 : [20, 45, 95, 190, 400, 550, 700, 1000][cast[k].tier])
+        score(
+          s,
+          p,
+          a.rescued ? 25 : [20, 45, 95, 190, 400, 550, 700, 1000][cast[k].tier],
+          a.rescued ? 'rescue' : 'delivery',
+        )
         if (!a.rescued) p.deliveries++
         note(
           s,
@@ -242,6 +256,7 @@ function interact(s: State, p: Player, i: Input) {
     a.from = v.i
     a.crown = hold.crown
     p.bag.push(a)
+    v.lessonPad = !p.i && s.lesson === 4 && !p.steals ? pad(v.i, a.slot) : null
     v.pursueAt = s.t + Math.ceil(60 * (0.6 + 0.08 * Math.max(0, dist(p, v) - 8)))
     v.items.splice(v.items.indexOf(a), 1)
     p.hold = null
@@ -253,7 +268,12 @@ function interact(s: State, p: Player, i: Input) {
 function tags(s: State, p: Player) {
   if (!p.hold && !loaded(p)) return
   for (const v of s.ps) {
-    if (v === p || !canTag(p, v)) continue
+    if (v === p) continue
+    if (v.lessonPad && p.bag.some((a) => a.from === v.i)) {
+      if (dist(p, v.lessonPad) < 6) continue
+      v.lessonPad = null
+    }
+    if (!canTag(p, v)) continue
     if (v.i && p.hold?.victim === v.i) {
       p.hold = null
       v.season[1]++
@@ -284,7 +304,8 @@ export function tick(s: State, input: Input = empty(), feed?: Feed, utc?: number
     s.lastRank = Object.keys(s.wars).sort((a, b) => Number(s.wars[b].sum - s.wars[a].sum))
     refresh(s)
   }
-  if (!(s.t % 18000)) for (const p of s.ps) gift(s, p)
+  if (s.t % 18000 === 17400) airdrop(s)
+  if (!(s.t % 18000)) note(s, 'gift', 'Airdrop landed! Grab it!')
   waves(s)
   if (s.gate === s.t)
     for (const p of s.ps) if (Math.abs(p.d - 240) <= 0.4) p.d = p.d > 240 ? 240.41 : 239.59
@@ -329,6 +350,12 @@ export function tick(s: State, input: Input = empty(), feed?: Feed, utc?: number
   }
   for (const p of order) {
     interact(s, p, p.think)
-    if (p.think.collect || dist(home(p.i), p) <= radius[p.up[4]]) collect(s, p, p.think.collect)
+    const stripe = Math.abs(p.x - home(p.i).x) <= 0.55 && Math.abs(p.d - home(p.i).d) <= 2
+    if (!p.i && !s.collectTaught && (p.think.collect || (stripe && p.pile >= wen(1)))) {
+      s.collectTaught = true
+      note(s, 'coin', 'Collect · Blue stripe banks Wen automatically. Tap your bank anywhere.')
+    }
+    if (p.think.collect || stripe || dist(home(p.i), p) <= radius[p.up[4]])
+      collect(s, p, p.think.collect)
   }
 }

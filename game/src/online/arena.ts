@@ -1,6 +1,7 @@
-import { auras, framePad, dropHeight, armFade, moodChip } from '../render/payoff'
+import { fadeMaterial, auras, framePad, dropHeight, armFade, moodChip } from '../render/payoff'
 import { measureLane, behindLane } from '../ui/lane'
-import { springArm } from '../render/boom'
+import { dropBeam } from '../render/airdrop'
+import { springArm, stackLift } from '../render/boom'
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
 import { spotXZ, storey } from '../game/home'
@@ -179,7 +180,7 @@ function buildTown(world: T.Scene) {
     box(g, ink, i, 0.04, -98.5, 1.98, 0.08, 3)
     box(g, gold, i, 0.13, -98.5, 0.34, 0.14, 3)
   }
-  world.add(streetBatch(g))
+  world.add(streetBatch(g, fadeMaterial))
   return { door, lockGates, homes }
 }
 export async function arena() {
@@ -195,6 +196,7 @@ export async function arena() {
   world.add(sun, new T.HemisphereLight(0xd8efff, 0xffd89a, 1.95))
   const { door, lockGates, homes } = buildTown(world),
     glow = auras(world)
+  const pillar = dropBeam(world)
   const lava = bearWave(world, 120)
   const team = MAP.bases.map((pt, i) => {
     const model = runner(i)
@@ -331,6 +333,7 @@ export async function arena() {
       item.innerHTML = text
       item.dataset.text = text
     }
+    if (item.dataset.crown) delete item.dataset.crown
     if (item.dataset.seat) {
       delete item.dataset.seat
       delete item.dataset.pos
@@ -408,15 +411,16 @@ export async function arena() {
     const tremor =
       room.crashEnd && store.prefs.shake && !store.prefs.reduce ? (!!room.crashMega ? 0.11 : 0.051) : 0
     rise += (high - rise) * (1 - Math.exp(-dt * 18))
-    let follow = phone ? 8.35 : 7.55
+    const stack = stackLift(av[seat].carrying)
+    let follow = (phone ? 8.35 : 7.55) + stack * 0.75
     if (z < MAP.vaultWallZ / 10 && z - dz * follow > MAP.vaultWallZ / 10 && Math.abs(x) < 6.6)
       follow = Math.max(1.2, (-86.6 - z) / -dz)
     cam.position.set(
       x - dx * follow + tremor * Math.sin(t * 71),
-      5.69 + rise + tremor * Math.cos(t * 45),
+      5.69 + rise + stack + tremor * Math.cos(t * 45),
       z - dz * follow,
     )
-    cam.lookAt(x + dx * 2.65, 1.14 + rise + lift * 2.6, z + dz * 2.65)
+    cam.lookAt(x + dx * 2.65, 1.14 + rise + stack * 0.32 + lift * 2.6, z + dz * 2.65)
     if (overview) {
       const sign = oz > 95 ? -1 : 1
       cam.position.set(ox + (phone ? 6.5 : 7.5), phone ? 11.9 : 10.6, oz + sign * (phone ? 24 : 17.4))
@@ -424,14 +428,16 @@ export async function arena() {
     } else if (alarm && z > 5 && Math.abs(yaw) < 0.9) {
       cam.position.set(
         x - dx * 10.5 + tremor * Math.sin(t * 71),
-        8.1 + rise + tremor * Math.cos(t * 45),
+        8.1 + rise + stack + tremor * Math.cos(t * 45),
         z - dz * 10.5,
       )
       cam.lookAt(x + dx * 5, 2.45 + rise + lift * 2.9, z + dz * 5)
     }
     if (!overview) {
-      subject.set(x, 1.3 + rise, z)
+      subject.set(x, 1.3 + rise + stack * 0.32, z)
+      const desired = subject.distanceTo(cam.position)
       collision(subject, cam.position, dt, (i) => bases[i].upgrades[2])
+      if (subject.distanceTo(cam.position) < desired - 0.1) cam.lookAt(subject)
     }
     const reveal = framePad(
       cam,
@@ -558,12 +564,19 @@ export async function arena() {
           i === seat ? 'home' : 'base',
         )
     }
+    const crown = room.prod.indexOf(Math.max(...room.prod))
+    if (room.prod[crown] > 0) {
+      const idx = n
+      label(0, 3.5, 82, '♛ ' + names[crown] + ' · +25%', 'base')
+      if (n > idx) list[idx].dataset.crown = String(crown)
+    }
     if (length(pos, MAP.pawnShop) < 300) label(0, 1.6, 90, 'Pawn Shop · U', 'roof')
     for (const o of room.runaways)
       if (o.creature) {
         const { at } = runaway(o, sec)
         show(o.creature, at[0] / 10, 0.6, at[1] / 10, 1.3, t, -yaw, length(pos, at) / 10)
       }
+    pillar.visible = false
     for (let i = 0; i <= MAP.insiderSlot; i++) {
       const o = i === MAP.insiderSlot ? room.insider : room.street[i]
       const pt: XY = i === MAP.insiderSlot ? [room.insiderX, room.insiderZ] : sockets[o.socket]
@@ -573,7 +586,19 @@ export async function arena() {
         continue
       const mult = mood(prices, rules.creature(id).coin, sec) / 10000
       glow.add(pt[0] / 10, 0.45, pt[1] / 10, mult)
-      show(id, pt[0] / 10, 0.45, pt[1] / 10, 1.25, t, -yaw, d)
+      const left = o.airdrop ? Math.max(0, o.listedAt - clock) : 0
+      if (o.airdrop) {
+        pillar.visible = true
+        pillar.position.set(pt[0] / 10, 9, pt[1] / 10)
+        label(
+          pt[0] / 10,
+          4,
+          pt[1] / 10,
+          left ? 'Airdrop · ' + Math.ceil(left) + 's' : 'Grab the Airdrop!',
+          'listing',
+        )
+      }
+      show(id, pt[0] / 10, 0.45 + left * 1.3, pt[1] / 10, 1.25, t, -yaw, d)
       if (
         !(alarm && phone) &&
         !overview &&

@@ -125,16 +125,15 @@ export function start(mode: Mode) {
     phase = 'error'
     game?.stop()
     socket?.close()
+    const message = reason(e)
+    const detail = message.startsWith('Devnet rooms rest')
+      ? ''
+      : '<small>' + escape(step) + ' · Attempt ' + attempt + ' of ' + attempts + '</small>'
     screen(
       'Can’t join',
-      '<small>' +
-        escape(step) +
-        ' · Attempt ' +
-        attempt +
-        ' of ' +
-        attempts +
-        '</small><p role="alert" class="net-error">' +
-        (navigator.onLine ? escape(reason(e)) : 'You’re offline. Reconnect, then choose Retry.') +
+      detail +
+        '<p role="alert" class="net-error">' +
+        (navigator.onLine ? escape(message) : 'You’re offline. Reconnect, then choose Retry.') +
         '</p>' +
         btn('retry', icon('RotateCw') + 'Retry', 'lime') +
         btn('back', 'Choose another wallet') +
@@ -404,7 +403,9 @@ export function start(mode: Mode) {
         try {
           const msg = JSON.parse(event.data)
           clearTimeout(timer)
-          if (msg.type === 'error') {
+          if (msg.type === 'raid' && game) {
+            game.challenge = msg.seat < 0 ? undefined : msg
+          } else if (msg.type === 'error') {
             sent = false
             uncertainUntil = 0
             launchError = Error(msg.message)

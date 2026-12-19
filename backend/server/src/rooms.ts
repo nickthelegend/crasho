@@ -71,7 +71,7 @@ export class RoomRunner {
   }
 
   /** Rollup half: seal, seed, start, bots, reseeds, liquidations; resolves after the room is settled and closed. */
-  async play(): Promise<RoomInfo> {
+  async play(onRaid?: BotSquad["onRaid"]): Promise<RoomInfo> {
     const p = this.prepared!;
     const room = p.room;
     await this.host.ensureMarketCrank();
@@ -81,6 +81,7 @@ export class RoomRunner {
     this.info.endsAt = this.room.endsAt;
     // the bots get their own rollup client, so seven busy bots never starve the host's room lifecycle calls
     this.squad = new BotSquad(await this.c.fork(), this.host.host, room, p.homes, p.botSeats);
+    this.squad.onRaid = onRaid;
     await this.squad.run();
     this.crashesSeen = this.room.crashes;
     // The TEE rollup delivers no program logs, so the Crash is read from the room account itself (its siren counter).

@@ -52,8 +52,8 @@ fadeMaterial.onBeforeCompile = (shader) => {
       `#include <clipping_planes_fragment>
  float u=dot(armPoint,armEnd)/max(.01,dot(armEnd,armEnd));
  if(u>0. && u<1.) {
-   float obscure=(1.-smoothstep(.45,1.2,length(armPoint-u*armEnd)))*(1.-smoothstep(.85,1.,u));
-   if(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<.86*obscure)discard;
+   float obscure=(1.-smoothstep(1.05,1.88,length(armPoint-u*armEnd)))*(1.-smoothstep(.96,1.,u));
+   if(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<.96*obscure)discard;
  }`,
     )
 }

@@ -120,7 +120,7 @@ export function appendSample(old: Quote[], q: Quote, now: number) {
   const last = old.at(-1)
   const gap =
     !!last &&
-    (!!last.closed || now - (last.sampled ?? last.time * 1000) > 3000 || q.time - last.time > 3)
+    (!!last.closed || now - (last.sampled ?? last.time * 1000) > 10000 || q.time - last.time > 10)
   const same = last?.sampled !== undefined && Math.floor(last.sampled / 1000) === Math.floor(now / 1000)
   return [
     ...(last?.closed ? [] : same ? old.slice(-301, -1) : old.slice(-300)),

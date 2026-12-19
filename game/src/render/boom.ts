@@ -1,6 +1,8 @@
 import { Box3, Ray, Vector3 } from 'three'
 import { storey } from '../game/home'
 
+export const stackLift = (bags: number) => (bags > 0 ? 1.1 + (bags - 1) * 0.78 : 0)
+
 // Conservative lens clearance against the solid scenery, independent of baked batches.
 // Shorten immediately on collision. Extend exponentially to avoid bouncing at door posts.
 export function springArm(plots: readonly (readonly number[])[], practice = false) {
@@ -17,7 +19,10 @@ export function springArm(plots: readonly (readonly number[])[], practice = fals
     for (const i of [-1, 1]) {
       for (const j of [-1, 1])
         box(x + i * (practice ? 3.94 : 3.76), 5.5, z + j * (practice ? 2.9 : 3.94), 0.2, 5.5, 0.2)
+      if (!practice) for (const j of [-1, 1]) box(x + i * 5.45, 0.8, z + j * 5.45, 0.36, 0.85, 0.36)
       if (practice) {
+        box(Math.sign(x) * 15, 0.5, z + i * 3.5, 0.2, 0.5, 1.5)
+        box(Math.sign(x) * 15.13, 2.78, z + i * 2, 0.52, 0.52, 0.52)
         box(Math.sign(x) * 15.13, 1.52, z + 2 * i, 0.25, 1.52, 0.25)
         box(x, 0.45, z + i * 4.94, 8, 0.45, 0.14)
       }
@@ -45,6 +50,8 @@ export function springArm(plots: readonly (readonly number[])[], practice = fals
         limit = Math.min(limit, Math.max(0.16, eye.distanceTo(hit) - 0.08))
     }
     for (const b of boxes) test(b)
+    // Fade close posts and beams. A solid floor overhead still stops the lens.
+    limit = Math.min(eye.distanceTo(camera), Math.max(3.25, limit))
     plots.forEach(([x, z], i) => {
       if (Math.abs(x - eye.x) > 16 || Math.abs(z - eye.z) > 16) return
       for (let f = 1; f <= built(i); f++) {

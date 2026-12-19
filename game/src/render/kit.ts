@@ -273,7 +273,7 @@ export function bake(p: T.Object3D, material: T.Material = vinyl, puppet = false
 }
 // Keep nearby street decoration in a single draw, but don't submit the
 // whole length of the street from the plaza. Each slice owns whole objects.
-export function streetBatch(source: T.Group) {
+export function streetBatch(source: T.Group, material = solid) {
   const slices = new Map<number, T.Group>()
   for (const child of [...source.children]) {
     const key = Math.floor(child.position.z / 36)
@@ -288,7 +288,7 @@ export function streetBatch(source: T.Group) {
     start += g.index!.count
     return { first, end: start, box: g.boundingBox! }
   })
-  const mesh = new T.Mesh(mergeGeometries(parts), solid)
+  const mesh = new T.Mesh(mergeGeometries(parts), material)
   mesh.userData.clip = (frustum: T.Frustum, cam: T.Camera, range: number) => {
     let first = start,
       end = 0

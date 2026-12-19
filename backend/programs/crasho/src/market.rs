@@ -4,7 +4,7 @@
 //! observation is accepted only if it is fresh (published at most 3 s before, or 2 s after, the rollup clock) and not
 //! older than the last one for that feed. SOL keeps one accepted close per wall-clock second (301 of them: the 60 s
 //! realised volatility needs 61, the five-minute events 301); every coin keeps its last price per 5 s bucket (13: now
-//! and 60 s back) for mood and Send It. A missed second breaks the window: nothing is backfilled or interpolated.
+//! and 60 s back) for mood and Send It. SOL events require every close. Nothing is backfilled or interpolated.
 
 use crate::catalog::COIN_COUNT;
 use crate::state::{Market, BUCKETS, SOL_RING};
@@ -104,15 +104,18 @@ pub fn sol_5m(m: &Market, now: i64) -> Option<i8> {
     })
 }
 
-/// Coin `c`'s price 60 s ago (its bucket 12 back), if that bucket and every one since were filled.
+/// Real endpoints 60 s apart. Permit one skipped interior five-second bucket
+/// (10 s between observations) without weakening current-quote freshness.
 fn coin_minute_ago(m: &Market, c: usize, now: i64) -> Option<u64> {
     let b = now.div_euclid(BUCKET_SECS);
     let oldest = b - (BUCKETS as i64 - 1);
     let start = oldest.rem_euclid(BUCKETS as i64) as usize;
     let mut i = start;
+    let mut missed = false;
     for expected in oldest..=b {
         if m.bucket_no[c][i] as i64 != expected || m.bucket[c][i] == 0 {
-            return None;
+            if missed || expected == oldest || expected == b { return None; }
+            missed = true;
         }
         i += 1;
         if i == BUCKETS {
@@ -127,7 +130,7 @@ pub fn live(m: &Market, c: usize, now: i64) -> Option<u64> {
     (c < COIN_COUNT && fresh(m.ts[c], now) && m.px[c] != 0).then_some(m.px[c])
 }
 
-/// Whether coin `c` has a fresh, complete 60 s window (Send It may start).
+/// Whether coin `c` has a fresh, usable 60 s window (Send It may start).
 pub fn window_ok(m: &Market, c: usize, now: i64) -> bool {
     live(m, c, now).is_some() && coin_minute_ago(m, c, now).is_some()
 }
@@ -222,6 +225,18 @@ mod tests {
             record(&mut m, 0, 100, 60_000 + s, 60_000 + s);
         }
         assert_eq!(sol_5m(&m, 60_299), None, "300 closes are not 301");
+    }
+
+    #[test]
+    fn one_interior_gap_keeps_real_endpoints_and_current_freshness() {
+        let mut m = market();
+        for s in (0..=60).step_by(5).filter(|&s| s != 30) {
+            assert!(record(&mut m, 3, 10000, 70000 + s, 70000 + s));
+        }
+        assert!(window_ok(&m, 3, 70060));
+        assert!(!window_ok(&m, 3, 70064));
+        m.bucket[3][(70035 / 5) % BUCKETS] = 0;
+        assert!(!window_ok(&m, 3, 70060));
     }
 
     #[test]

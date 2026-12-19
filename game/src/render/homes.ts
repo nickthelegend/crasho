@@ -93,7 +93,7 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
     const banner = f ? sign(f - 1) : undefined
     root.add(mesh, wire)
     if (banner) root.add(banner)
-    const ramp = f ? bake(stairs, solid) : undefined
+    const ramp = f ? bake(stairs, fadeMaterial) : undefined
     if (ramp) root.add(ramp)
     return { mesh, wire, banner, ramp }
   })

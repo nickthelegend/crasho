@@ -1,6 +1,7 @@
 import { auras, framePad, dropHeight, armFade, moodChip } from './payoff'
 import { measureLane, behindLane } from '../ui/lane'
-import { springArm } from './boom'
+import { dropBeam } from '../render/airdrop'
+import { springArm, stackLift } from './boom'
 import { rules } from '@crasho/sdk'
 import { store } from '../save'
 import { bearWave } from './candles'
@@ -156,6 +157,7 @@ export function createView() {
     190,
   )
   const spark = pool(world, new T.Mesh(new T.OctahedronGeometry(1), new T.MeshBasicMaterial()), 500)
+  const beam = dropBeam(world)
   const wave = bearWave(world, 28)
   const pools = [...toys, ...lod.flat(), ...special, props, coin, halo, shadow, spark]
   const fx: {
@@ -270,8 +272,9 @@ export function createView() {
     lastTime = t
     const dx = Math.sin(yaw),
       dz = -Math.cos(yaw),
-      boom = (phone ? 7.4 : 6.4) + p.bag.length * 0.35
-    eye.set(subject.x + dx * 0.6, sy + 1.25 + p.bag.length * 0.15, -subject.d + dz * 0.6)
+      stack = stackLift(p.bag.length),
+      boom = (phone ? 7.4 : 6.4) + stack * 0.75
+    eye.set(subject.x + dx * 0.6, sy + 1.25 + stack * 0.32, -subject.d + dz * 0.6)
     // At the blue stripe the default sightline runs straight down the row of
     // gate posts. Move the shoulder into the aisle before testing the spring
     // arm so an escaping runner's sack doesn't fill the screen at each gate.
@@ -301,7 +304,7 @@ export function createView() {
         cam.position.x = clamp(cam.position.x, -30.39, 30.39)
         const door = -home(lot(p)).d
         cam.position.z = clamp(cam.position.z, door - 4.53, door + 4.53)
-        cam.position.y = Math.min(cam.position.y, 4.05 + p.y)
+        cam.position.y = Math.min(cam.position.y, 4.05 + p.y + stack)
       }
       if (p.d < 0 && Math.abs(p.x) > 12.2 && Math.abs(p.x) <= 15 && Math.abs(cam.position.x) > 15) {
         cam.position.x = clamp(cam.position.x, -18.7, 18.7)
@@ -323,6 +326,7 @@ export function createView() {
         s.wave.active && !opt.reduce && !falling
           ? clamp((82 - gap) / 32, 0, 1) * clamp(gap / 12, 0, 1) * clamp(-dz * 2, 0, 1)
           : 0
+      cam.position.y += stack * 0.65
       collision(focus, cam.position, dt, (i) => s.ps[i].up[2])
       cam.lookAt(focus.x, focus.y + lift * (phone ? 1.65 : 1.4), focus.z)
       cam.fov = phone ? 65 : 58
@@ -494,6 +498,7 @@ export function createView() {
         }
       }
     }
+    beam.visible = false
     nearDrops.length = 0
     for (const list of [s.stock, s.loose])
       for (const o of list)
@@ -506,6 +511,8 @@ export function createView() {
           nearDrops.push(o)
     nearDrops.sort((a, b) => dist(a, centre) - dist(b, centre))
     if (!title) {
+      if (s.crown >= 0)
+        label(point(0, -12), 3.2, '♛ ' + names[s.crown] + ' · +25%', 'base', 'goBase:' + s.crown, 116)
       label(point(0, -18), 2.2, 'Pawn Shop', 'shop', 'pawn', 96)
       label(point(0, -32), 1.8, 'Standings', 'shop', 'scores', 102)
       if (p.d > 218) label(point(0, 237), 3, gateOpenText(s), 'shop', '', 110)
@@ -631,8 +638,16 @@ export function createView() {
     for (const o of nearDrops) {
       const a = o.item,
         l = dist(o, centre)
+      const left = Math.max(0, ((o.landing || 0) - s.t) / 60)
+      if (o.landing) {
+        beam.visible = true
+        beam.position.set(o.x, 9, -o.d)
+        label(o, 3.4, left ? 'Airdrop · ' + Math.ceil(left) + 's' : 'Grab the Airdrop!', 'drop', '', 114)
+      }
       const loose = o.owner >= 0,
-        y = loose ? Math.max(0, Math.sin(Math.min(1, (s.t - o.start) / 36) * PI) * 4) : 0.157
+        y = loose
+          ? Math.max(0, Math.sin(Math.min(1, (s.t - o.start) / 36) * PI) * 4)
+          : 0.157 + left * 1.3
       if (!loose) props.add(o.x, 0.014, -o.d)
       if (!title && target.verb === 'Grab' && target.id === a.uid) {
         const size = 1.72 + (opt.reduce ? 0 : 0.12 * Math.sin(t * 8))

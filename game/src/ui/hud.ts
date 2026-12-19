@@ -1,6 +1,6 @@
 import { pumpWatcher } from './lane'
 
-import { escapeTimes, destination, stockGoal, waypoint } from '../game/guide'
+import { escapeTimes, raidTarget, destination, stockGoal, waypoint } from '../game/guide'
 import { touchUI } from './guide'
 import { contested, atHome, price, caps, tracks } from '../game/state'
 import { WAVE, rules } from '@crasho/sdk'
@@ -66,7 +66,7 @@ export function direction(p: Point, q: Point, yaw: number) {
     ' m'
   )
 }
-export function focusGoal(s: State): [Point, string, number] {
+export function focusGoal(s: State): [Point, string, number, number?] {
   const p = s.ps[0],
     b = incoming(s, p),
     h = home(0)
@@ -80,16 +80,42 @@ export function focusGoal(s: State): [Point, string, number] {
       p.items.find((a) => a.uid === raid.uid)?.k ?? 0,
     ]
   if (b) return [b, 'Tag ' + names[b.i], b.bag.find((a) => !a.from)?.k || 0]
+  if (p.bag.some((a) => a.uid === p.airBag)) return [h, 'Bank the Airdrop', p.lastGift]
   if (coached && (s.wave.active || p.bag.length || !(nav.pin || nav.pawn || nav.base >= 0)))
     return coached
   if (nav.pawn) return [shop, 'Pawn Shop', 0]
   if (nav.base >= 0) return [home(nav.base), nav.base ? names[nav.base] : 'Your base', 0]
+  const air = s.stock.find((o) => o.landing)
+  if (air && p.bag.length <= p.up[1])
+    return [
+      air,
+      air.landing! > s.t
+        ? 'Airdrop · ' + Math.ceil((air.landing! - s.t) / 60) + 's'
+        : 'Grab the Airdrop!',
+      air.item.k,
+    ]
+  if (!s.lesson && !s.wave.active && s.wave.launch - s.t <= 600 && !p.hold) {
+    const candle = refuge(p)
+    return [point(Math.sign(candle.x) * 11, candle.d), 'Ride the Crash · +35 pts · candle', 0]
+  }
   const loose = s.loose.find((o) => !o.owner)
   if (loose) return [loose, 'LIQUIDATED! Grab it', loose.item.k]
   const washed = s.stock.find(
     (o) => o.owner > 0 && dist(p, o) < 24 && (!s.wave.active || eta(s, o) < -2.5),
   )
   if (washed && !nav.pin && !p.bag.length) return [washed, 'Washed ashore · Grab it!', washed.item.k]
+  if (!nav.pin && !p.bag.length && !s.lesson) {
+    const target = raidTarget(s, s.wave.active)
+    if (target)
+      return [
+        target.at,
+        s.wave.active
+          ? names[target.owner] + '’s base unguarded'
+          : 'Raid ' + names[target.owner] + ' · +' + short(target.gain) + ' Wen/s',
+        target.k,
+        target.seconds,
+      ]
+  }
   if (!nav.pin && !p.bag.length && p.items.filter((a) => a.slot >= 0).length >= rules.padCap(p.up[2])) {
     if (p.up[2] < 2 && amt(p.bank + p.pile) >= price(p, 2)) return [h, 'Build floor ' + (p.up[2] + 2), 0]
     return [shop, 'Pads full · Sell or Moonswap', 0]
@@ -147,7 +173,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
     t = s.t,
     c = context(s, p),
     b = incoming(s, p),
-    [goal, label, k] = focusGoal(s),
+    [goal, label, k, homeSeconds] = focusGoal(s),
     remaining = s.wave.launch - t,
     near = eta(s, p),
     hold = p.hold
@@ -198,7 +224,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
   updateMarket($('hud'), !!s.lesson, () => ({
     rank: ranking(s).indexOf(p) + 1,
     points: p.score,
-    gift: time(18000 - (t % 18000)),
+    gift: s.stock.some((o) => o.landing && o.landing <= t) ? 'Grab!' : time(18000 - (t % 18000)),
     mute: store.prefs.mute,
     auto: s.auto,
     pads: p.items.filter((a) => a.slot >= 0).map((a) => ({ coin: cast[a.k].coin, rate: rate(s, p, a) })),
@@ -247,7 +273,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
                   ? 'Left stick · Tap hand'
                   : 'WASD to run · E to grab'
                 : s.lesson === 3
-                  ? 'Watch your bank grow'
+                  ? 'Collect · Tap bank or stand on blue'
                   : s.lesson === 4
                     ? (touch ? 'Hold the hand' : 'Hold ' + alias(5)) + ' on the pad'
                     : s.lesson === 5
@@ -266,7 +292,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
       (s.auto ? 'Auto · ' : '') +
       label +
       '<small>' +
-      hint +
+      (homeSeconds ? 'Home ~' + homeSeconds + ' s' : hint) +
       '</small></span>' +
       (here && dist(p, goal) < 1.6
         ? ''
@@ -275,7 +301,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
           'rad)">' +
           icon('ArrowUp', 24) +
           '</i>' +
-          Math.ceil(dist(p, step)) +
+          Math.ceil(dist(p, goal)) +
           ' m'),
   )
   const alert = hot
@@ -285,24 +311,24 @@ export function updateHud(s: State, yaw: number, overview = false) {
         ' bear wave · ' +
         Math.max(0, near).toFixed(1) +
         's'
-    : s.defence
-      ? names[s.defence.thief] +
-        ' is raiding pad ' +
-        ((p.items.find((a) => a.uid === s.defence?.uid)?.slot ?? 0) + 1) +
-        '! Tag ' +
-        (s.defence.thief === 7 ? 'her' : 'them') +
-        '!'
-      : warn
-        ? 'MARGIN CALL! · ' + WAVE.names[s.wave.kind] + ' wave'
-        : shield > 0 && shield <= 900
-          ? 'Shield ends in ' + time(shield) + ' · Guard your base!'
-          : s.rainActive
-            ? 'Green Candle Rain · ' + s.rain + 's'
-            : b
-              ? 'Tag the thief!'
-              : s.dev
-                ? 'Dev is doing something'
-                : ''
+    : s.defence && b && !b.hold
+      ? 'Tag ' + names[b.i] + ' before they get home!'
+      : s.defence
+        ? names[s.defence.thief] +
+          (t < s.defence.start ? ' is coming for pad ' : ' is raiding pad ') +
+          ((p.items.find((a) => a.uid === s.defence?.uid)?.slot ?? 0) + 1) +
+          (t < s.defence.start ? '! ' + Math.ceil((s.defence.start - t) / 60) + 's' : '! Tag now!')
+        : warn
+          ? 'MARGIN CALL! · ' + WAVE.names[s.wave.kind] + ' wave'
+          : shield > 0 && shield <= 900
+            ? 'Shield ends in ' + time(shield) + ' · Guard your base!'
+            : s.rainActive
+              ? 'Green Candle Rain · ' + s.rain + 's'
+              : b
+                ? 'Tag the thief!'
+                : s.dev
+                  ? 'Dev is doing something'
+                  : ''
   const compactWave = innerWidth < 475 && (warn || hot) && !store.error && !store.bad
   $('hud').classList.toggle('shortWave', compactWave)
   const climb = compactWave && p.d >= 0 && !safe(s, p)

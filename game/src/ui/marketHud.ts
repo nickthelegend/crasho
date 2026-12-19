@@ -22,10 +22,10 @@ export function tickerPage(pads: PadCoin[], page: number, size: number) {
 }
 
 export function marketHud(online: boolean) {
-  return `<section class="marketHud" hidden>
+  return `<div id="scoreLines" aria-live="polite"></div><section class="marketHud" hidden>
     <button id="${online ? 'net-ticker' : 'ticker'}" data-go="market" class="marketStrip glass" title="Live market · 1 minute change"></button>
     <button class="marketPill glass" data-go="market" title="Live market"></button>
-    <button class="marketRank glass" data-go="scores" title="Standings">${icon('Trophy', 20)}<span></span></button>
+    <button class="marketRank glass" data-go="scores" title="Standings">${icon('Trophy', 20)}<span></span><b>Steals +25 · Tags +80 · Rides +35 · Income</b></button>
     <button class="marketGift pink" data-go="${online ? 'base' : 'gift'}" title="Airdrop">${icon('Gift', 20)}<span></span></button>
     ${ico('mute', 'Sound', 'Volume2', 'marketSound glass')}
     <div class="marketTools">

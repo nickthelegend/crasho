@@ -165,12 +165,13 @@ export type HomeState = {
   cycle: number; airdrops: number; upgrades: number[]; bench: number[]; cold: number[]; robbedBy: number; seat: number;
   bot: number; vrfKind: number; swapTier: number; collectionDone: number;
 };
-export type Listing = { listedAt: number; creature: number; socket: number };
+export type Listing = { airdrop?: boolean; listedAt: number; creature: number; socket: number };
 export type RoomState = {
   key: PublicKey; id: number; status: (typeof ROOM_STATUS)[number]; mode: 'pvp' | 'bots'; humans: number; bots: number;
   created: number; started: number; endsAt: number; nextListing: number; lastIncome: number; crashAt: number; crashEnd: number;
   rainStart: number; vaultOpenUntil: number; sol: { price: number; ts: number }; homes: PublicKey[]; score: number[];
   prod: number[]; coinWen: number[]; gateUntil: number[]; runaways: { start: number; x: number; z: number; id: number; creature: number; from: number }[];
+  credits?: {source: number; points: number}[][];
   street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
   points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
   deliveries: number[]; reseeds: number; crashes: number; crashV: number; crashKind: number; vrfPending: number; crashMega: number;
@@ -188,6 +189,12 @@ export type WeekState = { key: PublicKey; n: number; coinWen: number[]; top: { o
 export function decodeRoom(program: Program, key: PublicKey, data: Buffer): RoomState {
   const raw = program.coder.accounts.decode('room', data);
   const r = plain(raw);
+  // Listing._pad[0], independent of Anchor's handling of leading underscores.
+  r.street.forEach((l: Listing, i: number) => { l.airdrop = data[8 + 1048 + 16*i + 10] === 1; });
+  r.credits = Array.from({length: 8}, (_, seat) => Array.from({length: 5}, (_, j) => {
+    const at = 8 + 1048 + (seat * 5 + j) * 16 + 11;
+    return {source: data[at], points: data.readUInt32LE(at + 1)};
+  }));
   r.rainBits = raw.rainTaken.map((n: BN) => n.toString());
   return { ...r, key, status: ROOM_STATUS[r.status], mode: r.mode === 1 ? 'bots' : 'pvp', crashV: r.crashV, sol: r.sol };
 }
@@ -263,7 +270,7 @@ export const rules = {
     const s = Math.trunc((80 * (100 + 12 * speedLvl)) / 100);
     return carryingLoot ? Math.trunc((s * 75) / 100) : s;
   },
-  airdropDue: (h: HomeState) => h.activeS >= h.airdropNext,
+  airdropDue: (h: HomeState) => h.airdrops === 0 && h.activeS >= h.airdropNext,
   /** Next Cycle cards (banked Wen, required roster ids). */
   cards: [
     [550_000, [17, 27]], [3_000_000, [15, 4, 28, 38]], [6_000_000, [1, 16, 29, 39]], [10_000_000, [2, 3, 5, 40]],

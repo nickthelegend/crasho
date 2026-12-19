@@ -111,13 +111,13 @@ test('single missed poll retains history, a long gap isolates history, 60 second
   }
   sample(0)
   sample(2000)
-  sample(6500)
+  sample(13500)
   assert.equal(q.length, 3)
   assert.ok(q[2].gap)
   assert.equal(continuous(q).length, 1)
-  for (let i = 1; i <= 60; i++) sample(6100 + i * 1000)
+  for (let i = 1; i <= 60; i++) sample(13100 + i * 1000)
   assert.equal(change(continuous(q)), null)
-  sample(67000)
+  sample(74000)
   assert.equal(change(continuous(q)), 0)
 })
 
@@ -164,6 +164,7 @@ test('Practice delays the challenge through a lock and selects a legal pad only 
     p = s.ps[0]
   p.manual = 39624
   s.t = 39599
+  s.wave.launch = 42000 // isolate the lock from Crash deferral
   for (let i = 0; i < 24; i++) {
     tick(s)
     assert.equal(s.defence, null)

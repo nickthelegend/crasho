@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAP, type HomeState } from '../sdk/src/index.ts';
-import { reactionMs, shielded, patrolPoint, lessonPad, raidWindow, riskRun } from '../server/src/bots.ts';
+import { PublicKey } from '@solana/web3.js';
+import { MAP, type HomeState, type RoomState, type AvatarState } from '../sdk/src/index.ts';
+import { BotSquad, reactionMs, shielded, patrolPoint, lessonPad, raidWindow, riskRun } from '../server/src/bots.ts';
 
 test('the chase starts late, in decimetres, and patrols leave the pad open', () => {
   assert.deepEqual([0, 80, 150, 280].map(reactionMs), [600, 600, 1160, 2200]);
@@ -45,4 +46,34 @@ test('only loaded risk-takers gamble on the street', () => {
   assert.ok(!riskRun('sid', 1, 0, 1));
   assert.ok(!riskRun('larry', 0, 0, 1));
   assert.ok(!riskRun('larry', 1, MAP.streetTop + 10, 1));
+});
+
+test('Solo sends one five-second warning, keeps its loaded runner and resolves on tag', () => {
+  const key = PublicKey.default;
+  // Scheduling only. No wallet, client, timer or transaction is used.
+  const squad = new BotSquad(null!, null!, key, MAP.bases.map(() => key), [1, 2]);
+  const room = { started: 1000, mode: 'bots', gateUntil: Array(8).fill(0) } as RoomState;
+  squad.homes[0] = { shieldMs: 0, lockUntil: 0, robbedAt: 0, upgrades: [0,0,0],
+    pads: [{ creature: 9, owned: true }, { creature: 5, placedAt: 1000 }] } as unknown as HomeState;
+  for (const seat of [1,2]) {
+    squad.avatars[seat] = { carrying: 1, carryFrom: [0], yoinkSeat: 0, tagSlots: [0] } as AvatarState;
+    squad.homes[seat] = { bench: [0] } as HomeState;
+  }
+  squad.bots[0].pos = [0, MAP.streetEnd];
+  squad.bots[1].pos = [0, MAP.streetTop - 20];
+  const calls: number[][] = [];
+  squad.onRaid = (...args) => calls.push(args);
+  const target = (n: number, wave = false) => squad['challengeTarget'](room, n, wave);
+  assert.equal(target(1112, true), undefined);
+  const start = Date.now(), raid = target(1113)!;
+  assert.equal(raid.seat, 2);
+  assert.equal(raid.pad, 1);
+  assert.ok(raid.start >= start + 5000 && raid.start <= Date.now() + 5000);
+  assert.equal(target(1145), raid);
+  squad.avatars[2]!.carryFrom[0] = 1;
+  squad.homes[0]!.pads[1].lifted = 3;
+  assert.equal(target(1146), raid);
+  squad.avatars[2]!.tagSlots![0] = 45;
+  assert.equal(target(1147), undefined);
+  assert.deepEqual(calls, [[2,1,raid.start],[-1,-1,0]]);
 });

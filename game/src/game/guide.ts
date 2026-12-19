@@ -1,6 +1,9 @@
 import { mood } from '../market/oracle'
 import {
   atHome,
+  free,
+  rate,
+  locked,
   lot,
   names,
   cast,
@@ -20,7 +23,7 @@ export function stockGoal(s: State, pin = 0) {
   const score = (o: State['stock'][number]) =>
     (dist(p, o) + 4) /
     Math.pow(cast[o.item.k].base * mood(s.feed[cast[o.item.k].coin]), s.lesson ? 0.08 : 0.43)
-  const pool = s.stock.filter((o) => visibleTo(p, o) && (!pin || o.item.k === pin))
+  const pool = s.stock.filter((o) => !o.landing && visibleTo(p, o) && (!pin || o.item.k === pin))
   // Avoid sending a new runner through an oncoming wall for a marginal upgrade.
   const reachable = pool.filter(
     (o) => !s.wave.active || eta(s, o) < -2.5 || dist(p, o) / 7 + 1.5 < eta(s, o),
@@ -56,6 +59,32 @@ export function lessonTarget(s: State) {
     )
     .sort((a, b) => dist(p, a.at) - dist(p, b.at))[0]
 }
+export function raidTarget(s: State, unguarded = false) {
+  const p = s.ps[0]
+  const floor =
+    free(s, p) >= 0 ? 0 : Math.min(...p.items.filter((a) => a.slot >= 0).map((a) => rate(s, p, a)))
+  return s.ps
+    .slice(1)
+    .flatMap((v) => {
+      const gate = home(v.i),
+        away = dist(v, gate)
+      if (locked(s, v) || (unguarded && away < 10)) return []
+      return v.items
+        .filter((a) => eligible(s, p, v, a))
+        .map((a) => {
+          const at = pad(v.i, a.slot)
+          const gain = rate(s, p, { ...a, slot: 0 })
+          const distance = dist(p, at)
+          const seconds = Math.ceil(
+            (dist(at, gate) + dist(gate, home(0))) / ((7 + 0.7 * p.up[0]) * 0.75),
+          )
+          return { at, owner: v.i, k: a.k, gain, distance, seconds, away }
+        })
+        .filter((o) => unguarded || (o.distance <= 42 && o.gain > floor))
+    })
+    .sort((a, b) => (unguarded ? b.away - a.away : 0) || b.gain - a.gain || a.distance - b.distance)[0]
+}
+
 export function destination(s: State): Destination | null {
   const p = s.ps[0],
     c = context(s, p)

@@ -24,6 +24,7 @@ import {
   registerMwa,
 } from '@solana-mobile/wallet-standard-mobile'
 import { deadline } from './retry'
+import { restMessage, quotaError } from '../../../backend/sdk/src/quota'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 
 export const server = (import.meta.env.VITE_CRASHO_SERVER || 'http://localhost:8787').replace(/\/$/, '')
@@ -65,6 +66,8 @@ export type Identity = {
 }
 export function reason(e: unknown) {
   const m = e instanceof Error ? e.message : String(e)
+  const rest = quotaError(m)
+  if (rest) return rest
   const code = m.match(/custom program error: (0x[0-9a-f]+|\d+)|"Custom":(\d+)|Error Number: (\d+)/i)
   const entry = idl.errors.find(
     (a) =>
@@ -285,6 +288,8 @@ const pending = new WeakMap<
 export async function authorize(user: Identity, step: (text: string) => void) {
   if (user.valid && !user.valid()) throw Error('Wallet disconnected. Reconnect to play.')
   step('Checking the game server')
+  const quota = await read('/quota').catch(() => null)
+  if (quota?.available === false) throw Error(restMessage(quota.resetSeconds))
   const health = await read('/health').catch(() => {
     throw Error('Game server offline')
   })

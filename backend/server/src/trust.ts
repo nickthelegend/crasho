@@ -121,6 +121,15 @@ export class Budget {
     this.store = new Journal(dir, 'sponsor');
     this.state = this.store.read({ day: 0, total: 0, ips: {}, owners: {} });
   }
+  quota(ip: string, roomLamports: number, now = Date.now()) {
+    const day = Math.floor(now / 86400000);
+    const fresh = day > this.state.day;
+    const ipRemaining = Math.max(0, this.ipLimit - (fresh ? 0 : this.state.ips[ip] || 0));
+    const dayRemaining = Math.max(0, this.dayLimit - (fresh ? 0 : this.state.total));
+    return { ipRemaining, dayRemaining, roomLamports,
+      resetSeconds: Math.ceil(((day + 1) * 86400000 - now) / 1000),
+      available: Math.min(ipRemaining, dayRemaining) >= roomLamports };
+  }
   // No await between checking and reserving. Fail closed even if a send is ambiguous.
   reserve(ip: string, amount: number, owner?: PublicKey, now = Date.now()) {
     if (!Number.isSafeInteger(amount) || amount < 0) throw Error('Invalid rent quote.');

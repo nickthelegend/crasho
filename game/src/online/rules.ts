@@ -58,12 +58,16 @@ export const live = (r: Market, c: number, t: number) =>
   !!r.px[c] && t - r.ts[c] <= 3 && t - r.ts[c] >= -2
 export function fresh(r: Market, c: number, t: number) {
   const b = Math.floor(t / 5)
-  return (
-    live(r, c, t) &&
-    Array.from({ length: 13 }, (_, k) => b - k).every(
-      (n) => r.bucketNo[c][n % 13] === n && r.bucket[c][n % 13] > 0,
-    )
-  )
+  if (!live(r, c, t)) return false
+  // Same as market::coin_minute_ago. Both endpoints must be real samples.
+  let missed = false
+  for (let k = 0; k <= 12; k++) {
+    const n = b - k
+    if (r.bucketNo[c][n % 13] === n && r.bucket[c][n % 13] > 0) continue
+    if (k === 0 || k === 12 || missed) return false
+    missed = true
+  }
+  return true
 }
 // An order arriving one second later must still have a complete window.
 // In particular a new 5 s bucket has no guaranteed sample until observed.
@@ -187,12 +191,23 @@ export function context(
   }
   if (full) return { cmd: '', label: 'Go home' }
   if (!a.level) {
+    const prize = r.street.findIndex(
+      (o) =>
+        o.airdrop &&
+        o.creature &&
+        o.listedAt <= t &&
+        rules.within(pos, sockets[o.socket], MAP.grabRadius),
+    )
+    if (prize >= 0) return { cmd: 'grab', label: 'Grab Airdrop', id: prize }
     const loose = r.runaways.findIndex((o) => o.creature && catchable(o, pos, ms))
     if (loose >= 0) return { cmd: 'runaway', label: 'Catch', id: loose }
     if (r.insider.creature && rules.within(pos, [r.insiderX, r.insiderZ], MAP.grabRadius))
       return { cmd: 'grab', label: 'Insider', id: MAP.insiderSlot }
     const slot = r.street.findIndex(
-      (o) => o.creature && rules.within(pos, sockets[o.socket], MAP.grabRadius),
+      (o) =>
+        o.creature &&
+        (!o.airdrop || o.listedAt <= t) &&
+        rules.within(pos, sockets[o.socket], MAP.grabRadius),
     )
     if (slot >= 0) return { cmd: 'grab', label: 'Grab', id: slot }
   }
@@ -318,6 +333,51 @@ export function raidGoal(
         homes[i].pads.slice(0, 4).some((_, j) => eligible(homes[i], j, t, seat)),
     )
     .sort((a, b) => length(pos, a.at) - length(pos, b.at))[0]
+}
+export function nearbyRaid(
+  r: RoomState,
+  av: AvatarState[],
+  homes: HomeState[],
+  seat: number,
+  pos: XY,
+  t: number,
+  blocked: (i: number) => boolean,
+) {
+  const h = homes[seat],
+    slots = h.pads.slice(0, rules.padCap(h.upgrades[2]))
+  const floor = Math.min(...slots.map((p) => (p.creature ? rules.rate(p.creature) : 0)))
+  return MAP.bases
+    .flatMap((at, i) => {
+      const away = length(xy(av[i]), at),
+        d = length(pos, at)
+      if (
+        i === seat ||
+        blocked(i) ||
+        r.gateUntil[i] > t ||
+        (r.crashEnd ? i < r.humans || away < 100 : d > 420)
+      )
+        return []
+      return homes[i].pads.slice(0, rules.padCap(homes[i].upgrades[2])).flatMap((p, j) => {
+        if (!eligible(homes[i], j, t, seat)) return []
+        const rate = rules.rate(p.creature)
+        return !r.crashEnd && rate <= floor
+          ? []
+          : [
+              {
+                i,
+                at,
+                away,
+                d,
+                rate,
+                id: p.creature,
+                seconds: Math.ceil(
+                  length(at, MAP.bases[seat]) / (0.8 * rules.runSpeed(h.upgrades[0], true)),
+                ),
+              },
+            ]
+      })
+    })
+    .sort((a, b) => (r.crashEnd ? b.away - a.away : 0) || b.rate - a.rate || a.d - b.d)[0]
 }
 export function jukeReady(a: AvatarState) {
   return loot(a) && !a.carryFlags.slice(0, a.carrying).some((f) => f >> 1)

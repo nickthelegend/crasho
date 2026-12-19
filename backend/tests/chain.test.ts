@@ -18,7 +18,7 @@ import {
   releasePlan,
 } from '../server/src/trust.ts';
 import {
-  CrashoClient,
+  CrashoClient, decodeRoom,
   P,
   createSessionIx,
   queueMessage,
@@ -127,7 +127,13 @@ test('per-IP and aggregate lamport limits survive restart, owner cooldown crosse
     const midnight = 86400000 * 100;
     ledger().reserve('ip1', 18, owner.publicKey, midnight - 5000);
     assert.throws(() => ledger().reserve('ip1', 3, undefined, midnight - 3000), /limit/);
+    assert.deepEqual(ledger().quota('ip1', 3, midnight - 3000), {
+      ipRemaining: 2, dayRemaining: 12, roomLamports: 3, resetSeconds: 3, available: false,
+    });
+    assert.ok(ledger().quota('ip2', 12, midnight - 3000).available);
     ledger().reserve('ip2', 12, undefined, midnight - 2000);
+    assert.equal(ledger().quota('ip3', 1, midnight - 1000).available, false);
+    assert.equal(ledger().quota('ip1', 20, midnight).available, true);
     assert.throws(() => ledger().reserve('ip3', 1, undefined, midnight - 1000), /limit/);
     assert.throws(() => ledger().reserve('ip1', 18, owner.publicKey, midnight + 100), /10 minutes/);
     ledger().reserve('ip1', 18, owner.publicKey, midnight + 600000);
@@ -212,4 +218,24 @@ test('liquidation scan skips armed, lifted and expired positions through the las
   assert.equal(hasLiveEntry(pad, 220), false);
   assert.equal(hasLiveEntry({ ...pad, levEntry: 0 }, 119), false);
   assert.equal(hasLiveEntry({ ...pad, lifted: 2 }, 120), false);
+});
+
+test('deployed Room IDL reads both zero and populated Listing reserves through the SDK', async () => {
+  const c = await CrashoClient.connect({wallet:key(),baseUrl:'http://localhost:8899',erUrl:'http://localhost:8898'});
+  const data = Buffer.alloc(2160);
+  data.set(idl.accounts.find(a => a.name === 'Room')!.discriminator);
+  const read = () => decodeRoom(c.program, PublicKey.default, data);
+  assert.equal(read().street[39].airdrop, false);
+  assert.equal(read().credits![7][4].points, 0);
+  const pos = 8 + 1048 + 39 * 16;
+  data.writeBigInt64LE(1100n, pos);
+  data.set([22, 7, 1, 4, 25, 0, 0, 0], pos + 8);
+  data.writeUInt32LE(500, 8 + 1992 + 7 * 4);
+  const r = read();
+  assert.equal(r.street[39].listedAt, 1100);
+  assert.equal(r.street[39].creature, 22);
+  assert.equal(r.street[39].socket, 7);
+  assert.equal(r.street[39].airdrop, true);
+  assert.deepEqual(r.credits![7][4], {source:4,points:25});
+  assert.equal(r.points[7], 500);
 });

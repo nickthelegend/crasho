@@ -117,13 +117,16 @@ export function context(s: State, p: Player) {
   if (p.stun > s.t) return { verb: 'Washed', id: 0 }
   if (atHome(p) && p.bag.length) return { verb: 'Place all', id: 0 }
   if (room && p.ground && (p.y < 0.65 || !!b)) {
-    const a = closest(
-      p,
-      [...s.loose.filter((o) => o.d >= 0), ...s.stock].filter(
-        (o) => gateOpen(s) || o.d >= 240 === p.d >= 240,
-      ),
-      p.i ? 1.8 : 2.08,
-    )
+    const prize = s.stock.find((o) => o.landing && o.landing <= s.t && dist(p, o) <= (p.i ? 1.8 : 2.08))
+    const a =
+      prize ??
+      closest(
+        p,
+        [...s.loose.filter((o) => o.d >= 0), ...s.stock].filter(
+          (o) => (!o.landing || o.landing <= s.t) && (gateOpen(s) || o.d >= 240 === p.d >= 240),
+        ),
+        p.i ? 1.8 : 2.08,
+      )
     if (a) return { verb: 'Grab', id: a.item.uid }
     if (b && b !== p) {
       const o = closest(

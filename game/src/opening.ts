@@ -1,3 +1,4 @@
+import { restMessage } from '../../backend/sdk/src/quota'
 import { preferences } from './ui/preferences'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
@@ -65,8 +66,28 @@ function pop(title: string, html: string) {
     '</div></article></section>'
 }
 function watchLobby() {
+  const modes = document.querySelectorAll<HTMLButtonElement>('.mode-bots,.mode-pvp')
+  let resting = false
+  modes.forEach((button) => (button.disabled = true))
+  async function quota() {
+    try {
+      const response = await fetch(server + '/quota', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
+      })
+      if (!response.ok) return
+      const q = await response.json()
+      resting = q.available === false
+      if (resting) byId('live').textContent = restMessage(q.resetSeconds)
+    } catch {
+      /* Lobby status still handles offline and older servers. */
+    } finally {
+      modes.forEach((button) => (button.disabled = resting))
+    }
+  }
   const status = new Worker(new URL('./liveStrip.worker.ts', import.meta.url), { type: 'module' })
   status.onmessage = ({ data }) => {
+    if (resting) return
     if (!data) {
       byId('live').textContent = 'Game server offline'
       return
@@ -89,7 +110,10 @@ function watchLobby() {
       (symbol ? logo(symbol) + symbol : coinWen ? '· Open' : '· Unavailable') +
       '</span>'
   }
-  const poll = () => status.postMessage(server)
+  const poll = () => {
+    void quota()
+    status.postMessage(server)
+  }
   poll()
   const timer = setInterval(poll, 12000)
   addEventListener(

@@ -203,7 +203,7 @@ function base(i: number, color: number) {
     ball(p, gold, sg * 15.13, 2.785, z + j * 2, 0.54)
   }
   box(p, sky, sg * 14.5, 0.031, z, 1, 0.044, 4)
-  return bake(p, solid)
+  return bake(p, fadeMaterial)
 }
 function stairs() {
   const p = new T.Group()
@@ -432,7 +432,7 @@ export function town(world: T.Scene) {
   const counter = put(world, bake(desk, solid), 0, 0, 18)
   for (const j of [-1, 1])
     floatSign(world, 0, 3.966, 18 + j * 0.505, j < 0 ? PI : 0, 'PAWN SHOP', '#7b229b', 5.085)
-  world.add(streetBatch(deco))
+  world.add(streetBatch(deco, fadeMaterial))
   const clouds = new T.Group()
   for (let i = 0; i < 6; i++)
     ball(clouds, white, (i - 3) * 2, Math.sin(i * 3) * 0.76, 0, 6 + (i % 3), 4 + (i % 3), 5, 7)

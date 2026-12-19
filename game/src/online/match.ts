@@ -1,5 +1,6 @@
 import { attest } from './attest'
 import { store } from '../save'
+import { pointToast, scoreLines } from '../ui/points'
 import { announce } from '../ui/lane'
 import { placed } from '../render/payoff'
 
@@ -28,6 +29,7 @@ import {
   stride,
   bagEscape,
   raidGoal,
+  nearbyRaid,
   jukeReady,
   promotion,
   settled,
@@ -74,7 +76,11 @@ export class Game {
   homes: HomeState[] = []
   market: Market = { px: [], ts: [], bucket: [], bucketNo: [] }
   swap: number[] = []
+  swapInputs: number[] = []
+  swapResult = 0
   level = 0
+  pinnedBase = -1
+  challenge?: { seat: number; pad: number; start: number }
   private raid = -1
   get actor(): Seat {
     return {
@@ -296,6 +302,7 @@ export class Game {
     id?: number
     priority?: boolean
     defend?: boolean
+    eta?: number
   } | null {
     const r = this.r,
       a = this.me,
@@ -330,6 +337,21 @@ export class Game {
         at: xy(raider),
         label: 'Tag ' + this.names[raider.seat] + ' · Pad ' + (raider.yoinkPad + 1),
       }
+    if (this.challenge && this.av[this.challenge.seat]) {
+      const { seat, pad, start } = this.challenge
+      const left = Math.ceil((start - Date.now()) / 1000)
+      return {
+        priority: true,
+        defend: true,
+        at: xy(this.av[seat]),
+        label:
+          this.names[seat] +
+          ' is coming for pad ' +
+          (pad + 1) +
+          '!' +
+          (left > 0 ? ' ' + left + 's' : ''),
+      }
+    }
     if (a.carrying)
       return {
         at:
@@ -339,6 +361,30 @@ export class Game {
         label: 'Bring it home',
         id: a.carry[a.carrying - 1],
       }
+    if (this.pinnedBase >= 0) {
+      const at = MAP.bases[this.pinnedBase]
+      if (length(pos, at) > 65)
+        return { priority: true, at, label: this.names[this.pinnedBase] + ' · Base' }
+      this.pinnedBase = -1
+    }
+    const prize = r.street.find((o) => o.airdrop && o.creature)
+    if (prize)
+      return {
+        priority: true,
+        at: sockets[prize.socket],
+        id: prize.creature,
+        label:
+          prize.listedAt > now() ? 'Airdrop · ' + (prize.listedAt - now()) + 's' : 'Grab the Airdrop!',
+      }
+    if (
+      !r.crashEnd &&
+      r.crashAt < r.endsAt &&
+      r.crashAt + MAP.crash.warn - now() <= 10 &&
+      !a.yoinkSeat
+    ) {
+      const at = [...refuges].sort((a, b) => length(pos, a) - length(pos, b))[0]
+      return { priority: true, at, label: 'Ride the Crash · +35 pts · candle' }
+    }
     const rival = MAP.bases.findIndex((_, i) => i !== this.seat && rules.atBase(xy(a), i))
     if (rival >= 0 && !a.carrying) {
       const c = this.intent
@@ -359,7 +405,7 @@ export class Game {
     if (this.coaching && r.deliveries[this.seat]) {
       if (!this.showIncomeUntil) this.showIncomeUntil = now() + 4
       if (now() < this.showIncomeUntil)
-        return { at: MAP.bases[this.seat], label: 'Wen is ticking · Tap your bank' }
+        return { at: MAP.bases[this.seat], label: 'Collect · Home ring banks Wen or tap bank' }
       if (!r.yoinks[this.seat]) {
         const raid = raidGoal(
           this.av,
@@ -378,6 +424,27 @@ export class Game {
       }
     }
     const h = this.base
+    if (!this.coaching || r.yoinks[this.seat]) {
+      const pick = nearbyRaid(
+        r,
+        this.av,
+        this.homes,
+        this.seat,
+        pos,
+        now(),
+        (i) => (this.raidReady.get(i) ?? 0) > performance.now(),
+      )
+      if (pick)
+        return {
+          priority: true,
+          at: pick.at,
+          id: pick.id,
+          eta: pick.seconds,
+          label: r.crashEnd
+            ? this.names[pick.i] + '’s base unguarded'
+            : 'Raid ' + this.names[pick.i] + ' · +' + pick.rate + ' Wen/s',
+        }
+    }
     if (h.pads.slice(0, rules.padCap(h.upgrades[2])).every((p) => p.creature)) {
       const f = h.upgrades[2]
       if (f < 2 && h.cash + h.pile >= rules.upgradeCost(2, f))
@@ -593,6 +660,7 @@ export class Game {
     const r = await this.access.client.room(this.key, 'base').catch(() => null)
     if (r && ['ended', 'settled'].includes(r.status)) this.update(r)
   }
+  private shownPoints?: number
   private update(r: RoomState) {
     if (
       this.ended ||
@@ -610,6 +678,10 @@ export class Game {
       }
     }
     if (r.crashMega && r.crashEnd) this.megaWaves.add(r.crashes)
+    const total = r.points[this.seat]
+    if (this.shownPoints !== undefined && total > this.shownPoints)
+      scoreLines(total - this.shownPoints, r.credits?.[this.seat]).forEach(pointToast)
+    this.shownPoints = Math.max(this.shownPoints ?? 0, total)
     this.r = r
     this.accountEvents()
     if (r.status === 'ended' || r.status === 'settled') {
@@ -873,9 +945,14 @@ export class Game {
       k = Number(d.creature || 0)
     if (name === 'crashSiren') this.siren(Number(d.launch) - 5, d.mega, d.kind)
     if (name === 'greenCandleRain') this.rain(Number(d.start))
+    if (name === 'moonswapLanded' && Number(d.seat) === i && k && this.swapInputs.length === 3) {
+      this.swapResult = k
+      this.changePanel('reveal')
+      return
+    }
     if (['airdropLanded', 'moonswapLanded'].includes(name) && Number(d.seat) === i)
       this.toast(
-        (name === 'airdropLanded' ? 'Airdrop' : 'Moonswap') +
+        (name === 'airdropLanded' ? 'Welcome draw' : 'Moonswap') +
           (k ? ' · ' + rules.creature(k).name : ' landed!'),
         'gift',
         k,
@@ -1032,7 +1109,7 @@ export class Game {
       case 'airdrop':
         if (b.vrfKind || !rules.airdropDue(b)) return
         tx = c.claimAirdrop(s)
-        this.toast('Airdrop · Waiting for MagicBlock VRF', kind)
+        this.toast('Welcome draw · Waiting for MagicBlock VRF', kind)
         break
       case 'swap': {
         const ids = this.swap.map((j) => sources(b)[j])
@@ -1046,6 +1123,7 @@ export class Game {
           b.cash < rules.moonswapFee(ids)
         )
           return
+        this.swapInputs = ids
         tx = c.moonswap(s, [this.swap[0], this.swap[1], this.swap[2]])
         this.toast('Moonswap · VRF rolling', kind)
         break
@@ -1159,6 +1237,14 @@ export class Game {
     const abort = new AbortController(),
       o = { signal: abort.signal }
     this.cleanup = () => abort.abort()
+    document.getElementById('labels')?.addEventListener(
+      'click',
+      (event) => {
+        const target = (event.target as HTMLElement).dataset.crown
+        if (target && !this.panel) this.pinnedBase = Number(target)
+      },
+      o,
+    )
     const jump = () => {
       if (this.canJuke) {
         if (!this.stale && !this.panel) {

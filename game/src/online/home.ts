@@ -89,23 +89,9 @@ export function dashboard(h: HomeState, g?: Game) {
     h.cycle +
     ' · Lock: ' +
     time(duration * 60) +
-    (g
-      ? ''
-      : h.vrfKind
-        ? ' · Drawing your prize…'
-        : rules.airdropDue(h)
-          ? ' · Airdrop ready'
-          : ' · Airdrop in ' + time((h.airdropNext - h.activeS) * 60) + ' of play') +
-    button(
-      'airdrop',
-      h.vrfKind
-        ? 'Drawing…'
-        : rules.airdropDue(h)
-          ? 'Claim Airdrop'
-          : 'Airdrop in ' + time((h.airdropNext - h.activeS) * 60),
-      !h.vrfKind && rules.airdropDue(h),
-      'yellow',
-    ) +
+    (rules.airdropDue(h)
+      ? button('airdrop', h.vrfKind ? 'Drawing…' : 'Welcome draw', !h.vrfKind, 'yellow')
+      : ' · Race to the Airdrop beam in town') +
     '</div>' +
     '<h3>Upgrades</h3><small>' +
     (at

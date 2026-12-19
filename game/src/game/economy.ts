@@ -47,7 +47,7 @@ export function collect(s: State, p: Player, manual = false) {
   if (!p.pile) return
   p.remainder += p.pile
   p.bank += p.pile
-  score(p, Number(p.remainder / (U * 5000n)))
+  score(s, p, Number(p.remainder / (U * 5000n)), 'collected Wen')
   p.remainder %= U * 5000n
   if (manual)
     note(s, 'coin', 'Collected ' + Math.floor(amt(p.pile)).toLocaleString('en-US') + ' Wen', 0, p.i)
@@ -65,7 +65,7 @@ export function lock(s: State, p: Player) {
   p.manual = s.t + rules.lockSecs(p.up[2], p.up[3]) * 60
   p.ready = p.manual + 7200
   secure(s, p)
-  score(p, 20)
+  score(s, p, 20, 'lock')
   note(s, 'lock', 'Diamond Lock · keys swallowed', 0, p.i)
   return true
 }
@@ -126,7 +126,7 @@ export function observe(s: State, feed: Feed) {
     } else if (--order.left <= 0) {
       p.pile += order.heldBonus ?? 0n
       finishOrder(s, p)
-      score(p, 40)
+      score(s, p, 40, 'Send It')
       note(s, 'success', 'Send It survived. Somehow.', a.k, p.i)
     }
   }
@@ -202,7 +202,7 @@ export function action(s: State, p: Player, cmd: string, id = 0, n = 0, ids: num
     if (cmd === 'sell') {
       p.bank += wen(sale(a))
       p.items.splice(p.items.indexOf(a), 1)
-      score(p, 10)
+      score(s, p, 10, 'sale')
       return done('Sold for ' + sale(a) + ' Wen. Paper hands.', a.k)
     }
     if (!a) return false
@@ -220,7 +220,7 @@ export function action(s: State, p: Player, cmd: string, id = 0, n = 0, ids: num
     p.bank -= fee(list)
     p.items = p.items.filter((v) => !list.includes(v))
     own(s, p, make(s, k))
-    score(p, 60)
+    score(s, p, 60, 'Moonswap')
     return done('Moonswap · ' + cast[k].name, k)
   }
   if (!atHome(p)) return false
@@ -237,13 +237,13 @@ export function action(s: State, p: Player, cmd: string, id = 0, n = 0, ids: num
       covered: false,
     })
     p.r++
-    score(p, 1000 * p.r)
+    score(s, p, 1000 * p.r, 'Cycle')
     return done('NEXT CYCLE! ×' + (1.5 ** p.r).toFixed(2))
   }
   if (cmd === 'upgrade' && p.up[id] < caps[id] && p.bank >= wen(price(p, id))) {
     p.bank -= wen(price(p, id))
     p.up[id]++
-    score(p, [30, 75, 50, 40, 25][id])
+    score(s, p, [30, 75, 50, 40, 25][id], 'upgrade')
     return done(
       id === 2 || id === 3
         ? 'Lock now ' + rules.lockSecs(p.up[2], p.up[3]) + ' s'
@@ -258,7 +258,7 @@ export function action(s: State, p: Player, cmd: string, id = 0, n = 0, ids: num
   if (cmd === 'insure' && !owned(a) && a.slot >= 0 && a.policy <= s.t && p.bank >= wen(printed(a) * 8)) {
     p.bank -= wen(printed(a) * 8)
     a.policy = s.t + 18000
-    if (!p.covered) score(p, 10)
+    if (!p.covered) score(s, p, 10, 'insurance')
     p.covered = true
     return done('Rug Insurance · 5:00', a.k)
   }
@@ -281,7 +281,7 @@ export function action(s: State, p: Player, cmd: string, id = 0, n = 0, ids: num
   }
   if (cmd === 'store' && a.slot >= 0 && p.items.filter((b) => b.slot === -2).length < 2) {
     a.slot = -2
-    if (!p.stored) score(p, 10)
+    if (!p.stored) score(s, p, 10, 'Cold Wallet')
     p.stored = true
     return done('Cold Wallet · Half yield. Full nap.', a.k)
   }
@@ -307,6 +307,7 @@ export function deliver(s: State, p: Player) {
     const v = s.ps[a.from],
       pay = a.policy > s.t ? sale(a) : 0,
       revenge = p.revenge[v.i] > s.t
+    v.lessonPad = null
     v.bank += wen(pay)
     v.losses++
     v.revenge[p.i] = s.t + 5400
@@ -319,10 +320,11 @@ export function deliver(s: State, p: Player) {
     const bonus = sale(a) * ((revenge ? 2 : 0) + (a.crown ? 0.25 : 0))
     if (revenge) {
       delete p.revenge[v.i]
-      score(p, 60)
+      score(s, p, 60, 'revenge')
     }
-    if (a.crown) score(p, 40)
+    if (a.crown) score(s, p, 40, 'bounty')
     p.bank += wen(bonus)
+    score(s, p, 25, 'steal banked')
     p.steals++
     if (!p.i && s.lesson === 4) s.lesson = 5
     p.season[0]++
@@ -344,7 +346,7 @@ export function deliver(s: State, p: Player) {
 }
 export function award(s: State, p: Player, key: string, n: number) {
   if (!(p.awards[key] > s.t)) {
-    score(p, n)
+    score(s, p, n, key.startsWith('win') ? 'heist' : key.startsWith('hold') ? 'hold cancelled' : 'tag')
     p.awards[key] = s.t + 3600
   }
 }

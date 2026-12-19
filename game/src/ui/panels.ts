@@ -1,6 +1,6 @@
 import { clearLane } from './lane'
 import { practicePrice, quote } from './marketHud'
-import { row, badge, collection, bankBar } from './shared'
+import { moonReveal, row, badge, collection, bankBar } from './shared'
 
 import { touchUI, controlsCopy } from './guide'
 
@@ -152,6 +152,7 @@ export function panels(
   let page = '',
     id = 0,
     level = 0,
+    swapInputs: number[] = [],
     sel: number[] = [],
     trade = false,
     step = 0,
@@ -728,7 +729,7 @@ export function panels(
         return (
           '<div class="center">' +
           face(p.lastGift, 'heroFace') +
-          '<h3>Last Airdrop · ' +
+          '<h3>Last catch or starter · ' +
           cast[p.lastGift].name +
           '</h3><p>' +
           coinOf(p.lastGift) +
@@ -737,8 +738,16 @@ export function panels(
           cast[p.lastGift].base * 40 +
           ' Wen</p><h3>Next drop in ' +
           time(18000 - (s.t % 18000)) +
-          '</h3>Delivered automatically. No gas. No forms.</div>' +
-          tiers.map((v, j) => row(v, [52, 28, 15, 5, 0, 0, 0, 0][j] + '%')).join('') +
+          '</h3>Race to the beam, grab it and take it home. Epic from Cycle 1 · Legendary from Cycle 2.</div>' +
+          tiers
+            .map((v, j) =>
+              row(
+                v,
+                [52, p.r ? 28 : 48, p.r ? (p.r >= 2 ? 15 : 20) : 0, p.r >= 2 ? 5 : 0, 0, 0, 0, 0][j] +
+                  '%',
+              ),
+            )
+            .join('') +
           '<small>Welcome draw · 80% Common / 20% Rare</small>'
         )
       case 'book':
@@ -888,20 +897,7 @@ export function panels(
         )
       }
       case 'reveal':
-        return (
-          '<div class="center reveal"><div class="reel"><div>' +
-          [...groups[cast[id].tier], ...groups[cast[id].tier], id]
-            .map((k) => face(k, 'heroFace'))
-            .join('') +
-          '</div></div>' +
-          '<h3>' +
-          cast[id].name +
-          '</h3>' +
-          badge(id) +
-          '<p>Three went in. One came out with a better job.</p>' +
-          btn('pawn', 'Done', 'lime') +
-          '</div>'
-        )
+        return moonReveal(swapInputs, id, 'pawn', pf.reduce)
       case 'season': {
         const end = seasonStart + (s.seasonId + 1) * seasonLength
         return (
@@ -925,13 +921,13 @@ export function panels(
       }
       case 'scores':
         return (
-          '<div class="tip">+35 pts per Crash ridden out · +15 per bag · +50 Mega</div><div class="tip">♛ Richest base · ' +
+          '<div class="tip">+25 per banked steal · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100).</div><div class="tip">♛ Richest base · ' +
           (names[s.crown] || 'Pending') +
           ' · Yoink for +25% of sale price</div><div class="scores">' +
           ranking(s)
             .map((b, i) =>
               btn(
-                'base:' + b.i,
+                'goBase:' + b.i,
                 '<b>#' +
                   (i + 1) +
                   '</b><span class="grow">' +
@@ -1223,6 +1219,7 @@ export function panels(
         render()
         return
       }
+      if (trade) swapInputs = sel.map((uid) => p.items.find((a) => a.uid === uid)?.k ?? 0)
       if (!action(s, p, trade ? 'swap' : 'sell', sel[0], 0, sel))
         h.toast('Trade expired. Check your bags.')
       else if (trade) return open('reveal', s.notices.at(-1)!.k)

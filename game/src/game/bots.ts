@@ -129,35 +129,29 @@ export function planDefence(s: State) {
     raid = s.defence
   if (raid) {
     const b = s.ps[raid.thief]
-    if (b.hold?.victim === 0 || loaded(b) || b.ban[0] > s.t) {
+    if (locked(s, victim) || b.ban[0] > s.t) {
       s.defended = true
       s.defence = null
-    } else if (
-      s.t > raid.expires ||
-      locked(s, victim) ||
-      !victim.items.some((a) => a.uid === raid.uid && eligible(s, b, victim, a))
-    ) {
-      s.defence = null
       b.raid = -1
+      return
     }
-    return
+    if (b.hold?.victim === 0 || b.bag.some((a) => a.from === 0)) return
+    // A sold, moved or newly Owned copy can no longer be the target.
+    if (victim.items.some((a) => a.uid === raid.uid && eligible(s, b, victim, a))) {
+      b.raid = raid.uid
+      return
+    }
+    b.raid = -1
+    s.defence = null
   }
-  if (incoming(s, victim)) return
-  const bots = s.ps
-    .slice(1)
-    .filter((b) => !b.hold && !b.bag.length && b.stun <= s.t && !incoming(s, b) && b.d < 1)
-    .sort((a, b) => Number(b.i === 7) - Number(a.i === 7) || dist(a, home(0)) - dist(b, home(0)))
+  if (s.wave.active || incoming(s, victim)) return
+  const bots = s.ps.slice(1).sort((a, b) => dist(a, home(0)) - dist(b, home(0)))
   for (const b of bots) {
     const a = victim.items.filter((a) => eligible(s, b, victim, a)).sort((x, y) => x.slot - y.slot)[0]
     if (!a) continue
     b.raid = a.uid
-    s.defence = { thief: b.i, uid: a.uid, expires: s.t + 1200 }
-    note(
-      s,
-      'raid',
-      names[b.i] + ' is raiding pad ' + (a.slot + 1) + '! Tag ' + (b.i === 7 ? 'her' : 'them') + '!',
-      a.k,
-    )
+    s.defence = { thief: b.i, uid: a.uid, start: s.t + 300 }
+    note(s, 'raid', names[b.i] + ' is coming for pad ' + (a.slot + 1) + '!', a.k)
     break
   }
 }
@@ -240,11 +234,13 @@ export function ai(s: State, p: Player) {
     }
     return go(h, 'Get home')
   }
-  if (b && !b.hold) {
-    if (t < p.pursueAt) return input
+  const assigned = s.defence?.thief === i
+  if (assigned && p.bag.length && !atHome(p)) return go(h, 'Place all')
+  if (assigned && t < s.defence!.start && !p.bag.length) return input
+  if (!assigned && b && !b.hold) {
+    if ((p.lessonPad && !b.i) || t < p.pursueAt) return input
     return go(b, 'Chase ' + b.i)
   }
-  const assigned = s.defence?.thief === i
   if (p.bag.length && atHome(p)) {
     input.press = true
     p.wasHome = false
@@ -254,11 +250,22 @@ export function ai(s: State, p: Player) {
   if (!atHome(p)) p.wasHome = false
   else if (!p.wasHome) {
     p.wasHome = true
-    manage(s, p)
+    if (!assigned) manage(s, p)
     if (i && s.banter <= t) {
       s.banter = t + 480
       p.chat = quips[i]
       p.chatEnd = t + 120
+    }
+  }
+  if (!assigned) {
+    const prize = s.stock.find((o) => o.landing)
+    if (p.bag.some((a) => a.uid === p.airBag) || (prize && p.bag.length > p.up[1]))
+      return go(h, 'Bank Airdrop')
+    if (prize) {
+      if (dist(p, prize) > 1.45) return go(prize, 'Race to Airdrop')
+      // Give humans a real chance to press Grab before a frame-perfect bot.
+      input.press = t >= prize.landing! + (i ? 30 + i * 4 : 0)
+      return input
     }
   }
   if (!i && canCycle(s, p)) return go(h, 'Cycle ready!')

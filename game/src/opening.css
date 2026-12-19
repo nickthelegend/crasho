@@ -625,3 +625,12 @@ body.dusk {
 .still .lockup :is(.entrance, .lids, .buzz) {
   display: none;
 }
+
+#hero .choice:disabled {
+  filter: grayscale(1);
+  opacity: 0.68;
+  cursor: default;
+}
+#live {
+  text-align: center;
+}

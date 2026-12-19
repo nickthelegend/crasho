@@ -6,7 +6,7 @@ export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(re
 export function transient(error: unknown) {
   const text = error instanceof Error ? error.message : String(error)
   if (
-    /setup required|mismatch|wrong room|one sponsored session|wallet|invalid session|changed networks|unauthorized|forbidden/i.test(
+    /sponsorship limit|devnet rooms rest|setup required|mismatch|wrong room|one sponsored session|wallet|invalid session|changed networks|unauthorized|forbidden/i.test(
       text,
     )
   )

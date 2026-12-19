@@ -220,11 +220,11 @@ pub fn moonswap_quote(h: &Home, srcs: [u8; 3], now: i64) -> Option<(u8, u64)> {
 
 // ---------------------------------------------------------------- Airdrop
 
-/// Airdrops: on first join (active second 0), then every 300 active seconds.
+/// Only the welcome draw goes straight Home. Later drops are shared street listings.
 pub const AIRDROP_EVERY: i64 = 300;
 
 pub fn airdrop_due(h: &Home) -> bool {
-    h.active_s as i64 >= h.airdrop_next
+    h.airdrops == 0 && h.active_s as i64 >= h.airdrop_next
 }
 
 /// GD: first Airdrop 80/20/0/0/0, later 52/28/15/5/0, from 100 equal tickets.
@@ -397,11 +397,12 @@ mod tests {
         assert_eq!(count(false), [52, 28, 15, 5, 0]);
         let mut h = home();
         assert!(airdrop_due(&h), "first join");
+        h.airdrops = 1;
         h.airdrop_next = AIRDROP_EVERY;
         h.active_s = 299;
         assert!(!airdrop_due(&h));
         h.active_s = 300;
-        assert!(airdrop_due(&h));
+        assert!(!airdrop_due(&h), "no recurring private claims");
     }
 
     #[test]

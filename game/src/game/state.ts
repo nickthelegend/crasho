@@ -100,7 +100,7 @@ export type Item = {
   edition: string
   rescued: boolean
 }
-export type Drop = Point & { item: Item; start: number; back: boolean; owner: number }
+export type Drop = Point & { landing?: number; item: Item; start: number; back: boolean; owner: number }
 export type Contract = {
   uid: number
   entry: Quote
@@ -139,12 +139,14 @@ export const player = (i: number) => ({
   stun: 0,
   jukeUntil: 0,
   juked: false,
+  lessonPad: null as Point | null,
   pursueAt: 0,
   lastE: 0,
   grabUntil: 0,
   bank: 0n,
   pile: 0n,
   remainder: 0n,
+  airBag: 0,
   score: 0,
   total: 0,
   season: [0, 0, 0, 0],
@@ -248,8 +250,9 @@ export function initial(seed: number, utc: number) {
     started: false,
     lesson: 0,
     lessonAt: 0,
-    defence: null as { thief: number; uid: number; expires: number } | null,
+    defence: null as { thief: number; uid: number; start: number } | null,
     defended: false,
+    collectTaught: false,
     promotion: null as {
       promoted: number
       benched: number
@@ -359,7 +362,7 @@ function chance(s: State, j: number, n: number) {
   return !!bag.pop()
 }
 function replaceGreen(s: State, k: number, x: number, d: number) {
-  const idx = s.stock.findLastIndex((o) => cast[o.item.k].tier === 0 && o.d > 8)
+  const idx = s.stock.findLastIndex((o) => !o.landing && cast[o.item.k].tier === 0 && o.d > 8)
   const extra = drop(point(x, d), make(s, k))
   if (idx >= 0) s.stock[idx] = extra
   else s.stock.push(extra)
@@ -386,6 +389,7 @@ export function refresh(s: State) {
     counts[3] += 3
   }
   // Keep recent washed pickups available after the tail even across a reroll.
+  const falling = s.stock.filter((o) => o.landing && o.landing >= s.t)
   const washed = s.stock.filter((o) => o.owner > 0 && s.t - o.start < 1800)
   const whale = s.stock.find(
     (o) => o.owner < 0 && cast[o.item.k].tier === 5 && s.wave.active && s.wave.mega,
@@ -434,11 +438,12 @@ export function refresh(s: State) {
         s.windows.push(id)
       }
     }
-  s.stock.push(...washed)
+  s.stock.push(...washed, ...falling)
 }
 export const price = (p: Player, j: number) =>
   j === 2 ? rules.upgradeCost(2, p.up[2]) : Math.round(prices[j] * 1.6 ** p.up[j])
-export const score = (p: Player, n: number) => {
+export const score = (s: State, p: Player, n: number, source: string) => {
+  if (!p.i && n > 0) note(s, 'points', '+' + n + ' · ' + source)
   p.score += n
   p.total += n
 }
@@ -487,19 +492,29 @@ export function own(s: State, p: Player, a: Item, slot = free(s, p)) {
   if (a.edition && !p.editions.includes(a.edition)) p.editions.push(a.edition)
   if (!p.seen.includes(a.k)) {
     p.seen.push(a.k)
-    score(p, p.seen.length === 64 ? 1100 : 100)
+    score(s, p, p.seen.length === 64 ? 1100 : 100, 'collection')
   }
   s.dirty = true
+}
+export function airdrop(s: State) {
+  const n = roll(s, 'air', 100)
+  const tier = Math.min(s.ps[0].r + 1, n < 52 ? 0 : n < 80 ? 1 : n < 95 ? 2 : 3)
+  const group = groups[tier]
+  const item = make(s, group[roll(s, 'air', group.length)])
+  const o = drop(point(0, 17.5), item)
+  o.landing = s.t + 600
+  s.stock.push(o)
+  note(s, 'incoming', 'Airdrop in 10s · Race to the beam!', item.k)
 }
 export function gift(s: State, p: Player) {
   const key = 'gift' + p.i,
     n = roll(s, key, 100),
-    group = groups[!s.t ? +(n >= 80) : n < 52 ? 0 : n < 80 ? 1 : n < 95 ? 2 : 3],
+    group = groups[+(n >= 80)],
     k = group[roll(s, key, group.length)]
   own(s, p, make(s, k))
   p.lastGift = k
-  score(p, 15)
-  note(s, 'gift', 'Airdrop! ' + cast[k].name, k, p.i)
+  score(s, p, 15, 'welcome draw')
+  note(s, 'gift', 'Welcome draw · ' + cast[k].name, k, p.i)
 }
 export function create(seed: number, utc: number) {
   const s = initial(seed, utc)

@@ -985,13 +985,13 @@ pub mod crasho {
         let carry_lvl = ctx.accounts.home.load()?.upgrades[1];
         safety::grab(a, Clock::get()?.slot, ctx.accounts.config.slot_ms as u64)?;
         let s = slot as usize;
-        let (id, at) = game::listing_at(&r, s).ok_or(CrashoError::Empty)?;
+        let (id, at) = game::grabbable(&r, s, Clock::get()?.unix_timestamp).ok_or(CrashoError::Empty)?;
         require!(a.level == 0 && within((a.x, a.z), at, GRAB_RADIUS), CrashoError::TooFar);
         require!((a.carrying as usize) < carry_cap(carry_lvl), CrashoError::HandsFull);
         if s == STREET_SLOTS {
             r.insider = Listing::default();
         } else {
-            r.street[s] = Listing::default();
+            game::replace_listing(&mut r, s, Listing::default());
         }
         let k = a.carrying as usize;
         a.carry[k] = id;
@@ -999,7 +999,7 @@ pub mod crasho {
         a.carry_pad[k] = 0;
         a.carry_flags[k] = 0;
         a.carrying += 1;
-        game::award(&mut r, a.seat as usize, game::PICKUP_PTS);
+        game::award(&mut r, a.seat as usize, game::PICKUP_PTS, game::Source::Grab);
         emit!(Grabbed {
             room: room_key,
             seat: a.seat,
@@ -1029,8 +1029,9 @@ pub mod crasho {
         // Report where the new producer lands, not the displaced copy's Bench slot.
         let destination = if pad >= MAX_PADS { economy::promotion_pad(&h, id, now).unwrap_or(pad) } else { pad };
         if from == 0 {
-            let pts = game::tier_pts(&game::STREET_PTS, id) + game::set_pad(&mut h, pad, id, now);
-            game::award(&mut r, seat, pts);
+            let discovery = game::set_pad(&mut h, pad, id, now);
+            game::award(&mut r, seat, discovery, game::Source::Discovery);
+            game::award(&mut r, seat, game::tier_pts(&game::STREET_PTS, id), game::Source::Place);
             r.deliveries[seat] += 1;
         } else {
             let victim = from as usize - 1;
@@ -1146,7 +1147,7 @@ pub mod crasho {
         let mut h = ctx.accounts.home.load_mut()?;
         t.tag_slots[me.seat as usize] = Clock::get()?.slot;
         game::give_back(&mut h, pad, thief, now);
-        game::award(&mut r, me.seat as usize, game::TAG_PTS);
+        game::award(&mut r, me.seat as usize, game::TAG_PTS, game::Source::Tag);
         emit!(Tagged {
             room: room_key,
             owner: me.seat,
@@ -1173,7 +1174,7 @@ pub mod crasho {
         h.lock_until = now + lock_secs(h.upgrades[2], h.upgrades[3]);
         h.lock_ready = h.lock_until + LOCK_COOLDOWN;
         r.gate_until[seat] = game::gate_until(&h);
-        game::award(&mut r, seat, game::LOCK_PTS);
+        game::award(&mut r, seat, game::LOCK_PTS, game::Source::Lock);
         emit!(LockedUp { room: room_key, seat: seat as u8, until: h.lock_until });
         Ok(())
     }
@@ -1186,13 +1187,7 @@ pub mod crasho {
         let seat = ctx.accounts.avatar.seat as usize;
         check_home(&r, seat, &ctx.accounts.home.key())?;
         let mut h = ctx.accounts.home.load_mut()?;
-        let pile = h.pile;
-        h.cash += pile;
-        h.pile = 0;
-        // +1 point per 5,000 Wen banked, the remainder kept for next time
-        let total = h.collect_rem + pile;
-        h.collect_rem = total % game::WEN_PER_COLLECT_PT;
-        game::award(&mut r, seat, (total / game::WEN_PER_COLLECT_PT).min(u32::MAX as u64) as u32);
+        game::collect_pile(&mut r, &mut h, seat);
         Ok(())
     }
 
@@ -1215,7 +1210,7 @@ pub mod crasho {
         let value = sell_value(id);
         economy::take(&mut h, i);
         h.cash += value;
-        game::award(&mut r, seat, game::SALE_PTS);
+        game::award(&mut r, seat, game::SALE_PTS, game::Source::Sale);
         emit!(Sold { room: room_key, seat: seat as u8, creature: id, value });
         Ok(())
     }
@@ -1249,7 +1244,7 @@ pub mod crasho {
             h._pad[..4].copy_from_slice(&(fee as u32).to_le_bytes());
             h.vrf_kind = 1;
             h.swap_tier = out_tier;
-            game::award(&mut r, seat, economy::MOONSWAP_PTS);
+            game::award(&mut r, seat, economy::MOONSWAP_PTS, game::Source::Swap);
             emit!(MoonswapPaid { room: room_key, seat: seat as u8, inputs, fee, out_tier });
         }
         let ix = vrf_request(
@@ -1276,7 +1271,7 @@ pub mod crasho {
         let pts = economy::discover(&mut h, id);
         let seat = h.seat;
         drop(h);
-        award_if_live(&ctx.accounts.room, seat, pts)?;
+        award_if_live(&ctx.accounts.room, seat, pts, game::Source::Discovery)?;
         emit!(MoonswapLanded {
             room: room_key,
             seat,
@@ -1286,8 +1281,7 @@ pub mod crasho {
         Ok(())
     }
 
-    /// Claims a due Airdrop (first join, then every 300 active seconds): a VRF-rolled copy (GD odds: first 80/20,
-    /// later 52/28/15/5) lands on the lowest free pad or the Bench. Bots' host claims theirs on the same schedule.
+    /// One welcome draw. Recurring drops use the shared street and normal grab instruction.
     pub fn claim_airdrop(ctx: Context<Roll>, caller_seed: [u8; 32]) -> Result<()> {
         authorize(&ctx.accounts.avatar, &ctx.accounts.signer.key(), &ctx.accounts.session_token)?;
         require_keys_eq!(ctx.accounts.oracle_queue.key(), ctx.accounts.config.er_vrf_queue, CrashoError::InvalidQueue);
@@ -1321,14 +1315,15 @@ pub mod crasho {
         let mut h = ctx.accounts.home.load_mut()?;
         require!(h.in_room == room_key && h.vrf_kind == 2, CrashoError::WrongStatus);
         h.vrf_kind = 0;
-        let t = economy::airdrop_tier(h.airdrops == 0, u64::from_le_bytes(randomness[..8].try_into().unwrap()));
+        let t = economy::airdrop_tier(true, u64::from_le_bytes(randomness[..8].try_into().unwrap()));
         let id = species_of(t, u64::from_le_bytes(randomness[8..16].try_into().unwrap()));
         let to = land(&mut h, id, now);
         h.airdrops += 1;
-        let pts = economy::AIRDROP_PTS + economy::discover(&mut h, id);
+        let pts = economy::discover(&mut h, id);
         let (seat, n) = (h.seat, h.airdrops);
         drop(h);
-        award_if_live(&ctx.accounts.room, seat, pts)?;
+        award_if_live(&ctx.accounts.room, seat, pts, game::Source::Discovery)?;
+        award_if_live(&ctx.accounts.room, seat, economy::AIRDROP_PTS, game::Source::Welcome)?;
         emit!(AirdropLanded {
             room: room_key,
             seat,
@@ -1363,7 +1358,7 @@ pub mod crasho {
         h.pads[i].insured_until = now + economy::INSURE_SECS;
         if h.insured_scored == 0 {
             h.insured_scored = 1;
-            game::award(&mut r, seat, economy::FIRST_INSURE_PTS);
+            game::award(&mut r, seat, economy::FIRST_INSURE_PTS, game::Source::Insure);
         }
         emit!(Insured { room: room_key, seat: seat as u8, pad, premium, until: now + economy::INSURE_SECS });
         Ok(())
@@ -1389,7 +1384,7 @@ pub mod crasho {
         h.replace(i, Pad::default());
         if h.cold_scored == 0 {
             h.cold_scored = 1;
-            game::award(&mut r, seat, economy::FIRST_COLD_PTS);
+            game::award(&mut r, seat, economy::FIRST_COLD_PTS, game::Source::Cold);
         }
         emit!(Stored { room: room_key, seat: seat as u8, from: pad, to: (economy::SRC_COLD + bay) as u8 });
         Ok(())
@@ -1450,7 +1445,7 @@ pub mod crasho {
         economy::next_cycle(&mut h);
         let rr = h.cycle;
         r.gate_until[seat] = game::gate_until(&h);
-        game::award(&mut r, seat, economy::CYCLE_PTS * rr as u32);
+        game::award(&mut r, seat, economy::CYCLE_PTS * rr as u32, game::Source::Cycle);
         emit!(NextCycle { room: room_key, seat: seat as u8, r: rr });
         Ok(())
     }
@@ -1535,7 +1530,7 @@ pub mod crasho {
         a.carry_pad[k] = 0;
         a.carry_flags[k] = 0;
         a.carrying += 1;
-        game::award(&mut r, a.seat as usize, game::RUNAWAY_PTS);
+        game::award(&mut r, a.seat as usize, game::RUNAWAY_PTS, game::Source::Rescue);
         emit!(RunawayCaught {
             room: room_key,
             seat: a.seat,
@@ -1562,7 +1557,7 @@ pub mod crasho {
         require!(h.cash >= cost, CrashoError::Broke);
         h.cash -= cost;
         h.upgrades[k] += 1;
-        game::award(&mut r, a.seat as usize, economy::UPGRADE_PTS[k]);
+        game::award(&mut r, a.seat as usize, economy::UPGRADE_PTS[k], game::Source::Upgrade);
         Ok(())
     }
 
@@ -1932,10 +1927,10 @@ fn land(h: &mut Home, id: u8, now: i64) -> u8 {
 }
 
 /// Session points from a VRF callback count only while the room is still live.
-fn award_if_live(room: &AccountLoader<Room>, seat: u8, pts: u32) -> Result<()> {
+fn award_if_live(room: &AccountLoader<Room>, seat: u8, pts: u32, source: game::Source) -> Result<()> {
     let mut r = room.load_mut()?;
     if r.status == room_status::LIVE {
-        game::award(&mut r, seat as usize, pts);
+        game::award(&mut r, seat as usize, pts, source);
     }
     Ok(())
 }

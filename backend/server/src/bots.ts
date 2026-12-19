@@ -217,25 +217,47 @@ export class BotSquad {
     return k >= 1 && lvl === level;
   }
 
-  private challenge?: { seat: number; pad: number; until: number };
+  private challenge?: { seat: number; pad: number; start: number; tag: number };
   private challenged = false;
-
-  // Assign one real runner, not a teleport or a free steal. Re-evaluate a
-  // blocked approach, and respect every lock, fresh timer and confirmed hold.
-  private challengeTarget(r: RoomState, now: number) {
+  onRaid?: (seat: number, pad: number, start: number) => void;
+  private challengeTarget(r: RoomState, now: number, crash: boolean) {
     const v = this.homes[0];
     if (this.challenged || !raidWindow(r, now) || !v || shielded(r, v, now)) return;
+    const old = this.challenge;
+    if (old) {
+      const a = this.avatars[old.seat];
+      if (now < Math.max(opensAt(v), r.gateUntil[0]) || (a?.tagSlots?.[0] ?? 0) > old.tag) {
+        this.challenged = true;
+        this.challenge = undefined;
+        this.onRaid?.(-1, -1, 0);
+        return;
+      }
+      // Home and Avatar subscriptions can arrive in either order.
+      const copy = v.pads[old.pad];
+      if (copy?.claim === old.seat + 1 || copy?.lifted === old.seat + 1 ||
+          (a && (a.yoinkSeat === 1 || stolenFrom(a, 0)))) return old;
+    }
     const pad = lessonPad(v, now);
-    if (pad < 0 || now < r.gateUntil[0]) { this.challenge = undefined; return; }
-    if (this.challenge && this.challenge.until > now && this.challenge.pad === pad) return this.challenge;
+    if (pad < 0 || now < r.gateUntil[0]) {
+      if (old) {
+        this.challenge = undefined;
+        this.onRaid?.(-1, -1, 0);
+      }
+      return;
+    }
+    if (old && old.pad === pad) return old;
+    if (crash) return;
     const distance = (b: Bot) => Math.hypot(b.pos[0]-MAP.bases[0][0], b.pos[1]-MAP.bases[0][1]);
     const thief = this.bots.filter(b => {
-      const a = this.avatars[b.me.seat];
-      return a && !a.carrying && !a.yoinkSeat && b.pos[1] > MAP.streetTop + 20 &&
-        this.homes[b.me.seat]?.bench.includes(0) && now * 1000 >= b.busyUntil &&
-        (!a.tagSlots?.[0] || b.last.key !== 'lesson.' + pad);
-    }).sort((x,y) => distance(x)-distance(y))[0];
-    if (thief) return this.challenge = { seat: thief.me.seat, pad, until: now+18 };
+      const home = this.homes[b.me.seat];
+      return this.avatars[b.me.seat] && home && (home.bench.includes(0) ||
+        home.pads.slice(0, rules.padCap(home.upgrades[2])).some(p => !p.creature));
+    })
+      .sort((x,y) => distance(x)-distance(y))[0];
+    if (!thief) return;
+    const seat = thief.me.seat, start = Date.now() + 5000;
+    this.onRaid?.(seat, pad, start);
+    return this.challenge = { seat, pad, start, tag: this.avatars[seat]!.tagSlots?.[0] ?? 0 };
   }
 
   private pending = new Set<number>();
@@ -275,15 +297,18 @@ export class BotSquad {
     const patrol = r.deliveries[seat] >= pace.trips || r.points[seat] >= pace.points;
     const cap = rules.carryCap(h.upgrades[1]);
 
-    // 0. a due Airdrop (the host claims bots' on the same schedule as a human's)
+    // 0. Claim the one-time welcome draw.
     if (rules.airdropDue(h) && h.vrfKind === 0) return void (await this.act(b, 'claimAirdrop', () => this.c.claimAirdrop(b.me)));
 
     // 1. the Crash: from the siren until the wave has passed, stand on a green candle or get off the street
     const launch = r.crashAt + MAP.crash.warn;
     const crashLive = now >= r.crashAt - 1 && (r.crashEnd === 0 ? now <= launch + 25 : now <= r.crashEnd);
+    const challenge = this.challengeTarget(r, now, crashLive);
+    const assigned = challenge?.seat === seat;
     // Send the nearest available runner to the first catchable point
     // before the street leg. Leave time to climb when a wave approaches.
-    if (!me.yoinkSeat && !me.carrying && r.runaways.some(o => o.creature)
+    const drop = r.street.findIndex(l => l.airdrop && l.creature);
+    if (drop < 0 && !assigned && !me.yoinkSeat && !me.carrying && r.runaways.some(o => o.creature)
         && await this.intercept(b, r, me, cap, now, crashLive)) return;
     if (crashLive && b.pos[1] <= MAP.streetTop + 20) {
       if (b.level === MAP.levelCandle) return;
@@ -312,13 +337,19 @@ export class BotSquad {
     }
 
     b.teaching = false;
+    // Move clear during the first Solo hold. Otherwise an idle defender
+    // standing on the pad can auto-tag on the same tick as the lift.
+    if (r.mode === 'bots' && !r.yoinks[0] && !assigned &&
+        this.avatars[0]?.yoinkSeat === seat + 1 && rules.within(b.pos, home, 100))
+      return void (await this.walk(b, patrolPoint(seat, now)));
     // 3. tag a thief carrying our brainrot
     const thief = this.avatars.find((a) => a && a.seat !== seat && stolenFrom(a, seat));
     if (!thief) b.chase = undefined;
-    if (thief) {
+    if (thief && !assigned) {
       const distance = Math.hypot(thief.x - b.pos[0], thief.z - b.pos[1]);
       if (b.chase?.seat !== thief.seat)
         b.chase = { seat: thief.seat, after: Date.now() + reactionMs(distance) };
+      if (r.mode === 'bots' && thief.seat === 0 && !r.yoinks[0] && rules.within([thief.x,thief.z],home,60)) return;
       if (Date.now() < b.chase.after) return;
       if (rules.within(b.pos, [thief.x, thief.z], MAP.tagRadius - 6)) {
         // Tick returns the loot at the same radius. Racing it with a manual
@@ -335,7 +366,7 @@ export class BotSquad {
 
     // 4. carrying: go home, climb to a floor with a free spot (the Bench takes overflow), place
     const looted = me.carryFrom.slice(0, me.carrying).some((f) => f);
-    if (me.carrying > 0 && (patrol || me.carrying >= cap || looted || this.bestListing(b, r, now) === null)) {
+    if (me.carrying > 0 && (drop >= 0 || b.last.key.startsWith("air.") || assigned || patrol || me.carrying >= cap || looted || this.bestListing(b, r, now) === null)) {
       if (!atHome) return void (await this.walk(b, home, 0));
       const padCap = rules.padCap(h.upgrades[2]);
       const free = h.pads.slice(0, padCap).findIndex((p) => p.creature === 0);
@@ -349,16 +380,21 @@ export class BotSquad {
     }
     if (atHome && b.level > 1 && !me.yoinkSeat) return void (await this.walk(b, home, b.level - 1));
 
-    const challenge = this.challengeTarget(r, now);
-    if (challenge?.seat === seat && !me.carrying) {
+    if (assigned && !me.carrying) {
+      if (Date.now() < challenge.start) return;
       const floor = rules.floorOf(challenge.pad) + 1;
       if (!rules.atBase(b.pos, 0) || b.level !== floor)
         return void (await this.walk(b, [...MAP.bases[0]], rules.atBase(b.pos, 0) ? floor : 0));
       if (!await this.raidReady(r.homes[0], challenge.pad, seat, true)) return;
       b.yoinkAt = Date.now();
       b.teaching = true;
-      if (await this.act(b, 'yoinkStart', () => this.c.yoinkStart(b.me, 0, challenge.pad, r.homes[0]), 'lesson.' + challenge.pad))
-        this.challenged = true;
+      await this.act(b, 'yoinkStart', () => this.c.yoinkStart(b.me, 0, challenge.pad, r.homes[0]), 'lesson.' + challenge.pad);
+      return;
+    }
+    if (drop >= 0 && !crashLive) {
+      const l = r.street[drop], target = rules.socketPos(l.socket);
+      if (b.level || !rules.within(b.pos, target, MAP.grabRadius - 6)) return void (await this.walk(b, target));
+      if (Date.now() >= l.listedAt * 1000 + 500 + seat * 60) await this.act(b, 'grab', () => this.c.grab(b.me, drop), 'air.' + l.listedAt);
       return;
     }
     // 5. bank the pile, lock, upgrade, insure, Send It (at home)
@@ -493,7 +529,7 @@ export class BotSquad {
       if (v > score) { score = v; best = slot; }
     };
     r.street.forEach((l, s) => {
-      if (!l.creature) return;
+      if (!l.creature || l.airdrop) return;
       consider(s, l.creature, rules.socketPos(l.socket), Math.floor(l.socket) >= 92);
     });
     if (r.insider.creature) consider(MAP.insiderSlot, r.insider.creature, [r.insiderX, r.insiderZ], false);

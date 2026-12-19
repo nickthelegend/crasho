@@ -73,7 +73,7 @@ test('a full bank of stride is bounded, and loot slows credit accrual', () => {
   assert.equal(refuges.length, 26)
   assert(refuges.every((p) => rules.onHighGround(p)))
 })
-test('Send It requires a complete 13-bucket window in addition to a live price', () => {
+test('Send It tolerates one interior gap with real endpoints and a live price', () => {
   const t = 650
   const market = {
     px: [102],
@@ -93,6 +93,9 @@ test('Send It requires a complete 13-bucket window in addition to a live price',
   assert.equal(minuteChange(market, 0, t + 4), null)
   assert.equal(mood(market, 0, t), 15000)
   market.bucketNo[0][7] -= 13
+  assert(canSend(market, 0, t))
+  assert.equal(minuteChange(market, 0, t)?.toFixed(2), '2.00')
+  market.bucketNo[0][8] -= 13
   assert(!fresh(market, 0, t))
   assert.equal(minuteChange(market, 0, t), null)
   assert.equal(mood(market, 0, t), 10000)

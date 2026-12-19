@@ -1,3 +1,4 @@
+import { moonReveal } from '../ui/shared'
 import { portrait } from '../render/runner'
 import { pumpWatcher, clearLane } from '../ui/lane'
 import { touchUI, controlsCopy } from '../ui/guide'
@@ -138,12 +139,17 @@ function standings(g: Game) {
   return win(g)
     .map(
       ({ i, worth }, j) =>
-        '<div class="net-row ' +
+        (g.ended || g.pendingEnd ? '<div' : '<button data-go="pinBase:' + i + '"') +
+        ' class="net-row ' +
         (i === g.seat ? 'mine' : '') +
         '"><span>' +
         (j === 0 ? icon('Trophy', 18) : '#' + (j + 1)) +
         ' ' +
-        (i < g.r.humans ? address(g.r.players[i], g.names[i]) : address(g.av[i].key, g.names[i])) +
+        (g.ended || g.pendingEnd
+          ? i < g.r.humans
+            ? address(g.r.players[i], g.names[i])
+            : address(g.av[i].key, g.names[i])
+          : escape(g.names[i])) +
         (g.r.prod[i] > 0 && g.r.prod[i] === Math.max(...g.r.prod) && !g.ended && !g.pendingEnd
           ? ' · Bounty'
           : '') +
@@ -151,7 +157,8 @@ function standings(g: Game) {
         money(g.over?.points?.[i] ?? g.r.points[i]) +
         ' pts · ' +
         money(worth) +
-        ' Wen</b></div>',
+        ' Wen</b>' +
+        (g.ended || g.pendingEnd ? '</div>' : '</button>'),
     )
     .join('')
 }
@@ -160,7 +167,10 @@ function panel(g: Game) {
   if (!g.panel) return ''
   let title = '',
     body = ''
-  if (g.panel === 'base') {
+  if (g.panel === 'reveal') {
+    title = 'Moonswap'
+    body = moonReveal(g.swapInputs, g.swapResult, 'dismiss', store.prefs.reduce)
+  } else if (g.panel === 'base') {
     title = 'Your base'
     body = dashboard(b, g)
   } else if (g.panel === 'book') {
@@ -182,7 +192,7 @@ function panel(g: Game) {
   } else if (g.panel === 'scores') {
     title = 'Match points'
     body =
-      '<p>Most points wins. Deliveries break ties. Wen includes bank, pile and pads. Bounties follow production.</p>' +
+      '<p>+25 per banked steal · +80 tag · +35 ride · +15 per bag · +50 Mega · +1 per 100 base Wen/s each Crash (max +100). Wen includes bank, pile and pads. Bounties follow production.</p>' +
       standings(g)
   } else {
     title = 'Match in progress'
@@ -254,7 +264,10 @@ export function hud(g: Game) {
     const a = (e.target as Element).closest<HTMLButtonElement>('button')?.dataset.go
     if (!a) return
     const [k, j, v, id] = a.split(':')
-    if (k === 'skip') g.coaching = false
+    if (k === 'pinBase') {
+      g.pinnedBase = +j
+      g.changePanel('')
+    } else if (k === 'skip') g.coaching = false
     else if (k === 'undoPromotion') g.undoPromotion()
     else if (k === 'filter' || k === 'detail') {
       if (k === 'filter') g.bookFilter = +j
@@ -379,7 +392,12 @@ export function hud(g: Game) {
     updateMarket(get('net-play'), g.coaching, () => ({
       rank: ranks(r).findIndex((row) => row.i === g.seat) + 1,
       points: r.points[g.seat],
-      gift: b.vrfKind ? 'Draw…' : rules.airdropDue(b) ? 'Ready' : time(b.airdropNext - b.activeS),
+      gift: (() => {
+        const prize = r.street.find((o) => o.airdrop && o.creature)
+        if (prize) return prize.listedAt > t ? time(prize.listedAt - t) : 'Grab!'
+        const next = r.started + 100 + 300 * Math.max(0, Math.ceil((t - r.started - 100) / 300))
+        return rules.airdropDue(b) ? 'Welcome' : next < r.endsAt ? time(next - t) : 'Next room'
+      })(),
       mute: store.prefs.mute,
       pads: b.pads
         .filter((p) => p.creature && !p.lifted)
@@ -453,7 +471,9 @@ export function hud(g: Game) {
                 ? loot(a)
                   ? 'Carrying loot: -25% speed'
                   : a.carrying + '/' + rules.carryCap(b.upgrades[1]) + ' carried'
-                : shopping || (shield > 0 ? 'Shield ' + time(shield) : 'Shields down')) +
+                : goal.eta
+                  ? 'Home ~' + goal.eta + ' s'
+                  : shopping || (shield > 0 ? 'Shield ' + time(shield) : 'Shields down')) +
         '</small></div>' +
         (d > 4 && (priority || !['grab', 'place', 'yoink', 'tag'].includes(c.cmd))
           ? '<i style="transform:rotate(' +
@@ -540,6 +560,7 @@ export function hud(g: Game) {
         overlay.querySelector('header')?.textContent !==
           (
             {
+              reveal: 'Moonswap',
               scores: 'Match points',
               base: 'Your base',
               exit: 'Match in progress',

@@ -1,3 +1,4 @@
+import { pointToast } from './ui/points'
 import { announce, clearLane } from './ui/lane'
 import { placed } from './render/payoff'
 import { rate } from './game/state'
@@ -469,7 +470,11 @@ function step(utc: number) {
   if (x || d || s.auto) overview = false
   input.x = x * Math.cos(yaw) + d * Math.sin(yaw)
   input.d = d * Math.cos(yaw) - x * Math.sin(yaw)
-  if (ui.page) input = empty()
+  if (ui.page) {
+    input = empty()
+    if (feed) s.feed = feed
+    return
+  }
   tick(s, input, feed, utc)
   feed = undefined
   input.jump = input.press = input.collect = input.lock = false
@@ -483,6 +488,10 @@ function effects() {
   for (const a of s.notices.splice(0)) {
     if (a.i) {
       if (a.kind === 'rug' && a.i !== p.i && p.bag.some((o) => o.from === a.i)) sound.shout('rug')
+      continue
+    }
+    if (a.kind === 'points') {
+      pointToast(a.msg)
       continue
     }
     if (a.kind === 'upgrade' && a.msg.startsWith('Home floors') && !a.i) {

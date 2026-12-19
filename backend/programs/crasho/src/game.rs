@@ -252,22 +252,23 @@ pub fn deliver(
         victim.times_yoinked[slot] = victim.times_yoinked[slot].saturating_add(1);
     }
     r.gate_until[victim_seat] = gate_until(victim);
-    let mut pts = set_pad(thief, spot, id, now);
+    let discovery = set_pad(thief, spot, id, now);
+    award(r, thief_seat, discovery, Source::Discovery);
     if !reverse || revenge {
-        pts += tier_pts(&YOINK_PTS, id);
+        award(r, thief_seat, tier_pts(&YOINK_PTS, id), Source::Heist);
     }
     let mut bonus = 0;
     if revenge {
         bonus += sell_value(id) * 2;
-        pts += REVENGE_PTS;
+        award(r, thief_seat, REVENGE_PTS, Source::Revenge);
         // the revenge ticket is consumed
         thief.robbed_by = 0;
     }
     if flags & FLAG_BOUNTY != 0 && !insured && (!reverse || revenge) {
         bonus += sell_value(id) / 4;
-        pts += BOUNTY_PTS;
+        award(r, thief_seat, BOUNTY_PTS, Source::Bounty);
     }
-    award(r, thief_seat, pts);
+    award(r, thief_seat, 25, Source::Bank);
     thief.cash += bonus;
     thief.earned += bonus;
     r.score[thief_seat] += bonus;
@@ -292,7 +293,7 @@ pub fn relist(r: &mut Room, id: u8, now: i64) -> bool {
             if free.is_none() { free = Some(k); }
         } else if (lo..hi).contains(&sock) {
             taken |= 1 << (sock - lo);
-            if listing.listed_at < earliest {
+            if listing._pad[0] == 0 && listing.listed_at < earliest {
                 earliest = listing.listed_at;
                 oldest = Some(k);
             }
@@ -304,7 +305,7 @@ pub fn relist(r: &mut Room, id: u8, now: i64) -> bool {
         (_, Some(k)) => (k, r.street[k].socket),
         _ => return false,
     };
-    r.street[k] = Listing { listed_at: now, creature: id, socket, _pad: [0; 6] };
+    replace_listing(r, k, Listing { listed_at: now, creature: id, socket, _pad: [0; 6] });
     true
 }
 
@@ -348,10 +349,39 @@ pub const WEN_PER_COLLECT_PT: u64 = 5_000;
 /// After any Send It ends, its owner waits this long before the next one.
 pub const SEND_IT_COOLDOWN: i64 = 120;
 
-pub fn award(r: &mut Room, seat: usize, pts: u32) {
-    if seat < SEATS {
+// Five most recent credits per seat, newest first. Each uses the remaining
+// five reserved Listing bytes, independent of the street's contents. This
+// makes the breakdown available on rollups that omit transaction logs.
+#[repr(u8)]
+pub enum Source {
+    Grab = 1, Place, Heist, Bank, Tag, Lock, Collect, Sale, Swap, Discovery,
+    Welcome, Insure, Cold, Cycle, Rescue, Upgrade, Send, Ride, Income, Rain, Vault, Revenge, Bounty,
+}
+
+pub fn replace_listing(r: &mut Room, k: usize, mut listing: Listing) {
+    listing._pad[1..].copy_from_slice(&r.street[k]._pad[1..]);
+    r.street[k] = listing;
+}
+
+pub fn award(r: &mut Room, seat: usize, pts: u32, source: Source) {
+    if seat < SEATS && pts > 0 {
         r.points[seat] = r.points[seat].saturating_add(pts);
+        let k = 5 * seat;
+        for j in (1..5).rev() {
+            let prev = r.street[k+j-1]._pad;
+            r.street[k+j]._pad[1..].copy_from_slice(&prev[1..]);
+        }
+        r.street[k]._pad[1] = source as u8;
+        r.street[k]._pad[2..].copy_from_slice(&pts.to_le_bytes());
     }
+}
+
+pub fn collect_pile(r: &mut Room, h: &mut Home, seat: usize) {
+    let total = h.collect_rem + h.pile;
+    h.cash += h.pile;
+    h.pile = 0;
+    h.collect_rem = total % WEN_PER_COLLECT_PT;
+    award(r, seat, (total / WEN_PER_COLLECT_PT).min(u32::MAX as u64) as u32, Source::Collect);
 }
 
 pub fn tier_pts(table: &[u32; 5], id: u8) -> u32 {
@@ -523,6 +553,15 @@ pub fn refresh_listings(r: &mut Room, s: &mut RoomSecret, room: Pubkey, now: i64
         }
         None => s.insider = 0,
     }
+    // A delayed crank can bring the minute refresh into the countdown.
+    // Keep the contest on its original socket through 20 s after landing.
+    if let Some(drop) = r.street.iter().find(|l| l._pad[0] == 1 && now < l.listed_at + 20) {
+        let slot = prize_slot(&street, drop.socket);
+        street[slot] = *drop;
+    }
+    for (new, old) in street.iter_mut().zip(r.street.iter()) {
+        new._pad[1..].copy_from_slice(&old._pad[1..]);
+    }
     r.street = street;
     r.insider = Listing::default();
     r.vault_stocked = (vault != 0) as u8;
@@ -549,7 +588,7 @@ pub fn stock_whale(r: &mut Room, s: &mut RoomSecret) {
 pub fn reveal(r: &mut Room, s: &mut RoomSecret, avatars: &[Avatar], room: Pubkey, now: i64) {
     if s.vault != 0 && now < r.vault_open_until {
         if let Some(k) = r.street.iter().position(|l| l.creature == 0) {
-            r.street[k] = Listing { listed_at: now, creature: s.vault, socket: s.vault_socket, _pad: [0; 6] };
+            replace_listing(r, k, Listing { listed_at: now, creature: s.vault, socket: s.vault_socket, _pad: [0; 6] });
             s.vault = 0;
             r.vault_stocked = 0;
             emit!(VaultRevealed { room, creature: r.street[k].creature, slot: k as u8 });
@@ -565,6 +604,34 @@ pub fn reveal(r: &mut Room, s: &mut RoomSecret, avatars: &[Avatar], room: Pubkey
             emit!(InsiderFound { room, seat: a.seat, creature: r.insider.creature, x: at.0, z: at.1 });
         }
     }
+}
+
+// Listing byte 10 is reserved in the deployed IDL. A marked listing uses
+// listed_at as its landing time. It is visible, but ungrabbable until then.
+pub fn grabbable(r: &Room, slot: usize, now: i64) -> Option<(u8, (i32, i32))> {
+    if let Some(l) = r.street.get(slot) {
+        if l._pad[0] == 1 && now < l.listed_at { return None; }
+    }
+    listing_at(r, slot)
+}
+
+fn prize_slot(street: &[Listing], socket: u8) -> usize {
+    street.iter().position(|l| l.creature != 0 && l.socket == socket)
+        .or_else(|| street.iter().position(|l| l.creature == 0))
+        .unwrap_or(0)
+}
+
+fn street_drop(r: &mut Room, homes: &[&mut Home], s: &mut RoomSecret, now: i64) {
+    // A five-minute room gets a contest before its bell. Cross the deadline
+    // once even with missed cranks. Use the lowest human Cycle for a shared prize.
+    let cycle = homes.iter().take(r.humans as usize).map(|h| h.cycle).min().unwrap_or(0);
+    // A separate draw leaves the audited listing decks and replay nonce untouched.
+    let dice = solana_sha256_hasher::hashv(&[b"street drop", &s.seed, &now.to_le_bytes()]).to_bytes();
+    let tier = economy::airdrop_tier(false, u64::from_le_bytes(dice[..8].try_into().unwrap())).min((cycle.min(2) + 1) as u8);
+    let socket = 6 + dice[8] % 2;
+    let slot = prize_slot(&r.street, socket);
+    let creature = species_of(tier, u64::from_le_bytes(dice[9..17].try_into().unwrap()));
+    replace_listing(r, slot, Listing { listed_at: now + 10, creature, socket, _pad: [1,0,0,0,0,0] });
 }
 
 /// Where street listing `slot` (or the revealed Insider, slot STREET_SLOTS) stands.
@@ -623,6 +690,8 @@ pub fn run_tick(
     // income onto each Home's pile: coin mood x any live Send It (paused while carried away or the coin isn't live)
     let elapsed = (now - r.last_income).max(0);
     let refresh = r.ticks & 1 == 1 && now >= r.next_listing;
+    let due = r.started + 90 + (now - r.started - 90).max(0) / economy::AIRDROP_EVERY * economy::AIRDROP_EVERY;
+    let drop_due = !refresh && r.last_income < due && now >= due && now + 10 < r.ends_at;
     let dt = if refresh { 0 } else { elapsed };
     if dt > 0 {
         for i in 0..SEATS {
@@ -651,6 +720,10 @@ pub fn run_tick(
                 add += w;
             }
             h.pile += add;
+            let pos = (avatars[i].x, avatars[i].z);
+            if within(pos, BASES[i], BASE_RADIUS) && !within(pos, BASES[i], BASE_RADIUS - 8) {
+                collect_pile(r, h, i);
+            }
             h.earned += add;
             r.score[i] += add;
             // the new-player shield runs down and the Airdrop clock runs only while its owner is in a live match
@@ -695,7 +768,7 @@ pub fn run_tick(
             } else if now >= p.lev_until {
                 homes[i].pads[pad].lev = 0;
                 homes[i].send_ready = now + SEND_IT_COOLDOWN;
-                award(r, i, SEND_IT_PTS);
+                award(r, i, SEND_IT_PTS, Source::Send);
                 emit!(SendItDone { room, seat: i as u8, pad: pad as u8 });
             }
         }
@@ -742,7 +815,7 @@ pub fn run_tick(
                 let (id, _, pad, _) = take_carry(t, k);
                 t.tag_slots[from as usize - 1] = crate::safety::last_slot(r);
                 give_back(homes[from as usize - 1], pad, t.seat, now);
-                award(r, from as usize - 1, TAG_PTS);
+                award(r, from as usize - 1, TAG_PTS, Source::Tag);
                 emit!(Tagged { room, owner: from - 1, thief: t.seat, creature: id });
             } else {
                 k += 1;
@@ -838,8 +911,11 @@ pub fn run_tick(
                     a.crash_state = 3;
                     saved += 1;
                     let pts = SURVIVE_PTS + RIDER_PTS * a.saved_riders as u32 + if mega { MEGA_SURVIVE_PTS } else { 0 };
-                    award(r, a.seat as usize, pts);
+                    award(r, a.seat as usize, pts, Source::Ride);
                 }
+            }
+            for i in 0..SEATS {
+                award(r, i, (r.prod[i] / 100).min(100) as u32, Source::Income);
             }
             emit!(CrashClear { room, n, saved });
             r.crash_end = 0;
@@ -863,7 +939,7 @@ pub fn run_tick(
                     let value = RAIN_VALUES[i % 5];
                     r.rain_taken[i / 64] |= 1u64 << (i % 64);
                     homes[seat].cash += value;
-                    award(r, seat, RAIN_PTS);
+                    award(r, seat, RAIN_PTS, Source::Rain);
                     emit!(RainCoin { room, seat: seat as u8, coin: i as u8, value });
                 }
             }
@@ -890,7 +966,7 @@ pub fn run_tick(
                 r.plate_armed = 0;
                 if r.vault_paid != r.next_listing {
                     r.vault_paid = r.next_listing;
-                    award(r, seat, VAULT_PTS);
+                    award(r, seat, VAULT_PTS, Source::Vault);
                 }
                 emit!(VaultOpened { room, seat: seat as u8, until: r.vault_open_until });
             }
@@ -908,6 +984,7 @@ pub fn run_tick(
         changes.listing(mode as u8, r.crash_mega != 0 || r.mega_pending != 0, r, s);
         r.next_listing = now + LISTING_EVERY;
     }
+    if drop_due { street_drop(r, homes, s, now); }
     reveal(r, s, avatars, room, now);
     false
 }
@@ -970,6 +1047,31 @@ mod tests {
         dev_hour: bool,
     ) -> bool {
         super::run_tick(r, room, avatars, homes, s, m, now, dev_hour, &mut Default::default())
+    }
+
+    #[test]
+    fn deployed_room_listing_offsets_and_contested_drop() {
+        use std::mem::{size_of, offset_of};
+        assert_eq!(size_of::<Room>(), 2152);
+        assert_eq!((offset_of!(Room, street), offset_of!(Room, insider), offset_of!(Room, points)), (1048, 1688, 1992));
+        assert_eq!(size_of::<Listing>(), 16);
+        assert_eq!((offset_of!(Listing, listed_at),offset_of!(Listing, creature),offset_of!(Listing,socket),offset_of!(Listing,_pad)), (0,8,9,10));
+        let mut r = room();
+        r.humans = 1;
+        let mut h = home(0);
+        let mut secret: RoomSecret = bytemuck::Zeroable::zeroed();
+        for n in 0..100 {
+            h.cycle = n % 2;
+            secret.seed[0] = n as u8;
+            street_drop(&mut r, &[&mut h], &mut secret, 1090);
+            let i = r.street.iter().position(|l| l._pad[0] == 1).unwrap();
+            assert!(grabbable(&r,i,1099).is_none());
+            let (id, _) = grabbable(&r,i,1100).unwrap();
+            assert!(tier(id) <= h.cycle as u8 + 1);
+            r.street[i] = Listing::default();
+            assert!(grabbable(&r,i,1100).is_none());
+            assert!(h.pads.iter().all(|p| p.creature == 0));
+        }
     }
 
     fn room() -> Room {
@@ -1247,10 +1349,39 @@ mod tests {
     }
 
     #[test]
+    fn shared_drop_and_score_receipts_survive_pickup_and_refresh() {
+        let mut r = room();
+        r.humans = 1;
+        let (mut hs, mut av, mut s, m) = (eight(), crowd(), sec(), mk());
+        let key = Pubkey::default();
+        hs[0].pile = 5_001;
+        av[0].x += BASE_RADIUS - 2;
+        run_tick(&mut r,key,&mut av,&mut refs(&mut hs),&mut s,&m,1091,false);
+        assert_eq!((hs[0].cash, hs[0].collect_rem, r.points[0]), (5001,1,1));
+        assert_eq!(r.street[0]._pad[1],Source::Collect as u8);
+        let drop = r.street.iter().position(|l| l._pad[0]==1).unwrap();
+        assert_eq!(r.street[drop].listed_at,1101);
+        assert!(grabbable(&r,drop,1100).is_none());
+        assert!(grabbable(&r,drop,1101).is_some());
+        refresh_listings(&mut r, &mut s, key, 1095, false);
+        let drop = r.street.iter().position(|l| l._pad[0] == 1).unwrap();
+        assert_eq!(r.street[drop].listed_at, 1101);
+        assert!(grabbable(&r, drop, 1100).is_none());
+        replace_listing(&mut r, drop, Listing::default());
+        run_tick(&mut r,key,&mut av,&mut refs(&mut hs),&mut s,&m,1102,false);
+        assert!(!r.street.iter().any(|l| l._pad[0]==1));
+        award(&mut r,0,25,Source::Bank);
+        refresh_listings(&mut r,&mut s,key,1120,false);
+        assert_eq!(r.street[0]._pad,[0,Source::Bank as u8,25,0,0,0]);
+        assert_eq!(r.street[1]._pad[1],Source::Collect as u8);
+    }
+
+    #[test]
     fn the_crash_sweeps_the_street_and_pays_the_saved() {
         let mut r = room();
         r.crash_at = 2_000;
         let mut hs = eight();
+        set_pad(&mut hs[3], 0, 42, 0);
         set_pad(&mut hs[1], 0, 5, 0);
         let mut av = crowd();
         // seat 0 on the street carrying seat 1's brainrot plus a street find; seat 2 on a green candle with a rider
@@ -1276,6 +1407,8 @@ mod tests {
         assert_eq!(hs[1].pads[0].lifted, 0, "the stolen copy flew home");
         assert_eq!(r.swept[0], 1);
         assert_eq!(av[2].carrying, 1, "a green candle keeps you dry");
+        assert_eq!(r.points[3], (rate(42)/100).min(100) as u32);
+        assert!(r.points[3]>0);
         assert_eq!(r.points[2], SURVIVE_PTS + RIDER_PTS, "saved with one rider, paid when it cleared");
         assert_eq!(r.points[0], 0);
         assert_eq!(r.crash_end, 0);
@@ -1461,7 +1594,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(bonus, sell_value(id) * 2 + sell_value(id) / 4, "revenge + bounty");
-        assert_eq!(r.points[0], tier_pts(&YOINK_PTS, id) + 100 + REVENGE_PTS + BOUNTY_PTS);
+        assert_eq!(r.points[0], tier_pts(&YOINK_PTS, id) + 25 + 100 + REVENGE_PTS + BOUNTY_PTS);
         assert_eq!(hs[0].robbed_by, 0, "the revenge ticket is used up");
     }
 

@@ -3,7 +3,7 @@
  *
  *   ws  /mm        {type:'queue', mode:'pvp'|'bots', wallet, name?}  ->  queued ... match {room, seat, erUrl, baseUrl}
  *   POST /session {owner, signer, secs?} -> {tx}: unsigned session quote; POST {signed} for the final sponsor signature
- *   GET /health    /rooms    /rooms/:id    /profile/:wallet    /home/:wallet    /week[/:n]    /leaderboard
+ *   GET /health    /quota    /rooms    /rooms/:id    /profile/:wallet    /home/:wallet    /week[/:n]    /leaderboard
  *
  * PvP: the queue waits up to CRASHO_PVP_WAIT_MS for more humans once two are in (up to 8), and a lone player gets bots
  * after CRASHO_LONE_WAIT_MS. Solo: one human and seven bots when capacity is free. Every room runs on MagicBlock: VRF seed on
@@ -17,6 +17,7 @@ import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Transaction } from '@solana/web3.js';
 import { CrashoClient, P, createSessionIx, weekOf } from '../../sdk/src/index.ts';
+import { quotaError } from '../../sdk/src/quota.ts';
 import { Capacity } from './capacity.ts';
 import { Host, log } from './host.ts';
 import { diagnostic, transportFailure } from './reliability.ts';
@@ -66,7 +67,9 @@ setInterval(() => host.ensureWeeks().catch((e) => log(`weeks: ${(e as Error).mes
 const dir = env('CRASHO_DATA_DIR', './data');
 const cuts = new Budget(dir, Number(env('CRASHO_IP_LAMPORTS', '250000000')), Number(env('CRASHO_DAY_LAMPORTS', '1000000000')));
 const offers = new Offers();
-const sessionRent = await c.base.getMinimumBalanceForRentExemption(144);
+const [sessionRent, profileRent, homeRent] = await Promise.all(
+  [144, 93, 912].map(size => c.base.getMinimumBalanceForRentExemption(size)));
+const firstRoom = sessionRent + profileRent + homeRent + 25000;
 const journal = new Journal<RoomInfo[]>(dir, 'recovering');
 const capacity = new Capacity();
 type Ticket = { ip: string; consent: Consent; ws: WebSocket; wallet: PublicKey; name: string; mode: 'pvp' | 'bots'; at: number };
@@ -138,7 +141,7 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
     registered = true;
     starting--;
     tickets.forEach((t, seat) => send(t.ws, { type: 'match', roomId: id, room: room.toBase58(), seat, mode, players: players.map((p) => p.toBase58()), erUrl: ER_URL, baseUrl: BASE_URL, avatar: P.avatar(room, seat).toBase58(), home: P.home(t.wallet).toBase58() }));
-    const info = await runner.play();
+    const info = await runner.play((seat, pad, start) => send(tickets[0].ws, { type: 'raid', seat, pad, start }));
     remember(info);
     over(info);
   } catch (e) {
@@ -153,7 +156,7 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
       rooms.delete(id);
     }
     remember(info);
-    tickets.forEach((t) => send(t.ws, { type: 'error', roomId: id, release: info.release, message: 'Room failed: ' + msg }));
+    tickets.forEach((t) => send(t.ws, { type: 'error', roomId: id, release: info.release, message: quotaError(msg) ?? 'Room failed: ' + msg }));
     if (id >= 0) {
       // A network partition can outlast both retry windows. Keep the alert
       // visible and give only transport failures one final delayed pass.
@@ -280,8 +283,12 @@ const server = createServer(async (req, res) => {
         return json(res, 200, { tx: offers.offer(tx, owner, signer) });
       } catch (e) {
         const message = diagnostic(e);
-        return json(res, /limit|sponsored session|busy/i.test(message) ? 429 : 400, { error: message });
+        return json(res, /limit|sponsored session|busy/i.test(message) ? 429 : 400, { error: quotaError(message) ?? message });
       }
+    }
+    if (url.pathname === '/quota') {
+      res.setHeader('Cache-Control', 'private, no-store');
+      return json(res, 200, cuts.quota(clientIp(req), firstRoom));
     }
     if (url.pathname === '/health') return json(res, 200, { ok: true, host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
     if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history, recovering: [...recovering.values()] });

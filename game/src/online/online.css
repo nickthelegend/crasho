@@ -345,6 +345,22 @@
   font-size: 13px;
   background: #3a205ecc;
 }
+#labels .net-label[data-crown] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+#ui button.net-row {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-bottom: 2px solid #ecd4ac;
+  box-shadow: none;
+  text-shadow: none;
+}
+#ui button.net-row:not(.mine) {
+  background: transparent;
+}
 .net-label.roof {
   background: #00695e;
   color: #daff7a;
