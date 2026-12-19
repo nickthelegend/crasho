@@ -692,8 +692,8 @@ pub mod crasho {
             task_id(&a.secret.key()),
             ix,
             bell,
-            duration,
-            1,
+            duration + BELL_SLACK_MILLIS,
+            2,
         )
     }
 
@@ -732,7 +732,12 @@ pub mod crasho {
         let now = Clock::get()?.unix_timestamp;
         {
             let r = ctx.accounts.room.load()?;
-            require!(r.status == room_status::LIVE && now >= r.ends_at, CrashoError::NotOver);
+            // MagicBlock's crank runs a task's first iteration at once (devnet room 74), so the bell task has two
+            // iterations: an immediate one that must be a clean no-op, then one a second past the bell. Already ended
+            // (the host's fallback) is a no-op too. Only a run close to the bell errors, so the crank retries it.
+            if !bell_due(r.status, now, r.ends_at)? {
+                return Ok(());
+            }
         }
         play_tick(&ctx.accounts.room, ctx.remaining_accounts, |r, avatars, homes| {
             game::finish(r, room_key, avatars, homes, now);
@@ -1736,6 +1741,22 @@ fn authorize_owner(owner: &Pubkey, signer: &Pubkey, token: &Option<Account<Sessi
     safety::session(owner, signer, &t.key(), t, Clock::get()?.unix_timestamp)
 }
 
+/// The bell task's second iteration lands this long after the bell (the first runs at once, see `bell`).
+const BELL_SLACK_MILLIS: i64 = 1_000;
+/// Whether a bell task run should ring now: false (a clean no-op) for a room that is no longer live or for a run well
+/// before the bell (the crank's immediate first iteration); an error for a run just short of the bell, so the crank
+/// retries it.
+fn bell_due(status: u8, now: i64, ends_at: i64) -> Result<bool> {
+    if status != room_status::LIVE {
+        return Ok(false);
+    }
+    if now >= ends_at {
+        return Ok(true);
+    }
+    require!(ends_at - now > 10, CrashoError::NotOver);
+    Ok(false)
+}
+
 fn read_avatar(info: &AccountInfo, room: &Pubkey, seat: usize) -> Result<Avatar> {
     require_keys_eq!(*info.owner, crate::ID, CrashoError::WrongAvatar);
     let a = Avatar::try_deserialize(&mut &info.try_borrow_data()?[..])?;
@@ -2601,4 +2622,23 @@ pub struct CloseRoom<'info> {
     /// CHECK: exact room PDA. The handler checks ownership before closing old or new layouts.
     #[account(mut, seeds = [AVATAR_SEED, room.key().as_ref(), &[7]], bump)]
     pub a7: UncheckedAccount<'info>,
+}
+
+#[cfg(test)]
+mod bell_tests {
+    use super::*;
+
+    #[test]
+    fn bell_task_first_run_is_a_noop_and_the_second_rings() {
+        let ends = 1_000_300;
+        // The crank's immediate first iteration, 300 s early: a clean no-op, not an error.
+        assert!(!bell_due(room_status::LIVE, 1_000_000, ends).unwrap());
+        // The second iteration lands at or after the bell: rings.
+        assert!(bell_due(room_status::LIVE, ends, ends).unwrap());
+        assert!(bell_due(room_status::LIVE, ends + 1, ends).unwrap());
+        // Just short of the bell (rollup clock lag): an error, so the crank retries.
+        assert!(bell_due(room_status::LIVE, ends - 1, ends).is_err());
+        // Already ended by the host's fallback: no-op.
+        assert!(!bell_due(room_status::LIVE + 1, ends + 30, ends).unwrap());
+    }
 }
