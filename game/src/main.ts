@@ -4,6 +4,7 @@ import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/nunito/latin-900.css'
 import './style.css'
 import './ui/round14.css'
+import './ui/marketHud.css'
 import { dist, empty, home, incoming, point, shop } from './game/state'
 import { loaded, clamp } from './game/physics'
 import { action } from './game/economy'
@@ -181,6 +182,7 @@ function event(raw: string) {
     return
   }
   if (raw === 'mute') {
+    if (ui.page === 'menu') ui.close()
     pf.mute = !pf.mute
     save(s)
     layout()
@@ -225,12 +227,14 @@ function event(raw: string) {
     return
   }
   if (raw === 'recenter') {
+    if (ui.page) ui.close()
     center = performance.now() + 250
     return
   }
   if (raw === 'auto') {
     if (ui.page) ui.close()
-    s.auto = !s.auto
+    if (s.auto) autoOff()
+    else s.auto = true
     s.usedAuto ||= s.auto
     reset()
     return
@@ -310,7 +314,7 @@ window.addEventListener('keydown', (e) => {
   if (n < 0 || paused) return
   e.preventDefault()
   if (e.repeat) return
-  autoOff()
+  if (n !== 9) autoOff()
   keys.add(n)
   keyAction(n)
 })
@@ -440,7 +444,7 @@ function padInputs(dt: number) {
         arr[(j + ([13, 15].includes(n) ? 1 : -1) + arr.length) % arr.length]?.focus()
       }
     } else if (k >= 4) {
-      autoOff()
+      if (k !== 9) autoOff()
       keyAction(k)
     }
   })

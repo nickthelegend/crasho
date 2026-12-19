@@ -1,0 +1,34 @@
+
+> build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1996 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/liveStrip.worker-BkLBehF7.js                    0.46 kB
+dist/index.html                                             2.49 kB │ gzip:   1.03 kB
+dist/assets/lilita-one-latin-400-normal-87r-Z-Re.woff2     10.67 kB
+dist/assets/lilita-one-latin-400-normal-DXkechA3.woff      13.52 kB
+dist/assets/nunito-latin-900-normal-BVB1fGs6.woff2         16.68 kB
+dist/assets/nunito-latin-900-normal-CVn49sIn.woff          20.47 kB
+dist/assets/lod-ChioCa1-.css                                5.01 kB │ gzip:   1.61 kB
+dist/assets/opening-DivMQTtc.css                            8.77 kB │ gzip:   3.01 kB
+dist/assets/home-C6sTT8nt.css                              11.27 kB │ gzip:   3.48 kB
+dist/assets/toys-BxzSdExa.css                              38.50 kB │ gzip:  10.91 kB
+dist/assets/auth-Xtdfcb2f.js                                1.89 kB │ gzip:   1.01 kB
+dist/assets/opening-BrUUtdlk.js                            15.00 kB │ gzip:   7.05 kB
+dist/assets/index-u9RQGbZZ.js                              30.65 kB │ gzip:   9.83 kB
+dist/assets/nacl-fast-BVSiuo6N.js                          33.35 kB │ gzip:  11.15 kB
+dist/assets/main-C0SwVKPp.js                               39.96 kB │ gzip:  17.67 kB
+dist/assets/online-DvVEtcOx.js                             59.95 kB │ gzip:  24.28 kB
+dist/assets/lod-CVpnJCOn.js                                79.74 kB │ gzip:  26.80 kB
+dist/assets/home-BCd0Diwy.js                              194.72 kB │ gzip:  64.00 kB
+dist/assets/toys-U78ZbxB9.js                            1,260.59 kB │ gzip: 368.63 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.57s

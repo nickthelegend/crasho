@@ -1,0 +1,132 @@
+[
+ [
+  6.635,
+  "guided",
+  1440,
+  {
+   "bottom": 146,
+   "percent": 16.22222222222222,
+   "boxes": [
+    [
+     "pBank",
+     20,
+     18,
+     151.828125,
+     75.890625
+    ],
+    [
+     "pClock",
+     666.1015625,
+     18,
+     773.8984375,
+     75.890625
+    ],
+    [
+     "icon glass pMenu",
+     1371,
+     18,
+     1420,
+     67
+    ],
+    [
+     "skipLesson",
+     1320.578125,
+     82,
+     1420,
+     126
+    ],
+    [
+     "guide",
+     20,
+     88,
+     339.390625,
+     146
+    ]
+   ],
+   "market": [],
+   "text": "Your base\nOpen · ready\nStable Sid · 115\n15 Wen\n+6/s · Collect 0\nPractice\nShield 9:58\nSkip guide\nRun to this brainrot\nWASD to run · E to grab\n13 m\nNeed 485\nBase & shop"
+  }
+ ],
+ [
+  9.82,
+  "skip",
+  1440,
+  {
+   "bottom": 146,
+   "percent": 16.22222222222222,
+   "boxes": [
+    [
+     "pBank",
+     20,
+     18,
+     151.828125,
+     75.890625
+    ],
+    [
+     "pClock",
+     655.1171875,
+     18,
+     784.8828125,
+     75.890625
+    ],
+    [
+     "icon glass pMenu",
+     1371,
+     18,
+     1420,
+     67
+    ],
+    [
+     "guide",
+     20,
+     88,
+     297.78125,
+     146
+    ]
+   ],
+   "market": [],
+   "text": "Your base\nOpen · ready\nStable Sid · 120\nCopy Cat Carl · 115\n34 Wen\n+6/s · Collect 0\nCrash 0:43\nShield 9:55\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 466\nBase & shop\nView home\nE\nHome"
+  }
+ ],
+ [
+  16.947,
+  "returning",
+  1440,
+  {
+   "bottom": 146,
+   "percent": 16.22222222222222,
+   "boxes": [
+    [
+     "pBank",
+     20,
+     18,
+     151.828125,
+     75.890625
+    ],
+    [
+     "pClock",
+     653.953125,
+     18,
+     786.046875,
+     75.890625
+    ],
+    [
+     "icon glass pMenu",
+     1371,
+     18,
+     1420,
+     67
+    ],
+    [
+     "guide",
+     20,
+     88,
+     297.78125,
+     146
+    ]
+   ],
+   "market": [],
+   "text": "Your base\nOpen · ready\nShort Sally · 115\n54 Wen\n+6/s · Collect 0\nCrash 0:40\nShield 9:51\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 446\nBase & shop\nView home\nE\nHome"
+  }
+ ]
+]

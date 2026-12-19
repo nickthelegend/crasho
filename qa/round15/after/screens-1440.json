@@ -1,0 +1,202 @@
+[
+ [
+  9.808,
+  "guided",
+  1440,
+  {
+   "bottom": 146,
+   "percent": 16.22222222222222,
+   "boxes": [
+    [
+     "pBank",
+     20,
+     18,
+     151.828125,
+     75.890625
+    ],
+    [
+     "pClock",
+     666.1015625,
+     18,
+     773.8984375,
+     75.890625
+    ],
+    [
+     "icon glass pMenu",
+     1371,
+     18,
+     1420,
+     67
+    ],
+    [
+     "skipLesson",
+     1320.578125,
+     82,
+     1420,
+     126
+    ],
+    [
+     "guide",
+     20,
+     88,
+     339.390625,
+     146
+    ]
+   ],
+   "market": [],
+   "text": "Your base\nOpen · ready\nStable Sid · 115\n20 Wen\n+6/s · Collect 0\nPractice\nShield 9:57\nSkip guide\nRun to this brainrot\nWASD to run · E to grab\n13 m\nNeed 480\nBase & shop"
+  }
+ ],
+ [
+  12.91,
+  "skip",
+  1440,
+  {
+   "bottom": 146,
+   "percent": 16.22222222222222,
+   "boxes": [
+    [
+     "marketRank glass",
+     1132.859375,
+     18,
+     1304,
+     66
+    ],
+    [
+     "marketGift pink",
+     1263.84375,
+     80,
+     1420,
+     124
+    ],
+    [
+     "pBank",
+     20,
+     18,
+     151.828125,
+     75.890625
+    ],
+    [
+     "pClock",
+     655.1171875,
+     18,
+     784.8828125,
+     75.890625
+    ],
+    [
+     "icon glass pMenu",
+     1371,
+     18,
+     1420,
+     67
+    ],
+    [
+     "guide",
+     20,
+     88,
+     297.78125,
+     146
+    ]
+   ],
+   "market": [
+    "Live · 1m\nZEC\n$684.93\n…\nSOL\n$60.30\n…\nBTC\n$47,356.87\n…\nETH\n$1,582.81\n…\nAAPL\nMarket closed\nAAVE\n$96.39\n…"
+   ],
+   "text": "Your base\nOpen · ready\nStable Sid · 120\nDiamond Dan · 115\nLive · 1m\nZEC\n$684.93\n…\nSOL\n$60.30\n…\nBTC\n$47,356.87\n…\nETH\n$1,582.81\n…\nAAPL\nMarket closed\nAAVE\n$96.39\n…\n#2/8 115 pts\nAirdrop 4:54\nCollection\nPawn Shop\nAuto\n38 Wen\n+6/s · Collect 0\nCrash 0:43\nShield 9:54\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 462\nBase & shop\nView home\nE\nHome"
+  }
+ ],
+ [
+  20.372,
+  "returning",
+  1440,
+  {
+   "bottom": 146,
+   "percent": 16.22222222222222,
+   "boxes": [
+    [
+     "marketRank glass",
+     1132.859375,
+     18,
+     1304,
+     66
+    ],
+    [
+     "marketGift pink",
+     1267.109375,
+     80,
+     1420,
+     124
+    ],
+    [
+     "pBank",
+     20,
+     18,
+     151.828125,
+     75.890625
+    ],
+    [
+     "pClock",
+     653.953125,
+     18,
+     786.046875,
+     75.890625
+    ],
+    [
+     "icon glass pMenu",
+     1371,
+     18,
+     1420,
+     67
+    ],
+    [
+     "guide",
+     20,
+     88,
+     297.78125,
+     146
+    ]
+   ],
+   "market": [
+    "Live · 1m\nZEC\n$685.23\n…\nADA\n$0.1360\n…\nAVAX\n$6.19\n…\nBNB\n$457.03\n…\nBONK\n$0.000002056\n…\nDOGE\n$0.05018\n…"
+   ],
+   "text": "Your base\nOpen · ready\nShort Sally · 115\nLive · 1m\nZEC\n$685.23\n…\nADA\n$0.1360\n…\nAVAX\n$6.19\n…\nBNB\n$457.03\n…\nBONK\n$0.000002056\n…\nDOGE\n$0.05018\n…\n#2/8 115 pts\nAirdrop 4:51\nCollection\nPawn Shop\nAuto\n57 Wen\n+6/s · Collect 0\nCrash 0:40\nShield 9:51\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 443\nBase & shop\nView home\nE\nHome"
+  }
+ ],
+ [
+  21.257,
+  "opened",
+  ".marketPill,.marketStrip",
+  "Live market\nRising coins earn 50% more. Falling coins earn 30% less. S"
+ ],
+ [
+  22.646,
+  "opened",
+  ".marketRank",
+  "Town standings\nTown standings\nSeason\nLocal top 50\nCoin Wars\n♛ Richest "
+ ],
+ [
+  23.978,
+  "opened",
+  ".marketGift",
+  "Airdrop\nLast Airdrop · Transparent Zcash Panda\n\n6 Wen/s · 240 Wen\n\nNex"
+ ],
+ [
+  25.287,
+  "opened",
+  "[data-go=book]",
+  "Collection\n1/64 discovered · Choose a tier\nAll\nCommon\nRare\nEpic\nLegend"
+ ],
+ [
+  26.54,
+  "opened",
+  "[data-go=pawn]",
+  "Pawn Shop\nSell\nMoonswap\n94 Wen\nCollect 0 Wen\nFind Pawn Shop · 19 m\n\nSe"
+ ],
+ [
+  28.174,
+  "Auto button on, T off"
+ ],
+ [
+  29.617,
+  "Mute and unmute"
+ ]
+]

@@ -5,9 +5,12 @@ import { WAVE, rules } from '@crasho/sdk'
 import { picker, crashChart } from './floors'
 import { reserved, preferred } from '../game/state'
 import { holdTicks } from '../game/home'
-import { formatPrice } from '../market/oracle'
+import { marketHud, updateMarket } from './marketHud'
+import { change, formatPrice } from '../market/oracle'
 import {
   cast,
+  ranking,
+  rate,
   dist,
   home,
   incoming,
@@ -95,14 +98,14 @@ export function focusGoal(s: State): [Point, string, number] {
   return [h, 'Your base', 0]
 }
 export function hud(_s: State) {
-  return `<section id="hud"><div class="spot-picker" id="practice-place"></div>${crashChart()}
+  return `<section id="hud">${marketHud(false)}<div class="spot-picker" id="practice-place"></div>${crashChart()}
  <button data-go="collect" class="glass" id="pBank"></button>
  <button class="glass" id="pClock" data-go="report"></button>
  ${ico('menu', 'Menu', 'Menu', 'glass pMenu')}
  <button id="skipLesson" data-go="skipLesson">Skip guide</button>
  <button id="guide" data-go="goal" class="glass"></button>
  <div id="pAlert"></div>
- <div id="quick"><button data-go="lock" class="blue" id="pLock"></button>${btn('home', icon('House', 19) + 'Base & shop')}${ico('recenter', 'Center', 'Compass')}</div>
+ <div id="quick"><button data-go="lock" class="blue" id="pLock"></button>${btn('home', icon('House', 19) + 'Base & shop')}</div>
  <button class="house-view cream" data-go="houseView">View home</button>
  <div id="order"></div><div id="verb"></div>
  <div id="stick"><div id="thumb"></div></div>
@@ -149,6 +152,19 @@ export function updateHud(s: State, yaw: number, overview = false) {
   const hot = wave && (near < 7 || s.lesson === 6)
   const shield = 36000 - t
   $('skipLesson').hidden = !s.lesson
+  updateMarket($('hud'), !!s.lesson, () => ({
+    rank: ranking(s).indexOf(p) + 1,
+    points: p.score,
+    gift: time(18000 - (t % 18000)),
+    mute: store.prefs.mute,
+    auto: s.auto,
+    pads: p.items.filter((a) => a.slot >= 0).map((a) => ({ coin: cast[a.k].coin, rate: rate(s, p, a) })),
+    quote: (coin) => {
+      const samples = s.feed[coin],
+        q = samples?.at(-1)
+      return { value: q?.price, move: change(samples), closed: q?.closed }
+    },
+  }))
   if (view) view.hidden = !overview && (touch || !!s.lesson || !atHome(p))
   fill(
     'pBank',

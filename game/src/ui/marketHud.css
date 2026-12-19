@@ -1,0 +1,320 @@
+/* Keep the playfield open. The market occupies a separate rail below the controls. */
+.marketHud {
+  position: fixed !important;
+  inset: 0;
+  pointer-events: none;
+}
+.marketHud > * {
+  position: absolute;
+}
+.marketHud .marketRank {
+  right: 136px;
+  top: 18px;
+  height: 48px;
+  font: 18px var(--heavy);
+}
+#net-play .marketRank {
+  right: 186px;
+}
+.marketRank small::before {
+  content: '· ';
+}
+.marketRank svg {
+  color: #ffd550;
+}
+.marketRank small {
+  font: 900 15px Nunito;
+}
+.marketHud .marketGift {
+  right: 20px;
+  top: 80px;
+  font: 17px var(--heavy);
+}
+.marketGift b {
+  font-weight: 400;
+}
+.marketHud .marketSound {
+  top: 18px;
+  right: 78px;
+  width: 48px;
+  height: 48px;
+}
+#net-play .marketSound {
+  right: 128px;
+}
+.marketTools {
+  display: flex;
+  gap: 9px;
+  right: 20px;
+  bottom: 80px;
+}
+.marketHud .marketAuto {
+  bottom: 80px;
+  left: 20px;
+}
+.marketPill {
+  display: none;
+}
+#hud .marketStrip,
+#net-play .marketStrip {
+  position: absolute;
+  top: auto;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 4px 12px;
+  font: 900 14px/1.1 Nunito;
+  white-space: nowrap;
+  min-height: 46px;
+}
+.marketStrip strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 17px var(--heavy);
+  color: #baff41;
+  min-width: 100px;
+}
+.marketStrip .marketCoin {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-left: 1px solid #fff3;
+  height: 28px;
+}
+.marketStrip .marketCoin b {
+  font: 16px var(--heavy);
+}
+.marketStrip .onPad b {
+  color: #ffdb56;
+}
+.marketStrip .onPad img {
+  box-shadow: 0 0 0 2px #ffcf37;
+}
+.marketHud .markCoin {
+  width: 21px;
+  height: 21px;
+  margin: 0 2px;
+}
+#ui .marketStrip em {
+  font: 900 13px Nunito;
+  color: #dbd2ee;
+}
+#ui .marketStrip em.rise {
+  color: #a9ff56;
+}
+#ui .marketStrip em.fall {
+  color: #ff8699;
+}
+@media (min-width: 900px) {
+  #hud.marketOn #quick {
+    bottom: 64px;
+    left: 126px;
+  }
+  #hud:not(.overview).marketOn .house-view {
+    bottom: 128px;
+  }
+  #hud.marketOn #verb {
+    bottom: 130px;
+  }
+  #net-play.marketOn .net-dock {
+    bottom: 80px;
+  }
+  #net-play.marketOn #net-house {
+    bottom: 146px;
+  }
+  #net-play.marketOn #net-action {
+    bottom: 148px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1010px) {
+  #hud #quick button,
+  #net-play .net-dock button,
+  .marketTools button {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 900px) and (pointer: coarse), (width: 900px) {
+  #hud.marketOn :is(#stick, .touch),
+  #net-play.marketOn :is(#net-stick, #net-jump) {
+    bottom: 152px;
+  }
+  #net-play.marketOn #net-action {
+    bottom: 199px;
+  }
+}
+@media (width < 900px) {
+  #ui .marketHud :is(.marketStrip, .marketTools, .marketAuto, .marketSound) {
+    display: none;
+  }
+  /* Two 48 px rows. Align both modes to viewport coordinates regardless of HUD insets. */
+  #ui .marketOn {
+    --bank: clamp(98px, 31vw, 150px);
+    --clock: clamp(81px, 25vw, 119px);
+    --quote: clamp(93px, 28vw, 127px);
+    --gift: clamp(46px, 14vw, 62px);
+    --gap: 5px;
+    --edge: max(7px, env(safe-area-inset-top));
+  }
+  #ui .marketOn :is(#pBank, #net-bank, #pClock, #net-clock, .marketRank, .pMenu, #proof) {
+    position: fixed;
+    top: var(--edge);
+    height: 48px;
+  }
+  #ui .marketOn :is(#pBank, #net-bank, #pClock, #net-clock) {
+    min-width: 0;
+    left: 7px;
+    width: var(--bank);
+    text-align: center;
+    letter-spacing: 0;
+    padding: 3px 2px;
+    font: 16px/1.06 var(--heavy);
+    border-radius: 14px;
+    white-space: nowrap;
+  }
+  #ui .marketOn :is(#pClock, #net-clock) {
+    left: calc(7px + var(--bank) + var(--gap));
+    width: var(--clock);
+    translate: none;
+    transform: none;
+  }
+  #ui .marketOn :is(#net-bank, #pBank, #net-clock, #pClock) small {
+    font-size: clamp(9px, 2.66vw, 12px);
+    letter-spacing: -0.15px;
+  }
+  #ui .marketOn .marketRank {
+    right: 58px;
+    width: min(119px, calc(100vw - 7px - var(--bank) - var(--clock) - 2 * var(--gap) - 58px));
+    font-size: 16px;
+    line-height: 1;
+    gap: 5px;
+    padding: 2px;
+    border-radius: 14px;
+  }
+  .marketRank small::before {
+    content: none;
+  }
+  .marketRank small {
+    display: block;
+    font-size: 12px;
+  }
+  .marketRank svg {
+    width: 17px;
+  }
+  #hud.marketOn .pMenu,
+  #net-play.marketOn #proof {
+    right: 7px;
+    width: 46px;
+    padding: 0;
+  }
+  #net-play.marketOn #proof summary {
+    display: grid;
+    place-items: center;
+    font-size: 0;
+    padding: 0;
+    width: 46px;
+    height: 48px;
+  }
+  #net-play.marketOn #proof .net-proof {
+    position: absolute;
+    right: 0;
+  }
+  #ui .marketOn :is(.marketPill, .marketGift, #guide, #net-tip) {
+    position: fixed;
+    top: calc(var(--edge) + 54px);
+    height: 49px;
+    padding: 3px 5px;
+    gap: 4px;
+    border-radius: 14px;
+  }
+  #ui .marketGift {
+    right: 7px;
+    width: var(--gift);
+    flex-direction: column;
+    line-height: 1;
+    font-size: 13px;
+  }
+  #ui .marketGift svg {
+    width: 17px;
+    height: 17px;
+  }
+  .marketGift b {
+    display: none;
+  }
+  #ui .marketPill {
+    display: flex;
+    right: calc(7px + var(--gift) + var(--gap));
+    width: var(--quote);
+    text-align: left;
+    font: 14px/1.05 var(--heavy);
+  }
+  #ui .marketPill small {
+    font: 900 11px/1.2 Nunito;
+    display: block;
+    color: #ffde66;
+    white-space: nowrap;
+  }
+  #ui .marketPill .markCoin {
+    width: 18px;
+    height: 18px;
+  }
+  #ui .marketOn :is(#guide, #net-tip) {
+    transform: none;
+    left: 7px;
+    max-width: calc(100vw - 14px - var(--quote) - var(--gift) - 2 * var(--gap));
+    font-size: 14px;
+    line-height: 1.04;
+    white-space: nowrap;
+  }
+  #ui .marketOn :is(#guide, #net-tip) :is(span, div) {
+    min-width: 0;
+    white-space: normal;
+    max-width: none;
+    overflow-wrap: break-word;
+  }
+  #ui .marketOn :is(#guide, #net-tip) small {
+    font-size: 10.5px;
+    line-height: 1.07;
+  }
+  #ui .marketOn :is(#guide, #net-tip) i svg {
+    width: 19px;
+  }
+  #net-play.marketOn #net-alarm {
+    top: 122px;
+  }
+}
+@media (width < 475px) {
+  #ui .marketOn :is(#guide, #net-tip) .face {
+    width: 26px;
+    height: 26px;
+  }
+  #ui .marketOn :is(#guide, #net-tip) {
+    font-size: 13px;
+  }
+  #ui .marketPill small {
+    font-size: 10px;
+  }
+}
+@media (width < 375px) {
+  #ui .marketOn :is(#guide, #net-tip) .face {
+    display: none;
+  }
+}
+@media (width < 370px) {
+  #ui .marketRank svg {
+    width: 14px;
+  }
+  #ui .marketHud .marketRank {
+    gap: 1px;
+    font-size: 13px;
+  }
+  #ui .marketPill small {
+    font-size: 9px;
+  }
+}

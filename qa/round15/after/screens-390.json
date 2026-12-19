@@ -1,0 +1,264 @@
+[
+ [
+  5.096,
+  "guided",
+  390,
+  {
+   "bottom": 108,
+   "percent": 12.796208530805687,
+   "boxes": [
+    [
+     "pBank",
+     7,
+     7,
+     107.4375,
+     52.875
+    ],
+    [
+     "pClock",
+     203.09375,
+     7,
+     284.65625,
+     52.875
+    ],
+    [
+     "icon glass pMenu",
+     339,
+     7,
+     383,
+     51
+    ],
+    [
+     "skipLesson",
+     298.671875,
+     62,
+     383,
+     106
+    ],
+    [
+     "guide",
+     7,
+     60,
+     238.34375,
+     108
+    ]
+   ],
+   "market": [],
+   "text": "12 Wen\n+5/s · Collect 0\nPractice\nShield 9:58\nSkip guide\nRun to this brainrot\nLeft stick · Tap hand\n13 m\nNeed 488\nBase & shop\nFind"
+  }
+ ],
+ [
+  8.068,
+  "skip",
+  390,
+  {
+   "bottom": 110,
+   "percent": 13.033175355450236,
+   "boxes": [
+    [
+     "marketPill glass",
+     214.21875,
+     61,
+     323.40625,
+     110
+    ],
+    [
+     "marketRank glass",
+     235.40625,
+     7,
+     332,
+     55
+    ],
+    [
+     "marketGift pink",
+     328.40625,
+     61,
+     383,
+     110
+    ],
+    [
+     "pBank",
+     7,
+     7,
+     127.890625,
+     55
+    ],
+    [
+     "pClock",
+     132.890625,
+     7,
+     230.390625,
+     55
+    ],
+    [
+     "icon glass pMenu",
+     337,
+     7,
+     383,
+     55
+    ],
+    [
+     "guide",
+     7,
+     61,
+     195.390625,
+     110
+    ]
+   ],
+   "market": [
+    "SOL\n$60.26"
+   ],
+   "text": "SOL\n$60.26\n#2/8\n115 pts\n4:55\n26 Wen\n+5/s · Collect 0\nCrash 0:43\nShield 9:55\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 474\nBase & shop\nHome"
+  }
+ ],
+ [
+  16.137,
+  "returning",
+  390,
+  {
+   "bottom": 110,
+   "percent": 13.033175355450236,
+   "boxes": [
+    [
+     "marketPill glass",
+     214.21875,
+     61,
+     323.40625,
+     110
+    ],
+    [
+     "marketRank glass",
+     235.40625,
+     7,
+     332,
+     55
+    ],
+    [
+     "marketGift pink",
+     328.40625,
+     61,
+     383,
+     110
+    ],
+    [
+     "pBank",
+     7,
+     7,
+     127.890625,
+     55
+    ],
+    [
+     "pClock",
+     132.890625,
+     7,
+     230.390625,
+     55
+    ],
+    [
+     "icon glass pMenu",
+     337,
+     7,
+     383,
+     55
+    ],
+    [
+     "guide",
+     7,
+     61,
+     195.390625,
+     110
+    ]
+   ],
+   "market": [
+    "SOL\n$60.24"
+   ],
+   "text": "SOL\n$60.24\n#2/8\n115 pts\n4:52\n44 Wen\n+5/s · Collect 0\nCrash 0:39\nShield 9:52\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 456\nBase & shop\nHome"
+  }
+ ],
+ [
+  17.967,
+  "opened",
+  ".marketPill,.marketStrip",
+  "Live market\nRising coins earn 50% more. Falling coins earn 30% less. S"
+ ],
+ [
+  19.963,
+  "opened",
+  ".marketRank",
+  "Town standings\nTown standings\nSeason\nLocal top 50\nCoin Wars\n♛ Richest "
+ ],
+ [
+  21.468,
+  "opened",
+  ".marketGift",
+  "Airdrop\nLast Airdrop · Solana Outage Otter\n\n5 Wen/s · 200 Wen\n\nNext dr"
+ ],
+ [
+  22.796,
+  "menu",
+  390,
+  {
+   "bottom": 110,
+   "percent": 13.033175355450236,
+   "boxes": [
+    [
+     "marketPill glass",
+     214.21875,
+     61,
+     323.40625,
+     110
+    ],
+    [
+     "marketRank glass",
+     235.40625,
+     7,
+     332,
+     55
+    ],
+    [
+     "marketGift pink",
+     328.40625,
+     61,
+     383,
+     110
+    ],
+    [
+     "pBank",
+     7,
+     7,
+     127.890625,
+     55
+    ],
+    [
+     "pClock",
+     132.890625,
+     7,
+     230.390625,
+     55
+    ],
+    [
+     "icon glass pMenu",
+     337,
+     7,
+     383,
+     55
+    ],
+    [
+     "guide",
+     7,
+     61,
+     195.390625,
+     110
+    ]
+   ],
+   "market": [
+    "SOL\n$60.26"
+   ],
+   "text": "SOL\n$60.26\n#4/8\n115 pts\n4:45\n77 Wen\n+5/s · Collect 0\nCrash 0:33\nShield 9:45\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 423\nBase & shop\nHome\nHeist menu\nResume\nBase & shop\nUpgrades\nPawn Shop\nNext Cycle\nAirdrop · 4:45\nLive market\nRecenter camera\nMute\nAuto run\nStandings\nCollection\nHow to play\nSettings\nTitle screen"
+  }
+ ],
+ [
+  23.869,
+  "Recentered from menu"
+ ]
+]

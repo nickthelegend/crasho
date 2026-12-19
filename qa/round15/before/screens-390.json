@@ -1,0 +1,132 @@
+[
+ [
+  4.044,
+  "guided",
+  390,
+  {
+   "bottom": 108,
+   "percent": 12.796208530805687,
+   "boxes": [
+    [
+     "pBank",
+     7,
+     7,
+     107.4375,
+     52.875
+    ],
+    [
+     "pClock",
+     203.09375,
+     7,
+     284.65625,
+     52.875
+    ],
+    [
+     "icon glass pMenu",
+     339,
+     7,
+     383,
+     51
+    ],
+    [
+     "skipLesson",
+     298.671875,
+     62,
+     383,
+     106
+    ],
+    [
+     "guide",
+     7,
+     60,
+     238.34375,
+     108
+    ]
+   ],
+   "market": [],
+   "text": "17 Wen\n+8/s · Collect 0\nPractice\nShield 9:58\nSkip guide\nRun to this brainrot\nLeft stick · Tap hand\n13 m\nNeed 483\nBase & shop\nFind"
+  }
+ ],
+ [
+  6.57,
+  "skip",
+  390,
+  {
+   "bottom": 108,
+   "percent": 12.796208530805687,
+   "boxes": [
+    [
+     "pBank",
+     7,
+     7,
+     107.4375,
+     52.875
+    ],
+    [
+     "pClock",
+     193.3046875,
+     7,
+     294.4453125,
+     52.875
+    ],
+    [
+     "icon glass pMenu",
+     339,
+     7,
+     383,
+     51
+    ],
+    [
+     "guide",
+     7,
+     60,
+     219.703125,
+     108
+    ]
+   ],
+   "market": [],
+   "text": "37 Wen\n+8/s · Collect 0\nCrash 0:43\nShield 9:56\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 463\nBase & shop\nHome"
+  }
+ ],
+ [
+  11.177,
+  "returning",
+  390,
+  {
+   "bottom": 108,
+   "percent": 12.796208530805687,
+   "boxes": [
+    [
+     "pBank",
+     7,
+     7,
+     107.4375,
+     52.875
+    ],
+    [
+     "pClock",
+     192.359375,
+     7,
+     295.390625,
+     52.875
+    ],
+    [
+     "icon glass pMenu",
+     339,
+     7,
+     383,
+     51
+    ],
+    [
+     "guide",
+     7,
+     60,
+     219.703125,
+     108
+    ]
+   ],
+   "market": [],
+   "text": "59 Wen\n+8/s · Collect 0\nCrash 0:40\nShield 9:53\nRun to Green\nMagnet · 250 Wen\n13 m\nNeed 441\nBase & shop\nHome"
+  }
+ ]
+]

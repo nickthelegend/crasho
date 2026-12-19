@@ -88,9 +88,13 @@ test('Send It requires a complete 13-bucket window in addition to a live price',
   const boundary = { ...market, ts: [t + 4] }
   assert(fresh(boundary, 0, t + 4))
   assert(!canSend(boundary, 0, t + 4))
+  assert.equal(minuteChange(market, 0, t)?.toFixed(2), '2.00')
+  assert.equal(minuteChange(boundary, 0, t + 5)?.toFixed(2), '2.00')
+  assert.equal(minuteChange(market, 0, t + 4), null)
   assert.equal(mood(market, 0, t), 15000)
   market.bucketNo[0][7] -= 13
   assert(!fresh(market, 0, t))
+  assert.equal(minuteChange(market, 0, t), null)
   assert.equal(mood(market, 0, t), 10000)
   assert(!live(market, 0, t + 4))
 })
@@ -107,7 +111,7 @@ test('liquidated copies only become loose after crossing the street mouth', () =
   assert(!runaway(a, 71).loose)
 })
 
-import { canSend, catchable, sweepDue } from '../src/online/rules'
+import { canSend, catchable, sweepDue, minuteChange } from '../src/online/rules'
 
 test('catch and sweep guards account for a rollup second crossing in flight', () => {
   // Room 49, first runaway. Receipt landed on the following second.

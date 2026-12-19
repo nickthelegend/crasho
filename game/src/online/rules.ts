@@ -69,6 +69,15 @@ export function fresh(r: Market, c: number, t: number) {
 // In particular a new 5 s bucket has no guaranteed sample until observed.
 export const canSend = (r: Market, coin: number, t: number) => fresh(r, coin, t) && fresh(r, coin, t + 1)
 
+// A crank records at rollup time, which can differ from the oracle publish second.
+export function minuteChange(r: Market, c: number, t: number) {
+  if (!live(r, c, t)) return null
+  // Across a five-second boundary, the last complete sample can still be live.
+  const end = fresh(r, c, t) ? t : fresh(r, c, t - 1) ? t - 1 : null
+  if (end === null) return null
+  return 100 * (r.px[c] / r.bucket[c][(Math.floor(end / 5) - 12) % 13] - 1)
+}
+
 export function mood(r: Market, c: number, t: number) {
   if (!fresh(r, c, t)) return 10000
   const prev = r.bucket[c][(Math.floor(t / 5) - 12) % 13],

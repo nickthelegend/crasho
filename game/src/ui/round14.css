@@ -22,8 +22,7 @@
   padding: 4px 12px;
   font: 900 14px Nunito;
 }
-#net-play :is(.net-help, #net-ticker),
-#net-play .net-dock [data-go='scores'] {
+#net-play .net-help {
   display: none;
 }
 #net-play #net-clock,

@@ -346,6 +346,8 @@ export function panels(
             ['cycle', 'Next Cycle'],
             ['gift', 'Airdrop · ' + time(18000 - (s.t % 18000))],
             ['market', 'Live market'],
+            ['recenter', 'Recenter camera'],
+            ['mute', pf.mute ? 'Unmute' : 'Mute'],
             ['auto', s.auto ? 'Stop Auto' : 'Auto run'],
             ['scores', 'Standings'],
             ['book', 'Collection'],

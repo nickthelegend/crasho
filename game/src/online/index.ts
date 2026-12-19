@@ -5,12 +5,13 @@ import '@fontsource/nunito/latin-900.css'
 import '../style.css'
 import './online.css'
 import '../ui/round14.css'
+import '../ui/marketHud.css'
 import { P, queueMessage } from '@crasho/sdk'
 import nacl from 'tweetnacl'
 import bs58 from 'bs58'
 import { btn, icon, ico } from '../ui/icons'
 import { face } from '../ui/hud'
-import { restore } from '../save'
+import { restore, save, store } from '../save'
 import { Sound } from '../audio'
 import { ui, fill } from './ui'
 import { arena } from './arena'
@@ -65,6 +66,11 @@ export function start(mode: Mode) {
   const settings = preferences(saved, sound, () => {})
   ui.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('[data-go="preferences"]')) settings.open('settings')
+    if ((e.target as HTMLElement).closest('[data-go="mute"]')) {
+      store.prefs.mute = !store.prefs.mute
+      sound.mix()
+      save(saved)
+    }
   })
   const modeTitle = mode === 'bots' ? 'Solo vs 7 bots' : 'Play online · PvP'
   const back = () => {

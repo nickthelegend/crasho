@@ -1,5 +1,7 @@
 import { touchUI, controlsCopy } from '../ui/guide'
-import { dashboard, season } from './home'
+import { marketHud, updateMarket } from '../ui/marketHud'
+import { traditional } from '../market/accounts'
+import { dashboard, season, album } from './home'
 import { formatPrice } from '../market/oracle'
 import { picker, crashChart } from '../ui/floors'
 import { rules, WAVE, P, PROGRAM_ID, CATALOG, MAP } from '@crasho/sdk'
@@ -9,7 +11,7 @@ import { logo, short as amount } from '../ui/format'
 import { store } from '../save'
 import type { Game } from './match'
 import { address, short, now, escape, read } from './network'
-import { ranks, loot, band, fresh, homeRate, length, xy, mood } from './rules'
+import { minuteChange, income, ranks, loot, band, fresh, homeRate, length, xy, mood } from './rules'
 
 export const ui = document.getElementById('ui')!
 const get = (id: string) => document.getElementById(id)!
@@ -83,6 +85,7 @@ function updateProof(g: Game) {
       'No moves yet',
   )
 }
+const feedIndex = new Map<string, number>(CATALOG.coins.map((c, i) => [c.symbol, i]))
 function price(g: Game, c: number, v = g.market.px[c]) {
   const exp = g.decimals.get(c)
   if (!v || exp == null || !g.validPrice(c)) return '—'
@@ -141,6 +144,9 @@ function panel(g: Game) {
   if (g.panel === 'base') {
     title = 'Your base'
     body = dashboard(b, g)
+  } else if (g.panel === 'book') {
+    title = 'Collection'
+    body = album(b)
   } else if (g.panel === 'market') {
     title = 'Live market'
     body =
@@ -166,7 +172,10 @@ function panel(g: Game) {
       '<p>The clock keeps running.</p>' +
       controlsCopy() +
       '<div class="menuGrid">' +
+      btn('book', 'Collection') +
       btn('market', 'Live market') +
+      btn('recenter', 'Recenter camera') +
+      btn('mute', store.prefs.mute ? 'Unmute' : 'Mute') +
       btn('scores', 'Standings') +
       btn('preferences', 'Settings') +
       ' ' +
@@ -186,6 +195,7 @@ export function hud(g: Game) {
   ui.innerHTML =
     '<main id="net-play"><button data-go="collect" id="net-bank" class="net-glass"></button><div id="net-clock" class="net-glass"></div>' +
     proof(g) +
+    marketHud(true) +
     '<button id="skipLesson" data-go="skip">Skip guide</button><div id="net-place" class="spot-picker"></div><div id="net-house"></div>' +
     crashChart() +
     '<div id="net-tip"></div><div id="net-alarm"></div><div id="net-controls"><div id="net-stick"><i></i></div>' +
@@ -227,11 +237,14 @@ export function hud(g: Game) {
     else if (k === 'view') g.overview = !g.overview
     else if (k === 'preferences') g.changePanel('')
     else if (k === 'home') location.replace(location.pathname)
-    else if (k === 'mute') {
-      store.prefs.mute = !store.prefs.mute
-      g.sound.mix()
-    } else if (k === 'dismiss') g.changePanel('')
-    else if (['scores', 'base', 'market', 'exit'].includes(k)) g.changePanel(k)
+    else if (k === 'recenter') {
+      g.overview = false
+      g.yaw = 0
+      if (g.panel) g.changePanel('')
+    } else if (k === 'mute')
+      return // Shared preference is saved by the online shell.
+    else if (k === 'dismiss') g.changePanel('')
+    else if (['scores', 'base', 'market', 'book', 'exit'].includes(k)) g.changePanel(k)
     else if (k === 'send' && g.base.pads[+j]?.creature !== +id)
       g.toast('Pad changed. Review the new price.', 'deny')
     else if (k === 'pick') {
@@ -263,7 +276,6 @@ export function hud(g: Game) {
           ? btn('view', 'View home')
           : '',
     )
-    get('skipLesson').hidden = !g.coaching
     const alarm = !!r.crashEnd && t < r.crashEnd
     const eta = r.crashAt + MAP.crash.warn + (rules.arrivalMs(a.z, r.crashKind) ?? 0) / 1000 - t
     get('net-play').classList.toggle('surge', alarm)
@@ -294,6 +306,27 @@ export function hud(g: Game) {
         ? ['Speed', 'Carry', 'Floor', 'Lock'][upgrade.j] + ' ready · ' + amount(upgrade.cost) + ' Wen'
         : ''
     if (g.coaching && r.yoinks[g.seat] && a.level === 4 && alarm) g.coaching = false
+    get('skipLesson').hidden = !g.coaching
+    updateMarket(get('net-play'), g.coaching, () => ({
+      rank: ranks(r).findIndex((row) => row.i === g.seat) + 1,
+      points: r.points[g.seat],
+      gift: b.vrfKind ? 'Draw…' : rules.airdropDue(b) ? 'Ready' : time(b.airdropNext - b.activeS),
+      mute: store.prefs.mute,
+      pads: b.pads
+        .filter((p) => p.creature && !p.lifted)
+        .map((p) => ({
+          coin: CATALOG.coins[rules.creature(p.creature).coin].symbol,
+          rate: income(g.market, p, t, b.cycle),
+        })),
+      quote: (symbol) => {
+        const c = feedIndex.get(symbol)!
+        const m = g.market
+        if (!g.validPrice(c))
+          return { move: null, closed: traditional.has(symbol) && m.ts[c] != null && t - m.ts[c] > 3 }
+        const value = m.px[c] / 10 ** g.decimals.get(c)!
+        return { value, move: minuteChange(m, c, t) }
+      },
+    }))
     get('net-alarm').classList.toggle('mega', alarm && !!r.crashMega)
     fill(
       'net-alarm',
@@ -408,6 +441,7 @@ export function hud(g: Game) {
               base: 'Your base',
               exit: 'Match in progress',
               market: 'Live market',
+              book: 'Collection',
             } as Record<string, string>
           )[g.panel]
       )

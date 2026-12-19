@@ -296,8 +296,7 @@ export function dashboard(h: HomeState, g?: Game) {
         : Array.from({ length: count }, (_, i) => item(j + i)).join('')) +
       '</div>'
   }
-  const bits = BigInt(h.discoveredBits ?? h.discovered),
-    card = rules.cards[h.cycle]
+  const card = rules.cards[h.cycle]
   return (
     content +
     '<small>Insurance pays up to 4× your premium at the bell. Raiding the thief back within 5 minutes voids the claim.</small>' +
@@ -308,7 +307,14 @@ export function dashboard(h: HomeState, g?: Game) {
         card[1].map((id) => rules.creature(id).name).join(' + ') +
         button('cycle', 'Next Cycle', at && !!g?.canCycle, 'lime')
       : 'Max cycle') +
-    '<h3>Collection</h3><div class="album">' +
+    '<h3>Collection</h3>' +
+    album(h)
+  )
+}
+export function album(h: HomeState) {
+  const bits = BigInt(h.discoveredBits ?? h.discovered)
+  return (
+    '<div class="album">' +
     CATALOG.creatures
       .map(
         (c, i) =>

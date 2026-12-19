@@ -1,0 +1,60 @@
+
+> test
+> tsx --test tests/*.test.ts
+
+✔ MagicBlock devnet slot 1081755042 · real SOL and BONK accounts (1.951666ms)
+✔ real live account sequence crosses fixed 10x liquidation line, never during outage (58.830292ms)
+✔ 2,000 normal draws keep special rules and all tier quotas when eligible (3.904125ms)
+✔ precise fee, upgrade, insurance, cold storage, sale and cycle reset (0.559917ms)
+✔ hold, lock beats lift, 90 ticks, tag, auto lock, bounty and insurance (11.51575ms)
+✔ timed vault opening and first wave shelter (124.4055ms)
+✔ 600-second shield, deterministic ten-minute sim, unique custody (1267.900791ms)
+✔ exact ±20 bp boundaries and incomplete histories (0.462916ms)
+✔ only a real-window crossing qualifies, Mega doubles height and has one bonus (2.624375ms)
+✔ rain has exactly 20 bursts, one per block, and freezes on outage (1.690417ms)
+✔ gate activation, cooldown and owner cannot enter before expiry (131.245416ms)
+✔ ordinary Crash destroys riders and preserves pads and balances (43.168417ms)
+✔ robbed gate, insurance, bounty and revenge settle once, only on delivery (0.53325ms)
+✔ all ten cards, including duplicate requirements, retain score, history and exact fractional production (2.016792ms)
+✔ scheduled unique editions retire, acquired editions stay with player (0.486833ms)
+✔ all portraits, tiers, visible marks and 33 accounts are represented (52.056542ms)
+✔ ownership counts active pads, survives a tag and prevents stealing even during a hold (0.586542ms)
+✔ season resets on UTC fortnight, bounty is net worth and not production (0.212542ms)
+✔ traditional markets preserve stale verified prints and rebuild neutral history on reopen (1.789542ms)
+✔ only Mega Crash or three Mythics unlock Whale, Genesis honors UTC SOL move or Dev hour (0.496292ms)
+✔ every level buys four spots and the complete stair bays fit inside a base (95.31325ms)
+✔ stairs require an approach at the correct landing, and work in both directions (0.157042ms)
+✔ floor 1 requires 90 uninterrupted Practice ticks (9.32175ms)
+✔ floor 2 requires 135 uninterrupted Practice ticks (19.410708ms)
+✔ floor 3 requires 180 uninterrupted Practice ticks (11.371166ms)
+✔ oracle display is fixed above one dollar and four significant digits below (0.895833ms)
+✔ Practice siren, surge, hold and clearance stay in phase with the SDK (132.570333ms)
+✔ the 64 online IDs use the same portraits, names and coin symbols as Practice (0.451792ms)
+✔ predicted steps respect speed, loot slowdown, stalls and arena bounds (50.417417ms)
+✔ Send It uses integer oracle units and rounds down to the liquidatable price (45.164375ms)
+✔ the moving bear band leaves each point dry after its 2.5 second tail (0.625917ms)
+✔ a full bank of stride is bounded, and loot slows credit accrual (0.166ms)
+✔ Send It requires a complete 13-bucket window in addition to a live price (0.189917ms)
+✔ the bell uses points, then deliveries, then seat order (0.085041ms)
+✔ liquidated copies only become loose after crossing the street mouth (0.107375ms)
+✔ catch and sweep guards account for a rollup second crossing in flight (0.130416ms)
+✔ matchmaking retries transient failures with a finite, increasing delay (0.990375ms)
+✔ a stalled operation has a deadline and a completed operation retains its value (13.164458ms)
+✔ a missed settlement requires the same closed room, seat, owner and an explicit receipt (0.360417ms)
+✔ a failed opening is only attributed to the bound Home and its player (0.221583ms)
+✔ the playable guide really delivers, raids and saves a carried brainrot within one minute (188.977709ms)
+✔ Practice owners cannot remote lock, including bots (0.397125ms)
+✔ waypoints lead through gates, out of the street, and around locked circles (0.568ms)
+✔ spring arm stops short of a post and a built ceiling and releases smoothly (0.419625ms)
+✔ street batches retain whole indexed pieces as the camera moves through the fog (2.969292ms)
+✔ street instances restore hidden poses and avoid unchanged buffer uploads (0.850375ms)
+✔ ticker puts the player's pad coins first, by best producer, without duplicates (2.320458ms)
+✔ phone rotates only through pad coins and uses SOL with no occupied pads (0.371292ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2318.447459

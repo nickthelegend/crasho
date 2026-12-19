@@ -1,0 +1,33 @@
+
+> build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1994 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/liveStrip.worker-BkLBehF7.js                    0.46 kB
+dist/index.html                                             2.49 kB │ gzip:   1.03 kB
+dist/assets/lilita-one-latin-400-normal-87r-Z-Re.woff2     10.67 kB
+dist/assets/lilita-one-latin-400-normal-DXkechA3.woff      13.52 kB
+dist/assets/nunito-latin-900-normal-BVB1fGs6.woff2         16.68 kB
+dist/assets/nunito-latin-900-normal-CVn49sIn.woff          20.47 kB
+dist/assets/opening-DivMQTtc.css                            8.77 kB │ gzip:   3.01 kB
+dist/assets/home-C6sTT8nt.css                              11.27 kB │ gzip:   3.48 kB
+dist/assets/toys-Bhi0llDg.css                              38.56 kB │ gzip:  10.93 kB
+dist/assets/auth-C6-l72fw.js                                1.89 kB │ gzip:   1.01 kB
+dist/assets/opening-B7xtczAT.js                            15.00 kB │ gzip:   7.06 kB
+dist/assets/index-BCRMUj_k.js                              30.63 kB │ gzip:   9.81 kB
+dist/assets/nacl-fast-RMMxq9ot.js                          33.35 kB │ gzip:  11.15 kB
+dist/assets/main-Cm-F0AVz.js                               39.89 kB │ gzip:  17.66 kB
+dist/assets/online-Pfo-YGxi.js                             59.00 kB │ gzip:  23.85 kB
+dist/assets/lod-CDYDk-Ze.js                                79.74 kB │ gzip:  26.80 kB
+dist/assets/home-DxDp1UOn.js                              194.51 kB │ gzip:  63.93 kB
+dist/assets/toys-CZA3hhGH.js                            1,257.18 kB │ gzip: 367.25 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.19s
