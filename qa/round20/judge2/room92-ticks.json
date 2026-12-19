@@ -1,0 +1,110 @@
+{
+ "room": 92,
+ "secretSignatures": 3606,
+ "ticksOk": 600,
+ "tickCuMax": 118248,
+ "tickCuP50": 86925,
+ "failed": {
+  "{\"InstructionError\": [1, {\"Custom\": 6054}]} Tick": 2990,
+  "{\"InstructionError\": [0, \"Immutable\"]} RequestReseed": 1
+ },
+ "sampleSlotSequence": [
+  [
+   1093611491,
+   "fail"
+  ],
+  [
+   1093611492,
+   "fail"
+  ],
+  [
+   1093611494,
+   "fail"
+  ],
+  [
+   1093611498,
+   "fail"
+  ],
+  [
+   1093611506,
+   "ok"
+  ],
+  [
+   1093611540,
+   "fail"
+  ],
+  [
+   1093611541,
+   "fail"
+  ],
+  [
+   1093611542,
+   "fail"
+  ],
+  [
+   1093611544,
+   "fail"
+  ],
+  [
+   1093611548,
+   "fail"
+  ],
+  [
+   1093611556,
+   "ok"
+  ],
+  [
+   1093611590,
+   "fail"
+  ],
+  [
+   1093611591,
+   "fail"
+  ],
+  [
+   1093611592,
+   "fail"
+  ],
+  [
+   1093611594,
+   "fail"
+  ],
+  [
+   1093611598,
+   "fail"
+  ],
+  [
+   1093611606,
+   "ok"
+  ],
+  [
+   1093611640,
+   "fail"
+  ],
+  [
+   1093611641,
+   "fail"
+  ],
+  [
+   1093611642,
+   "fail"
+  ],
+  [
+   1093611644,
+   "fail"
+  ],
+  [
+   1093611648,
+   "fail"
+  ],
+  [
+   1093611656,
+   "ok"
+  ],
+  [
+   1093611690,
+   "fail"
+  ]
+ ],
+ "exampleFailedTick": "2keFHfs9FJGkLNtE9CTsJYyMoVTFM6ooEic2iW4rCwApVr7ePZTRiH2dXVrGk9euurow3XyBxYb5RJKBD1f5ELL4"
+}

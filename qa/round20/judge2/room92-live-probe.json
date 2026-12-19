@@ -1,0 +1,321 @@
+[
+ {
+  "at": "2026-12-19T15:29:04.268Z",
+  "type": "ws matched",
+  "d": {
+   "type": "matched",
+   "players": [
+    "43cf92ihvsXgSxV1u8x5uWWBHU5ni1QCNvFyBVapG95s"
+   ],
+   "bots": 7,
+   "status": "opening room on Solana + VRF seed"
+  }
+ },
+ {
+  "at": "2026-12-19T15:29:07.737Z",
+  "type": "ws join",
+  "d": {
+   "type": "join",
+   "id": 92,
+   "seat": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:29:22.980Z",
+  "type": "ws match",
+  "d": {
+   "type": "match",
+   "roomId": 92,
+   "room": "6HvSBjDwVQoneM7mXCTqujQ3xSTQ5Z9vLFiN4MujSLXk",
+   "seat": 0,
+   "mode": "bots",
+   "players": [
+    "43cf92ihvsXgSxV1u8x5uWWBHU5ni1QCNvFyBVapG95s"
+   ],
+   "erUrl": "https://devnet-tee.magicblock.app",
+   "baseUrl": "https://rpc.magicblock.app/devnet",
+   "avatar": "84r9aGt2RKBGAoZw3yBNba4XhnXjQ77oNDyui55PfwhY",
+   "home": "DAVTRZW1162y4PEdZawyUXvENc2nfgRQTVCRVKsdCi9R"
+  }
+ },
+ {
+  "at": "2026-12-19T15:29:29.527Z",
+  "type": "net-play",
+  "d": {
+   "openingMs": 29048,
+   "roomId": 92
+  }
+ },
+ {
+  "at": "2026-12-19T15:29:35.653Z",
+  "type": "prober wallet",
+  "d": "41cfrDS6iPcWXdqZ6jvipB8zvBGcFd8EZp5m4mEs1GHW"
+ },
+ {
+  "at": "2026-12-19T15:34:34.558Z",
+  "type": "ws over",
+  "d": {
+   "type": "over",
+   "roomId": 92,
+   "winner": 7,
+   "points": [
+    0,
+    678,
+    537,
+    437,
+    593,
+    613,
+    697,
+    1084
+   ],
+   "ranks": [
+    {
+     "seat": 7,
+     "points": 1084,
+     "deliveries": 1,
+     "wen": 60188,
+     "rank": 1
+    },
+    {
+     "seat": 6,
+     "points": 697,
+     "deliveries": 1,
+     "wen": 101995,
+     "rank": 2
+    },
+    {
+     "seat": 1,
+     "points": 678,
+     "deliveries": 1,
+     "wen": 84229,
+     "rank": 3
+    },
+    {
+     "seat": 5,
+     "points": 613,
+     "deliveries": 1,
+     "wen": 46670,
+     "rank": 4
+    },
+    {
+     "seat": 4,
+     "points": 593,
+     "deliveries": 1,
+     "wen": 60746,
+     "rank": 5
+    },
+    {
+     "seat": 2,
+     "points": 537,
+     "deliveries": 2,
+     "wen": 22871,
+     "rank": 6
+    },
+    {
+     "seat": 3,
+     "points": 437,
+     "deliveries": 1,
+     "wen": 64142,
+     "rank": 7
+    },
+    {
+     "seat": 0,
+     "points": 0,
+     "deliveries": 0,
+     "wen": 0,
+     "rank": 8
+    }
+   ],
+   "settledBy": "magic action"
+  }
+ },
+ {
+  "at": "2026-12-19T15:34:38.984Z",
+  "type": "results",
+  "d": "GAME OVER \u00b7 ROOM 92\nYou \u00b7 #8 of 8\nStill bullish.\nNet worth \u00b7 0 Wen \u00b7 0 steals\nNo deliveries this round\nCandle rides 0 \u00b7 +35 pts each \u00b7 +15 per bag \u00b7 +50 Mega\nNext time \u00b7 Grab a street toy and bring it home early.\n#2\nAirdrop Andy\n#1\nShort Sally\n#3\n100x Larry\nSettled on Solana by a MagicBlock Magic Action\nStreet sealed in TEE \u00b7 attested \u00b7 Intel TDX quote and challenge verified \u00b7 Verify room 92 \u2197\n Short Sally \u2197\n1,084 pts \u00b7 72,201 Wen\n#2 Airdrop Andy \u2197\n697 pts \u00b7 103,205 Wen\n#3 100x Larry \u2197\n678 pts \u00b7 95,239 Wen\n#4 Diamond Dan \u2197\n613 pts \u00b7 53,063 Wen\n#5 Copy Cat Carl \u2197\n593 pts \u00b7 69,562 Wen\n#6 Stable Sid \u2197\n537 pts \u00b7 23,107 Wen\n#7 Forever Bag Benny \u2197\n437 pts \u00b7 73,382 Wen\n#8 You \u2197\n0 pts \u00b7 0 Wen\nSeason, profile & leaderboard\nPlay again\nHome"
+ },
+ {
+  "at": "2026-12-19T15:34:38.988Z",
+  "type": "settlement",
+  "d": "Settled on Solana by a MagicBlock Magic Action"
+ },
+ {
+  "at": "2026-12-19T15:29:36.038Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:29:35.655Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:30:01.155Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:30:00.544Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:30:26.663Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:30:25.599Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:30:51.506Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:30:50.893Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:31:16.588Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:31:16.002Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:31:42.832Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:31:41.299Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:32:07.030Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:32:06.453Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:32:32.501Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:32:31.901Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:32:57.762Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:32:57.159Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:33:23.074Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:33:22.465Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:33:48.153Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:33:47.549Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:34:13.482Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:34:12.911Z",
+   "secretAccount": null,
+   "roomAccount": {
+    "owner": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+    "len": 2160
+   },
+   "signatures": 0,
+   "vrfCallbacksSeen": 0
+  }
+ },
+ {
+  "at": "2026-12-19T15:34:57.178Z",
+  "type": "probe",
+  "d": {
+   "iso": "2026-12-19T15:34:39.044Z",
+   "secretAccount": null,
+   "roomAccount": null,
+   "signatures": 1000,
+   "vrfCallbacksSeen": 1
+  }
+ }
+]
