@@ -41,3 +41,16 @@ export async function retryPhase<T>(
     }
   }
 }
+
+/**
+ * One Solana step that must land exactly once, retrying dropped RPC calls. `done` re-reads chain state before every
+ * attempt, so a transaction that landed while its confirmation was lost is never sent again.
+ */
+export function landOnce(
+  id: number, phase: string, done: () => Promise<boolean>, send: () => Promise<unknown>, observe?: Observer,
+): Promise<void> {
+  return retryPhase(id, phase, async () => {
+    if (await done()) return;
+    await send();
+  }, observe);
+}

@@ -15,7 +15,7 @@ import {
   CrashoClient, DELEGATION_PROGRAM, decodeHome, type RoomState, ER_VRF_QUEUE, FEEDS, MAGIC_CONTEXT, MAGIC_PROGRAM, P, SEATS, VRF_QUEUE, weekOf,
 } from '../../sdk/src/index.ts';
 import { signedJoin, type Consent, releasePlan, recoveryPhase } from './trust.ts';
-import { retryPhase, type Observer } from './reliability.ts';
+import { landOnce, retryPhase, type Observer } from './reliability.ts';
 
 export const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 23), ...a);
 
@@ -178,18 +178,24 @@ export class Host {
   private opening: Promise<unknown> = Promise.resolve();
 
   /** Solana: open + VRF seed, seat the Homes, open the secret, delegate everything. Returns once the rollup sees it. */
-  async prepare(players: PublicKey[], mode: 'pvp' | 'bots', grants:Consent[], opened?: (id: number, room: PublicKey) => void): Promise<Prepared> {
+  async prepare(players: PublicKey[], mode: 'pvp' | 'bots', grants:Consent[], opened?: (id: number, room: PublicKey) => void, observe?: Observer): Promise<Prepared> {
     if(!players.length || players.length!==grants.length)throw Error('Every seat requires wallet consent.');
-    const turn = this.opening.then(() => this.open(players, mode));
+    const turn = this.opening.then(() => this.open(players, mode, observe));
     this.opening = turn.catch(() => {});
     const openedRoom = await turn;
     opened?.(openedRoom.id, openedRoom.room);
-    return this.seat(openedRoom, players, grants);
+    return this.seat(openedRoom, players, grants, observe);
   }
 
-  private async open(players: PublicKey[], mode: 'pvp' | 'bots') {
-    const id = await this.nextId();
-    if (await this.c.base.getAccountInfo(P.room(id))) throw Error("Room counter changed. Retry matchmaking.");
+  /** True once every key is owned by the delegation program (its delegate transaction landed). */
+  private async delegated(keys: PublicKey[]) {
+    const infos = await this.c.base.getMultipleAccountsInfo(keys, 'confirmed');
+    return infos.every((i) => i?.owner.equals(DELEGATION_PROGRAM));
+  }
+
+  private async open(players: PublicKey[], mode: 'pvp' | 'bots', observe?: Observer) {
+    const id = await retryPhase(-1, 'base-room-id', () => this.nextId(), observe);
+    if (await retryPhase(id, 'base-room-check', () => this.c.base.getAccountInfo(P.room(id)), observe)) throw Error("Room counter changed. Retry matchmaking.");
     const room = P.room(id);
     const av = P.avatars(room);
     const open = await this.m.openRoom(new BN(id), mode === 'bots' ? 1 : 0, players).accountsPartial({
@@ -200,53 +206,70 @@ export class Host {
       host: this.host.publicKey, config: P.config, room, oracleQueue: VRF_QUEUE,
     }).instruction();
     const t0 = Date.now();
-    await this.base([open, seed]);
+    // openings are serialised (this.opening), so a room account at this id after a lost confirmation is ours
+    await landOnce(id, 'base-open', async () => !!(await this.c.base.getAccountInfo(room, 'confirmed')), () => this.base([open, seed]), observe);
     log(`room ${id} opened on Solana, VRF requested`);
     return { id, room, t0 };
   }
 
-  private async seat({ id, room, t0 }: { id: number; room: PublicKey; t0: number }, players: PublicKey[], grants:Consent[]): Promise<Prepared> {
+  private async seat({ id, room, t0 }: { id: number; room: PublicKey; t0: number }, players: PublicKey[], grants:Consent[], observe?: Observer): Promise<Prepared> {
     const av = P.avatars(room);
     await until('the VRF seed', 45_000, async () => (await this.c.room(room, 'base'))?.status === 'seeded');
     log(`room ${id} seeded by MagicBlock VRF in ${Date.now() - t0} ms`);
 
     // seat the Homes: humans bring their persistent Home, bots get a throwaway one with starter pads from the seed
-    const r = (await this.c.room(room, 'base'))!;
+    const r = await retryPhase(id, 'base-read-room', async () => {
+      const state = await this.c.room(room, 'base');
+      if (!state) throw Error('fetch failed: seeded room not readable yet');
+      return state;
+    }, observe);
     const botSeats = Array.from({ length: SEATS }, (_, s) => s).filter((s) => r.bots & (1 << s));
     const seatIx: TransactionInstruction[] = [];
-    const { blockhash } = await this.c.base.getLatestBlockhash('confirmed');
+    const { blockhash } = await retryPhase(id, 'base-blockhash', () => this.c.base.getLatestBlockhash('confirmed'), observe);
+    // Each player signs their join once; a retry re-broadcasts the same signed bytes (same signature).
     const joins = await Promise.all(
       players.map((owner, seat) => signedJoin(this.c, this.host, owner, { id, seat, blockhash }, grants[seat])),
     );
-    // Only after all exact joins are co-signed do we reserve persistent rent.
-    await this.ensureProfiles(players, grants);
-    await this.ensureHomes(players, grants);
-    for (const tx of joins) log('room', id, 'signed join', await this.c.sendSignedBase(tx));
+    // Only after all exact joins are co-signed do we reserve persistent rent (both steps skip what already exists).
+    await retryPhase(id, 'base-profiles', () => this.ensureProfiles(players, grants), observe);
+    await retryPhase(id, 'base-homes', () => this.ensureHomes(players, grants), observe);
+    for (let s = 0; s < joins.length; s++) {
+      await landOnce(id, `base-join-${s}`, async () => !!(await this.c.home(P.home(players[s]), 'base'))?.inRoom.equals(room),
+        async () => log('room', id, 'signed join', await this.c.sendSignedBase(joins[s])), observe);
+    }
+    const seatKeys: PublicKey[] = [];
     for (const s of botSeats) {
       seatIx.push(await this.m.openBotHome(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: P.botHome(room, s) }).instruction());
+      seatKeys.push(P.botHome(room, s));
     }
     seatIx.push(await this.m.openSecret(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room, secret: P.secret(room) }).instruction());
-    for (let i = 0; i < seatIx.length; i += 3) await this.base(seatIx.slice(i, i + 3));
+    seatKeys.push(P.secret(room));
+    for (let i = 0; i < seatIx.length; i += 3) {
+      const keys = seatKeys.slice(i, i + 3);
+      await landOnce(id, `base-seat-${i / 3}`, async () => (await this.c.base.getMultipleAccountsInfo(keys, 'confirmed')).every(Boolean),
+        () => this.base(seatIx.slice(i, i + 3)), observe);
+    }
     const homes = Array.from({ length: SEATS }, (_, s) => (s < players.length ? P.home(players[s]) : P.botHome(room, s)));
     log(`room ${id}: ${players.length} Homes joined, ${botSeats.length} bot Homes opened, RoomSecret opened`);
 
     // delegate: avatars, Homes and the secret first (they read the room, which must still be ours), the room last
-    const del: TransactionInstruction[] = [];
+    const del: { ix: TransactionInstruction; key: PublicKey }[] = [];
     for (let s = 0; s < SEATS; s++) {
-      del.push(await this.m.delegateAvatar(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, avatar: av[s] }).instruction());
+      del.push({ key: av[s], ix: await this.m.delegateAvatar(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, avatar: av[s] }).instruction() });
     }
     for (let s = 0; s < players.length; s++) {
-      del.push(await this.m.delegateHome(new BN(id), players[s]).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: homes[s] }).instruction());
+      del.push({ key: homes[s], ix: await this.m.delegateHome(new BN(id), players[s]).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: homes[s] }).instruction() });
     }
     for (const s of botSeats) {
-      del.push(await this.m.delegateBotHome(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: homes[s] }).instruction());
+      del.push({ key: homes[s], ix: await this.m.delegateBotHome(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: homes[s] }).instruction() });
     }
-    del.push(await this.m.delegateSecret(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room, secret: P.secret(room) }).instruction());
-    const batches: TransactionInstruction[][] = [];
+    del.push({ key: P.secret(room), ix: await this.m.delegateSecret(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room, secret: P.secret(room) }).instruction() });
+    const batches: (typeof del)[] = [];
     for (let i = 0; i < del.length; i += 2) batches.push(del.slice(i, i + 2));
-    await Promise.all(batches.map((b) => this.base(b)));
+    await Promise.all(batches.map((b, n) => landOnce(id, `base-delegate-${n}`, () => this.delegated(b.map((d) => d.key)),
+      () => this.base(b.map((d) => d.ix)), observe)));
     const delRoom = await this.m.delegateRoom(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room }).instruction();
-    await this.base([delRoom]);
+    await landOnce(id, 'base-delegate-room', () => this.delegated([room]), () => this.base([delRoom]), observe);
     const all = [room, ...av, ...homes, P.secret(room)];
     await until('the rollup to see the room, avatars, Homes and RoomSecret', 45_000, async () => {
       const infos = await this.c.er.getMultipleAccountsInfo(all, 'confirmed');

@@ -23,12 +23,18 @@ export function hasLiveEntry(pad: Pick<Pad, 'creature' | 'lev' | 'levEntry' | 'l
   return !!(pad.creature && pad.lev && !pad.lifted && pad.levEntry && now < pad.levUntil);
 }
 
+/** A new Crash siren: the room's counter only goes up, and the first reading of a room is not a new Crash. */
+export function crashStarted(seen: number, crashes: number) {
+  return seen >= 0 && crashes > seen;
+}
+
 export class RoomRunner {
   info: RoomInfo;
   squad: BotSquad | null = null;
   prepared: Prepared | null = null;
   private timers: NodeJS.Timeout[] = [];
-  private lastCrash = 0;
+  private crashesSeen = -1;
+  private reseeding = false;
   private checkingLiquidations = false;
   private stopWatch: (() => Promise<void>) | null = null;
   room: RoomState | null = null;
@@ -58,7 +64,7 @@ export class RoomRunner {
     this.prepared = await this.host.prepare(this.players, this.mode, grants, (id, room) => {
       this.info.id = id;
       this.info.room = room.toBase58();
-    });
+    }, this.observe);
     this.info.vrf.seedMs = Date.now() - t0;
     this.info.status = 'delegated';
     return this.prepared;
@@ -76,15 +82,20 @@ export class RoomRunner {
     // the bots get their own rollup client, so seven busy bots never starve the host's room lifecycle calls
     this.squad = new BotSquad(await this.c.fork(), this.host.host, room, p.homes, p.botSeats);
     await this.squad.run();
+    this.crashesSeen = this.room.crashes;
+    // The TEE rollup delivers no program logs, so the Crash is read from the room account itself (its siren counter).
     this.stopWatch = this.c.watch(room, p.homes, (s) => {
-      if (s.room && s.room.status !== 'seeded' && s.room.status !== 'open') this.room = s.room;
+      if (s.room && s.room.status !== 'seeded' && s.room.status !== 'open') this.onRoom(room, s.room);
       if (s.home) this.homes[s.home.seat] = s.home;
     }, (name, data) => {
       this.events.push({ at: Date.now(), name, data });
       if (this.events.length > 500) this.events.shift();
-      if (name === 'crashSiren') this.onSiren(room);
       if (name === 'gameOver') log(`room ${this.info.id} GAME OVER, winner seat ${data.winner}`);
     });
+    // A dropped account subscription must not cost a Crash's reseed: poll the room every 2 s as well.
+    this.timers.push(setInterval(() => {
+      this.c.room(room, 'er').then((r) => { if (r && r.status !== 'seeded' && r.status !== 'open') this.onRoom(room, r); }).catch(() => {});
+    }, 2_000));
     this.timers.push(setInterval(async () => {
       if (this.checkingLiquidations) return;
       this.checkingLiquidations = true;
@@ -119,16 +130,43 @@ export class RoomRunner {
     return this.info;
   }
 
-  /** The rollup's VRF re-rolls the hidden seed at every Crash siren. Errors are recorded and shown, never hidden. */
-  private onSiren(room: PublicKey) {
-    const now = Date.now();
-    if (now - this.lastCrash < 20_000) return;
-    this.lastCrash = now;
-    this.host.reseed(room).then(() => { this.info.vrf.reseeds++; }).catch((e) => {
-      const msg = diagnostic(e);
-      this.info.vrf.reseedErrors.push(msg);
-      log(`room ${this.info.id}: rollup VRF reseed failed: ${msg}`);
-    });
+  private onRoom(room: PublicKey, r: RoomState) {
+    if (this.room && r.ticks < this.room.ticks) return;
+    this.room = r;
+    if (r.status === 'live' && crashStarted(this.crashesSeen, r.crashes)) {
+      this.crashesSeen = r.crashes;
+      void this.onSiren(room, r.crashes);
+    }
+  }
+
+  /**
+   * The rollup's VRF re-rolls the hidden seed at every Crash siren (the room's `crashes` counter went up). The program
+   * refuses a second request while one is in flight, so a busy queue is retried for a few seconds. Errors are
+   * recorded and shown, never hidden; the room's own `reseeds` counter is the proof.
+   */
+  private async onSiren(room: PublicKey, crash: number) {
+    if (this.reseeding) return;
+    this.reseeding = true;
+    try {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const sig = await this.host.reseed(room);
+          this.info.vrf.reseeds++;
+          log(`room ${this.info.id}: Crash ${crash} rollup VRF reseed requested`, sig);
+          return;
+        } catch (e) {
+          const msg = diagnostic(e);
+          if (attempt >= 4 || this.room?.status !== 'live') {
+            this.info.vrf.reseedErrors.push(`Crash ${crash}: ${msg}`);
+            log(`room ${this.info.id}: rollup VRF reseed for Crash ${crash} failed: ${msg}`);
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1_500 * attempt));
+        }
+      }
+    } finally {
+      this.reseeding = false;
+    }
   }
 
   /** Anyone may liquidate; the host does it as soon as a sent brainrot's coin (market history) crosses its line. */
