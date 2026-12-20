@@ -51,20 +51,22 @@ export async function verifyRelease(c: CrashoClient) {
     config.devHour
   )
     throw Error('Unexpected devnet Config');
-  await Promise.all(
-    [c.base, c.er].map(async (rpc) => {
-      const a = await rpc.getAccountInfo(P.programData, 'finalized');
-      if (
-        !a ||
-        String(a.owner) !== 'BPFLoaderUpgradeab1e11111111111111111111111' ||
-        a.data.readUInt32LE() !== 3 ||
-        Number(a.data.readBigUInt64LE(4)) !== m.slot ||
-        executable(a.data.subarray(45)) !== m.programHash
-      )
-        throw Error('Runtime hash or deployment slot mismatch');
-      if (a.data[12] !== 1) throw Error('Release authority unavailable');
-      checkSignature(m, a.data.subarray(13, 45));
-    }),
-  );
+  // Base layer: the upgradeable ProgramData is the source of truth (slot, bytes, signing authority).
+  const a = await c.base.getAccountInfo(P.programData, 'finalized');
+  if (
+    !a ||
+    String(a.owner) !== 'BPFLoaderUpgradeab1e11111111111111111111111' ||
+    a.data.readUInt32LE() !== 3 ||
+    Number(a.data.readBigUInt64LE(4)) !== m.slot ||
+    executable(a.data.subarray(45)) !== m.programHash
+  )
+    throw Error('Runtime hash or deployment slot mismatch');
+  if (a.data[12] !== 1) throw Error('Release authority unavailable');
+  checkSignature(m, a.data.subarray(13, 45));
+  // Rollup: MagicBlock loads the program into its bank as a LoaderV4 account holding the ELF. Its cloned
+  // ProgramData copy is not what runs and can lag an upgrade, so hash the executable the rollup actually runs.
+  const er = await c.er.getAccountInfo(PROGRAM_ID, 'confirmed');
+  if (!er?.executable || String(er.owner) !== 'LoaderV411111111111111111111111111111111111' || executable(er.data) !== m.programHash)
+    throw Error('Rollup executable does not match the signed release');
   return m;
 }
