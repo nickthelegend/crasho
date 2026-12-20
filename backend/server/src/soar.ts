@@ -29,7 +29,8 @@ export class Rankings {
     readonly c: CrashoClient,
     readonly host: Keypair,
   ) {
-    this.game = productKey(host, 'soar').publicKey;
+    this.game = /^https?:\/\/(localhost|127\.0\.0\.1):/.test(c.base.rpcEndpoint)
+      ? productKey(host, 'soar').publicKey : new PublicKey('8kVCoYvHH5iLx5cyerKYxsW4eneMEREfFARnPmXUh7DU');
     const { utils } = this.sdk;
     this.badges = titles.map((_, i) => utils.deriveAchievementAddress(new BN(i + 1), this.game)[0]);
   }

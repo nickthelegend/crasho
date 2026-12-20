@@ -526,7 +526,7 @@ fn listing_mode(r: &Room, dev_hour: bool) -> usize {
 /// The minute's refresh (GD §3 Stock): every unclaimed listing and the hidden vault/Insider are replaced by the next
 /// bag row; sockets shuffled within each block; one of the first two Green pairs always active; the Rug Vault's draw
 /// stays hidden until its door opens; maybe an Insider hides; in the Dev hour maybe a Genesis takes the vault.
-pub fn refresh_listings(r: &mut Room, s: &mut RoomSecret, room: Pubkey, now: i64, dev_hour: bool) {
+pub fn refresh_listings(r: &mut Room, s: &mut RoomSecret, room: Pubkey, now: i64, dev_hour: bool) -> Option<[u8;3]> {
     let mode = listing_mode(r, dev_hour);
     // Dev odds already include the Rare boost: a pending dump bonus is consumed without stacking
     r.dump_bonus = 0;
@@ -584,8 +584,10 @@ pub fn refresh_listings(r: &mut Room, s: &mut RoomSecret, room: Pubkey, now: i64
     }
     // A delayed crank can bring the minute refresh into the countdown.
     // Keep the contest on its original socket through 20 s after landing.
+    let mut displaced=None;
     if let Some(drop) = r.street.iter().find(|l| l._pad[0] == 1 && now < l.listed_at + 20) {
         let slot = prize_slot(&street, drop.socket);
+        displaced=Some([slot as u8,street[slot].creature,street[slot].socket]);
         street[slot] = *drop;
     }
     for (new, old) in street.iter_mut().zip(r.street.iter()) {
@@ -601,6 +603,7 @@ pub fn refresh_listings(r: &mut Room, s: &mut RoomSecret, room: Pubkey, now: i64
         vault_stocked: vault != 0,
         dev_hour,
     });
+    displaced
 }
 
 /// A Mega Crash puts a Whale behind the Rug Vault door (hidden until it opens).
@@ -1007,7 +1010,9 @@ pub fn run_tick(
             for i in 0..SEATS {
                 award(r, i, (r.prod[i] / 100).min(100) as u32, Source::Income);
             }
-            emit!(CrashClear { room, n, saved });
+            let mask = |state| avatars.iter().filter(|a| a.crash_n == n && a.crash_state == state)
+                .fold(0u8, |bits, a| bits | (1 << a.seat));
+            emit!(CrashClear { room, n, saved, safe_mask: mask(3), swept_mask: mask(2) });
             r.crash_end = 0;
             r.crash_mega = 0;
             r.crash_at = if r.mega_pending != 0 { now + MEGA_GAP } else { r.crash_at + crash_interval(r.mode, mega, r.crash_v) };
@@ -1070,8 +1075,12 @@ pub fn run_tick(
     // listings: every minute, the next bag row (GD §3)
     if refresh {
         let mode = listing_mode(r, dev_hour);
-        refresh_listings(r, s, room, now, dev_hour);
+        let displaced=refresh_listings(r, s, room, now, dev_hour);
         changes.listing(mode as u8, r.crash_mega != 0 || r.mega_pending != 0, r, s);
+        if let Some(record)=displaced {
+            changes.draws.push(15);
+            changes.draws.extend(record);
+        }
         r.next_listing = now + LISTING_EVERY;
     }
     if drop_due {
@@ -1120,7 +1129,7 @@ pub fn finish(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], homes: &mut [&
         room,
         winner: r.winner,
         points: pts,
-        wen: r.score
+        wen: r.score, deliveries: del
     });
 }
 

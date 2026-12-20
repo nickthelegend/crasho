@@ -53,3 +53,78 @@ export function priceBridge() {
     }
   });
 }
+
+// A read through the bridge is cached by the legacy ER. Relay real publisher
+// changes to the local subscription as well, so a second room sees fresh SOL.
+import WebSocket, { WebSocketServer } from 'ws';
+export function priceSubscriptions() {
+  const server = new WebSocketServer({ host: '127.0.0.1', port: 19163 });
+  server.on('connection', (client) => {
+    const local = new WebSocket('ws://127.0.0.1:19142');
+    const pending: string[] = [];
+    const subs = new Map<number, unknown>();
+    let next = 2_000_000_000,
+      busy = false;
+    async function update() {
+      if (busy || !subs.size || client.readyState !== WebSocket.OPEN) return;
+      busy = true;
+      try {
+        for (const [subscription, params] of subs) {
+          const response = await fetch('https://devnet-tee.magicblock.app', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id: 1, jsonrpc: '2.0', method: 'getAccountInfo', params }),
+            signal: AbortSignal.timeout(3000),
+          });
+          const raw = await response.text();
+          const value = JSON.parse(raw).result?.value;
+          if (value?.owner !== 'PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd') continue;
+          const result = JSON.parse(raw, ((_: string, v: any, ctx: any) =>
+            typeof v === 'number' && !Number.isSafeInteger(v)
+              ? (JSON as any).rawJSON(ctx.source)
+              : v) as any).result;
+          client.send(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              method: 'accountNotification',
+              params: { subscription, result },
+            }),
+          );
+        }
+      } catch {
+        /* A missed update must produce a gap. */
+      } finally {
+        busy = false;
+      }
+    }
+    const timer = setInterval(update, 1000);
+    local.on('open', () => pending.splice(0).forEach((x) => local.send(x)));
+    local.on('message', (x) => client.send(String(x)));
+    local.on('error', () => client.terminate());
+    local.on('close', () => client.terminate());
+    client.on('close', () => {
+      clearInterval(timer);
+      local.terminate();
+    });
+    client.on('error', () => client.terminate());
+    client.on('message', (x) => {
+      const { method, params, id } = JSON.parse(String(x));
+      if (method === 'accountSubscribe' && params[0] === String(FEEDS[0])) {
+        subs.set(++next, params);
+        client.send(JSON.stringify({ jsonrpc: '2.0', id, result: next }));
+        console.log('Subscribed to SOL');
+        return;
+      }
+      if (method === 'accountUnsubscribe' && subs.delete(params[0])) {
+        client.send(JSON.stringify({ jsonrpc: '2.0', id, result: true }));
+        return;
+      }
+      if (local.readyState === WebSocket.OPEN) local.send(String(x));
+      else pending.push(String(x));
+    });
+  });
+  return () => {
+    for (const socket of server.clients) socket.terminate();
+    server.close();
+  };
+}

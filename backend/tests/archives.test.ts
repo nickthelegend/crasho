@@ -4,15 +4,15 @@ import { readFileSync } from 'node:fs';
 import { P } from '../sdk/src/index.ts';
 import { check, parseTrace, rulesFor, catalogDigest } from '../../game/src/replay/draw.ts';
 
-for (const id of [91, 109, 110, 111])
+for (const id of [91, 109, 110, 111, 113, 114])
   test('finalized devnet room ' + id + ' verifies all draws', () => {
     const record = JSON.parse(readFileSync(new URL('./archives/' + id + '.json', import.meta.url), 'utf8'));
     const bytes = Buffer.from(record.archive, 'base64');
     assert(bytes.subarray(8, 40).equals(P.room(id).toBuffer()));
     const version = rulesFor(bytes, record.slot);
-    assert.equal(version, id < 110 ? 1 : 2);
+    assert.equal(version, id < 110 ? 1 : id<113?2:3);
     const { checks } = check(parseTrace(bytes), bytes, version);
-    assert.equal(checks.length, id === 111 ? 215 : 216);
+    assert.equal(checks.length, id === 111 ? 215 : id>=113?236:216);
     assert.deepEqual(
       checks.filter((x) => !x.ok),
       [],

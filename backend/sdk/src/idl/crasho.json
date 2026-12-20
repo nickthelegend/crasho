@@ -155,9 +155,72 @@
       ]
     },
     {
+      "name": "apply_config",
+      "discriminator": [
+        121,
+        42,
+        53,
+        8,
+        51,
+        150,
+        105,
+        249
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "arm_bell",
       "docs": [
-        "Rollup, host: schedule the room's bell (commit, settle and release at the end of play). Split from",
+        "Rollup, any keeper: schedule the room's bell (commit, settle and release at the end of play). Split from",
         "start_room so each transaction stays under the size and default compute limits with eight seats."
       ],
       "discriminator": [
@@ -741,6 +804,45 @@
         {
           "name": "a7",
           "writable": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "receipt",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  119,
+                  97,
+                  114,
+                  100,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "room"
+              }
+            ]
+          }
         }
       ],
       "args": [
@@ -3305,6 +3407,87 @@
       ],
       "accounts": [
         {
+          "name": "program_data",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  167,
+                  12,
+                  107,
+                  143,
+                  26,
+                  18,
+                  44,
+                  48,
+                  127,
+                  109,
+                  192,
+                  189,
+                  163,
+                  39,
+                  101,
+                  128,
+                  194,
+                  133,
+                  245,
+                  130,
+                  239,
+                  13,
+                  46,
+                  0,
+                  69,
+                  95,
+                  228,
+                  37,
+                  97,
+                  64,
+                  136,
+                  35
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                2,
+                168,
+                246,
+                145,
+                78,
+                136,
+                161,
+                176,
+                226,
+                16,
+                21,
+                62,
+                247,
+                99,
+                174,
+                43,
+                0,
+                194,
+                185,
+                61,
+                22,
+                193,
+                36,
+                210,
+                192,
+                83,
+                122,
+                16,
+                4,
+                128,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
           "name": "admin",
           "writable": true,
           "signer": true
@@ -4069,6 +4252,47 @@
         {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "policy",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "mint"
         }
       ],
       "args": [
@@ -4670,8 +4894,8 @@
     {
       "name": "release_homes",
       "docs": [
-        "Rollup, host only: sends up to 4 Homes (`remaining_accounts`) back to Solana after the bell, clearing their room",
-        "and any reservation. Also the recovery path for a room whose crank died: allowed RECOVER_AFTER past its bell."
+        "Rollup, any payer after scoring: sends up to 4 Homes (`remaining_accounts`) back to Solana after the bell, clearing their room",
+        "and any reservation. A timed-out LIVE room must score through Bell first."
       ],
       "discriminator": [
         214,
@@ -4725,7 +4949,7 @@
     {
       "name": "release_secret",
       "docs": [
-        "Rollup, host, after the bell: commits the RoomSecret back to Solana (its draws are history now; anyone may",
+        "Rollup, after the bell: commits the RoomSecret back to Solana (its draws are history now; anyone may",
         "audit them) so close_room can reclaim its rent."
       ],
       "discriminator": [
@@ -6301,7 +6525,32 @@
       ],
       "accounts": [
         {
+          "name": "pending",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
           "name": "admin",
+          "writable": true,
           "signer": true,
           "relations": [
             "config"
@@ -6355,6 +6604,10 @@
         {
           "name": "dev_hour",
           "type": "bool"
+        },
+        {
+          "name": "admin",
+          "type": "pubkey"
         }
       ]
     },
@@ -6829,6 +7082,19 @@
       ]
     },
     {
+      "name": "PendingConfig",
+      "discriminator": [
+        109,
+        48,
+        178,
+        191,
+        125,
+        67,
+        26,
+        70
+      ]
+    },
+    {
       "name": "Policy",
       "discriminator": [
         222,
@@ -6839,6 +7105,19 @@
         177,
         33,
         68
+      ]
+    },
+    {
+      "name": "Pool",
+      "discriminator": [
+        241,
+        154,
+        109,
+        4,
+        17,
+        177,
+        109,
+        188
       ]
     },
     {
@@ -8026,6 +8305,14 @@
           {
             "name": "saved",
             "type": "u8"
+          },
+          {
+            "name": "safe_mask",
+            "type": "u8"
+          },
+          {
+            "name": "swept_mask",
+            "type": "u8"
           }
         ]
       }
@@ -8133,6 +8420,15 @@
             "type": {
               "array": [
                 "u64",
+                8
+              ]
+            }
+          },
+          {
+            "name": "deliveries",
+            "type": {
+              "array": [
+                "u16",
                 8
               ]
             }
@@ -8966,6 +9262,50 @@
       }
     },
     {
+      "name": "PendingConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "host",
+            "type": "pubkey"
+          },
+          {
+            "name": "er_validator",
+            "type": "pubkey"
+          },
+          {
+            "name": "vrf_queue",
+            "type": "pubkey"
+          },
+          {
+            "name": "er_vrf_queue",
+            "type": "pubkey"
+          },
+          {
+            "name": "match_secs",
+            "type": "u32"
+          },
+          {
+            "name": "slot_ms",
+            "type": "u16"
+          },
+          {
+            "name": "dev_hour",
+            "type": "bool"
+          },
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "after",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "Placed",
       "type": {
         "kind": "struct",
@@ -9008,6 +9348,18 @@
           },
           {
             "name": "first_board",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "reserved",
             "type": "u64"
           }
         ]

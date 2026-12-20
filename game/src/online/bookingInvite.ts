@@ -1,7 +1,8 @@
+import { nightBanner } from '../../../backend/sdk/src/banner.ts'
 import type { Session } from '@crasho/sdk'
 import bs58 from 'bs58'
 import nacl from 'tweetnacl'
-import { art, bookingRequest } from './booking'
+import { art, hashes, bookingRequest } from './booking'
 import { read, server } from './network'
 import type { Scene } from 'three'
 
@@ -11,19 +12,30 @@ link.style.cssText =
   'position:fixed;z-index:90;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);padding:4px 12px;background:#281736;color:#fff4ce;border:2px solid #fff4ce;border-radius:20px;font:900 12px Nunito,sans-serif;max-width:92vw;white-space:nowrap;text-align:center'
 link.target = '_blank'
 link.rel = 'noopener'
+let seatSession: Session | undefined
 let sponsor: { name: string; banner: number } | undefined
 function show(q: any) {
   if (q.id !== id || !q.payment || !art[q.banner] || q.art !== art[q.banner]) throw Error('Invalid night')
   const name = 'Sponsored by ' + q.sponsor.slice(0, 6) + '…' + q.sponsor.slice(-4)
   sponsor = { name, banner: q.banner }
-  link.href = server + '/booking/' + id
+  link.href = server + '/recap/' + id
   link.textContent =
     name +
     ' · ' +
-    q.bots +
-    ' bots · ' +
+    (q.started
+      ? q.bots + ' bots'
+      : q.status === 'bound'
+        ? 'in play'
+        : q.ready + ' ready · ' + q.waitlist + ' waiting') +
+    ' · ' +
     (q.status === 'paid'
-      ? new Date(q.start * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      ? new Date(q.start * 1000).toLocaleString([], {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZoneName: 'short',
+        })
       : q.status) +
     ' ↗'
   if (!link.isConnected) document.body.append(link)
@@ -38,6 +50,7 @@ export async function visit() {
   show(await bookingRequest({ action: 'invite', id, token }))
 }
 export async function registerNight(session: Session) {
+  seatSession = session
   const owner = String(session.owner),
     signer = String(session.signer.publicKey)
   const signature = bs58.encode(
@@ -63,28 +76,37 @@ export async function installStreetBanner(world: Scene) {
   const { banner, name } = sponsor
   const T = await import('three')
   const img = new Image()
-  img.src = art[banner]
+  const bytes = await (await fetch(art[banner])).arrayBuffer()
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) =>
+    b.toString(16).padStart(2, '0'),
+  ).join('')
+  if (digest !== hashes[banner]) throw Error('Wrong banner artwork')
+  img.src = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }))
   await img.decode()
-  const canvas = document.createElement('canvas')
-  canvas.width = 1024
-  canvas.height = 256
-  const c = canvas.getContext('2d')!
-  c.fillStyle = '#251333'
-  c.fillRect(0, 0, 1024, 256)
-  c.strokeStyle = '#fff0cc'
-  c.lineWidth = 18
-  c.strokeRect(0, 0, 1024, 256)
-  c.drawImage(img, 16, 16, 224, 224)
-  c.fillStyle = '#c5ff50'
-  c.font = '72px "Lilita One",sans-serif'
-  c.fillText('RIVALRY NIGHT', 252, 110, 730)
-  c.fillStyle = '#fff0cc'
-  c.font = 'bold 48px Nunito,sans-serif'
-  c.fillText(name, 252, 188, 730)
+  const canvas = nightBanner({ img, name })
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   const flag = new T.Mesh(new T.PlaneGeometry(10, 2.5), new T.MeshBasicMaterial({ map, side: T.DoubleSide }))
   flag.position.set(-12, 4.6, 42)
   flag.rotation.y = Math.PI / 6
   world.add(flag)
+  URL.revokeObjectURL(img.src)
+  // Acknowledge once the renderer actually draws this mesh.
+  flag.onAfterRender = () => {
+    flag.onAfterRender = () => {}
+    void (async () => {
+      const session = seatSession
+      if (!session) return
+      const q = await read('/booking/' + id)
+      const owner = String(session.owner),
+        kind = 'browser'
+      const data = ['CRASHO placed', id, q.room, digest, owner, kind].join(' ')
+      const signature = bs58.encode(
+        nacl.sign.detached(new TextEncoder().encode(data), session.signer.secretKey),
+      )
+      await bookingRequest({ action: 'placement', id, owner, kind, signature })
+    })().catch(() => {
+      link.textContent = 'Placement unconfirmed · open recap'
+    })
+  }
 }

@@ -11,7 +11,7 @@ pub fn header() -> Vec<u8> {
         rows.extend([tier, coin]);
         rows.extend(rate.to_le_bytes());
     }
-    let mut header = vec![0xff, 3];
+    let mut header = vec![0xff, 4];
     header.extend(solana_sha256_hasher::hash(&rows).to_bytes());
     header
 }
@@ -19,7 +19,7 @@ pub fn header() -> Vec<u8> {
 // Per minute: one 88-byte refresh, two sirens and two callbacks, plus opening.
 // Sirens normally have a 48 s minimum interval. An extra Mega needs a 300 s cooldown.
 pub fn space(seconds: u32) -> usize {
-    (SECRET_SPACE + 2 + 34 + 160 + seconds.div_ceil(60) as usize * 220).min(10240)
+    (SECRET_SPACE + 2 + 34 + 160 + seconds.div_ceil(60) as usize * 310).min(10240)
 }
 
 #[derive(Default)]
@@ -53,6 +53,17 @@ impl Changes {
         self.draws.extend((head as u32).to_le_bytes());
         self.draws.extend(px.to_le_bytes());
         self.draws.extend(bp.to_le_bytes());
+        // One contiguous witness per decision. Zero is a gap (record rejects
+        // zero prices). The digest in the private transcript binds the public
+        // Tick log even if its index or a mirror returns substituted closes.
+        let span=if seconds==30 {60} else {300};
+        let mut window=Vec::with_capacity(4+8*(span+1));
+        window.extend((head as u32).to_le_bytes());
+        for i in (0..=span).rev(){
+            window.extend(sol_at(m,head-i as i64).unwrap_or(0).to_le_bytes());
+        }
+        self.draws.extend(solana_sha256_hasher::hash(&window).to_bytes());
+        anchor_lang::solana_program::log::sol_log_data(&[b"crasho-sol-v4",&window]);
     }
 
     pub fn listing(&mut self, mode: u8, mega: bool, r: &Room, s: &RoomSecret) {

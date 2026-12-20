@@ -117,21 +117,21 @@ type Hold = {
   net: number;
   peak: number;
   signatures: string[];
+  opening?: {signature:string; bytes:string; height:number; slot:number; booking?:string};
   closed?: boolean;
   actual?: number;
+  finalized?:string[];
 };
 export function roomCost(seats: number) {
   if (!Number.isInteger(seats) || seats < 1 || seats > 8) throw Error('Invalid roster');
-  // 109/110 measured base draw, 111 marginal prize. Extra PvP seat
-  // projection from fresh accounts, pending more complete live samples.
-  const measured = 36_219_521 + (seats - 1) * 5_662_425;
-  // Four-owner local settlement cost 74,163,656 excluding enrollment.
-  // Reserve at least that much for a multi-owner room before prize overhead.
-  const baseline = seats === 1 ? measured : 74_163_656 + Math.max(0, seats - 4) * 5_662_425;
+  // 113 fresh, 114 prize control. Multi-owner v4 loopback with actual payouts.
+  const measured = 38_184_096 + (seats - 1) * 6_053_825;
+  // Use the next measured roster ceiling and leave room for private relays.
+  const baseline = seats === 1 ? measured : seats<=4?81_354_416:120_262_336;
   const net = baseline + Math.min(3, seats) * 6_094_700 + 2_000_000 + seats * 500_000;
-  // Four fresh owners drew 121,710,056 through Avatar creation on the
+  // Four fresh owners drew 123,394,376 through Avatar creation on the
   // local validator. Use the higher opening floor for multi-owner rooms.
-  const opening = seats > 1 ? 121_710_056 + Math.max(0, seats - 4) * 5_662_425 : 0;
+  const opening = seats > 1 ? 123_394_376 + Math.max(0, seats - 4) * 6_053_825 : 0;
   return { measured, net, peak: Math.max(net + 29_410_470, opening + Math.min(seats, 3) * 6_094_700) };
 }
 type Spend = {
@@ -141,6 +141,9 @@ type Spend = {
   owners: Record<string, number>;
   wallets?: Record<string, number>;
   holds?: Record<string, Hold>;
+  retired?:Hold[];
+  approvals?:Record<string,{lamports:number;owner:string;at:number;kind:string;booking?:string;opening?:string;room?:number}>;
+  solo?:number;
 };
 export class Budget {
   private store: Journal<Spend>;
@@ -173,6 +176,15 @@ export class Budget {
   pending() {
     return Object.values(this.state.holds ?? {}).filter((h) => h.actual === undefined);
   }
+  approved(encoded:string,lamports:number,kind:string,owner:string,booking?:string){
+    const sig=bs58.encode(Transaction.from(Buffer.from(encoded,'base64')).signature!);
+    const room=kind==='claim'?Object.values(this.state.holds??{}).filter(h=>h.owners.includes(owner)).sort((a,b)=>b.id-a.id)[0]?.id:undefined;
+    (this.state.approvals??={})[sig]??={lamports,owner,at:Date.now(),kind,booking,room,opening:room===undefined?undefined:this.state.holds?.[room]?.opening?.signature};
+    this.store.save(this.state);
+  }
+  pendingSends(){
+    return Object.values(this.state.approvals??{}).filter(x=>x.at>Date.now()-180000).reduce((a,x)=>a+x.lamports,0);
+  }
   float() {
     return this.pending().reduce((sum, h) => sum + h.peak, 0);
   }
@@ -199,9 +211,14 @@ export class Budget {
       throw Error('Duplicate room or owner reservation');
     if (day > s.day) {
       s.day = day;
+      s.solo=0;
       s.total = 0;
       s.wallets = {};
       s.ips = {};
+    }
+    if(roster.length===1){
+      s.solo=(day>this.state.day?0:s.solo??0)+net;
+      if(s.solo>Number(process.env.CRASHO_SOLO_LIMIT??300000000))throw Error('Solo sponsorship limit');
     }
     this.book(s, h, net);
     if (
@@ -211,6 +228,28 @@ export class Budget {
     )
       throw Error('Devnet sponsorship limit reached. Retry after midnight UTC.');
     (s.holds ??= {})[id] = h;
+    this.commit(s);
+  }
+  opening(id:number,tx:Transaction,slot:number,booking?:string){
+    const h=this.state.holds?.[id];
+    if(!h||h.opening||!tx.lastValidBlockHeight)throw Error('Missing opening reservation');
+    const signature=bs58.encode(tx.signature!);
+    h.opening={signature,bytes:tx.serialize().toString('base64'),height:tx.lastValidBlockHeight,slot,booking};
+    for(const owner of h.owners){
+      const session=Object.values(this.state.approvals??{}).filter(a=>a.kind==='session'&&a.owner===owner&&a.room===undefined&&a.at>Date.now()-18000000).sort((a,b)=>b.at-a.at)[0];
+      if(session)Object.assign(session,{room:id,booking,opening:signature});
+    }
+    h.signatures.push(signature);
+    this.store.save(this.state);
+  }
+  retire(id:number,signature:string,fee:number){
+    const s=structuredClone(this.state), h=s.holds?.[id];
+    if(!h || h.opening?.signature!==signature || h.signatures.length!==1 || !Number.isSafeInteger(fee)||fee<0)
+      throw Error('Ambiguous opening');
+    if(s.day===h.day){this.book(s,h,-h.net);this.book(s,h,fee);if(h.owners.length===1)s.solo=Math.max(0,(s.solo??0)-h.net+fee)}
+    h.actual=fee;
+    (s.retired??=[]).push(h);
+    delete s.holds![id];
     this.commit(s);
   }
   sent(id: number, signature: string) {
@@ -230,7 +269,7 @@ export class Budget {
     const s = structuredClone(this.state),
       h = s.holds?.[id];
     if (!h || h.signatures.length || h.actual !== undefined) return;
-    if (s.day === h.day) this.book(s, h, -h.net);
+    if (s.day === h.day){this.book(s,h,-h.net);if(h.owners.length===1)s.solo=Math.max(0,(s.solo??0)-h.net)}
     delete s.holds![id];
     this.commit(s);
   }
@@ -241,7 +280,7 @@ export class Budget {
       this.store.save(this.state);
     }
   }
-  reconcile(id: number, actual: number) {
+  reconcile(id: number, actual: number,finalized?:string[]) {
     const s = structuredClone(this.state),
       h = s.holds?.[id];
     if (!h?.closed || h.actual !== undefined || !Number.isSafeInteger(actual) || actual < 0)
@@ -250,6 +289,7 @@ export class Budget {
       this.book(s, h, -h.net);
       this.book(s, h, actual);
     }
+    h.finalized=finalized;
     h.actual = actual;
     this.commit(s);
   }
@@ -273,6 +313,7 @@ export class Budget {
     const s = this.state;
     if (day > s.day) {
       s.day = day;
+      s.solo=0;
       s.wallets = {};
       s.total = 0;
       s.ips = {};

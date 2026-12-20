@@ -2,6 +2,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import { Connection, Keypair, PublicKey, Transaction, SystemProgram, Message } from '@solana/web3.js';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
+import { absentThrough } from './accounting.ts';
 import { Journal } from './trust.ts';
 import { memo } from './wen.ts';
 
@@ -38,6 +39,12 @@ export type Booking = {
   roster: string[];
   qualified?: string[];
   settlement?: string;
+  joined?: number;
+  awardsPaid?: number;
+  review?: boolean;
+  series?: string;
+  promised?: boolean;
+  credit?: string;
 };
 type Private = {
   q: Booking;
@@ -45,6 +52,13 @@ type Private = {
   registrations: Record<string, string>;
   refundBytes?: string;
   refundHeight?: number;
+  refundSlot?: number;
+  placements?: Record<string, 'browser' | 'headless'>;
+  checked?: string[];
+  intents?: string[];
+  priority?: string[];
+  revision?: number;
+  restored?: boolean;
 };
 const second = () => Math.floor(Date.now() / 1000);
 export function payment(q: Booking) {
@@ -80,7 +94,22 @@ export function validatePayment(q: Booking, sig: string, t: any) {
   )
     throw Error('Incorrect payer, transfer or memo');
 }
+type Scan = {
+  cursor?: string;
+  exceptions: Record<string, { reason: string; lamports: number; id?: string }>;
+};
+export const placementMessage = (q: Booking, owner: string, kind: string) =>
+  Buffer.from(['CRASHO placed', q.id, q.room, q.digest, owner, kind].join(' '));
 export class Bookings {
+  private scanStore: Journal<Scan>;
+  private scanned: Scan;
+  private scanning = false;
+  private online = new Map<string, Set<string>>();
+  private signingText(q: Booking) {
+    return ['CRASHO night', q.id, q.start, q.digest, q.issued, q.expires, q.sponsor, q.treasury, PRICE].join(
+      ' ',
+    );
+  }
   private journal: Journal<Record<string, Private>>;
   private data: Record<string, Private>;
   private refunding = new Set<string>();
@@ -94,6 +123,9 @@ export class Bookings {
       throw Error('Wrong booking cluster');
     this.journal = new Journal(dir, 'bookings');
     this.data = this.journal.read({});
+    this.scanStore = new Journal(dir, 'treasury');
+    this.scanned = this.scanStore.read({ exceptions: {} });
+    if (!Object.keys(this.data).length) delete this.scanned.cursor;
   }
   private save() {
     this.journal.save(this.data);
@@ -111,13 +143,15 @@ export class Bookings {
   liability() {
     return (
       this.all().filter((q) => q.payment && q.status !== 'delivered' && q.status !== 'refunded').length *
-      (PRICE + 5000)
+        (PRICE + 5000) +
+      Object.values(this.scanned.exceptions).reduce((a, b) => a + b.lamports, 0)
     );
   }
-  async issue(sponsor: string, banner: number, start: number) {
+  async issue(sponsor: string, banner: number, start: number, guard?: () => void) {
     // Solana block time can trail the server wall clock. Express both payment bounds in chain seconds.
     const at = await this.rpc.getBlockTime(await this.rpc.getSlot('confirmed'));
     if (!at || Math.abs(second() - at) > 45) throw Error('Cannot establish payment window');
+    guard?.();
     return this.quote(sponsor, banner, start, at);
   }
   quote(sponsor: string, banner: number, start: number, now = second()) {
@@ -133,9 +167,11 @@ export class Bookings {
       start > now + 604800
     )
       throw Error('Choose a wallet, banner and start 5 minutes to 7 days ahead');
-    for (const [id, { q }] of Object.entries(this.data))
-      if (q.status === 'quoted' && q.expires < now - 86400) delete this.data[id];
-    if (this.all().filter((q) => q.status === 'quoted').length >= 2048) throw Error('Booking queue full');
+    // Expired quotes remain available for late finality and independent indexing.
+    if (this.reserved(now).some((q) => Math.abs(q.start - start) < 600))
+      throw Error('Date reserved. Choose a start at least ten minutes away.');
+    if (this.all().filter((q) => q.status === 'quoted' && q.expires > now).length >= 2048)
+      throw Error('Booking queue full');
     const id = randomBytes(16).toString('hex'),
       art = banners[banner];
     const q: Booking = {
@@ -153,9 +189,252 @@ export class Bookings {
       status: 'quoted',
       roster: [],
     };
+    q.series = createHash('sha256')
+      .update('CRASHO series ' + sponsor)
+      .digest('hex')
+      .slice(0, 24);
+    q.promised = true;
+    const text = this.signingText(q);
+    q.memo = text + ' ' + bs58.encode(nacl.sign.detached(Buffer.from(text), this.treasury.secretKey));
     this.data[id] = { q, opens: [], registrations: {} };
     this.save();
     return q;
+  }
+  reserved(now = second()) {
+    return this.all().filter((q) =>
+      q.status === 'quoted' ? q.expires > now : ['paid', 'scheduled'].includes(q.status),
+    );
+  }
+  intent(id: string, sig: string) {
+    const x = this.entry(id);
+    if (x.q.status !== 'quoted' || bs58.decode(sig).length !== 64) throw Error('Invalid payment intent');
+    const a = (x.intents ??= []);
+    if (a.length < 16 && !a.includes(sig)) a.push(sig);
+    this.save();
+  }
+  lookup(sig: string) {
+    return (
+      this.all().find((q) => q.payment === sig || q.refund === sig)?.id ?? this.scanned.exceptions[sig]?.id
+    );
+  }
+  history(owner: string, at: number, signature: string) {
+    if (
+      !Number.isSafeInteger(at) ||
+      Math.abs(second() - at) > 90 ||
+      !nacl.sign.detached.verify(
+        Buffer.from('CRASHO bookings ' + owner + ' ' + at),
+        bs58.decode(signature),
+        new PublicKey(owner).toBytes(),
+      )
+    )
+      throw Error('Sign a current history request');
+    return this.all()
+      .filter((q) => q.sponsor === owner)
+      .map((q) => ({
+        ...this.recap(q.id),
+        registeredOwners: Object.keys(this.entry(q.id).registrations),
+        connected: [...(this.online.get(q.id) ?? [])],
+      }));
+  }
+  private recoverQuote(text: string) {
+    const [, , id, time, digest, issued, expires, sponsor, treasury, price, signature] = text.split(' ');
+    const banner = banners.findIndex((b) => b.digest === digest);
+    if (
+      !/^[a-f0-9]{32}$/.test(id) ||
+      banner < 0 ||
+      treasury !== String(this.treasury.publicKey) ||
+      Number(price) !== PRICE
+    )
+      throw Error('Unknown quote');
+    const q: Booking = {
+      id,
+      start: Number(time),
+      banner,
+      ...banners[banner],
+      sponsor,
+      treasury,
+      issued: Number(issued),
+      expires: Number(expires),
+      price: PRICE,
+      cap: 1,
+      memo: text,
+      roster: [],
+      status: 'quoted',
+      promised: true,
+      series: createHash('sha256')
+        .update('CRASHO series ' + sponsor)
+        .digest('hex')
+        .slice(0, 24),
+    };
+    if (
+      text !== this.signingText(q) + ' ' + signature ||
+      !nacl.sign.detached.verify(
+        Buffer.from(this.signingText(q)),
+        bs58.decode(signature),
+        this.treasury.publicKey.toBytes(),
+      )
+    )
+      throw Error('Invalid quote signature');
+    return q;
+  }
+  private accept(q: Booking, sig: string, tx: any) {
+    validatePayment(q, sig, tx);
+    if (q.payment || this.all().some((x) => x.payment === sig)) throw Error('Payment already used');
+    q.payment = sig;
+    q.slot = tx.slot;
+    q.status = second() >= q.start ? 'refund pending' : 'paid';
+    this.save();
+    return q;
+  }
+  async scan() {
+    if (this.scanning) return;
+    this.scanning = true;
+    try {
+      if ((await this.rpc.getGenesisHash()) !== this.genesis) throw Error('Wrong booking cluster');
+      const rows: Awaited<ReturnType<Connection['getSignaturesForAddress']>> = [];
+      let before: string | undefined;
+      for (;;) {
+        const page = await this.rpc.getSignaturesForAddress(
+          this.treasury.publicKey,
+          { before, limit: 1000 },
+          'finalized',
+        );
+        const hit = page.findIndex((x) => x.signature === this.scanned.cursor);
+        rows.push(...(hit < 0 ? page : page.slice(0, hit)));
+        if (hit >= 0 || page.length < 1000) {
+          if (hit < 0 && this.scanned.cursor) throw Error('Treasury history gap');
+          break;
+        }
+        if (before === page.at(-1)!.signature) throw Error('Stuck treasury cursor');
+        before = page.at(-1)!.signature;
+      }
+      for (const row of rows.reverse()) {
+        if (row.err || !row.memo) continue;
+        const refunded = row.memo.match(/CRASHO refund ([a-f0-9]{32})$/);
+        if (refunded) {
+          const q = this.data[refunded[1]]?.q;
+          if (!q?.payment || q.status === 'refunded') continue;
+          const tx = await this.rpc.getTransaction(row.signature, {
+            commitment: 'finalized',
+            maxSupportedTransactionVersion: 0,
+          });
+          if (!tx) throw Error('Missing refund receipt');
+          const message = tx.transaction.message;
+          const expected = new Transaction({
+            feePayer: this.treasury.publicKey,
+            recentBlockhash: message.recentBlockhash,
+          }).add(
+            SystemProgram.transfer({
+              fromPubkey: this.treasury.publicKey,
+              toPubkey: new PublicKey(q.sponsor),
+              lamports: PRICE,
+            }),
+            memo('CRASHO refund ' + q.id),
+          );
+          if (
+            tx.meta &&
+            !tx.meta.err &&
+            tx.transaction.signatures[0] === row.signature &&
+            expected.serializeMessage().equals(Buffer.from(message.serialize()))
+          ) {
+            q.refund = row.signature;
+            q.status = 'refunded';
+            this.save();
+          }
+          continue;
+        }
+        if (!row.memo.includes('CRASHO night ')) continue;
+        const sig = row.signature;
+        if (this.lookup(sig)) continue;
+        const tx = await this.rpc.getTransaction(sig, {
+          commitment: 'finalized',
+          maxSupportedTransactionVersion: 0,
+        });
+        if (!tx) throw Error('Treasury receipt not yet indexed');
+        const pos = tx.transaction.message.staticAccountKeys.findIndex((k) =>
+          k.equals(this.treasury.publicKey),
+        );
+        const incoming = pos < 0 || !tx.meta ? 0 : tx.meta.postBalances[pos] - tx.meta.preBalances[pos];
+        if (incoming <= 0) continue;
+        const text = row.memo.slice(row.memo.indexOf('CRASHO night ')),
+          id = text.split(' ')[2];
+        try {
+          const q = this.data[id]?.q ?? this.recoverQuote(text);
+          validatePayment(q, sig, tx);
+          if (!this.data[id])
+            this.data[id] = { q, opens: [], registrations: {}, restored: second() >= q.start };
+          if (q.payment === sig) continue;
+          this.accept(q, sig, tx);
+        } catch (e) {
+          if (this.data[id]?.q.payment === sig) throw e;
+          this.scanned.exceptions[sig] = { id, lamports: incoming + 5000, reason: String(e) };
+          console.error('ALERT treasury exception', sig, String(e));
+        }
+      }
+      if (rows.length) this.scanned.cursor = rows.at(-1)!.signature;
+      this.scanStore.save(this.scanned);
+    } finally {
+      this.scanning = false;
+    }
+  }
+  // The sponsor can prioritize replacement wallets. Unlisted connected
+  // players fill vacancies in check-in order. A stale signed order cannot undo a change.
+  prioritize(id: string, owners: string[], at: number, signature: string) {
+    const x = this.entry(id);
+    if (
+      !Array.isArray(owners) ||
+      owners.length > 8 ||
+      new Set(owners).size !== owners.length ||
+      owners.some((o) => !x.registrations[o]) ||
+      x.q.status !== 'paid' ||
+      second() >= x.q.start ||
+      !Number.isSafeInteger(at) ||
+      at <= (x.revision ?? 0) ||
+      Math.abs(second() - at) > 90 ||
+      !nacl.sign.detached.verify(
+        Buffer.from(['CRASHO priority', id, at, ...owners].join(' ')),
+        bs58.decode(signature),
+        new PublicKey(x.q.sponsor).toBytes(),
+      )
+    )
+      throw Error('Invalid organizer selection');
+    x.priority = owners;
+    x.revision = at;
+    this.save();
+  }
+  order(id: string, owner: string) {
+    const i = this.entry(id).priority?.indexOf(owner) ?? -1;
+    return i < 0 ? 8 : i;
+  }
+  checkIn(id: string, owner: string, active: boolean) {
+    const x = this.entry(id);
+    if (!x.registrations[owner]) throw Error('Unregistered seat');
+    const set = this.online.get(id) ?? new Set<string>();
+    if (active) {
+      set.add(owner);
+      if (!(x.checked ??= []).includes(owner)) {
+        x.checked.push(owner);
+        this.save();
+      }
+    } else set.delete(owner);
+    this.online.set(id, set);
+  }
+  placement(id: string, owner: string, kind: 'browser' | 'headless', signature: string) {
+    const x = this.entry(id),
+      q = x.q;
+    if (
+      q.status !== 'bound' ||
+      !q.roster.includes(owner) ||
+      !['browser', 'headless'].includes(kind) ||
+      !nacl.sign.detached.verify(
+        placementMessage(q, owner, kind),
+        bs58.decode(signature),
+        new PublicKey(x.registrations[owner]).toBytes(),
+      )
+    )
+      throw Error('Invalid placement acknowledgment');
+    (x.placements ??= {})[owner] = kind;
+    this.save();
   }
   async verify(id: string, sig: string) {
     const q = this.get(id);
@@ -164,13 +443,7 @@ export class Bookings {
     if ((await this.rpc.getGenesisHash()) !== this.genesis) throw Error('Wrong booking cluster');
     const tx = await this.rpc.getTransaction(sig, { commitment: 'finalized' });
     if (!tx) throw Error('Awaiting finalization');
-    validatePayment(q, sig, tx);
-    if (q.payment || this.all().some((x) => x.payment === sig)) throw Error('Payment already used');
-    q.payment = sig;
-    q.slot = tx.slot;
-    q.status = second() >= q.start ? 'refund pending' : 'paid';
-    this.save();
-    return q;
+    return this.accept(q, sig, tx);
   }
   invite(id: string, token: string) {
     const x = this.entry(id);
@@ -194,7 +467,7 @@ export class Bookings {
     if (
       x.q.status !== 'paid' ||
       now >= x.q.start ||
-      (!x.registrations[owner] && Object.keys(x.registrations).length >= 8)
+      (!x.registrations[owner] && Object.keys(x.registrations).length >= 64)
     )
       throw Error('Night unavailable or full');
     if (
@@ -206,6 +479,8 @@ export class Bookings {
     )
       throw Error('Invalid invite signature');
     // The HTTP handler checks the on-chain session token before this write.
+    if (this.online.get(id)?.has(owner) && x.registrations[owner] !== signer)
+      throw Error('Disconnect the existing seat before replacing it');
     x.registrations[owner] = signer;
     this.save();
   }
@@ -223,7 +498,7 @@ export class Bookings {
       owners.some((o) => !x.registrations[o])
     )
       throw Error('Invalid event roster');
-    q.roster = owners;
+    q.roster = owners.length >= 4 ? owners : [];
     q.status = owners.length < 4 ? 'refund pending' : 'scheduled';
     this.save();
   }
@@ -240,9 +515,10 @@ export class Bookings {
     q.status = 'bound';
     this.save();
   }
-  cancel(id: string) {
+  cancel(id: string, unused = false) {
     const q = this.get(id);
     if (q.status === 'scheduled' || q.status === 'bound') {
+      if (unused) delete q.room;
       q.status = 'refund pending';
       this.save();
     }
@@ -251,7 +527,7 @@ export class Bookings {
     id: string,
     room: number,
     settlement: string,
-    awards: { owner: string; seat: number; attended?: boolean }[],
+    awards: { owner: string; seat: number; attended?: boolean; paid?: boolean; victims?: number }[],
   ) {
     const q = this.get(id);
     if (
@@ -264,7 +540,15 @@ export class Bookings {
       throw Error('Unverified booking settlement');
     q.qualified = q.roster.filter((o) => awards.some((x) => x.owner === o && x.attended));
     q.settlement = settlement;
-    q.status = 'delivered';
+    q.joined = awards.length;
+    q.awardsPaid = awards.filter((a) => a.paid).length;
+    q.review = awards.some((a) =>
+      awards.some((b) => !!((a.victims ?? 0) & (1 << b.seat)) && !!((b.victims ?? 0) & (1 << a.seat))),
+    );
+    if (q.promised && (!q.qualified.length || Object.keys(this.entry(id).placements ?? {}).length < 2)) {
+      q.status = 'refund pending';
+      q.credit = q.qualified.length ? 'Missing placement' : 'No qualifying play';
+    } else q.status = 'delivered';
     this.save();
   }
   recap(id: string) {
@@ -275,17 +559,39 @@ export class Bookings {
         .filter((y) => y.status === 'delivered' && y.start < q.start)
         .flatMap((y) => y.qualified ?? []),
     );
+    const crew = new Set(
+      this.all()
+        .filter(
+          (y) =>
+            y.status === 'delivered' && y.start < q.start && y.sponsor === q.sponsor && y.series === q.series,
+        )
+        .flatMap((y) => y.qualified ?? []),
+    );
+    const returns = q.qualified?.filter((o) => crew.has(o)).length ?? 0;
+    const placements = Object.values(x.placements ?? {});
+    const ready = this.online.get(id)?.size ?? 0;
     return {
       ...q,
+      recoveryReview: !!x.restored && q.status === 'refund pending',
+      ready: q.status === 'paid' ? Math.min(8, ready) : 0,
+      waitlist: q.status === 'paid' ? Math.max(0, ready - 8) : 0,
+      checkIns: x.checked?.length ?? 0,
+      settled: !!q.settlement,
+      started: !!q.joined,
+      placements: placements.length,
+      browserPlacements: placements.filter((k) => k === 'browser').length,
+      headlessPlacements: placements.filter((k) => k === 'headless').length,
+      gameReturns: q.qualified?.filter((o) => previous.has(o)).length ?? 0,
+      pricePerReturnLamports: returns && q.status === 'delivered' ? PRICE / returns : null,
       label: 'Devnet test · no monetary value',
       sponsoredBy: 'Sponsored by ' + q.sponsor.slice(0, 6) + '…' + q.sponsor.slice(-4),
-      bots: 8 - (q.roster.length || Object.keys(x.registrations).length),
+      bots: q.joined ? 8 - q.joined : null,
       registered: Object.keys(x.registrations).length,
       kpis: {
         inviteOpens: x.opens.length,
-        joins: q.roster.length,
+        joins: q.joined ?? 0,
         qualified: q.qualified?.length ?? 0,
-        returns: q.qualified?.filter((o) => previous.has(o)).length ?? 0,
+        returns,
       },
     };
   }
@@ -293,6 +599,9 @@ export class Bookings {
     const x = this.entry(id),
       q = x.q;
     if (q.status !== 'refund pending' || !q.payment || this.refunding.has(id)) return;
+    // Total journal loss after the date also erased off-chain placement.
+    // Preserve principal and require delivery review before a new payment.
+    if (x.restored) throw Error('Restored past event needs delivery review');
     this.refunding.add(id);
     try {
       if (
@@ -301,7 +610,8 @@ export class Bookings {
       )
         throw Error('Wrong refund treasury');
       if (!x.refundBytes) {
-        const recent = await this.rpc.getLatestBlockhash('finalized');
+        const { context, value: recent } = await this.rpc.getLatestBlockhashAndContext('finalized');
+        x.refundSlot = context.slot;
         const tx = new Transaction({ feePayer: this.treasury.publicKey, ...recent }).add(
           SystemProgram.transfer({
             fromPubkey: this.treasury.publicKey,
@@ -326,8 +636,24 @@ export class Bookings {
         this.save();
         return;
       }
-      if (!status && (await this.rpc.getBlockHeight('finalized')) > x.refundHeight!)
-        throw Error('Refund expired without confirmation, reconcile signature before retry');
+      if (status) return; // A confirmed transfer is still awaiting finality.
+      if ((await this.rpc.getBlockHeight('finalized')) > x.refundHeight!) {
+        const landed = await this.rpc.getTransaction(q.refund!, { commitment: 'finalized' });
+        if (landed?.meta && !landed.meta.err) {
+          q.status = 'refunded';
+          this.save();
+          return;
+        }
+        if (
+          !landed?.meta &&
+          !(await absentThrough(this.rpc, this.treasury.publicKey, q.refund!, x.refundSlot ?? q.slot!))
+        )
+          throw Error('Unresolved refund history');
+        delete x.refundBytes;
+        delete q.refund;
+        this.save();
+        return;
+      }
       await this.rpc.sendRawTransaction(Buffer.from(x.refundBytes, 'base64'));
     } finally {
       this.refunding.delete(id);

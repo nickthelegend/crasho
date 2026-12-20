@@ -11,7 +11,7 @@ import type { Consent } from './trust.ts';
 import { diagnostic, type Retry } from './reliability.ts';
 
 export type RoomInfo = {
-  id: number; room: string; mode: 'pvp' | 'bots'; players: string[]; status: string; startedAt: number; endsAt: number;
+  timings?:Record<string,number>; id: number; room: string; mode: 'pvp' | 'bots'; players: string[]; status: string; startedAt: number; endsAt: number;
   vrf: { seedMs: number | null; reseeds: number; reseedErrors: string[] }; settledBy?: string; winner?: number;
   points?: number[]; ranks?: { seat: number; rank: number; points: number; deliveries: number; wen: number }[];
   error?: string; retries: Retry[]; release?: 'recovering' | 'released' | 'escalated'; recoveryError?: string;
@@ -45,6 +45,7 @@ export class RoomRunner {
     this.info = { id: -1, room: '', mode, players: players.map((p) => p.toBase58()), status: 'opening', retries: [], startedAt: 0, endsAt: 0, vrf: { seedMs: null, reseeds: 0, reseedErrors: [] } };
   }
 
+  progress?:(s:string)=>void;
   readonly observe = (retry: Retry) => { this.info.retries.push(retry); };
 
   // Use the program's tie breaks: deliveries, then lower seat number.
@@ -60,13 +61,15 @@ export class RoomRunner {
 
   /** Solana half: open, VRF seed, Homes, secret, delegate. Resolves when players can be told their room. */
   async prepare(grants:Consent[]) {
-    const t0 = Date.now();
+
     await this.host.ensureWeeks();
     this.prepared = await this.host.prepare(this.players, this.mode, grants, (id, room) => {
+      this.progress?.(this.players.length===8?'Seating eight owners':'Waiting for base VRF and seat signatures');
       this.info.id = id;
       this.info.room = room.toBase58();
     }, this.observe);
-    this.info.vrf.seedMs = Date.now() - t0;
+    this.info.timings=this.prepared.timings;
+    this.info.vrf.seedMs=null; // use ledger request/callback slot delta from the receipt index
     this.info.status = 'delegated';
     return this.prepared;
   }
@@ -76,7 +79,8 @@ export class RoomRunner {
     const p = this.prepared!;
     const room = p.room;
     await this.host.ensureMarketCrank();
-    this.room = await this.host.start(p, this.observe);
+    this.info.status='sealing and arming';
+    this.room = await this.host.start(p, this.observe,undefined,status=>{this.info.status=status;this.progress?.(status)});
     this.info.status = 'live';
     this.info.startedAt = this.room.started;
     this.info.endsAt = this.room.endsAt;

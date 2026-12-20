@@ -27,12 +27,12 @@ const m = c.program.methods as any;
 const cfg = await c.base.getAccountInfo(P.config);
 if (!cfg) {
   const ix = await m.initialize(host.publicKey, ER_VALIDATOR, VRF_QUEUE, ER_VRF_QUEUE, MATCH_SECS, SLOT_MS)
-    .accountsPartial({ admin: host.publicKey, config: P.config }).instruction();
+    .accountsPartial({ admin: host.publicKey, config: P.config,programData:P.programData }).instruction();
   console.log('initialize', await c.sendBase(new Transaction().add(ix), [host]));
 } else {
-  const ix = await m.updateConfig(host.publicKey, ER_VALIDATOR, VRF_QUEUE, ER_VRF_QUEUE, MATCH_SECS, SLOT_MS, false)
-    .accountsPartial({ admin: host.publicKey, config: P.config }).instruction();
-  console.log('update_config', await c.sendBase(new Transaction().add(ix), [host]));
+  const ix = await m.updateConfig(host.publicKey, ER_VALIDATOR, VRF_QUEUE, ER_VRF_QUEUE, MATCH_SECS, SLOT_MS, false,host.publicKey)
+    .accountsPartial({ admin: host.publicKey, config: P.config,pending:P.pending }).instruction();
+  console.log('proposed config, apply after 24h', await c.sendBase(new Transaction().add(ix), [host]));
 }
 
 const keeper = await c.base.getAccountInfo(P.keeper);

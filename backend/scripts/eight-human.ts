@@ -22,7 +22,7 @@ const clean = (e: unknown) =>
     .slice(0, 180);
 async function run() {
   const quota = await (await fetch(server + '/quota')).json();
-  if (Math.min(quota.ipRemaining, quota.dayRemaining) < quota.roomLamports * 8)
+  if (!quota.eightFreshLamports || Math.min(quota.ipRemaining, quota.dayRemaining) < quota.eightFreshLamports)
     throw Error('Insufficient sponsorship for eight fresh guests.');
   // A new Home has four unlocked pads. For a 96-pad stress run accept eight
   // pre-played disposable wallets and require twelve occupied pads on each.
@@ -76,7 +76,7 @@ async function run() {
     complete = false,
     lastPrint = 0,
     failures = 0;
-  if (!paths.length) await Promise.allSettled(games.map((g) => g.c.claimAirdrop(g.me)));
+
   async function walk(a: AvatarState, to: readonly number[], level: number) {
     const i = a.seat;
     const d = Math.hypot(to[0] - a.x, to[1] - a.z);
@@ -188,7 +188,8 @@ async function run() {
   process.env.EVERY = '1';
   process.env.SINCE = '0';
   const { result } = await import('./tick-cu.ts');
-  if (!complete || !released || result.unread || !result.ticks.n)
+  console.log(JSON.stringify(await (await import('./room-audit.ts')).auditRoom(id,8)));
+  if (!complete || !released || result.unread || result.failed || result.ticks.n!==600 || result.bells.n!==1)
     throw Error('Incomplete workload, settlement or history. Do not report as a full measurement.');
 }
 run().catch((e) => {

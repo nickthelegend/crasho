@@ -1,4 +1,5 @@
 // Signature hints only. The browser fetches the ledger transactions itself.
+import { scopedEvents } from './evidence.ts';
 import historical from './historical.json' with { type: 'json' };
 import { P, PROGRAM_ID } from '../../sdk/src/index.ts';
 import { Journal } from './trust.ts';
@@ -8,12 +9,21 @@ import idl from '../../sdk/src/idl/crasho.json' with { type: 'json' };
 
 export type ProofIndex = {
   open: string;
+  openSlot?: number;
+  baseCallbackSlot?: number;
   close: string;
   base: string;
   callbacks: string[];
   bell?: string;
   settlement?: string;
   tick?: string;
+  arm?: string;
+  requests?: string[];
+  sirens?: string[];
+  windows?: string[];
+  outcomes?: string[];
+  joins?: string[];
+  result?: { winner: number; points: number[]; deliveries?: number[] };
   bots: string[];
 };
 const names = new Map(idl.instructions.map((ix) => [Buffer.from(ix.discriminator).toString('hex'), ix]));
@@ -57,13 +67,13 @@ export class Proofs {
     readonly er: string,
   ) {
     this.journal = new Journal(dir, 'proof-index');
-    this.store = { ...historical, ...this.journal.read({}) };
+    this.store = { ...this.journal.read({}), ...historical };
   }
   get(id: number) {
     return this.store[id];
   }
   async build(id: number) {
-    if (this.store[id]) return Promise.resolve(this.store[id]);
+    if (this.store[id]?.sirens) return Promise.resolve(this.store[id]);
     if (this.jobs.has(id)) return this.jobs.get(id)!;
     if (this.jobs.size >= 3) throw Error('Proof index busy');
     const job = this.scan(id).finally(() => this.jobs.delete(id));
@@ -73,7 +83,18 @@ export class Proofs {
   private async scan(id: number) {
     const room = P.room(id),
       secret = P.secret(room);
-    const index: ProofIndex = { open: '', close: '', base: '', callbacks: [], bots: [] };
+    const index: ProofIndex = {
+      open: '',
+      close: '',
+      base: '',
+      callbacks: [],
+      bots: [],
+      requests: [],
+      sirens: [],
+      windows: [],
+      outcomes: [],
+      joins: [],
+    };
     const read = async (url: string, sigs: string[]) => {
       for (let i = 0; i < sigs.length; i += 5) {
         const chunk = sigs.slice(i, i + 5);
@@ -88,6 +109,7 @@ export class Proofs {
             signatures: [sig],
           } = t.transaction;
           if (t.meta.err) continue;
+          const events = scopedEvents(t.meta.logMessages, room);
           const keys = m.accountKeys;
           const ixes = [
             ...m.instructions,
@@ -101,6 +123,7 @@ export class Proofs {
             switch (def.name) {
               case 'open_room':
                 index.open = sig;
+                index.openSlot = t.slot;
                 break;
               case 'close_room':
                 index.close = sig;
@@ -110,16 +133,45 @@ export class Proofs {
                 break;
               case 'seed_callback':
                 index.base = sig;
+                index.baseCallbackSlot = t.slot;
                 break;
               case 'reseed_callback':
                 index.callbacks.push(sig);
                 break;
+              case 'join_home':
+                index.joins!.push(sig);
+                break;
+              case 'arm_bell':
+                index.arm = sig;
+                break;
+              case 'crank_reseed':
+              case 'request_reseed':
+                if (
+                  ixes.some((x) => keys[x.programIdIndex] === 'Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz')
+                )
+                  index.requests!.push(sig);
+                break;
               case 'tick':
+                if (events.some((e) => e.name === 'CrashSiren')) index.sirens!.push(sig);
+                if (events.some((e) => e.name === 'BloodInTheStreets')) index.windows!.push(sig);
+                if (events.some((e) => ['CrashClear', 'Swept'].includes(e.name))) index.outcomes!.push(sig);
                 index.tick ??= sig;
                 break;
               case 'bell':
               case 'end_room':
-                if (t.meta.logMessages.some((l: string) => l.startsWith('Program data: '))) index.bell = sig;
+                for (const e of events)
+                  if (e.name === 'GameOver' && [97, 113].includes(e.body.length)) {
+                    if (index.bell && index.bell !== sig) throw Error('Duplicate scoring Bell');
+                    index.bell = sig;
+                    index.result = {
+                      winner: e.body[0],
+                      points: Array.from({ length: 8 }, (_, i) => e.body.readUInt32LE(1 + 4 * i)),
+                      deliveries:
+                        e.body.length === 113
+                          ? Array.from({ length: 8 }, (_, i) => e.body.readUInt16LE(97 + 2 * i))
+                          : undefined,
+                    };
+                  }
                 break;
               case 'settle_room':
                 index.settlement = sig;
@@ -141,13 +193,7 @@ export class Proofs {
     // an Avatar. The scoring Bell touches all Avatars and omits the secret.
     const av = new Set(avatars),
       hidden = new Set(sealed);
-    const cb = sealed.filter((s) => !av.has(s)).reverse();
-    const tick = sealed.find((s) => av.has(s));
-    await read(this.er, [
-      ...cb,
-      ...(tick ? [tick] : []),
-      ...avatars.filter((s) => !hidden.has(s)).slice(0, 10),
-    ]);
+    await read(this.er, [...sealed].reverse().concat(avatars.filter((s) => !hidden.has(s)).slice(0, 12)));
     if (index.settlement && (!index.bell || !index.callbacks.length)) throw Error('Missing rollup receipts');
     this.store[id] = index;
     this.journal.save(this.store);

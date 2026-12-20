@@ -106,9 +106,11 @@ test('a failed payout persists without replaying an already ranked result after 
   try {
     const p = new Products(c, dir, key()),
       r = fixture();
-    r.humans = 1;
+    r.humans=2;
+    r.points[1]=4;
     p.enqueue(r);
-    p.sheet(r.id).results![0].ranked = true;
+    for(const row of p.sheet(r.id).results!)row.ranked=true;
+    p.sheet(r.id).results![1].paid=true;
     p.wen.pay = async () => {
       throw Error('eSPL unavailable');
     };
@@ -140,12 +142,12 @@ test('Magic Router backs public reads with a direct fallback, without sending be
   });
   const board = P.week(currentWeek());
   let count = 0;
-  c.router!.getAccountInfo = async (k) => {
+  (c.router as any).getAccountInfoAndContext = async (k:PublicKey) => {
     count++;
     assert.ok(k.equals(board));
     throw Error('unsupported');
   };
-  c.base.getAccountInfo = async () => null;
+  c.base.getAccountInfoAndContext = async () => ({context:{slot:123},value:null});
   assert.equal(await c.week(currentWeek()), null);
   assert.equal(count, 1);
 });

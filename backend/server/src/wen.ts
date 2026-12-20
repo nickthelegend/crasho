@@ -5,6 +5,8 @@ import {
   createInitializeMint2Instruction,
   createMintToInstruction,
   createTransferInstruction,
+  createSetAuthorityInstruction,
+  AuthorityType,
   getAssociatedTokenAddressSync as ata,
   getMint,
   MINT_SIZE,
@@ -53,7 +55,9 @@ export class Wen {
     readonly host: Keypair,
     readonly validator: PublicKey,
   ) {
-    this.mint = productKey(host, 'wen').publicKey;
+    this.mint = /^https?:\/\/(localhost|127\.0\.0\.1):/.test(c.base?.rpcEndpoint ?? '')
+      ? productKey(host, 'wen').publicKey
+      : new PublicKey('EXH7RRBikastpFnqNP5fUBwCtXFHRRQm1cpYe3xRkqCG');
   }
   async check(setup = false) {
     const { base, er } = this.c,
@@ -96,7 +100,19 @@ export class Wen {
       );
     }
     const token = await getMint(base, mint, 'confirmed');
-    if (!token.mintAuthority?.equals(owner) || token.decimals !== 0) throw Error('Wrong WEN mint');
+    if (token.decimals || token.freezeAuthority || token.supply > 1000000n || (!setup && token.mintAuthority))
+      throw Error('Wrong or uncapped WEN mint');
+    if (!setup) {
+      const info = await base.getAccountInfo(ata(mint, P.policy, true), 'finalized');
+      const pool = await (this.c.program.account as any).pool.fetchNullable(P.pool, 'finalized');
+      if (
+        !info ||
+        unpackAccount(ata(mint, P.policy, true), info).amount < BigInt(pool?.reserved.toString() ?? 0) + 9n
+      )
+        throw Error('Prefund policy vault');
+      // A rotated operator may have no private source. Base delivery remains available.
+      return;
+    }
     const [source] = deriveEphemeralAta(owner, mint);
     if (setup && !(await base.getAccountInfo(source))) {
       const [rent] = deriveRentPda();
@@ -137,41 +153,59 @@ export class Wen {
     return { mint: String(this.mint), ata: String(key), amount: String(token.amount) };
   }
 
-  /** A single-use, host-controlled receiving account per podium seat. The ER transfer
-   * and undelegation are atomic. Withdrawal, forwarding and ATA closure are atomic
-   * too. Never redelegate a spent eATA, even after a lost acknowledgement. */
-  async pay(id: number, seat: number, player: PublicKey, units: number, link: RecordLink) {
-    const { base, er } = this.c,
+  // Operator-only migration. The deterministic relay can be resumed after
+  // a lost acknowledgement. The final transfer and revocation are atomic.
+  async bootstrap() {
+    const { base } = this.c,
       payer = this.host.publicKey,
-      mint = this.mint,
-      amount = BigInt(units);
-    const room = P.room(id),
-      proof = P.awards(room),
-      receipt = await (this.c.program.account as any).entitlements.fetchNullable(proof, 'confirmed'),
-      award = receipt?.awards[seat];
-    if (
-      !receipt?.room.equals(room) ||
-      receipt.policy !== 1 ||
-      !award ||
-      !award.owner.equals(player) ||
-      award.seat !== seat ||
-      award.units !== units ||
-      units <= 0
-    )
-      throw Error('Missing or mismatched settled WEN entitlement');
-    const relay = productKey(this.host, 'prize/' + id + '/' + seat),
-      owner = relay.publicKey;
-    const [key] = deriveEphemeralAta(owner, mint),
-      target = ata(mint, player),
-      receiving = ata(mint, owner);
-    const label = 'WEN · seat ' + seat + ' · ' + units,
-      tag = 'CRASHO WEN ' + id + '/' + seat + ' ' + units + ' ' + player;
-    if (award.consumed & 2) {
-      link(label + ' redeemed', String(proof), 'account');
-      link(label + ' player ATA', String(target), 'account');
+      mint = this.mint;
+    const policy = await (this.c.program.account as any).policy.fetch(P.policy);
+    if (!policy.mint.equals(mint)) throw Error('Unexpected policy mint');
+    const token = await getMint(base, mint, 'finalized');
+    if (!token.mintAuthority) {
+      await this.check();
       return;
     }
+    if (
+      !token.mintAuthority.equals(payer) ||
+      token.freezeAuthority ||
+      token.decimals ||
+      token.supply > 1000000n
+    )
+      throw Error('Unexpected WEN authority or supply');
+    await this.check(true);
+    const relay = productKey(this.host, 'reserve/v4'),
+      owner = relay.publicKey,
+      amount = 9000n;
+    const a = await this.commitRelay(relay, amount, 'Bootstrap', console.log);
+    if (a.amount !== amount) throw Error('Unexpected reserve relay balance');
+    const receiving = ata(mint, owner),
+      vault = ata(mint, P.policy, true);
+    const tx = new Transaction().add(
+      ...(await withdrawSpl(owner, mint, amount, { idempotent: false })),
+      createAta(payer, vault, P.policy, mint),
+      createTransferInstruction(receiving, vault, owner, amount),
+      createCloseAccountInstruction(receiving, payer, owner),
+      createSetAuthorityInstruction(mint, payer, AuthorityType.MintTokens, null),
+      memo('CRASHO v4 devnet reserve and issuance cap'),
+    );
+    console.log('Reserve and revocation', await this.c.sendBase(tx, [this.host, relay]));
+  }
+  private async commitRelay(
+    relay: Keypair,
+    amount: bigint,
+    label: string,
+    link: RecordLink,
+    consumed = false,
+  ) {
+    const { base } = this.c,
+      owner = relay.publicKey,
+      payer = this.host.publicKey,
+      mint = this.mint;
+    const [key] = deriveEphemeralAta(owner, mint),
+      receiving = ata(mint, owner);
     let state = await base.getAccountInfo(key, 'confirmed');
+    if (consumed && !state) throw Error('Missing pending relay');
     if (!state) {
       const init = new Transaction().add(
         createAta(payer, receiving, owner, mint),
@@ -190,11 +224,13 @@ export class Wen {
         const a = await recipient.getAccountInfo(receiving);
         return !!a && unpackAccount(receiving, a).owner.equals(owner);
       });
-      const ixs = await transferSpl(payer, owner, mint, amount, {
-        visibility: 'private',
-        fromBalance: 'ephemeral',
-        toBalance: 'ephemeral',
-      });
+      const ixs = consumed
+        ? []
+        : await transferSpl(payer, owner, mint, amount, {
+            visibility: 'private',
+            fromBalance: 'ephemeral',
+            toBalance: 'ephemeral',
+          });
       const sig = await this.c.sendEr(new Transaction().add(...ixs, undelegateIx(owner, mint)), [
         this.host,
         relay,
@@ -206,6 +242,55 @@ export class Wen {
       return a?.owner.equals(ESPL) && decodeEphemeralAta(a);
     });
     if (!committed.owner.equals(owner) || !committed.mint.equals(mint)) throw Error('WEN relay mismatch');
+    return committed;
+  }
+  /** A single-use, host-controlled receiving account per podium seat. The ER transfer
+   * and undelegation are atomic. Withdrawal, forwarding and ATA closure are atomic
+   * too. Never redelegate a spent eATA, even after a lost acknowledgement. */
+  async pay(id: number, seat: number, player: PublicKey, units: number, link: RecordLink) {
+    const { base, er } = this.c,
+      payer = this.host.publicKey,
+      mint = this.mint,
+      amount = BigInt(units);
+    const room = P.room(id),
+      proof = P.awards(room),
+      receipt = await (this.c.program.account as any).entitlements.fetchNullable(proof, 'confirmed'),
+      award = receipt?.awards[seat];
+    if (
+      !receipt?.room.equals(room) ||
+      ![1, 3].includes(receipt.policy) ||
+      !award ||
+      !award.owner.equals(player) ||
+      award.seat !== seat ||
+      award.units !== units ||
+      units <= 0
+    )
+      throw Error('Missing or mismatched settled WEN entitlement');
+    const relay = productKey(this.host, 'prize/' + id + '/' + seat),
+      owner = relay.publicKey;
+    const [key] = deriveEphemeralAta(owner, mint),
+      target = ata(mint, player),
+      receiving = ata(mint, owner);
+    const label = 'WEN · seat ' + seat + ' · ' + units,
+      tag = 'CRASHO WEN ' + id + '/' + seat + ' ' + units + ' ' + player;
+    const state = await base?.getAccountInfo(key, 'confirmed');
+    if (award.consumed & 2 && (!state || (state.owner.equals(ESPL) && !decodeEphemeralAta(state).amount))) {
+      link(label + ' redeemed', String(proof), 'account');
+      link(label + ' player ATA', String(target), 'account');
+      return;
+    }
+    link(label + ' relay', String(key), 'account');
+    if (
+      !state &&
+      (process.env.CRASHO_BASE_PRIZES === '1' ||
+        !(await base.getAccountInfo(deriveEphemeralAta(payer, mint)[0])))
+    ) {
+      const tx = await claimPrize(this.c, id, seat, player, payer, mint);
+      link(label + ' base withdrawal', await this.c.sendBase(tx, [this.host]));
+      link(label + ' player ATA', String(target), 'account');
+      return;
+    }
+    const committed = await this.commitRelay(relay, amount, label, link, !!(award.consumed & 2));
     let sig: string;
     if (committed.amount === amount) {
       const vault = ata(mint, P.policy, true);
@@ -213,10 +298,10 @@ export class Wen {
         .redeem(seat, true)
         .accountsPartial({ payer, policy: P.policy, receipt: proof })
         .remainingAccounts(
-          [vault, target, P.policy, TOKEN_PROGRAM_ID].map((pubkey, i) => ({
+          [vault, target, P.policy, TOKEN_PROGRAM_ID, P.pool, P.config].map((pubkey, i) => ({
             pubkey,
             isSigner: false,
-            isWritable: i < 2,
+            isWritable: i < 2 || i === 4,
           })),
         )
         .instruction();
@@ -227,12 +312,24 @@ export class Wen {
           ...withdraw,
           createAta(payer, vault, P.policy, mint),
           createTransferInstruction(receiving, vault, owner, amount),
-          redeem,
+          ...(award.consumed & 2 ? [] : [redeem]),
           createCloseAccountInstruction(receiving, payer, owner),
           memo(tag),
         ),
         [this.host, relay],
       );
+    } else if (award.consumed & 2 && !committed.amount) {
+      const info = await base.getAccountInfo(receiving);
+      if (info && !unpackAccount(receiving, info).amount)
+        link(
+          label + ' relay rent',
+          await this.c.sendBase(
+            new Transaction().add(createCloseAccountInstruction(receiving, payer, owner)),
+            [this.host, relay],
+          ),
+        );
+      link(label + ' redeemed', String(proof), 'account');
+      return;
     } else {
       // Recovery requires a successful host-signed receipt, never a balance guess.
       const rows = await base.getSignaturesForAddress(key, { limit: 20 }, 'confirmed');
@@ -247,7 +344,7 @@ export class Wen {
     }
     const confirmed = await (this.c.program.account as any).entitlements.fetch(proof, 'confirmed');
     if (!(confirmed.awards[seat].consumed & 2)) throw Error('WEN redemption not confirmed');
-    link(label + ' withdrawal', sig);
+    link(label + (award.consumed & 2 ? ' reserve replenishment' : ' withdrawal'), sig);
     link(label + ' player ATA', String(target), 'account');
   }
 }
@@ -257,4 +354,29 @@ async function recipientConnection(c: CrashoClient, relay: Keypair) {
   const { rollupUrl } = await import('../../sdk/src/index.ts');
   const { Connection } = await import('@solana/web3.js');
   return new Connection(await rollupUrl(new URL(c.er.rpcEndpoint).origin, relay), 'confirmed');
+}
+
+// Anyone can pay fees after the ten-minute head start. The program derives the
+// actual recipient, mint, amount and consumption bit from the settled record.
+export async function claimPrize(
+  c: CrashoClient,
+  id: number,
+  seat: number,
+  player: PublicKey,
+  payer: PublicKey,
+  mint: PublicKey,
+) {
+  const target = ata(mint, player);
+  const redeem = await (c.program.methods as any)
+    .redeem(seat, true)
+    .accountsPartial({ payer, policy: P.policy, receipt: P.awards(P.room(id)) })
+    .remainingAccounts(
+      [ata(mint, P.policy, true), target, P.policy, TOKEN_PROGRAM_ID, P.pool, P.config].map((pubkey, i) => ({
+        pubkey,
+        isSigner: false,
+        isWritable: i < 2 || i === 4,
+      })),
+    )
+    .instruction();
+  return new Transaction().add(createAta(payer, target, player, mint), redeem);
 }

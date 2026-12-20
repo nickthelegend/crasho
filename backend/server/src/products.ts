@@ -24,7 +24,7 @@ type Link = { label: string; value: string; kind: 'tx' | 'er' | 'account' };
 type Result = {
   owner: string;
   seat: number;
-  points: number;
+  points: number; delta?:number; sequence?:number; deliveries?:number; board?:string;
   flags: number;
   prize: number;
   qualified?: boolean;
@@ -48,13 +48,14 @@ type Store = { rooms: Record<string, Sheet>; claims: Claim[] };
 export function results(r: RoomState): Result[] {
   if (r.status !== 'settled' || !r.started || !r.endsAt || !r.key.equals(P.room(r.id)))
     throw Error('Missing settled CRASHO match');
+  const competitive=r.players.slice(0,r.humans).filter((_,i)=>r.points[i]>0 && (r.deliveries[i]>0 || ((r.badges?.[i]??0)&8))).length>=2;
   let place = 0;
   return r.players
     .slice(0, r.humans)
     .map((p, seat) => ({
       owner: String(p),
       seat,
-      points: r.points[seat],
+      points: r.points[seat], deliveries:r.deliveries[seat],
       flags: r.badges?.[seat] ?? 0,
       prize: 0,
     }))
@@ -67,7 +68,7 @@ export function results(r: RoomState): Result[] {
         qualified,
         attended: r.deliveries[x.seat] > 0 || !!r.victims?.[x.seat],
         victims: r.victims?.[x.seat] ?? 0,
-        prize: qualified ? ([5, 3, 1][place++] ?? 0) : 0,
+        prize: competitive && qualified ? ([5, 3, 1][place++] ?? 0) : 0,
       };
     });
 }
@@ -164,13 +165,13 @@ export class Products {
     const key = P.awards(r.key);
     const a = await (this.c.program.account as any).entitlements.fetch(key);
     const expected = results(r);
-    if (!a.room.equals(r.key) || a.policy !== 1 || a.week.toNumber() !== weekOf(r.endsAt))
+    if (!a.room.equals(r.key) || a.policy !== (r.humans===1?4:3) || a.week.toNumber() !== weekOf(r.endsAt))
       throw Error('Invalid entitlement');
     for (const x of expected) {
       const e = a.awards[x.seat];
       if (
         String(e.owner) !== x.owner ||
-        e.delta !== x.points ||
+        e.delta > x.points ||
         e.units !== x.prize ||
         e.badges !== x.flags ||
         e.seat !== x.seat ||
@@ -179,6 +180,10 @@ export class Products {
       )
         throw Error('Settlement mismatch');
       x.total = e.total.toNumber();
+      x.delta=e.delta;
+      x.sequence=e.sequence;
+      x.board=a.policy===4?'Solo':'PvP';
+      if(a.policy===4)x.ranked=true;
     }
     const row = this.room(r.id);
     if (!row.results) {
@@ -249,7 +254,7 @@ export class Products {
           { pubkey: P.total(user, week!), isSigner: false, isWritable: true },
         ])
         .instruction();
-      const tx = new Transaction().add(redeem, memo('CRASHO ' + id + ' seat ' + x.seat + ' +' + x.points));
+      const tx = new Transaction().add(redeem, memo('CRASHO ' + id + ' seat ' + x.seat + ' +' + (x.delta??x.points)));
       link('SOAR · seat ' + x.seat + ' score', await this.c.sendBase(tx, [this.c.wallet]));
     }
     link('SOAR Week ' + week + ' · seat ' + x.seat, String(entry), 'account');

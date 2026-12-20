@@ -369,14 +369,8 @@ export class BotSquad {
     const patrol = r.deliveries[seat] >= pace.trips || r.points[seat] >= pace.points;
     const cap = rules.carryCap(h.upgrades[1]);
 
-    // 0. Claim the one-time welcome draw.
-    if (rules.airdropDue(h) && h.vrfKind === 0 && Date.now()>=this.nextWelcome) {
-      // Stagger welcome requests. A burst can make the oracle repeatedly
-      // submit callbacks for a queue entry another fulfillment just removed.
-      this.nextWelcome=Date.now()+1000;
-      if(await this.act(b,'claimAirdrop',()=>this.c.claimAirdrop(b.me)))return;
-    }
-
+    // Throwaway bot Homes already have three public VRF starters. They
+    // never persist a welcome award. Leave the private queue to humans.
     // 1. the Crash: from the siren until the wave has passed, stand on a green candle or get off the street
     const launch = r.crashAt + MAP.crash.warn;
     const crashLive = now >= r.crashAt - 1 && (r.crashEnd === 0 ? now <= launch + 25 : now <= r.crashEnd);

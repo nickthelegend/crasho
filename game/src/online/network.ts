@@ -15,7 +15,7 @@ import type {
   StandardEventsFeature,
   StandardDisconnectFeature,
 } from '@wallet-standard/features'
-import type { SolanaSignTransactionFeature } from '@solana/wallet-standard-features'
+import type { SolanaSignTransactionFeature, SolanaSignMessageFeature } from '@solana/wallet-standard-features'
 import bs58 from 'bs58'
 import {
   SolanaMobileWalletAdapterWalletName,
@@ -62,6 +62,7 @@ export type Identity = {
   valid?: () => boolean
   owner: PublicKey
   sign: (tx: Transaction) => Promise<Transaction>
+  signBooking?: (text: string) => Promise<string>
 }
 export function reason(e: unknown) {
   const m = e instanceof Error ? e.message : String(e)
@@ -121,12 +122,14 @@ export async function read(path: string) {
 export async function homeForOwner(owner: PublicKey) {
   let client = await rescueClient()
   const key = P.home(owner)
-  const base = await client.publicAccount(key)
+  const base = await client.base.getAccountInfo(key, 'confirmed')
   const delegated = base?.owner.equals(DELEGATION_PROGRAM) ?? false
   if (!delegated && !base?.owner.equals(PROGRAM_ID)) throw Error('Home unavailable.')
   if (delegated) client = await rescueClient(true)
   const home = await client.home(key, delegated ? 'er' : 'base')
   if (!home?.owner.equals(owner)) throw Error('Home owner mismatch.')
+  const current = await client.base.getAccountInfo(key, 'confirmed')
+  if (!current?.owner.equals(base!.owner)) throw Error('Home changed layers. Refresh and retry.')
   const rescue = await client.rescueReady(home, delegated, now())
   return { home, client, rescue, delegated }
 }
@@ -164,9 +167,7 @@ export const walletLabel = (name: string) =>
   name === SolanaMobileWalletAdapterWalletName ? 'Phone wallet' : name.split(/\s+/).slice(0, 2).join(' ')
 export const walletList = (buttons: string[]) =>
   buttons.slice(0, 4).join('') +
-  (buttons.length > 4
-    ? '<details><summary>More</summary>' + buttons.slice(4).join('') + '</details>'
-    : '')
+  (buttons.length > 4 ? '<details><summary>More</summary>' + buttons.slice(4).join('') + '</details>' : '')
 const registry = getWallets()
 export const wallets = () =>
   registry.get().filter((w) => w.features['standard:connect'] && w.features['solana:signTransaction'])
@@ -225,13 +226,20 @@ export async function connect(
     owner,
     wallet: w.name,
     valid,
+    signBooking: async (text) => {
+      if (!valid() || !/^CRASHO (bookings|priority) /.test(text)) throw Error('Invalid booking message')
+      const feature = (w.features as Partial<SolanaSignMessageFeature>)['solana:signMessage']
+      if (!feature)
+        throw Error('Use a wallet with message signing, or find the payment signature in your wallet.')
+      const [signed] = await feature.signMessage({ account, message: new TextEncoder().encode(text) })
+      return bs58.encode(signed.signature)
+    },
     sign: async (tx) => {
       if (!valid()) throw Error('Wallet disconnected. Reconnect to play.')
       // A phone wallet reports its real capabilities only after it connects; one that can only sign-and-send
       // would broadcast the sponsor's transaction itself, so refuse it plainly instead.
       const signer = (w.features as Partial<SolanaSignTransactionFeature>)['solana:signTransaction']
-      if (!signer)
-        throw Error('This wallet can’t sign without sending. Use Seed Vault, Phantom or Solflare.')
+      if (!signer) throw Error('This wallet can’t sign without sending. Use Seed Vault, Phantom or Solflare.')
       const [signed] = await signer.signTransaction({
         account,
         chain: 'solana:devnet',
@@ -293,6 +301,12 @@ const pending = new WeakMap<
 >()
 export async function authorize(user: Identity, step: (text: string) => void) {
   if (user.valid && !user.valid()) throw Error('Wallet disconnected. Reconnect to play.')
+  const night = invited()
+    ? await read('/booking/' + new URLSearchParams(location.search).get('night'))
+    : undefined
+  if (night && (night.status !== 'paid' || night.start <= now() || night.start > now() + 1800))
+    throw Error('Check in during the final 30 minutes. Practice is available before then.')
+  const validThrough = night ? night.start + 420 : now() + 360
   step('Checking the game server')
   const quota = await read('/quota').catch(() => null)
   if (quota?.available === false) throw Error(restMessage(quota.resetSeconds))
@@ -301,19 +315,21 @@ export async function authorize(user: Identity, step: (text: string) => void) {
   })
   if (!health.ok || health.program !== String(PROGRAM_ID))
     throw Error('Game server program does not match CRASHO.')
+  const { verifyAdmission } = await import('../replay/history')
+  await verifyAdmission(health.release)
   const { owner } = user
   const cache = 'crasho.session.soar.' + owner
   let session: Session | undefined
   let signature = ''
   const previous = JSON.parse(sessionStorage.getItem(cache) || 'null')
-  if (previous?.expires > now() + 360 && previous.server === server) {
+  if (previous?.expires > validThrough && previous.server === server) {
     const signer = Keypair.fromSecretKey(bs58.decode(previous.key))
     session = { signer, owner, token: P.sessionToken(signer.publicKey, owner) }
     signature = previous.signature
   }
   if (!session) {
     let request = pending.get(user)
-    if (!request || request.expires <= now() + 360 || request.baseUrl !== health.baseUrl) {
+    if (!request || request.expires <= validThrough || request.baseUrl !== health.baseUrl) {
       let offer = unsigned.get(user)
       if (!offer || offer.baseUrl !== health.baseUrl) {
         step('Requesting a sponsored session')
@@ -356,7 +372,7 @@ export async function authorize(user: Identity, step: (text: string) => void) {
       }),
     )
   }
-  if(invited())await (await import('./bookingInvite')).registerNight(session)
+  if (invited()) await (await import('./bookingInvite')).registerNight(session)
   step('Connecting to the MagicBlock rollup')
   const client = await deadline(
     CrashoClient.connect({
@@ -371,7 +387,11 @@ export async function authorize(user: Identity, step: (text: string) => void) {
 }
 export type Access = Awaited<ReturnType<typeof authorize>>
 
-function invited(){
- return typeof location!=='undefined'&&new URLSearchParams(location.search).get('online')==='pvp'&&new URLSearchParams(location.search).has('night')
+function invited() {
+  return (
+    typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('online') === 'pvp' &&
+    new URLSearchParams(location.search).has('night')
+  )
 }
-if(invited())void import('./bookingInvite').then(m=>m.visit()).catch(()=>{})
+if (invited()) void import('./bookingInvite').then((m) => m.visit()).catch(() => {})

@@ -1,56 +1,33 @@
-# Host a heist
+# Host a CRASHO crew night
 
-**Devnet test only. SOL, WEN and game Wen in this pilot have no monetary value.** The pilot tests whether a community organizer can book an event and verify delivery. It has earned no real revenue.
+## Proposed two-date pilot · $79 total
 
-## Who buys the first event
+An organizer brings four to eight regulars for two five-minute PvP rooms, one week apart. The CRASHO event operator agrees two dates and a time zone, approves the banner, checks attendance and sends a recap after each match. Entry is free. There are no cash prizes. If fewer than four are ready, no one qualifies, the room fails to settle or two clients cannot confirm the promised placement, the organizer can reschedule that date or recover its $39.50 share.
 
-A creator or community manager invites a group that already plays together. They want members to show up, play against each other and return for another night. They buy one scheduled PvP room, a choice of two existing street banners, sponsor credit in the lobby and recap, an invite link and a public receipt. The sponsor gets no advantage in play and cannot assign winners. Players enter free.
+The [order page](https://crasho.201-18-198-162.sslip.io/order) ships with the next server release. It prepares a dated request to copy to the operator. It takes no money and sends no contact information. [Room 114](https://crasho.vercel.app/replay/114) illustrates replay evidence from an earlier Solo match. It was not a sponsored event.
 
-The test price is **0.01 devnet SOL** for one eight-seat room. Choose a start five minutes to seven days ahead. The wallet signs a System transfer and a booking-specific memo binding the time and artwork. The server checks the finalized transaction, devnet genesis, exact signer, treasury, amount, memo and payment window. Each signature funds at most one event. Save the public booking link.
+There are **no verified commercial buyers, renewals or revenue in this round**. Offer the same terms to ten independent community managers after approval. Record date, organization, decision, reason and requested dates. Separate operator rehearsals, nonbinding interest, paid orders and repeat orders. Ask again after delivery. Require three independent repeat bookings before expansion.
 
-Invitees open the link near the scheduled start, approve their session and remain connected. Four to eight distinct enrolled owners are required. Vacant seats are explicitly shown as bots. Fewer than four ready owners, a capacity failure or a confirmed failure to start triggers a refund to the original payer. The host returns the full test price and records the refund signature. The network fee remains with the network. An uncertain refund stays pending for reconciliation. The treasury is host-custodied. The receipt does not guarantee trustless refunds.
+## What the devnet booking buys
 
-## What counts
+The test costs 0.01 devnet SOL for **one** dated room. Choose a preapproved image and a start five minutes to seven days away. The operator holds the funds. The treasury signs the terms, the sponsor pays the exact transfer with its memo and the server waits for finality. Save the signature. If the browser closes, look up the signature or sign a My bookings request. Never repeat an uncertain transfer. The operator can recover the order by scanning finalized treasury history.
 
-The public `GET /booking/<id>` receipt connects the payment, scheduled time, art, player roster, bot count, room number, settlement signature, award records and replay. Award delivery can remain pending after a match settles. The server records the following counts per event.
+Check-in opens 30 minutes before the event. Up to 64 wallets can register. The first eight connected eligible guests, subject to signed organizer priority, get seats. Disconnecting frees a place. At least four must be ready. Bots fill remaining places. Play Practice while waiting. Join from the event invite for the scheduled room.
 
-| Stage | Counting rule |
-|---|---|
-| Invite open | One random browser identifier per invite, hashed with the booking ID. Clearing storage can inflate this count. |
-| Join | Distinct registered owners in the scheduled roster. Check the signed seat receipts for actual play. |
-| Qualified finish | Enrolled human with a settled street delivery or a permanent steal from another human. No credit for bot victims, pickups, idle time or failed rooms. |
-| Return | Qualified finisher who also qualified in an earlier delivered event. Count each owner once per event. |
+A settled human seat counts for attendance after a banked delivery or permanent steal against a human. Podium eligibility separately requires positive points and a qualifying action. A pickup alone never qualifies. Two distinct roster clients must sign placement reports. A client report cannot prove a person saw the banner. Automated views are counted separately. Failed starts, missing placement and zero qualifying attendance trigger a full test refund to the paying wallet. Network fees stay with the network. Exceptions such as a duplicate transfer need reconciliation. No payment buys points, a cosmetic or a prize.
 
-Track joins per invite open, qualified finishes per join, repeat finishers per qualified finisher, refunded bookings and the share of organizers booking again within 30 days. Report counts alongside rates and omit ratios with empty denominators. Wallets approximate participants. A browser reset, shared wallet or multiple wallets can distort the funnel. Only settled participation belongs in an attendance claim.
+The public recap shows distinct check-ins, joined seats, bots, qualified wallets, placement, prize credits, returns and receipt links. A return means a qualified wallet also qualified on an earlier delivered date in the same organizer series. Game-wide repeats are shown separately. Wallets are imperfect proxies for people. Resets, shared devices and multiple wallets distort counts. Review reciprocal play without excluding shared networks. Never bill per wallet or impression.
 
-## Awards and the game economy
+## Costs and pilot controls
 
-The game program freezes scoring at the scheduled end. It ranks eligible humans by points, then street deliveries, then lower seat number. **A positive score and at least one banked street delivery or permanent steal are required for a podium prize.** The first three eligible owners receive 5, 3 and 1 devnet WEN. A permanent steal from a bot can qualify for the podium. Sponsor attendance uses the stricter human-victim rule above. A pickup by itself never qualifies. Overall eight-seat placement includes bots and can differ from the paid human order.
+| Observed path | Enrollment | Room debit | Combined |
+|---|---:|---:|---:|
+| Devnet 114, legacy Solo | 0.002430350 | 0.042602921 | 0.045033271 |
+| Local four new owners, 5/3/1 base SPL | 0.026213920 | 0.081354416 | 0.107568336 |
+| Local eight new owners, 5/3/1 base SPL | 0.052427840 | 0.120262336 | 0.172690176 |
 
-Game Wen buys upgrades, locks, insurance and swaps. It comes from producers, deliveries and game events. The Cold Wallet is in-game storage. WEN is a separate zero-decimal devnet token. Neither has a cash-out or promised return. Home ownership matures through play and eligible Core exports consume one copy. Players keep earned progression, free entry and the existing cosmetic unlocks.
+Amounts are in SOL units on separate test ledgers. They include persistent account deposits. Local room figures exclude booking cash flows, a subsequent refund fee and shared setup. The test price does not cover even the measured four-owner debit. A retained draw archive, first-time recipient accounts, private relays, failed sends, support and infrastructure change the result. Use the [invoice procedure](qa/round30b/REPORT.md) before pricing a real pilot. Record operator minutes at an approved hourly rate, hosting, collateral, support, refunds and third-party service charges. Missing costs stay unknown. No currency conversion or profit is implied.
 
-## What one room costs
+**Claude is the devnet release and incident operator.** On a mismatch, pause new admissions immediately, preserve the ledgers and reconcile transfers and holds within one hour. Restore the same single writer from a tested backup. Check finalized treasury history before retrying the same refund bytes. Escalate unresolved receipts to the treasury reviewer within 24 hours. Never rotate a transaction until expiry and non-inclusion are established. Publish status to the sponsor before promising another date.
 
-[The room-level ledger study](qa/round27/judge-4-money.md) followed the host balance through validator credits, closure and score submission. Figures are in SOL units on test networks. Account rent ties up float and can be recoverable. Fees, locked balances and refundable advances need separate treatment in production.
-
-| Observation | Host cash outflow | Interpretation |
-|---|---:|---|
-| Devnet Solo 109 and 110 | 0.036219521 each | First session through SOAR, no prize. Peak draw was 0.065629991. |
-| Devnet Solo 111 | 0.042314221 | One first payout added 0.006094700. The old rule paid for a pickup. |
-| Local four-owner PvP, opening | 0.121710056 | Through delegation and Avatar creation, excluding sessions, SOAR enrollment and later returns. |
-| Local four-owner PvP, settled | 0.074163656 | Through closure and four SOAR writes with no human prize. Includes rent left in persistent accounts. |
-| Four fresh sessions and SOAR enrollments | 0.026213920 | Additional local debit before room opening. |
-
-The [60-second local night](qa/round28b/REPORT.md) drew **0.100377576 SOL** including enrollment, leaving a test-unit gap of **0.090377576 SOL** against the booking price. Local rent, oracle fees and validator pricing can differ from devnet. The reservation uses the measured local room debit as a floor for multi-owner games, adds payout and retry allowances, and holds peak opening float separately. A hosted event also consumes staff and infrastructure time.
-
-The projected devnet four-owner baseline is 0.053206796, adding three fresh owners at 0.005662425 each to the Solo observation. Three first payouts take it to 0.071490896 before extra rent, achievement writes and retries. At the test price this leaves a **0.061490896 SOL-unit shortfall** before hosting and support. This scenario is an estimate. A devnet PvP invoice remains unmeasured. The pilot price deliberately tests payment and delivery only.
-
-The server reserves the whole roster before opening a room, checks outstanding peak float and keeps a safety balance. It reconciles finalized transactions after settlement and product retries. Independent session approvals also consume budget. Keep one writer per durable data volume. Measure by human count, new versus returning wallets, payouts and retained transcripts. Reconcile every unexplained balance movement before raising limits.
-
-## Commercial gate
-
-Start with a manually sold, fixed-price community night. For each buyer measure collected price less refunds, processing, attributable network and oracle charges, hosting, support time and licensed artwork. Keep recoverable rent in a separate working-capital schedule. Break-even price equals those nonrecoverable costs plus an allowance for cancellations, divided by the expected fraction of bookings delivered.
-
-Before mainnet, require at least three independent pilot communities to book a second event, measured positive contribution at the proposed commercial price, tested refunds and restart recovery, a funded worst-case float, an independent program and custody review, and approval for artwork rights, payments, privacy and contest terms. Recheck the gate after any pricing or reward change. No paid competitive advantage, token sale, trading revenue or prize-funded acquisition is assumed.
-
-Only after repeat bookings support the service should we test an optional cosmetics-only battle pass. A later Core skin marketplace could charge a disclosed fee on completed trades. Neither contributes to pilot revenue.
+No production payments are enabled. Before any commercial pilot, require a named independent treasury reviewer, separate capped operations and treasury custody, reviewed disbursements, a restore and refund drill, independent verification of the target program, validator, feeds, collection, prices and authorities, and review of artwork rights, privacy, audience and contest terms. Require repeat demand and measured positive contribution after all costs. Limit the first approved exposure to one organizer and $79. Carry over no guest secrets, test balances or cash prize promises.

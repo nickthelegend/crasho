@@ -59,7 +59,7 @@ const node = spawn(
     '--upgradeable-program',
     String(PROGRAM_ID),
     so,
-    'none',
+    String(admin.publicKey),
     '--upgradeable-program',
     String(CORE),
     core,
@@ -82,7 +82,7 @@ try {
   const m = c.program.methods as any;
   const init = await m
     .initialize(admin.publicKey, owner, VRF_QUEUE, ER_VRF_QUEUE, 300, 10)
-    .accountsPartial({ admin: admin.publicKey, config: P.config })
+    .accountsPartial({ admin: admin.publicKey, config: P.config, programData:P.programData })
     .instruction();
   const create = await m
     .createCollection()

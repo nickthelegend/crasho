@@ -97,6 +97,9 @@ export const ROOM_STATUS = ['open', 'seeded', 'live', 'ended', 'settled'] as con
 const le64 = (n: number | bigint) => new BN(n.toString()).toArrayLike(Buffer, 'le', 8);
 const pda = (...seeds: (Buffer | Uint8Array)[]) => PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
 export const P = {
+  programData: PublicKey.findProgramAddressSync([PROGRAM_ID.toBuffer()],new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111'))[0],
+  pool: pda(Buffer.from('pool')),
+  pending: pda(Buffer.from('pending')),
   policy: pda(Buffer.from('policy')),
   awards: (room: PublicKey) => pda(Buffer.from('awards'),room.toBuffer()),
   total: (owner: PublicKey,n: number) => pda(Buffer.from('total'),owner.toBuffer(),le64(n)),
@@ -376,12 +379,30 @@ export class CrashoClient {
   }
 
   /** Public, movable reads only. Layer-specific state transitions still need an explicit connection. */
-  async publicAccount(key: PublicKey) {
-    if (this.router) {
-      const info = await this.router.getAccountInfo(key, 'confirmed').catch(() => null);
-      if (info && !info.owner.equals(DELEGATION_PROGRAM)) return info;
+  readonly readSources=new Map<string,{source:string;slot:number;reason?:string}>();
+  async publicRead(key:PublicKey){
+    let reason='Router unavailable';
+    if(this.router){
+      try{
+        const {value,context}=await (this.router as Connection).getAccountInfoAndContext(key,'confirmed');
+        if(value&&!value.owner.equals(DELEGATION_PROGRAM))return {info:value,source:'Router',slot:context.slot};
+        reason=value?'Delegated':'No Router result';
+      }catch(e){reason='Router '+((e as any).code??'unavailable')}
     }
-    return this.base.getAccountInfo(key, 'confirmed');
+    const base=await this.base.getAccountInfoAndContext(key,'confirmed');
+    if(base.value?.owner.equals(DELEGATION_PROGRAM)){
+      const direct=await this.er.getAccountInfoAndContext(key,'confirmed');
+      const after=await this.base.getAccountInfoAndContext(key,{commitment:'confirmed',minContextSlot:base.context.slot});
+      if(!after.value?.owner.equals(DELEGATION_PROGRAM))return {info:after.value,source:'Direct base',slot:after.context.slot,reason:'Delegation returned'};
+      return {info:direct.value,source:'Direct TEE',slot:direct.context.slot,reason};
+    }
+    return {info:base.value,source:'Direct base',slot:base.context.slot,reason};
+  }
+  async publicAccount(key:PublicKey){
+    const {info,...meta}=await this.publicRead(key);
+    if(this.readSources.size>=256)this.readSources.delete(this.readSources.keys().next().value!);
+    this.readSources.set(String(key),meta);
+    return info;
   }
 
   async currentHome(owner: PublicKey) {
@@ -639,6 +660,20 @@ export class CrashoClient {
     if (session && direct) throw Error('Choose one Home authority.');
     const signer = session?.signer ?? this.wallet;
     const owner = session?.owner ?? direct?.owner ?? signer.publicKey;
+    const state=await this.room(room);
+    if(state?.status==='live'){
+      const payer=direct?.owner ?? signer.publicKey;
+      const end=await (this.erProgram.methods as any).bell().accountsPartial({
+        keeper:P.keeper, magicFeeVault:P.feeVault((await this.config()).erValidator),instructions:SYSVAR_INSTRUCTIONS_PUBKEY,config:P.config,room, magicContext:MAGIC_CONTEXT, magicProgram:MAGIC_PROGRAM
+      }).remainingAccounts([...P.avatars(room),...state.homes].map(pubkey=>({pubkey,isSigner:false,isWritable:true}))).instruction();
+      const freeze=new Transaction({feePayer:payer,recentBlockhash:await this.erBlockhash()}).add(end);
+      if(!direct)await this.sendEr(freeze,[signer]);
+      else {
+        const message=freeze.serializeMessage(), signed=await direct.sign(freeze);
+        if(!message.equals(signed.serializeMessage())||!signed.verifySignatures())throw Error('Invalid timeout signature');
+        await confirm(this.er,await this.er.sendRawTransaction(signed.serialize()));
+      }
+    }
     const ix = await (this.erProgram.methods as any)
       .ownerReleaseHome()
       .accountsPartial({
@@ -821,6 +856,34 @@ export class CrashoClient {
     return this.sendEr(new Transaction().add(ix), this.signers(me));
   }
 
+  /** Independent post-settlement cleanup. The caller pays the rollup commit.
+   * No claimant can select a destination or release a rebound Home. */
+  async releaseSettled(id: number) {
+    const room = P.room(id);
+    const final = await this.room(room, 'base');
+    if (final?.status !== 'settled') throw Error('Room has not settled.');
+    const keys = final.homes.filter(k => !k.equals(PublicKey.default));
+    const secret = P.secret(room);
+    const infos = await this.base.getMultipleAccountsInfo([...keys, secret], 'confirmed');
+    const homes = keys.filter((key, i) => {
+      const a = infos[i];
+      return a?.owner.equals(DELEGATION_PROGRAM) && decodeHome(this.program, key, a.data).inRoom.equals(room);
+    });
+    const accounts = { host: this.wallet.publicKey, config: P.config, room, magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM };
+    const methods = this.erProgram.methods as any;
+    const receipts: string[] = [];
+    for (let i = 0; i < homes.length; i += 4) {
+      const group = homes.slice(i, i + 4).map(pubkey => ({ pubkey, isWritable: true, isSigner: false }));
+      const ix = await methods.releaseHomes().accountsPartial(accounts).remainingAccounts(group).instruction();
+      receipts.push(await this.sendEr(new Transaction().add(ix), [this.wallet]));
+    }
+    if (infos.at(-1)?.owner.equals(DELEGATION_PROGRAM)) {
+      const ix = await methods.releaseSecret().accountsPartial({ ...accounts, secret }).instruction();
+      receipts.push(await this.sendEr(new Transaction().add(ix), [this.wallet]));
+    }
+    return receipts;
+  }
+
   // ------------------------------------------------------------ sending
 
   private async erBlockhash() {
@@ -864,11 +927,11 @@ export class CrashoClient {
     return this.sendSignedBase(tx);
   }
 
-  beforeBaseSend?: (signature:string)=>boolean;
+  beforeBaseSend?: (signature:string,tx:Transaction)=>boolean;
   preflightRejected?: (signature:string)=>void;
   async sendSignedBase(tx: Transaction): Promise<string> {
     const raw = tx.serialize();
-    const firstSend=this.beforeBaseSend?.(bs58.encode(tx.signature!));
+    const firstSend=this.beforeBaseSend?.(bs58.encode(tx.signature!),tx);
     const sig = await this.base.sendRawTransaction(raw).catch((e: any) => {
       // A transport failure can still have landed. Release only a definitive
       // first-send simulation rejection, never an AlreadyProcessed response.

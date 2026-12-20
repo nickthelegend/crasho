@@ -5,7 +5,10 @@ import nacl from 'tweetnacl';
 import WebSocket from 'ws';
 import { CrashoClient, P, PROGRAM_ID, queueMessage, type Seat } from '../sdk/src/index.ts';
 
-export const server = (process.env.CRASHO_SERVER || 'https://crasho.201-18-198-162.sslip.io').replace(/\/$/, '');
+export const server = (process.env.CRASHO_SERVER || 'https://crasho.201-18-198-162.sslip.io').replace(
+  /\/$/,
+  '',
+);
 export const baseUrl = 'https://rpc.magicblock.app/devnet';
 export const erUrl = 'https://devnet-tee.magicblock.app';
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -32,14 +35,14 @@ export async function guest(key: Keypair) {
   return { session, c, host };
 }
 
-export async function join(g: Awaited<ReturnType<typeof guest>>, roster: string[]) {
+export async function join(g: Awaited<ReturnType<typeof guest>>, roster: string[], night?: string) {
   const mode = roster.length === 1 ? 'bots' : 'pvp';
   const { session, c, host } = g;
   const { owner, signer } = session;
   const ws = new WebSocket(server.replace(/^http/, 'ws') + '/mm');
   const send = (v: object) => ws.send(JSON.stringify(v));
   const match = await new Promise<{ roomId: number; seat: number }>((resolve, reject) => {
-    const timer = setTimeout(() => ws.terminate(), 200000);
+    const timer = setTimeout(() => ws.terminate(), night ? 600000 : 200000);
     ws.once('close', () => {
       clearTimeout(timer);
       reject(Error('Matchmaking disconnected'));
@@ -60,7 +63,9 @@ export async function join(g: Awaited<ReturnType<typeof guest>>, roster: string[
             ),
           });
         if (m.type === 'matched') {
-          if ([...m.players].sort().join() !== [...roster].sort().join()) throw Error('Unexpected room roster');
+          if (night && m.sponsor?.id !== night) throw Error('Wrong scheduled booking');
+          if ([...m.players].sort().join() !== [...roster].sort().join())
+            throw Error('Unexpected room roster');
           players = m.players;
         }
         if (m.type === 'join' && players && !approved) {
@@ -77,7 +82,12 @@ export async function join(g: Awaited<ReturnType<typeof guest>>, roster: string[
   const me: Seat = { room, home: P.home(owner), seat: match.seat, session };
   for (let i = 0; i < 120; i++) {
     const r = await c.room(room);
-    if (r?.status === 'live' && r.players[me.seat].equals(owner) && r.humans === roster.length)
+    if (
+      r?.status === 'live' &&
+      r.winner !== 255 &&
+      r.players[me.seat].equals(owner) &&
+      r.humans === roster.length
+    )
       return { c, me, id: match.roomId, end: r.endsAt };
     await sleep(1000);
   }

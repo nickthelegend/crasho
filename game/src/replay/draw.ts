@@ -21,9 +21,9 @@ export const catalogDigest = Buffer.from(
 const deployments = [534821625, 534830546, 534830613, 534838669, 534843932, 534850171, 534863762]
 export function rulesFor(data: Buffer, opening?: number) {
   if (data[prefix + 2] === 255) {
-    if (data[prefix + 3] !== 3 || !data.subarray(prefix + 4, prefix + 36).equals(catalogDigest))
+    if (![3, 4].includes(data[prefix + 3]) || !data.subarray(prefix + 4, prefix + 36).equals(catalogDigest))
       throw Error('Unsupported rules or catalog.')
-    return 3
+    return Number(data[prefix + 3])
   }
   const start = deployments.filter((s) => opening !== undefined && s <= opening).at(-1)
   if (!start || !Number.isSafeInteger(opening) || opening! > 534879905)
@@ -121,7 +121,7 @@ export class Street {
     return { ids, sockets, vault: [vault, socket], insider }
   }
 }
-type Sample = { end: number; px: bigint; bp: number }
+export type Sample = { digest?: string; end: number; px: bigint; bp: number }
 type Wave = Sample & { v: number; roll: number; speed: number; mode: number }
 export type RecordV1 =
   | { kind: 'base'; seed: Buffer; pads: number[][] }
@@ -144,6 +144,7 @@ export type RecordV1 =
       mega: boolean
       ids: number[]
       sockets: number[]
+      displaced?: number[]
       stocked: boolean
       vault?: number[]
       insider?: number[]
@@ -155,14 +156,23 @@ export function parseTrace(data: Buffer) {
   if (end > data.length) throw Error('Incomplete private draw record.')
   const records: RecordV1[] = []
   let i = prefix + 2
+  const v4 = data[i] === 255 && data[i + 1] === 4
   if (data[i] === 255) {
     rulesFor(data)
     i += 34
   }
   let drop: Extract<RecordV1, { kind: 'drop' }> | undefined
   const sample = () => {
-    const value = { end: data.readUInt32LE(i), px: data.readBigUInt64LE(i + 4), bp: data.readInt32LE(i + 12) }
+    const value: Sample = {
+      end: data.readUInt32LE(i),
+      px: data.readBigUInt64LE(i + 4),
+      bp: data.readInt32LE(i + 12),
+    }
     i += 16
+    if (v4) {
+      value.digest = data.subarray(i, i + 32).toString('hex')
+      i += 32
+    }
     return value
   }
   while (i < end) {
@@ -225,6 +235,12 @@ export function parseTrace(data: Buffer) {
         insider: [data[i + 82], data.readInt16LE(i + 83), data.readInt16LE(i + 85)],
       })
       i += 87
+    } else if (tag === 15 && v4) {
+      const row = records.at(-1)
+      if (!drop || drop.seat !== undefined || row?.kind !== 'listing' || row.displaced || data[i] >= 40)
+        throw Error('Missing active drop')
+      row.displaced = [data[i], data[i + 1], data[i + 2], drop.creature, drop.socket]
+      i += 3
     } else throw Error('Unknown draw record.')
   }
   if (i !== end) throw Error('Truncated draw record.')
@@ -240,6 +256,15 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
   let count = 0,
     crashes = 0
   const outputs: string[] = []
+  const waveProofs: {
+    wave: number
+    seedIndex: number
+    draw: number
+    roll: number
+    odds: number[]
+    sample?: Wave
+    trigger?: Sample
+  }[] = []
   const waves: string[] = [],
     drops: string[] = []
   const move = (o: Sample, n: number) =>
@@ -251,11 +276,13 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
     return ids[Number(dice.readBigUInt64LE() % BigInt(ids.length))].id
   }
   let trigger: Sample | undefined
-  if (version === 3 && records[0]?.kind !== 'base') throw Error('Missing base draw')
-  if (records[version === 3 ? 1 : 0]?.kind !== 'seed') throw Error('Opening VRF callback missing.')
+  if (version >= 3 && records[0]?.kind !== 'base') throw Error('Missing base draw')
+  if (records[version >= 3 ? 1 : 0]?.kind !== 'seed') throw Error('Opening VRF callback missing.')
   for (const row of records) {
     if (row.kind === 'base') {
       let nonce = 0
+      if (version === 4 && row.pads.some(([seat], i) => seat !== 8 - row.pads.length + i))
+        throw Error('Noncanonical bot order')
       for (const [seat, ...actual] of row.pads) {
         const expected = [0, 3, 6].map((slot) => {
           const bytes = Buffer.alloc(21)
@@ -288,8 +315,19 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
       outputs.push(row.output.toString('hex'))
     } else if (row.kind === 'siren') {
       crashes++
+      const draw = street.nonce + 1
       const whale = street.siren(row.mega)
-      if (version === 3) {
+      const proof = {
+        wave: crashes,
+        seedIndex: outputs.length - 1,
+        draw,
+        roll: street.roll,
+        odds: [] as number[],
+        sample: row.wave,
+        trigger,
+      }
+      waveProofs.push(proof)
+      if (version >= 3) {
         const w = row.wave
         if (!w || w.roll >= 100 || w.mode > 1 || w.speed > 2 || (w.v > 10000 && w.v !== 65535))
           throw Error('Missing or invalid wave')
@@ -299,6 +337,7 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
           [25, 75],
           [10, 40],
         ][Math.floor((v * 3) / 10001)]
+        proof.odds = trigger ? [0, 0, 100] : [slow, medium - slow, 100 - medium]
         const speed = trigger ? 2 : street.roll < slow ? 0 : street.roll < medium ? 1 : 2
         compare('Wave ' + crashes + ' · roll', String(street.roll), String(w.roll))
         compare('Wave ' + crashes + ' · Mega', String(!!trigger), String(row.mega))
@@ -306,7 +345,9 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
         const interval = w.mode === 1 && !row.mega && v < 6668 ? 80 : 48
         waves.push(
           (trigger ? move(trigger, 300) : move(w, 30)) +
-            ' → ' +
+            ' · ' +
+            (trigger ? 'Mega override' : 'context') +
+            ' · ' +
             (row.mega ? 'Mega Crash' : ['Slow', 'Medium', 'Fast'][w.speed]) +
             ' · ' +
             [9.1, 14, 21][w.speed] +
@@ -315,8 +356,10 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
             ' s · roll ' +
             w.roll +
             ' · ' +
-            (w.v === 65535 ? '60 s incomplete' : 'v ' + w.v + ' bp') +
-            ' · close ' +
+            (w.v === 65535 ? '60 s incomplete' : '60 s RV ≈ ' + (w.v * 0.006).toFixed(2) + ' bp') +
+            ' · Slow/Medium/Fast ' +
+            proof.odds.join('/') +
+            '% · close ' +
             w.px +
             ' @ ' +
             w.end,
@@ -332,6 +375,18 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
     } else {
       const d = street.refresh(row.mode, row.mega)
       const name = 'Refresh ' + ++count + ' · '
+      if (row.displaced) {
+        const [slot, creature, socket, prize, landing] = row.displaced
+        const hit = d.sockets.findIndex((s, i) => s === landing && !!d.ids[i])
+        const expected = hit >= 0 ? hit : Math.max(0, d.ids.indexOf(0))
+        compare(
+          name + 'Displaced draw',
+          pair([expected, d.ids[expected], d.sockets[expected]]),
+          pair([slot, creature, socket]),
+        )
+        d.ids[expected] = prize
+        d.sockets[expected] = landing
+      }
       for (let i = 0; i < 40; i++) {
         if (!d.ids[i] && !row.ids[i] && !row.sockets[i]) continue
         compare(name + 'Slot ' + (i + 1), pair([d.ids[i], d.sockets[i]]), pair([row.ids[i], row.sockets[i]]))
@@ -355,5 +410,46 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
   if (!count) throw Error('No settled listing history.')
   compare('SHA-256 blocks', String(street.nonce), String(secret.readBigUInt64LE(72)))
   compare('Final seed', street.seed.toString('hex'), secret.subarray(40, 72).toString('hex'))
-  return { checks, outputs, count, crashes, waves, drops }
+  return { checks, outputs, count, crashes, waves, drops, waveProofs }
+}
+
+// Exactly the positive-integer arithmetic in market::sol_v_bp. Do not
+// substitute a flat price for a missing second, even after hitting the cap.
+export function verifyWindow(sample: Sample, bytes: Buffer, span: 60 | 300, v?: number) {
+  if (
+    bytes.length !== 4 + 8 * (span + 1) ||
+    Buffer.from(sha256(bytes)).toString('hex') !== sample.digest ||
+    bytes.readUInt32LE() !== sample.end
+  )
+    throw Error('Market window commitment mismatch')
+  const closes = Array.from({ length: span + 1 }, (_, i) => bytes.readBigUInt64LE(4 + 8 * i))
+  if (closes.at(-1) !== sample.px) throw Error('Market close mismatch')
+  const context = closes.slice(span === 60 ? 30 : 0)
+  const change = context.includes(0n)
+    ? -2147483648
+    : Math.min(2147483647, Number(((sample.px - context[0]) * 10000n) / context[0]))
+  if (change !== sample.bp) throw Error('Price move mismatch')
+  if (span === 300) {
+    if (closes.includes(0n) || sample.px * 100n >= closes[0] * 99n) throw Error('Invalid Mega trigger')
+    return
+  }
+  let rv = 65535
+  if (!closes.includes(0n)) {
+    const cap = 6000000n
+    let sum = 0n
+    for (let i = 1; i <= 60; i++) {
+      const r = ((closes[i] - closes[i - 1]) * 1000000000n) / closes[i - 1]
+      sum += r * r
+    }
+    let lo = 0n,
+      hi = cap + 1n
+    while (hi - lo > 1n) {
+      const mid = (lo + hi) / 2n
+      if (mid * mid <= sum) lo = mid
+      else hi = mid
+    }
+    rv = Number((lo * 10000n) / cap)
+  }
+  if (rv !== v) throw Error('60-second volatility mismatch')
+  return rv
 }

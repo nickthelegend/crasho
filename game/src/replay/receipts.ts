@@ -8,6 +8,7 @@ export type Link = { label: string; value: string; kind: 'tx' | 'er' | 'account'
 const ids = new Map(idl.instructions.map((i) => [Buffer.from(i.discriminator).toString('hex'), i]))
 const labels: Record<string, string> = {
   open_room: 'Room opened',
+  arm_bell: 'Hydra · ArmBell',
   bell: 'Hydra · Bell',
   end_room: 'Host recovery Bell',
   delegate_room: 'Rollup delegation',
@@ -41,6 +42,7 @@ export function roomLinks(t: Tx, room: string, kind: 'tx' | 'er'): Link[] {
       const name = def.name
       const slot = def.accounts.findIndex((k) => k.name === 'room')
       if (slot < 0 || keys[ix.accounts[slot]] !== room) continue
+      if ((name === 'bell' || name === 'end_room') && !gameOver(t, room)) continue
       let label = labels[name]
       if (
         name === 'settle_room' &&
@@ -56,10 +58,53 @@ export function roomLinks(t: Tx, room: string, kind: 'tx' | 'er'): Link[] {
       const link: Link = { label, value: signatures[0], kind }
       if (name === 'settle_room' && t.blockTime) {
         const n = weekOf(t.blockTime)
-        link.week = [n, n - 1].find((w) => w >= 0 && ix.accounts.some((k) => keys[k] === String(P.week(w))))
+        link.week = [n, n - 1].find(
+          (w) =>
+            w >= 0 && ix.accounts.some((k) => [String(P.week(w)), String(P.week(w + 1e9))].includes(keys[k])),
+        )
       }
       links.push(link)
     }
   }
   return links
+}
+
+export function scopedData(t: Tx) {
+  const stack: string[] = [],
+    out: string[] = []
+  for (const line of t.meta.logMessages ?? []) {
+    const call = line.match(/^Program (\w+) invoke /)
+    if (call) stack.push(call[1])
+    else if (/^Program \w+ (success|failed)/.test(line)) stack.pop()
+    else if (stack.at(-1) === String(PROGRAM_ID) && line.startsWith('Program data: '))
+      out.push(line.slice(14))
+  }
+  return out
+}
+export function eventBody(t: Tx, room: string, name: string) {
+  const d = Buffer.from(idl.events.find((e) => e.name === name)!.discriminator)
+  return scopedData(t)
+    .map((l) => Buffer.from(l, 'base64'))
+    .find((b) => b.subarray(0, 8).equals(d) && bs58.encode(b.subarray(8, 40)) === room)
+    ?.subarray(40)
+}
+export function gameOver(t: Tx, room: string) {
+  if (t.meta.err) return
+  const b = eventBody(t, room, 'GameOver')
+  if (!b || ![97, 113].includes(b.length) || b[0] > 7) return
+  const winner = b[0],
+    points = Array.from({ length: 8 }, (_, i) => b.readUInt32LE(1 + 4 * i))
+  const deliveries =
+    b.length === 113 ? Array.from({ length: 8 }, (_, i) => b.readUInt16LE(97 + 2 * i)) : undefined
+  if (
+    points[winner] !== Math.max(...points) ||
+    (deliveries &&
+      points.some(
+        (p, i) =>
+          p === points[winner] &&
+          (deliveries[i] > deliveries[winner] || (deliveries[i] === deliveries[winner] && i < winner)),
+      ))
+  )
+    return
+  return { winner, points, deliveries }
 }

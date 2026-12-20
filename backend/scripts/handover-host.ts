@@ -23,8 +23,8 @@ if (!conf.admin.equals(admin.publicKey)) throw new Error(`CRASHO_ADMIN_KEY is no
 const m = c.program.methods as any;
 const tx = new Transaction();
 if (!conf.host.equals(next))
-  tx.add(await m.updateConfig(next, conf.erValidator, conf.vrfQueue, conf.erVrfQueue, conf.matchSecs, conf.slotMs, conf.devHour)
-    .accountsPartial({ admin: admin.publicKey, config: P.config }).instruction());
+  tx.add(await m.updateConfig(next, conf.erValidator, conf.vrfQueue, conf.erVrfQueue, conf.matchSecs, conf.slotMs, conf.devHour,conf.admin)
+    .accountsPartial({ admin: admin.publicKey, config: P.config,pending:P.pending }).instruction());
 const have = await c.base.getBalance(next);
 if (have < fund) tx.add(SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: next, lamports: fund - have }));
 const escrow = escrowPdaFromEscrowAuthority(next, 255);

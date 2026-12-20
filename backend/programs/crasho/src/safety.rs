@@ -3,7 +3,7 @@ use super::*;
 
 /// A delayed Bell or host recovery never extends play. Callbacks may still land inventory.
 pub fn playing(r: &Room, now: i64) -> Result<()> {
-    require!(r.status == room_status::LIVE && now < r.ends_at, CrashoError::WrongStatus);
+    require!(r.status == room_status::LIVE && r.winner != 255 && now < r.ends_at, CrashoError::WrongStatus);
     Ok(())
 }
 
@@ -48,7 +48,7 @@ pub fn release_clock(clock: Option<(u8, i64, i64)>, now: i64) -> Result<()> {
     let (status, created, end) = clock.ok_or(CrashoError::WrongStatus)?;
     let since = if status <= room_status::SEEDED { created } else { end };
     require!(
-        status <= room_status::SETTLED
+        status <= room_status::SETTLED && status != room_status::LIVE
             && (status >= room_status::ENDED || since > 0)
             && game::can_release(status, since, now),
         CrashoError::NotOver
@@ -279,7 +279,7 @@ mod tests {
         for s in [OPEN, SEEDED, LIVE] {
             let since = if s == LIVE { 500 } else { 100 };
             assert!(release_clock(Some((s, 100, 500)), since + 599).is_err());
-            assert!(release_clock(Some((s, 100, 500)), since + 600).is_ok());
+            assert_eq!(release_clock(Some((s, 100, 500)), since + 600).is_ok(), s != LIVE);
         }
         for s in [ENDED, SETTLED] {
             assert!(release_clock(Some((s, 100, 500)), 500).is_ok());

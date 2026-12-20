@@ -1,13 +1,14 @@
 import { Buffer } from 'buffer'
 import { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js'
 import bs58 from 'bs58'
+import nacl from 'tweetnacl'
 import { btn, ico, icon } from '../ui/icons'
 import { connect, escape, read, reason, server, walletLabel, wallets } from './network'
 
 const treasury = 'BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx'
 const price = 10_000_000
 export const art = ['/art/creature-01-bonkcussion.webp', '/art/creature-02-hat-wif-no-dog.webp']
-const hashes = [
+export const hashes = [
   '4a3eb476e56b3b1f86b28e3c185638be602494b5ff04268fe5adc445d2f3d3ca',
   '039eace82058bd8bb6332b4f2d00c7326e48b5f92d18197e7077e19d1e53ce3c',
 ]
@@ -77,8 +78,12 @@ export function openBooking(): void {
         icon('Users') +
         ' 4–8 ' +
         icon('Bot') +
-        ' 0–4 · 1 PvP room</div><small>Under 4 players? Automatic refund.</small>' +
-        btn('chooseNight', icon('Wallet') + ' 0.01 SOL', 'wide lime'),
+        ' 0–4 · 1 PvP room</div><small>Five minutes, free entry. Full refund below four ready players, no qualifying play or fewer than two signed placement reports. Devnet operator custody.</small>' +
+        btn('chooseNight', icon('Wallet') + ' 0.01 SOL', 'wide lime') +
+        btn('findNight', 'My bookings', 'wide') +
+        '<a target="_blank" rel="noopener" href="' +
+        escape(server + '/order') +
+        '">$79 two-date pilot ↗</a>',
     )
   const invite = (id: string) => location.origin + '/?online=pvp&night=' + id
   async function status() {
@@ -115,11 +120,16 @@ export function openBooking(): void {
         '</div><div>' +
         icon('Users') +
         ' ' +
-        Number(q.registered) +
-        ' / 8 ' +
-        icon('Bot') +
-        ' ' +
-        Number(q.bots) +
+        (q.started
+          ? Number(q.kpis.joins) + ' joined · ' + Number(q.bots) + ' bots'
+          : q.status.startsWith('refund')
+            ? 'Did not start'
+            : Number(q.registered) +
+              ' RSVPs · ' +
+              Number(q.ready) +
+              ' ready · ' +
+              Number(q.waitlist) +
+              ' waiting') +
         '</div>' +
         (q.status === 'paid'
           ? btn('copyNight', icon('Copy') + ' Invite', 'wide lime') +
@@ -128,9 +138,10 @@ export function openBooking(): void {
             '">'
           : '') +
         '<a target="_blank" rel="noopener" href="' +
-        escape(server + url) +
+        escape(server + '/recap/' + id) +
         '">Public recap ↗</a>' +
         btn('refreshNight', 'Refresh', 'wide') +
+        btn('findNight', 'My bookings', 'wide') +
         btn('anotherNight', 'New booking', 'wide'),
     )
   }
@@ -140,7 +151,23 @@ export function openBooking(): void {
     const user = await connect(list[index], undefined, true)
     const sponsor = String(user.owner)
     const q = await bookingRequest({ action: 'quote', sponsor, banner, start })
-    const memo = 'CRASHO night ' + q.id + ' ' + start + ' ' + hashes[banner]
+    const text = [
+      'CRASHO night',
+      q.id,
+      start,
+      hashes[banner],
+      q.issued,
+      q.expires,
+      sponsor,
+      treasury,
+      price,
+    ].join(' ')
+    const signature = q.memo.split(' ').at(-1)
+    const memo = text + ' ' + signature
+    if (
+      !nacl.sign.detached.verify(Buffer.from(text), bs58.decode(signature), new PublicKey(treasury).toBytes())
+    )
+      throw Error('Unsigned booking terms')
     if (
       !/^[a-f0-9]{32}$/.test(q.id) ||
       q.start !== start ||
@@ -172,7 +199,16 @@ export function openBooking(): void {
     saved = { id: q.id, signature: bs58.encode(signed.signature!) }
     localStorage.setItem(key, JSON.stringify(saved))
     display('<p>Confirming 0.01 devnet SOL…</p>' + btn('refreshNight', 'Refresh', 'wide'))
-    await rpc.sendRawTransaction(signed.serialize()).catch(() => {})
+    localStorage.setItem(key + '.' + q.id, JSON.stringify(saved))
+    await bookingRequest({ action: 'intent', ...saved })
+    try {
+      await rpc.sendRawTransaction(signed.serialize())
+    } catch {
+      display(
+        '<p>Broadcast uncertain. Checking the signed receipt. Do not pay again.</p>' +
+          btn('refreshNight', 'Check payment', 'wide'),
+      )
+    }
     for (let i = 0; i < 24; i++) {
       try {
         await bookingRequest({ action: 'verify', ...saved })
@@ -184,6 +220,8 @@ export function openBooking(): void {
     }
     await status()
   }
+  let organizer: Awaited<ReturnType<typeof connect>> | undefined
+  let orders: { id: string; payment: string; start: number; status: string; connected: string[] }[] = []
   const fail = (e: unknown) => {
     body.querySelector('output')!.textContent = reason(e)
   }
@@ -197,6 +235,69 @@ export function openBooking(): void {
     if (!a || busy) return
     busy = true
     try {
+      if (a === 'findNight') {
+        display(
+          '<p>Sign a message to list this wallet’s orders, or paste the payment signature.</p>' +
+            list.map((w, i) => btn('historyNight' + i, escape(walletLabel(w.name)), 'wide')).join('') +
+            '<input aria-label="Payment signature" id="night-payment">' +
+            btn('lookupNight', 'Find receipt', 'wide') +
+            btn('returnNight', 'Back', 'wide'),
+        )
+      }
+      if (a === 'lookupNight') {
+        const signature = body.querySelector<HTMLInputElement>('#night-payment')!.value.trim()
+        const { id } = await bookingRequest({ action: 'lookup', signature })
+        if (!id) throw Error('No indexed receipt yet. Check finalization before retrying.')
+        saved = { id, signature }
+        await status()
+      }
+      if (a.startsWith('historyNight')) {
+        organizer = await connect(list[Number(a.slice(12))], undefined, true)
+        const owner = String(organizer.owner),
+          at = Math.floor(Date.now() / 1000)
+        const signature = await organizer.signBooking!('CRASHO bookings ' + owner + ' ' + at)
+        orders = (await bookingRequest({ action: 'history', owner, at, signature })).filter(
+          (q: any) => q.payment,
+        )
+        display(
+          (orders
+            .map(
+              (q, i) =>
+                btn(
+                  'openNight' + i,
+                  escape(new Date(q.start * 1000).toLocaleString() + ' · ' + q.status),
+                  'wide',
+                ) +
+                (q.status === 'paid'
+                  ? q.connected
+                      .map((o) =>
+                        btn(
+                          'preferNight' + i + '-' + q.connected.indexOf(o),
+                          'Prioritize ' + escape(o.slice(0, 6) + '…' + o.slice(-4)),
+                          'wide',
+                        ),
+                      )
+                      .join('')
+                  : ''),
+            )
+            .join('') || 'No payments found.') + btn('returnNight', 'Back', 'wide'),
+        )
+      }
+      if (a.startsWith('openNight')) {
+        const q = orders[Number(a.slice(9))]
+        saved = { id: q.id, signature: q.payment }
+        await status()
+      }
+      if (a.startsWith('preferNight')) {
+        const [i, j] = a.slice(11).split('-').map(Number),
+          q = orders[i],
+          owners = [q.connected[j]],
+          at = Math.floor(Date.now() / 1000)
+        const signature = await organizer!.signBooking!(['CRASHO priority', q.id, at, ...owners].join(' '))
+        await bookingRequest({ action: 'priority', id: q.id, at, owners, signature })
+        body.querySelector('output')!.textContent =
+          'Priority replacement saved. Other seats follow check-in order.'
+      }
       if (a.startsWith('art')) {
         selected = Number(a.slice(3))
         offer()
@@ -228,7 +329,7 @@ export function openBooking(): void {
     }
   }
   sheet.oninput = (e) => {
-    time = (e.target as HTMLInputElement).value
+    if ((e.target as HTMLInputElement).type === 'datetime-local') time = (e.target as HTMLInputElement).value
   }
   if (saved) void status().catch(fail)
   else offer()

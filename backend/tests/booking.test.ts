@@ -104,3 +104,114 @@ test('missing minimum goes straight to a refund and cannot bind', (t) => {
   assert.equal(q.status, 'refund pending');
   assert.throws(() => nights.bind(q.id, 4, []));
 });
+
+test('treasury alone reconstructs a paid order and journals surplus transfers once', async (t) => {
+  const { dir, host, rpc, q, receipt } = setup(t);
+  const receipts = [receipt(), receipt()];
+  rpc.getGenesisHash = async () => DEVNET;
+  rpc.getSignaturesForAddress = async () =>
+    receipts.map((r) => ({ signature: r.sig, memo: '[312] ' + q.memo, slot: 100, err: null })).reverse();
+  rpc.getTransaction = (async (sig: string) => {
+    const { tx } = receipts.find((r) => r.sig === sig)!;
+    const pos = tx.transaction.message.accountKeys.findIndex((k) => k.equals(host.publicKey));
+    const postBalances = [0, 0, 0, 0];
+    postBalances[pos] = PRICE;
+    return { ...tx, meta: { err: null, preBalances: [0, 0, 0, 0], postBalances } };
+  }) as any;
+  rmSync(join(dir, 'bookings.json'));
+  const recovered = new Bookings(dir, rpc, host);
+  await recovered.scan();
+  assert.equal(recovered.get(q.id).payment, receipts[0].sig);
+  assert.equal(recovered.lookup(receipts[1].sig), q.id);
+  assert.equal(recovered.liability(), 2 * (PRICE + 5000));
+  const restart = new Bookings(dir, rpc, host);
+  await restart.scan();
+  assert.equal(restart.liability(), recovered.liability());
+  assert.throws(() => restart.quote(q.sponsor, 0, q.start + 1), /reserved/);
+  rpc.getSignaturesForAddress = async () => [];
+  await assert.rejects(restart.scan(), /gap/);
+});
+
+test('refund keeps identical bytes across restart and rotates only after proven expiry', async (t) => {
+  const { dir, host, rpc, q, nights, receipt } = setup(t);
+  const { sig, tx } = receipt();
+  rpc.getGenesisHash = async () => DEVNET;
+  rpc.getTransaction = (async () => tx) as any;
+  await nights.verify(q.id, sig);
+  nights.schedule(q.id, [], q.start);
+  rpc.getLatestBlockhashAndContext = async () => ({
+    context: { slot: 101 },
+    value: { blockhash: String(Keypair.generate().publicKey), lastValidBlockHeight: 122 },
+  });
+  rpc.getSignatureStatuses = async () => ({ context: { slot: 102 }, value: [null] });
+  rpc.getBlockHeight = async () => 121;
+  const sent: string[] = [];
+  rpc.sendRawTransaction = async (raw) => {
+    sent.push(Buffer.from(raw).toString('base64'));
+    throw Error('lost response');
+  };
+  await assert.rejects(nights.refund(q.id), /lost/);
+  const restart = new Bookings(dir, rpc, host);
+  await assert.rejects(restart.refund(q.id), /lost/);
+  assert.equal(sent[0], sent[1]);
+  rpc.getBlockHeight = async () => 123;
+  rpc.getTransaction = async () => null;
+  rpc.getFirstAvailableBlock = async () => 200;
+  await assert.rejects(restart.refund(q.id), /Pruned/);
+  rpc.getFirstAvailableBlock = async () => 0;
+  rpc.getSignaturesForAddress = async () => [];
+  await restart.refund(q.id);
+  assert.equal(restart.get(q.id).refund, undefined);
+  rpc.getBlockHeight = async () => 121;
+  await assert.rejects(restart.refund(q.id), /lost/);
+  assert.notEqual(sent[1], sent[2]);
+});
+
+test('priority replacements, placement quorum and organizer-specific returns', (t) => {
+  const { user, nights, q } = setup(t);
+  const keys = Array.from({ length: 9 }, () => Keypair.generate()),
+    at = Math.floor(Date.now() / 1000);
+  const everyone = keys.map((k) => String(k.publicKey));
+  for (const [i, sponsor] of [user, Keypair.generate(), user].entries()) {
+    const order = i ? nights.quote(String(sponsor.publicKey), 0, q.start + 700 * i) : q;
+    const { id } = order;
+    order.status = 'paid';
+    keys.forEach((k, j) => {
+      const o = everyone[j],
+        sig = bs58.encode(nacl.sign.detached(Buffer.from('CRASHO night ' + id + ' ' + o), k.secretKey));
+      nights.register(id, o, o, sig);
+      nights.register(id, o, o, sig);
+      nights.checkIn(id, o, true);
+    });
+    assert.equal(nights.recap(id).waitlist, 1);
+    nights.checkIn(id, everyone[0], false);
+    assert.equal(nights.recap(id).ready, 8);
+    const priority = bs58.encode(
+      nacl.sign.detached(
+        Buffer.from('CRASHO priority ' + id + ' ' + at + ' ' + everyone[8]),
+        sponsor.secretKey,
+      ),
+    );
+    nights.prioritize(id, [everyone[8]], at, priority);
+    assert.throws(() => nights.prioritize(id, [everyone[8]], at, priority));
+    const ready = everyone.slice(1).sort((a, b) => nights.order(id, a) - nights.order(id, b));
+    assert.equal(ready[0], everyone[8]);
+    nights.schedule(id, ready, order.start);
+    nights.bind(id, i, ready);
+    for (const j of [1, 1, 2]) {
+      const msg = Buffer.from(['CRASHO placed', id, i, order.digest, everyone[j], 'browser'].join(' '));
+      nights.placement(id, everyone[j], 'browser', bs58.encode(nacl.sign.detached(msg, keys[j].secretKey)));
+    }
+    nights.finish(
+      id,
+      i,
+      'settled',
+      ready.map((owner, seat) => ({ owner, seat, attended: true })),
+    );
+    const report = nights.recap(id);
+    assert.equal(report.status, 'delivered');
+    assert.equal(report.placements, 2);
+    assert.equal(report.gameReturns, i ? 8 : 0);
+    assert.equal(report.kpis.returns, i === 2 ? 8 : 0);
+  }
+});

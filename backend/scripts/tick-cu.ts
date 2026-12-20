@@ -11,7 +11,7 @@ const url = process.env.ER || 'https://devnet-tee.magicblock.app';
 const since = Number(process.env.SINCE || 0);
 const every = Math.max(1, Number(process.env.EVERY || 1));
 const room = process.env.ROOM ? Number(process.env.ROOM) : undefined;
-const address = room === undefined ? P.keeper : P.secret(P.room(room));
+const address = room === undefined ? P.keeper : P.room(room);
 const kp = Keypair.generate();
 const { token } = await getAuthToken(url, kp.publicKey, async (m: Uint8Array) =>
   nacl.sign.detached(m, kp.secretKey),
@@ -41,7 +41,7 @@ const ticks: number[] = [],
 let unread = 0;
 let before: string | undefined;
 pages: for (let page = 0; page < 20; page++) {
-  const sigs = await c.getSignaturesForAddress(address, { limit: 1000, before });
+  const sigs = await c.getSignaturesForAddress(address, { limit: 1000, before },'finalized');
   if (!sigs.length) break;
   before = sigs.at(-1)!.signature;
   const sample = sigs.filter((_, i) => !(i % every));
@@ -74,6 +74,7 @@ pages: for (let page = 0; page < 20; page++) {
       }
       const cu = m ? +m[1] : 0;
       const bell = logs.some((l) => l.endsWith('Instruction: Bell'));
+      if(bell&&!tx.meta.err&&room!==undefined&&!(await import('../server/src/evidence.ts')).scopedEvents(logs,P.room(room)).some(e=>e.name==='GameOver'))continue;
       rows.push({ slot: tx!.slot, time: tx!.blockTime ?? 0, cu, bell, err: !!tx!.meta!.err, sig: s.signature });
       if (tx!.meta!.err) fails.push({ cu, bell, sig: s.signature });
       else (bell ? bells : ticks).push(cu);

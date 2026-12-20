@@ -1,12 +1,13 @@
 import { Buffer } from 'buffer'
+import { checkSignature, type Manifest } from '../../../backend/sdk/src/manifest.ts'
 import bs58 from 'bs58'
 import { sha256 } from '@noble/hashes/sha2'
 import { Keypair, PublicKey } from '@solana/web3.js'
 import { P, PROGRAM_ID, DELEGATION_PROGRAM, rollupUrl } from '@crasho/sdk'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
-import { check, parseTrace, prefix, rulesFor, type RecordV1 } from './draw'
+import { check, verifyWindow, parseTrace, prefix, rulesFor, type RecordV1 } from './draw'
 
-import { roomLinks, type Link } from './receipts'
+import { scopedData, eventBody, gameOver, roomLinks, type Link } from './receipts'
 import { callbacks, requireSeeds, type Receipt, type Tx } from './oracle'
 
 const base = 'https://rpc.magicblock.app/devnet'
@@ -90,6 +91,7 @@ export async function rollupHistory(
   // TEE does not support RPC batches. Fetch concurrently, replay strictly in ledger order.
   let cursor = 0,
     done = 0
+  const transactions: Tx[] = []
   const entries: (Buffer | string)[][] = []
   const receipts: Receipt[][] = []
   const evidence: Link[][] = []
@@ -99,6 +101,7 @@ export async function rollupHistory(
         const i = cursor++,
           t = await tx(url, sigs[i])
         if (t.meta.err) throw Error('Inconsistent TEE receipt.')
+        transactions[i] = t
         const found = (receipts[i] = callbacks(t, sigs[i], room, key))
         evidence[i] = roomLinks(t, String(room), 'er')
         if (legacy) entries[i] = [...found.map((r) => r.output), ...logs(t)]
@@ -109,7 +112,7 @@ export async function rollupHistory(
   const links = evidence
     .flat()
     .filter((l, i, a) => l.label !== 'Hydra · tick' || i === a.findIndex((p) => p.label === l.label))
-  return { receipts: receipts.flat(), entries, links }
+  return { receipts: receipts.flat(), entries, links, transactions }
 }
 function legacyRecords(room: PublicKey, entries: (Buffer | string)[][]) {
   const records: RecordV1[] = []
@@ -203,6 +206,12 @@ type Index = {
   bell: string
   settlement: string
   bots: string[]
+  requests?: string[]
+  sirens?: string[]
+  windows?: string[]
+  outcomes?: string[]
+  tick?: string
+  arm?: string
 }
 export async function indexed(id: number, index: Index) {
   const room = P.room(id),
@@ -218,12 +227,12 @@ export async function indexed(id: number, index: Index) {
   const [open, close, baseDraw, bell, settle, ...rows] = await Promise.all([
     read(base, index.open),
     read(base, index.close),
-    read(base, index.base),
+    index.base ? read(base, index.base) : null,
     read(tee, index.bell),
     read(base, index.settlement),
     ...index.callbacks.map((s) => read(tee, s)),
   ])
-  const links = [open, close, baseDraw, settle]
+  const links = [open, close, ...(baseDraw ? [baseDraw] : []), settle]
     .flatMap((t) => roomLinks(t, String(room), 'tx'))
     .concat(roomLinks(bell, String(room), 'er'))
   for (const [sig, pattern] of [
@@ -252,22 +261,157 @@ export async function indexed(id: number, index: Index) {
   const records = parseTrace(bytes)
   const receipts = rows.flatMap((t, i) => callbacks(t, index.callbacks[i], room, key))
   requireSeeds(records, receipts)
-  const seed = callbacks(baseDraw, index.base, room)
-  if (seed.length !== 1) throw Error('Base seed signature missing')
-  if (version === 3) {
+  const seed = baseDraw ? callbacks(baseDraw, index.base, room) : []
+  const openIx = open.transaction.message.instructions.find(
+    (ix) =>
+      open.transaction.message.accountKeys[ix.programIdIndex] === String(PROGRAM_ID) &&
+      Buffer.from(bs58.decode(ix.data)).subarray(0, 8).equals(disc('open_room')),
+  )!
+  const payload = Buffer.from(bs58.decode(openIx.data))
+  const humans = payload.readUInt32LE(17)
+  if (
+    humans < 1 ||
+    humans > 8 ||
+    payload.length !== 21 + 32 * humans ||
+    payload.readBigUInt64LE(8) !== BigInt(id)
+  )
+    throw Error('Wrong roster')
+  const owners = Array.from({ length: humans }, (_, i) =>
+    bs58.encode(payload.subarray(21 + i * 32, 53 + i * 32)),
+  )
+  const skipped = version === 4 && humans === 8 && !baseDraw
+  if (!skipped && seed.length !== 1) throw Error('Base seed signature missing')
+  if (version >= 3) {
     const start = records[0]
-    if (start.kind !== 'base' || !start.seed.equals(seed[0].output)) throw Error('Base seed mismatch')
+    if (
+      start.kind !== 'base' ||
+      start.pads.length !== 8 - humans ||
+      !start.seed.equals(skipped ? Buffer.alloc(32) : seed[0].output)
+    )
+      throw Error('Base seed mismatch')
     const bots = await Promise.all(index.bots.map((sig) => read(base, sig)))
     verifyStarters(id, room, start, bots)
   }
+  const result = gameOver(bell, String(room))
+  if (!result) throw Error('Scoring GameOver missing')
+  const checked = check(records, bytes, version)
+  const hints = [
+    ...new Set(
+      [
+        ...(index.requests ?? []),
+        ...(index.sirens ?? []),
+        ...(index.windows ?? []),
+        ...(index.outcomes ?? []),
+        index.arm,
+        index.tick,
+      ].filter((s): s is string => !!s),
+    ),
+  ]
+  if (hints.length > 600) throw Error('Invalid proof length')
+  const verified = new Map<string, Tx>()
+  for (let i = 0; i < hints.length; i += 6)
+    await Promise.all(
+      hints.slice(i, i + 6).map(async (sig) => {
+        const t = await read(tee, sig)
+        const bound = roomLinks(t, String(room), 'er')
+        if (!bound.length) throw Error('Unbound rollup receipt')
+        links.push(...bound)
+        verified.set(sig, t)
+      }),
+    )
+  const waveLinks = linkWaves(checked, receipts, index, verified, room, rows, version)
   return {
-    ...check(records, bytes, version),
+    ...checked,
+    result,
+    owners,
+    waveLinks,
     version,
     signature: index.close,
     legacy: false,
     receipts,
     links,
   }
+}
+
+function hasVrf(t: Tx) {
+  return t.meta.innerInstructions?.some((g) =>
+    g.instructions.some(
+      (ix) =>
+        t.transaction.message.accountKeys[ix.programIdIndex] ===
+        'Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz',
+    ),
+  )
+}
+export function linkWaves(
+  checked: ReturnType<typeof check>,
+  receipts: Receipt[],
+  index: Pick<Index, 'requests' | 'sirens'>,
+  verified: Map<string, Tx>,
+  room: PublicKey,
+  rows: Tx[],
+  version: number,
+) {
+  const witnesses = new Map<string, Buffer>()
+  for (const t of verified.values())
+    for (const line of scopedData(t)) {
+      const [tag, raw] = line.split(' ')
+      if (raw && Buffer.from(tag, 'base64').toString() === 'crasho-sol-v4') {
+        const data = Buffer.from(raw, 'base64')
+        witnesses.set(Buffer.from(sha256(data)).toString('hex'), data)
+      }
+    }
+  return checked.waveProofs.map((w) => {
+    const callback = receipts[w.seedIndex]?.signature,
+      request = index.requests?.[w.seedIndex],
+      event = index.sirens?.[w.wave - 1]
+    const req = request && verified.get(request),
+      tick = event && verified.get(event)
+    const body = tick && eventBody(tick, String(room), 'CrashSiren'),
+      cb = rows[w.seedIndex]
+    if (!callback || !cb) throw Error('Missing wave seed')
+    if (version === 4 && (!req || !tick)) throw Error('Incomplete wave evidence')
+    if (
+      req &&
+      (!hasVrf(req) ||
+        !roomLinks(req, String(room), 'er').some((l) => /VRF request/.test(l.label)) ||
+        req.slot! > cb.slot! ||
+        (w.seedIndex > 0 && req.slot! < rows[w.seedIndex - 1].slot!))
+    )
+      throw Error('Wrong VRF request')
+    if (
+      tick &&
+      (!body ||
+        body.readUInt16LE() !== w.wave ||
+        cb.slot! > tick.slot! ||
+        rows[w.seedIndex + 1]?.slot! < tick.slot! ||
+        (w.sample && 'speed' in w.sample && body[21] !== w.sample.speed))
+    )
+      throw Error('Wrong siren')
+    if (version === 4) {
+      const sample = w.sample!
+      verifyWindow(sample, witnesses.get(sample.digest!) ?? Buffer.alloc(0), 60, (sample as { v: number }).v)
+      if (w.trigger) verifyWindow(w.trigger, witnesses.get(w.trigger.digest!) ?? Buffer.alloc(0), 300)
+    }
+    const clear = [...verified.entries()]
+      .map(([signature, t]) => ({ signature, body: eventBody(t, String(room), 'CrashClear'), slot: t.slot }))
+      .find((x) => x.body?.readUInt16LE() === w.wave)
+    if (clear && tick && clear.slot! < tick.slot!) throw Error('Wrong wave outcome')
+    const outcomes =
+      clear?.body?.length === 5
+        ? Array.from({ length: 8 }, (_, i) =>
+            clear.body![3] & (1 << i) ? 'saved' : clear.body![4] & (1 << i) ? 'swept' : 'unrecorded',
+          )
+        : undefined
+    return {
+      ...w,
+      callback,
+      request,
+      event,
+      outcomes,
+      clear: clear?.signature,
+      next: receipts[w.seedIndex + 1]?.signature,
+    }
+  })
 }
 
 export async function history(id: number, progress: (s: string) => void) {
@@ -277,6 +421,15 @@ export async function history(id: number, progress: (s: string) => void) {
       r.json(),
     )
     if (proof.index) return await indexed(id, proof.index)
+    if (proof.indexStatus === 'pending')
+      for (let i = 0; i < 3; i++) {
+        progress('Waiting for finalized receipts…')
+        await new Promise((r) => setTimeout(r, 1600))
+        const latest = await fetch(root + '/proof/' + id, { signal: AbortSignal.timeout(2400) }).then((r) =>
+          r.json(),
+        )
+        if (latest.index) return await indexed(id, latest.index)
+      }
   } catch (e) {
     if (e instanceof Error && /Unsupported/.test(e.message)) throw e
     progress('Index unavailable · reading full history…')
@@ -289,22 +442,54 @@ export async function history(id: number, progress: (s: string) => void) {
   async function verify(bytes: Buffer, signature: string, legacy = false) {
     const version = rulesFor(bytes, bytes[prefix + 2] === 255 ? undefined : await openingSlot(room))
     progress('Checking oracle transactions on the TEE…')
-    const { receipts, entries, links } = await rollupHistory(room, key, progress, legacy)
+    const { receipts, entries, links, transactions } = await rollupHistory(room, key, progress, legacy)
     const records = legacy ? legacyRecords(room, entries) : parseTrace(bytes)
-    if (version === 3) {
+    if (version >= 3) {
       const start = records[0]
       const sigs = (await signatures(base, room)).reverse()
       const all: Tx[] = []
       for (let i = 0; i < sigs.length; i += 5)
         all.push(...(await Promise.all(sigs.slice(i, i + 5).map((sig) => tx(base, sig)))))
       const seeds = all.flatMap((t) => callbacks(t, t.transaction.signatures[0], room))
-      if (start?.kind !== 'base' || seeds.length !== 1 || !seeds[0].output.equals(start.seed))
+      if (
+        start?.kind !== 'base' ||
+        (!(version === 4 && !start.pads.length && !seeds.length && start.seed.equals(Buffer.alloc(32))) &&
+          (seeds.length !== 1 || !seeds[0].output.equals(start.seed)))
+      )
         throw Error('Missing or invalid base seed')
       verifyStarters(id, room, start, all)
       links.push(...all.flatMap((t) => roomLinks(t, String(room), 'tx')))
     }
     requireSeeds(records, receipts)
-    return { ...check(records, bytes, version), version, signature, legacy, receipts, links }
+    const checked = check(records, bytes, version)
+    const verified = new Map(transactions.map((t) => [t.transaction.signatures[0], t]))
+    const requests = links
+      .filter((l) => /VRF request/.test(l.label) && l.kind === 'er' && hasVrf(verified.get(l.value)!))
+      .map((l) => l.value)
+    const sirens = transactions
+      .filter((t) => eventBody(t, String(room), 'CrashSiren'))
+      .map((t) => t.transaction.signatures[0])
+    const waveLinks = linkWaves(
+      checked,
+      receipts,
+      { requests, sirens },
+      verified,
+      room,
+      receipts.map((r) => verified.get(r.signature)!),
+      version,
+    )
+    // Bell omits the private account. Look up the separate Avatar history.
+    const unseen = (await signatures(tee, P.avatar(room, 0))).filter((s) => !verified.has(s))
+    let result: ReturnType<typeof gameOver>
+    for (const s of unseen.slice(0, 16)) {
+      const t = await tx(tee, s),
+        bound = roomLinks(t, String(room), 'er')
+      if (bound.some((l) => l.label.includes('Bell')) && (result = gameOver(t, String(room)))) {
+        links.push(...bound)
+        break
+      }
+    }
+    return { ...checked, version, signature, legacy, receipts, links, waveLinks, result, owners: undefined }
   }
   const sigs = await signatures(base, key)
   let secret: Buffer | undefined,
@@ -358,10 +543,10 @@ export async function history(id: number, progress: (s: string) => void) {
 
 // Match solana-verify's loader-v3 hash. A historical replay must never imply
 // that today's upgradeable binary was also the program used at the bell.
-export async function currentBuild() {
+export async function currentBuild(url = base) {
   const loader = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111')
   const [address] = PublicKey.findProgramAddressSync([PROGRAM_ID.toBuffer()], loader)
-  const { value } = await rpc<{ value: { owner: string; data: string[] } }>(base, 'getAccountInfo', [
+  const { value } = await rpc<{ value: { owner: string; data: string[] } }>(url, 'getAccountInfo', [
     String(address),
     { encoding: 'base64', commitment: 'finalized' },
   ])
@@ -371,7 +556,18 @@ export async function currentBuild() {
   let end = data.length
   while (end > 45 && data[end - 1] === 0) end--
   return {
+    authority: data[12] === 1 ? data.subarray(13, 45) : Buffer.alloc(0),
     slot: data.readBigUInt64LE(4),
     hash: Buffer.from(sha256(data.subarray(45, end))).toString('hex'),
   }
+}
+
+export async function verifyAdmission(m: Manifest) {
+  const hash = Buffer.from(sha256(Buffer.from(JSON.stringify(idl)))).toString('hex')
+  if (!m || m.program !== String(PROGRAM_ID) || m.idlHash !== hash || !Number.isSafeInteger(m.slot))
+    throw Error('Release or IDL mismatch. Refresh before joining.')
+  const builds = await Promise.all([currentBuild(), currentBuild(tee)])
+  for (const build of builds) checkSignature(m, build.authority)
+  if (builds.some((b) => b.hash !== m.programHash || b.slot !== BigInt(m.slot)))
+    throw Error('Runtime release mismatch. Joining paused.')
 }
