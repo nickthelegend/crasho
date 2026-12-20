@@ -566,8 +566,24 @@ export async function verifyAdmission(m: Manifest) {
   const hash = Buffer.from(sha256(Buffer.from(JSON.stringify(idl)))).toString('hex')
   if (!m || m.program !== String(PROGRAM_ID) || m.idlHash !== hash || !Number.isSafeInteger(m.slot))
     throw Error('Release or IDL mismatch. Refresh before joining.')
-  const builds = await Promise.all([currentBuild(), currentBuild(tee)])
-  for (const build of builds) checkSignature(m, build.authority)
-  if (builds.some((b) => b.hash !== m.programHash || b.slot !== BigInt(m.slot)))
+  const [build, rollup] = await Promise.all([currentBuild(), rollupBuild()])
+  checkSignature(m, build.authority)
+  if (build.hash !== m.programHash || build.slot !== BigInt(m.slot) || rollup !== m.programHash)
     throw Error('Runtime release mismatch. Joining paused.')
+}
+
+// MagicBlock runs an upgraded program from a LoaderV4 account holding the ELF.
+// Its cloned ProgramData copy can lag the upgrade and is not what executes.
+export async function rollupBuild(url = tee) {
+  const { value } = await rpc<{ value: { owner: string; executable: boolean; data: string[] } | null }>(
+    url,
+    'getAccountInfo',
+    [String(PROGRAM_ID), { encoding: 'base64', commitment: 'confirmed' }],
+  )
+  if (!value?.executable || value.owner !== 'LoaderV411111111111111111111111111111111111')
+    throw Error('Rollup program unavailable')
+  const data = Buffer.from(value.data[0], 'base64')
+  let end = data.length
+  while (end > 0 && data[end - 1] === 0) end--
+  return Buffer.from(sha256(data.subarray(0, end))).toString('hex')
 }
