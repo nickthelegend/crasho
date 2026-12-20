@@ -1315,3 +1315,223 @@ body:has(#moment) .combat:has(#scoreLines > div + div) kbd {
   border-radius: 10px;
   padding: 4px;
 }
+
+.raidStrip button[data-go='ackRaid'] {
+  color: var(--ink);
+  text-shadow: none;
+  min-height: 44px;
+}
+.raidStrip button[data-go='ackRaid'] svg {
+  color: #126540;
+}
+.combat .wallet.collectNow {
+  outline: 3px solid #bcff37;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .combat .wallet.collectNow {
+    animation: bankHint 0.8s ease-out 4;
+  }
+}
+@keyframes bankHint {
+  to {
+    outline-offset: 6px;
+    outline-color: transparent;
+  }
+}
+.combat .countdown button:disabled {
+  opacity: 1;
+  filter: none;
+}
+#dialog .receiptField {
+  display: grid;
+  gap: 7px;
+  text-align: left;
+  width: 100%;
+}
+#dialog #night-payment {
+  border: 2px solid var(--ink);
+  background: #fffef3;
+  border-radius: 12px;
+  min-height: 48px;
+  width: 100%;
+  padding: 10px;
+}
+#dialog #night-payment[aria-invalid='true'] {
+  border-color: #a00b32;
+}
+#dialog #receiptIssue {
+  color: #921238;
+}
+#dialog a[href$='/order'] {
+  margin-top: 12px;
+  border-top: 2px solid #dfcba0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+#teeStatus {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  top: calc(max(18px, env(safe-area-inset-top)) + 185px);
+  min-height: 44px;
+  font: 900 14px Nunito;
+  color: var(--paper);
+  background: #301b43;
+}
+#teeStatus .tee-warning {
+  color: #ffbca1;
+}
+#teeStatus[hidden],
+#net-play:has(#proof[open]) #teeStatus {
+  display: none;
+}
+#net-results:has(.recap > details[open]) #reserve,
+#net-results:has(#reserve:not(:empty)) :is(#podium, #personal) {
+  display: none;
+}
+#reserve:not(:empty) {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+}
+#dialog .stage26:has(.escrowTerms[open]) > :not(.escrowTerms) {
+  display: none;
+}
+#dialog .escrowTerms {
+  width: 100%;
+}
+#dialog .escrowTerms summary,
+#dialog #night-crew {
+  min-height: 44px;
+  line-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+#dialog .escrowTerms summary {
+  padding: 12px;
+}
+#dialog #night-crew {
+  background: #ffedca;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 4px 14px;
+}
+#dialog #night-pair {
+  accent-color: #52248e;
+  width: 21px;
+  height: 21px;
+  vertical-align: middle;
+}
+#dialog #night-preview {
+  max-width: 100%;
+  line-height: 0;
+}
+#dialog .stage26:has(#night-pair) {
+  gap: 8px;
+}
+#dialog .stage26:has(#night-pair) label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+#dialog .stage26:has(#night-pair) a[href$='/order'] {
+  margin: 4px 0;
+}
+#week .weekGroup > summary,
+#weekly .weekGroup > summary,
+#season > details > summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid #d8c497;
+  cursor: pointer;
+}
+.weekGroup > summary::after,
+#season > details > summary::after {
+  content: '+';
+  color: #542496;
+}
+.weekGroup[open] > summary::after,
+#season > details[open] > summary::after {
+  content: '−';
+}
+@media (max-width: 767px) {
+  #teeStatus {
+    top: calc(max(18px, env(safe-area-inset-top)) + 167px);
+  }
+}
+
+/* On phones the side feed needs the full strip above the producer. */
+@media (max-width: 700px) {
+  body:has(#scoreLines [data-event='heist']) #moment.banked {
+    display: none;
+  }
+}
+
+.boardComparison {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 0.45fr;
+  text-align: right;
+  align-items: center;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid #dfcba0;
+}
+.boardComparison > :first-child {
+  text-align: left;
+}
+.boardComparison span:last-child {
+  color: #542496;
+}
+
+.weekPages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-block: 4px 10px;
+}
+.weekPages > div {
+  order: -1;
+  flex: 0 0 100%;
+}
+.weekPages > label {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 44px;
+  background: #ffebc2;
+  border-radius: 10px;
+  cursor: pointer;
+  position: relative;
+}
+.weekPages input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.weekPages label:has(:focus-visible) {
+  outline: 3px solid #542496;
+}
+.weekPages label:has(:checked) {
+  background: #bcff37;
+}
+.weekPages label:not(:has(:checked)) + div {
+  display: none;
+}
+#net-results:has(.recap > details[open] #season:not([hidden])) #personal,
+#net-results:has(.recap > details[open] #season:not([hidden]) .weekGroup[open]) .recapTabs {
+  display: none;
+}
+/* Let the banked rate and score finish before resuming the route prompt. */
+#net-play:has(#scoreLines [data-event='heist']):has(#scoreLines [id^='yield-']) .objective {
+  display: none;
+}

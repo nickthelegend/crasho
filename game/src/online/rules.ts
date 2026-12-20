@@ -279,10 +279,15 @@ export async function rainPositions(r: Pick<RoomState, 'key' | 'rainStart'>): Pr
     }),
   )
 }
-export function ranks(r: Pick<RoomState, 'points' | 'deliveries'>) {
+export function ranks(r: Pick<RoomState, 'points' | 'deliveries'> & { tieRanks?: number[] }) {
   return r.points
     .map((points, i) => ({ i, points }))
-    .sort((a, b) => b.points - a.points || r.deliveries[b.i] - r.deliveries[a.i] || a.i - b.i)
+    .sort(
+      (a, b) =>
+        b.points - a.points ||
+        r.deliveries[b.i] - r.deliveries[a.i] ||
+        (r.tieRanks?.[a.i] ?? a.i) - (r.tieRanks?.[b.i] ?? b.i),
+    )
 }
 
 export function homeRate(m: Market, h: HomeState, t: number) {
@@ -494,13 +499,15 @@ export function decodeAward(
     !Number.isInteger(seat) ||
     seat < 0 ||
     seat > 7 ||
-    ![481, 489].includes(data.length) ||
+    ![481, 489, 497, 545].includes(data.length) ||
     !data.subarray(0, 8).equals(Buffer.from(disc)) ||
     !data.subarray(8, 40).equals(room.toBuffer())
   )
     throw Error('Wrong award account')
   const policy = data[48]
   if (policy === 0 || policy === 2) return null
+  if (data.length >= 497 && [...data.subarray(489, 497)].sort().join() !== '0,1,2,3,4,5,6,7')
+    throw Error('Invalid tie order')
   const off = 49 + 54 * seat
   if (
     ![1, 3, 4].includes(policy) ||
@@ -529,6 +536,7 @@ export function decodeAward(
     throw Error('Invalid award state')
   return {
     policy,
+    unlockAt: policy === 3 && data.length >= 489 ? Number(data.readBigInt64LE(481)) : undefined,
     delta,
     total,
     sequence,
@@ -560,4 +568,34 @@ export function retainActions(list: { name: string; sig: string }[], name: strin
   return [{ name: action, sig }, ...list].filter(
     (x) => ['Grab', 'Place', 'Steal'].includes(x.name) || ++recent <= 5,
   )
+}
+
+export type NextAction = {
+  action: 'Collect' | 'Sell' | 'Place' | 'Bench' | 'Bank' | 'Home' | 'Steal' | 'Use stairs'
+  destination: 'bank' | 'shop' | 'here' | 'home' | 'rival'
+  blocker?: 'Base full' | 'Wrong floor'
+  persistent: boolean
+}
+export function placementHint(
+  c: ReturnType<typeof context>,
+  temporary: boolean,
+  home: boolean,
+): NextAction | undefined {
+  if (c.cmd === 'yoink') return { action: 'Steal', destination: 'rival', persistent: !temporary }
+  if (c.cmd === 'place')
+    return {
+      action: temporary ? 'Bank' : c.label === 'Bench' ? 'Bench' : 'Place',
+      destination: 'here',
+      persistent: !temporary,
+    }
+  if (c.label === 'Base full')
+    return { action: 'Sell', destination: 'shop', blocker: 'Base full', persistent: true }
+  if (c.label === 'Use stairs')
+    return { action: 'Use stairs', destination: 'here', blocker: 'Wrong floor', persistent: true }
+  if (c.label === 'Go home')
+    return {
+      action: home ? 'Use stairs' : 'Home',
+      destination: home ? 'here' : 'home',
+      persistent: !temporary,
+    }
 }

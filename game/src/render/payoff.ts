@@ -105,7 +105,7 @@ export function framePad(
 ) {
   revealing = false
   const p = (performance.now() - start) / 1000
-  if (skip || p >= 1) return -1
+  if (p >= 1 || (skip && !reduced)) return -1
   if (!visible(slot)) {
     start = -Infinity
     return -1
@@ -127,6 +127,17 @@ export function framePad(
           bounds.top = Math.min(y, bounds.top)
           bounds.bottom = Math.max(y, bounds.bottom)
         }
+    const banner = document.getElementById('moment')
+    if (banner) {
+      const width = banner.offsetWidth,
+        height = banner.offsetHeight
+      const left = (innerWidth - width) / 2
+      const top = Math.min(innerHeight * 0.32, bounds.top - height - 18)
+      const area = { top, left, bottom: top + height, right: left + width }
+      // A narrow viewport still has the verified credit and rate in the side feed.
+      banner.style.visibility = top < 8 || behindLane(area) ? 'hidden' : ''
+      banner.style.top = top + 'px'
+    }
     return (
       bounds.left > 10 &&
       bounds.right < innerWidth - 10 &&
@@ -134,6 +145,10 @@ export function framePad(
       bounds.bottom < innerHeight - 10 &&
       !behindLane(bounds)
     )
+  }
+  if (reduced) {
+    fits()
+    return -1
   }
   original.copy(cam.quaternion)
   const restore = () => {

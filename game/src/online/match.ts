@@ -1,7 +1,7 @@
 import { keyId } from '../ui/guide'
 import { attestRoom } from './attest'
 import { store } from '../save'
-import { pointLane, bankMessage, rankGain, pointToast, scoreLines } from '../ui/points'
+import { heistDelta, pointLane, bankMessage, rankGain, pointToast, scoreLines } from '../ui/points'
 import { announce, notifyFeed } from '../ui/lane'
 import { steering, followYaw } from '../render/boom'
 import { placed } from '../render/payoff'
@@ -34,6 +34,8 @@ import {
   raidGoal,
   rideGoal,
   nearbyRaid,
+  placementHint,
+  type NextAction,
   roomOnly,
   ranks,
   airBag,
@@ -75,7 +77,7 @@ export class Game {
   dropWinners: { seat: number; slot: number; item: number; listedAt: number }[] = []
   private drop?: { slot: number; item: number; listedAt: number }
   awardHTML = ''
-  verifiedAwards?: Promise<Awaited<ReturnType<typeof import('../replay/awards').verifyAwards>>>
+  awardPolicy?: number
   grabReceipt = ''
   sigs: { name: string; sig: string }[] = []
   xy = { x: 0, z: 0 }
@@ -91,6 +93,14 @@ export class Game {
   swapInputs: number[] = []
   swapResult = 0
   level = 0
+  pinnedToy?: { id: number; index: number; listedAt?: number; socket?: number }
+  pinToy(id: number) {
+    if (!Number.isInteger(id) || id < 1 || id > CATALOG.creatures.length || rules.tier(id) >= 6) return
+    const index = this.r.street.findIndex((o) => o.creature === id && o.listedAt <= now())
+    const listing = this.r.street[index]
+    this.pinnedToy = { id, index, listedAt: listing?.listedAt, socket: listing?.socket }
+    this.dirty = true
+  }
   pinnedBase = -1
   highlightedRefuge?: XY
   challenge?: { seat: number; pad: number; start: number }
@@ -199,6 +209,7 @@ export class Game {
     const goal = this.destination
     if (!goal || this.stale || this.panel || this.held || this.busy || this.refugeAction === 'Safe')
       return ''
+    if (goal.next?.destination === 'bank' || goal.next?.destination === 'here') return ''
     const moving = goal.defend || goal.label.startsWith('Steal it back')
     return JSON.stringify([
       goal.actor ?? goal.label.split(' · ')[0],
@@ -294,21 +305,24 @@ export class Game {
   }
   attestation?: Awaited<ReturnType<typeof attestRoom>> | false
   private drawUI = () => {}
-  private async verifyStreet() {
+  private async verifyStreet(check?: Promise<NonNullable<Game['attestation']>>) {
     const client = this.access.client
     this.attestation = undefined
-    const result = await attestRoom(client.er.rpcEndpoint, new PublicKey(this.m.room)).catch(
-      () => false as const,
-    )
-    if (client === this.access.client) this.attestation = result
+    const result = await (check ??
+      attestRoom(client.er.rpcEndpoint, new PublicKey(this.m.room)).catch(() => false as const))
+    if (client === this.access.client) {
+      this.attestation = result
+      this.dirty = true
+    }
   }
   constructor(
     readonly access: Access,
     readonly m: Match,
     readonly draw: Awaited<ReturnType<typeof arena>>,
     readonly sound: Sound,
+    check?: Promise<NonNullable<Game['attestation']>>,
   ) {
-    this.verifyStreet()
+    void this.verifyStreet(check)
     this.key = new PublicKey(m.room)
     this.seat = m.seat
     this.names = MAP.bases.map((_, i) =>
@@ -401,6 +415,7 @@ export class Game {
     label: string
     id?: number
     priority?: boolean
+    next?: NextAction
     actor?: string
     defend?: boolean
     eta?: number
@@ -461,8 +476,23 @@ export class Game {
           (left > 0 ? ' ' + left + 's' : ''),
       }
     }
+    if (a.carrying && !this.routeShop && rules.atBase(xy(a), this.seat)) {
+      const next = placementHint(
+        this.intent,
+        roomOnly(r, this.base, a.carryFrom[a.carrying - 1], now()),
+        true,
+      )
+      if (next) return { at: next.destination === 'shop' ? MAP.pawnShop : pos, label: next.action, next }
+    }
+    if (a.carrying && a.carry.slice(0, a.carrying).includes(this.pinnedToy?.id ?? -1))
+      this.pinnedToy = undefined
     if (a.carrying && !this.routeShop)
       return {
+        next: {
+          action: 'Home',
+          destination: 'home',
+          persistent: !roomOnly(r, this.base, a.carryFrom[a.carrying - 1], now()),
+        },
         at:
           a.z <= MAP.vaultWallZ && r.vaultOpenUntil <= now()
             ? [MAP.vaultPlateIn[0], MAP.vaultPlateIn[1]]
@@ -475,6 +505,21 @@ export class Game {
     if (this.routeShop) {
       if (!rules.atShop(xy(a))) return { at: MAP.pawnShop, label: 'Pawn Shop', priority: true }
       this.routeShop = false
+    }
+    if (this.pinnedToy) {
+      const { id, index, listedAt, socket } = this.pinnedToy
+      const listing = r.street[index]
+      const tier = Math.min(4, rules.tier(id))
+      const at: XY = listing ? sockets[listing.socket] : [0, MAP.dToZ(tier * 600 + 30)]
+      if (
+        index >= 0
+          ? listing?.creature !== id || listing.listedAt !== listedAt || listing.socket !== socket
+          : length(pos, at) < 20
+      )
+        this.pinnedToy = undefined
+      else if (at[1] <= MAP.vaultWallZ && r.vaultOpenUntil <= now() && a.z > MAP.vaultWallZ)
+        return { at: [0, MAP.vaultPlate[1]], label: 'Vault' }
+      else return { at, label: 'Scout', id, actor: 'listing:' + id + ':' + index }
     }
     if (this.pinnedBase >= 0) {
       const at = MAP.bases[this.pinnedBase]
@@ -549,6 +594,7 @@ export class Game {
       )
         return {
           at: MAP.bases[rival],
+          next: placementHint(c, roomOnly(r, this.base, rival + 1, now()), false),
           label: roomOnly(r, this.base, rival + 1, now())
             ? 'Hold to Yoink · Room only'
             : 'Hold to Yoink',
@@ -562,7 +608,11 @@ export class Game {
     if (this.coaching && r.deliveries[this.seat]) {
       if (!this.showIncomeUntil) this.showIncomeUntil = now() + 4
       if (now() < this.showIncomeUntil)
-        return { at: MAP.bases[this.seat], label: 'Collect · Home ring banks Wen or tap bank' }
+        return {
+          at: MAP.bases[this.seat],
+          label: 'Collect',
+          next: { action: 'Collect', destination: 'bank', persistent: true },
+        }
       if (!r.yoinks[this.seat]) {
         const raid = raidGoal(
           this.av,
@@ -859,11 +909,14 @@ export class Game {
         this.names,
       )
       if (gain) pointToast(gain)
-      for (const line of scoreLines(total - this.shownPoints, r.credits?.[this.seat])) {
+      const lines = scoreLines(total - this.shownPoints, r.credits?.[this.seat])
+      const heist = heistDelta(lines, r.yoinks[this.seat] - this.r.yoinks[this.seat])
+      if (heist) announce('Heist +' + heist + ' pts', 3000, true)
+      for (const line of lines) {
         const [amount, category] = line.split(' · ')
         if (category !== 'match points')
           this.credits.set(category, (this.credits.get(category) || 0) + Number(amount))
-        this.points(performance.now(), true, line)
+        if (!heist) this.points(performance.now(), true, line)
       }
     }
     this.shownPoints = Math.max(this.shownPoints ?? 0, total)
@@ -918,7 +971,10 @@ export class Game {
     if (a.respawns !== old.respawns || a.level !== this.level || length(xy(a), xy(this.xy)) > 8) {
       this.reset()
       // A closed gate ejects visitors and also increments respawns. Only lava stuns.
-      if ((a.sweptSlot || 0) > (old.sweptSlot || 0)) this.swept(a.respawns)
+      if ((a.sweptSlot || 0) > (old.sweptSlot || 0)) {
+        this.lostOnSweep = old.carrying
+        this.swept(a.respawns)
+      }
       return
     }
     if (a.steps > old.steps) {
@@ -1149,6 +1205,10 @@ export class Game {
     this.once('rain' + t, () => this.toast('Green Candle Rain · Chase the gold!', 'gift'))
   }
   private stunnedUntil = 0
+  lostOnSweep = 0
+  get stunSeconds() {
+    return Math.max(0, (this.stunnedUntil - performance.now()) / 1000)
+  }
   private swept(n: number) {
     this.once('swept' + n, () => {
       this.stunnedUntil = performance.now() + 1200
@@ -1273,6 +1333,11 @@ export class Game {
     if (this.stale || this.held || this.busy || this.panel || this.ended) return
     this.auto = false
     const c = this.intent
+    if (!c.cmd && c.label === 'Base full') {
+      this.routeShop = true
+      this.auto = true
+      return
+    }
     if (this.refugeAction || (!c.cmd && this.me.carrying)) {
       this.auto = this.refugeAction !== 'Safe'
       return
@@ -1501,8 +1566,7 @@ export class Game {
       this.raidOutcome &&
       document.querySelector('[data-go=ackRaid]')
     ) {
-      announce(this.raidOutcome)
-      this.raidOutcome = ''
+      announce(this.raidOutcome, 4500, true)
     }
     this.auto = false
     this.keys.clear()

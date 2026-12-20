@@ -1,11 +1,15 @@
+import { showReserve } from '../ui/reserve'
+import { pointRules } from '../ui/points'
+import { boardWeek, ownerWeek, soloLimits } from '../ui/weekly'
 import { crashClock } from '../game/crashClock'
 import { lessonProgress } from '../game/guide'
+import { finalizedAwards, receipt } from './sheet'
 import { proof, updateProof } from './proof'
 import { moonReveal, rankRow, scoreInfo, row } from '../ui/shared'
 import { portrait } from '../render/runner'
 import { clearLane } from '../ui/lane'
 import { controls, paint } from '../ui/combat'
-import { marketPage } from '../ui/marketHud'
+import { thresholdWatcher, carryYield, marketPage } from '../ui/marketHud'
 import { traditional } from '../market/accounts'
 import { sendBlock, dashboard, season, album } from './home'
 
@@ -26,14 +30,18 @@ import {
   settled,
   sources,
   minuteChange,
+  mood,
+  fresh,
+  roomOnly,
+  placementHint,
   ranks,
   homeRate,
   xy,
 } from './rules'
 
 export function phoneSeal(attestation: Game['attestation']) {
-  if (attestation === undefined) return 'Checking TEE…'
-  return attestation ? 'TEE sealed ✓' : '<strong class="tee-warning">⚠ Unverified</strong>'
+  if (attestation === undefined) return 'TEE pending'
+  return attestation ? 'TEE verified' : '<strong class="tee-warning">TEE failed</strong>'
 }
 export const ui = document.getElementById('ui')!
 const get = (id: string) => document.getElementById(id)!
@@ -208,8 +216,14 @@ function panel(g: Game) {
   )
 }
 export function hud(g: Game) {
+  const watch = thresholdWatcher()
+  let verifiedAt = 0
   ui.innerHTML =
-    '<main id="net-play">' + controls(true) + proof(g) + '<div id="net-overlay"></div></main>'
+    '<main id="net-play">' +
+    controls(true) +
+    '<button data-go="proof" id="teeStatus" role="status"></button>' +
+    proof(g) +
+    '<div id="net-overlay"></div></main>'
   const lock = get('net-lock') as HTMLButtonElement
   const stalled = lessonProgress()
   let lastPanel = '',
@@ -244,6 +258,7 @@ export function hud(g: Game) {
       g.auto = !g.auto
       g.dirty = true
     } else if (k === 'refuge') {
+      if (g.stunSeconds || (g.r.crashEnd > now() && g.me.z > MAP.streetTop)) return
       const pos = xy(g.xy)
       const at = [...refuges].sort((a, b) => length(pos, a) - length(pos, b))[0]
       g.overview = false
@@ -260,7 +275,15 @@ export function hud(g: Game) {
     } else if (k === 'item') {
       g.itemSlot = +j
       g.changePanel('item')
+    } else if (k === 'pinToy') {
+      g.changePanel('')
+      g.pinnedBase = -1
+      g.routeShop = false
+      g.pinToy(+j)
+      const target = g.goal?.at
+      if (target) g.yaw = Math.atan2(target[0] - g.xy.x, g.xy.z - target[1])
     } else if (k === 'pinBase') {
+      g.pinnedToy = undefined
       g.changePanel('')
       g.routeShop = false
       g.pinnedBase = +j
@@ -344,6 +367,11 @@ export function hud(g: Game) {
       sec = Math.max(0, r.endsAt - t),
       c = g.intent,
       goal = g.goal
+    if (!g.attestation) verifiedAt = 0
+    else verifiedAt ||= performance.now()
+    const seal = get('teeStatus')
+    seal.hidden = !!g.panel || (!!verifiedAt && performance.now() - verifiedAt > 4500)
+    fill('teeStatus', phoneSeal(g.attestation))
     const level = b.upgrades[2]
     const home = rules.atBase(xy(a), g.seat)
     fill(
@@ -370,8 +398,17 @@ export function hud(g: Game) {
       r.crashAt > t && r.crashAt < r.endsAt ? r.crashAt - t : undefined,
     )
     const refuge = g.refugeAction
+    const next =
+      refuge || goal?.defend || g.routeShop
+        ? undefined
+        : (placementHint(
+            c,
+            roomOnly(r, b, c.cmd === 'yoink' ? c.id! + 1 : a.carryFrom[a.carrying - 1], t),
+            home,
+          ) ?? goal?.next)
     const verb =
       refuge ||
+      (next && next.action !== 'Steal' ? next.action : '') ||
       (g.holdStart || (g.held && c.cmd === 'yoink')
         ? 'Yoink'
         : c.cmd === 'place'
@@ -396,20 +433,80 @@ export function hud(g: Game) {
     )
     tip.classList.toggle('stuck', offer)
     tip.dataset.go = offer ? 'guideMe' : 'recenter'
+    const vault = r as typeof r & { plateSince?: number; plateArmed?: number }
+    const plate = Math.min(
+      length(xy(a), [0, MAP.vaultPlate[1]]),
+      length(xy(a), [0, MAP.vaultPlateIn[1]]),
+    )
+    const crossing = watch(
+      b.pads.flatMap((pad, slot) => {
+        if (!pad.creature || pad.lifted) return []
+        const index = rules.creature(pad.creature).coin
+        return [
+          {
+            slot,
+            id: pad.creature,
+            rate: income(g.market, pad, t, b.cycle),
+            mood: mood(g.market, index, t),
+            live: fresh(g.market, index, t),
+            basis: b.cycle + '/' + (pad.levUntil > t ? pad.lev : 0),
+          },
+        ]
+      }),
+      performance.now(),
+    )
+    const carried = a.carrying ? rules.creature(a.carry[a.carrying - 1]) : undefined
+    const quote = marketPrice(g, feedIndex.get(coin)!, t)
+    const baseRate = carried ? Math.floor(carried.rate * rules.cycleMult(b.cycle)) : 0
     paint(true, {
+      crossing,
+      yieldText: carried
+        ? carryYield(
+            Math.floor(
+              Math.floor((carried.rate * mood(g.market, carried.coin, t)) / 10000) *
+                rules.cycleMult(b.cycle),
+            ),
+            baseRate,
+            quote.closed
+              ? 'Closed'
+              : !quote.value
+                ? 'Stale'
+                : !fresh(g.market, carried.coin, t)
+                  ? '…'
+                  : '',
+          )
+        : undefined,
       p,
       goal: target,
       step: target,
       bases: MAP.bases.map(toPoint),
       seat: g.seat,
       yaw: g.yaw,
+      next,
+      plate:
+        plate < 50
+          ? r.vaultOpenUntil > t
+            ? 'Open ' + (r.vaultOpenUntil - t) + 's'
+            : vault.plateArmed === 0
+              ? 'Step off'
+              : r.vaultOpenUntil + 2 > t
+                ? 'Wait ' + (r.vaultOpenUntil + 2 - t) + 's'
+                : plate <= 16 && vault.plateSince
+                  ? 'Hold ' +
+                    Math.max(0, Math.min(99, Math.floor((Date.now() / 1000 - vault.plateSince) * 100))) +
+                    '%'
+                  : 'Stand on gold'
+          : undefined,
+      safeSeconds: alarm && a.z > MAP.streetTop ? r.crashEnd - t : undefined,
+      stun: g.stunSeconds,
+      lost: g.lostOnSweep,
       label: goal?.label || 'Grab',
       toy: goal?.id,
       matchTime: time(sec),
       rank: ranks(r).findIndex((x) => x.i === g.seat) + 1,
       score: r.points[g.seat],
       coin,
-      price: marketPrice(g, feedIndex.get(coin)!, t).value,
+      price: quote.value,
       bank: b.cash,
       pile: b.pile,
       rate: homeRate(g.market, b, t),
@@ -421,10 +518,15 @@ export function hud(g: Game) {
       lockMax: b.lockUntil > t ? rules.lockSecs(b.upgrades[2], b.upgrades[3]) : 120,
       auto: g.auto,
       verb,
-      disabled: refuge
-        ? refuge === 'Safe' || g.stale || g.busy
-        : !g.held &&
-          ((!c.cmd && (!goal || (!(a.carrying && !home) && verb !== 'Ride'))) || g.busy || g.stale),
+      disabled:
+        next?.blocker === 'Wrong floor' || next?.action === 'Use stairs'
+          ? true
+          : refuge
+            ? refuge === 'Safe' || g.stale || g.busy
+            : !g.held &&
+              ((!c.cmd && (!goal || (!(a.carrying && !home) && verb !== 'Ride' && verb !== 'Sell'))) ||
+                g.busy ||
+                g.stale),
       hold: g.holdStart ? (performance.now() - g.holdStart) / g.holdMs : 0,
       juke: g.canJuke,
       home,
@@ -440,22 +542,22 @@ export function hud(g: Game) {
     updateProof(g, fill)
     const overlay = get('net-overlay'),
       scroll = overlay.querySelector('.net-scroll')?.scrollTop || 0
-    const next = panel(g)
-    if (lastPanel !== next) {
+    const nextPanel = panel(g)
+    if (lastPanel !== nextPanel) {
       // Keep the pointer target stable as the crank changes cash every second.
       if (!g.panel || !overlay.childElementCount || lastPage !== g.panel) {
         lastPage = g.panel
-        overlay.innerHTML = next
+        overlay.innerHTML = nextPanel
         lastPanel = ''
         if (g.panel === 'leave') overlay.querySelector<HTMLButtonElement>('.lime')?.focus()
       } else {
         const template = document.createElement('template')
-        template.innerHTML = next
+        template.innerHTML = nextPanel
         patch(overlay.firstChild!, template.content.firstChild!)
       }
       if (overlay.querySelector('.net-scroll'))
         overlay.querySelector('.net-scroll')!.scrollTop = lastPanel ? scroll : 0
-      lastPanel = next
+      lastPanel = nextPanel
     }
   }
 }
@@ -479,27 +581,35 @@ function patch(a: Node, b: Node) {
 function centerRank() {
   const list = get('net-ranks')
   const me = list.querySelector<HTMLElement>('.mine')
-  if (me && list.clientHeight)
-    list.scrollTop +=
-      me.getBoundingClientRect().top -
-      list.getBoundingClientRect().top -
-      (list.clientHeight - me.offsetHeight) / 2
+  if (!me || !list.clientHeight) return
+  const rows = Array.from(list.querySelectorAll<HTMLElement>('.rank26'))
+  const count = Math.max(
+    1,
+    Math.floor(list.clientHeight / (rows[1]?.offsetTop - rows[0]?.offsetTop || me.offsetHeight)),
+  )
+  const first =
+    rows[Math.max(0, Math.min(rows.length - count, rows.indexOf(me) - Math.floor(count / 2)))]
+  if (first) {
+    list.style.paddingBottom = '0px'
+    const top = first.offsetTop - rows[0].offsetTop
+    list.style.paddingBottom = Math.max(0, top + list.clientHeight - list.scrollHeight) + 'px'
+    list.scrollTop = top
+  }
 }
 export function results(g: Game) {
   const authoritative = g.r.status === 'ended' || g.r.status === 'settled'
-  const winner = g.over?.winner ?? (authoritative ? g.r.winner : undefined)
   if (!get('net-results')) {
     get('modal').replaceChildren()
     get('labels').replaceChildren()
     clearLane()
     ui.innerHTML =
-      '<div class="net-screen final"><section id="net-results" class="net-card"><h2 id="winner"></h2><div id="podium"></div><div id="personal"></div><div id="prize"></div><div id="settlement"></div><div class="proofBar"><div id="replay-link"></div>' +
+      '<div class="net-screen final"><section id="net-results" class="net-card"><h2 id="winner"></h2><div id="podium"></div><div id="personal"></div><div id="prize" role="status"></div><div id="reserve"></div><div id="settlement"></div><div class="proofBar"><div id="replay-link"></div>' +
       btn('proof', icon('ShieldCheck', 18) + 'Proof') +
       '</div><div class="recap"><details><summary>Details</summary><nav class="recapTabs">' +
       btn('tab:net-ranks', 'Standings', 'lime') +
       btn('tab:breakdown', 'Points') +
       btn('tab:season', 'Season') +
-      '</nav><div id="net-ranks"></div><div id="breakdown" hidden></div><div id="season" hidden><div id="week"></div><details><summary>Career</summary><div id="net-profile"></div></details><details><summary>Wins</summary><div id="net-leaders"></div></details></div></details></div><div class="net-actions">' +
+      '</nav><div id="net-ranks"></div><div id="breakdown" hidden></div><div id="season" hidden><div id="myWeeks"></div><div id="week"></div><details><summary>Career</summary><div id="net-profile"></div></details><details><summary>Wins</summary><div id="net-leaders"></div></details></div></details></div><div class="net-actions">' +
       (g.r.mode === 'pvp' || new URLSearchParams(location.search).has('night')
         ? btn('rematch', icon('RotateCw') + 'Rematch', 'lime')
         : btn('again', icon('RotateCw') + 'Again', 'lime')) +
@@ -532,45 +642,42 @@ export function results(g: Game) {
   updateProof(g, fill)
   const rows = win(g),
     rank = rows.findIndex((row) => row.i === g.seat) + 1,
-    humans = rows
-      .filter((row) => row.i < g.r.humans && !(g.r.bots & (1 << row.i)))
-      .sort((a, b) => b.points - a.points || g.r.deliveries[b.i] - g.r.deliveries[a.i] || a.i - b.i),
-    humanRank = humans.findIndex((row) => row.i === g.seat) + 1,
     drops = g.r.deliveries[g.seat]
-  const eligible = humans.filter(
-    ({ i, points }) => points > 0 && (g.r.deliveries[i] > 0 || !!((g.r.badges?.[i] || 0) & 8)),
-  )
-  const place = eligible.findIndex((row) => row.i === g.seat) + 1
   let rest = rows[rank - 1].points
   const credits = []
   for (const [name, value] of g.credits) {
     if (value <= 0 || value > rest) continue
-    credits.push(row(name, '+' + value))
+    credits.push(
+      '<details class="sourceRule" name="credit"><summary>' +
+        name +
+        '<b>+' +
+        value +
+        '</b></summary>' +
+        (pointRules[name] ?? 'Rule unavailable') +
+        '</details>',
+    )
     rest -= value
   }
   if (rest) credits.push(row('Unattributed', '+' + rest))
-  fill('breakdown', credits.join('') + row('Total', String(rows[rank - 1].points)))
+  fill(
+    'breakdown',
+    '<div class="creditList">' +
+      credits.join('') +
+      '</div>' +
+      row('Total', String(rows[rank - 1].points)),
+  )
+  const ordinal = rank + (['', 'st', 'nd', 'rd'][rank] || 'th')
   fill(
     'winner',
-    winner === g.seat ? 'Victory!' : (authoritative || g.over ? 'Rank ' : 'Provisional ') + '#' + rank,
-  )
-  fill(
-    'personal',
-    '<div class="numbers">' +
-      (humanRank ? 'Human #' + humanRank + '/' + humans.length : 'Unranked') +
+    (authoritative || g.over ? '' : 'Provisional · ') +
+      ordinal +
+      ' of ' +
+      rows.length +
       ' · ' +
       rows[rank - 1].points +
-      ' points · ' +
-      drops +
-      (drops === 1 ? ' delivery' : ' deliveries') +
-      (!drops && (g.r.badges?.[g.seat] || 0) & 8 ? ' · Heist banked' : '') +
-      (authoritative || g.over
-        ? place
-          ? ' · Eligible #' + place + '/' + eligible.length
-          : ' · Unqualified'
-        : '') +
-      '</div>',
+      ' match points',
   )
+  fill('personal', drops + (drops === 1 ? ' delivery' : ' deliveries'))
   fill(
     'podium',
     [1, 0, 2]
@@ -589,7 +696,11 @@ export function results(g: Game) {
   fill('net-ranks', standings(g))
   fill(
     'settlement',
-    g.r.status === 'settled' || g.over?.settledBy ? 'Settled' : g.offline ? 'Unconfirmed' : 'Pending',
+    g.r.status === 'settled' || g.over?.settledBy
+      ? 'Room settled'
+      : g.offline
+        ? 'Unconfirmed'
+        : 'Pending',
   )
   fill(
     'replay-link',
@@ -601,12 +712,53 @@ export function results(g: Game) {
   )
   const final = g.over
   const weekPath = g.r.endsAt ? '/week/' + weekOf(g.r.endsAt) : '/week'
-  const refreshWeek = () =>
+  const week = weekOf(g.r.endsAt)
+  let limits: ReturnType<typeof soloLimits>
+  const refreshCounters = async () => {
+    const accounts = await g.access.client.base.getMultipleAccountsInfo(
+      [false, true].map((solo) => P.total(g.me.authority, boardWeek(week, solo))),
+      'finalized',
+    )
+    if (final !== g.over || !get('net-results')?.isConnected) return
+    fill(
+      'myWeeks',
+      accounts
+        .map((account, i) => {
+          const counter = ownerWeek(account)
+          return row(
+            i ? 'Solo' : 'Competitive',
+            counter
+              ? counter.total +
+                  ' · ' +
+                  counter.settled +
+                  (i
+                    ? limits
+                      ? '/' +
+                        limits.games +
+                        ' · ' +
+                        Math.max(0, limits.games - counter.settled) +
+                        ' left'
+                      : ' games'
+                    : ' games · ' + counter.submitted + ' submitted')
+              : 'Pending',
+          )
+        })
+        .join(''),
+    )
+  }
+  const refreshWeek = () => {
+    void refreshCounters().catch(() => {})
     void read(weekPath)
       .then((w) => {
         if (final === g.over) fill('week', season(w))
       })
       .catch(() => fill('week', 'Season unavailable'))
+  }
+  const loadLimits = async () => {
+    limits = soloLimits((await read('/health').catch(() => null))?.rewardRules?.solo)
+    if (limits && final === g.over) void refreshCounters().catch(() => {})
+  }
+  let loading = loadLimits()
   refreshWeek()
   const recap = document.querySelector<HTMLDetailsElement>('#net-results .recap details')
   if (recap)
@@ -655,56 +807,78 @@ export function results(g: Game) {
           info && decodeAward(info, g.r.id, g.key, weekOf(g.r.endsAt), g.seat, g.me.authority)
         if (award) {
           const { delta, units, policy } = award
+          const solo = policy === 4
+          if (solo && !limits) {
+            if (attempt) loading = loadLimits()
+            await loading
+          }
+
+          if (!prize.isConnected) return
+          g.awardPolicy = policy
+          if (!award.wen && units && award.unlockAt) void showReserve(g, award.unlockAt, units)
+          else {
+            const mount = get('reserve')
+            mount.dataset.closed = 'true'
+            mount.replaceChildren()
+          }
+          let receipts = ''
           let { weekly, wen } = award
           if (weekly || wen) {
             // A decoded consumed bit is not enough for a tick: the finalized Redeem / payment receipts must match.
             try {
-              const v = (g.verifiedAwards ??= (async () => {
-                const { history } = await import('../replay/history')
-                const { verifyAwards } = await import('../replay/awards')
-                const proof = await history(g.r.id, () => {})
-                if (!proof.result) throw Error('Scoring receipt unavailable')
-                return verifyAwards(g.r.id, proof.result, weekOf(g.r.endsAt), proof.owners)
-              })())
-              const mine = (await v).find((x) => x.seat === g.seat && x.owner === String(g.me.authority))
+              const rows = await finalizedAwards(g.r.id, weekOf(g.r.endsAt))
+              const mine = rows.find((x) => x.seat === g.seat && x.owner === String(g.me.authority))
               if (!mine || Number(mine.delta) !== Number(delta) || Number(mine.units) !== Number(units))
                 throw Error('Award mismatch')
               weekly = weekly && !!mine.ranked
               wen = wen && !!mine.paid
+              if (weekly) receipts += receipt({ kind: 'tx', label: 'SOAR', value: mine.ranked }, true)
+              if (wen) receipts += receipt({ kind: 'tx', label: 'WEN', value: mine.paid }, true)
             } catch {
-              g.verifiedAwards = undefined
               weekly = wen = false
             }
           }
-          const week =
-            policy === 4
-              ? '+' + delta + ' Solo points'
-              : '+' + delta + ' weekly points ' + (weekly ? '✓' : 'pending')
-          const reward = units ? '+' + units + ' Devnet WEN ' + (wen ? '✓' : 'pending') : 'No WEN'
-          retry = (!weekly && policy !== 4) || !!(units && !wen)
-          message = week + ' · ' + reward
-          if (weekly || policy === 4) refreshWeek()
+          if (!prize.isConnected) return
+          const credit = solo
+            ? '+' +
+              delta +
+              ' Solo · ' +
+              (limits
+                ? 'Cap ' +
+                  limits.cap +
+                  ' · Game ' +
+                  award.sequence +
+                  (award.sequence > limits.games ? ' · Limit ' + limits.games : '/' + limits.games)
+                : 'Rules pending')
+            : '+' + delta + ' Week · SOAR ' + (weekly ? '✓' : 'pending')
+          const reward = units ? '+' + units + ' devnet WEN ' + (wen ? '✓' : 'pending') : 'No WEN'
+          retry = solo ? !limits : !weekly || !!(units && !wen)
+          message = credit + ' · ' + reward
+          if (attempt === 0 || !retry) refreshWeek()
           g.awardHTML =
             '<details><summary>Rewards</summary>' +
             message +
-            '<p>Week ' +
-            weekOf(g.r.endsAt) +
-            ' · #' +
-            award.sequence +
+            '<p>' +
+            (solo ? 'Solo ' : '') +
+            'Week ' +
+            week +
             ' · Total ' +
             award.total +
             '</p>' +
             address(key, 'Award account') +
-            ' · No cash value</details>'
+            ' · No cash value' +
+            receipts +
+            '</details>'
           updateProof(g, fill)
         }
       } catch {
-        message = 'Rewards unavailable'
+        message = 'Rewards pending · Retrying'
       }
       if (!prize.isConnected) return
       fill('prize', message)
-      if (retry && attempt < 36) setTimeout(() => void showPrize(attempt + 1), 5000)
+      if (retry) setTimeout(() => void showPrize(attempt + 1), attempt >= 36 ? 12000 : 5000)
     }
+    fill('prize', 'Rewards pending')
     void showPrize()
   }
   void g.access.client

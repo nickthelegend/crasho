@@ -11,7 +11,7 @@ type Review = {
   cancel: string
   blocked?: string
   warning?: string
-} & ({ sale: number } | { lev: number; entry: number; stop: number })
+} & ({ sale: number } | { lev: number; boosted: number; entry: number; stop: number })
 export function review(r: Review) {
   const sale = 'sale' in r
   const detail = sale
@@ -20,9 +20,8 @@ export function review(r: Review) {
       precisePrice(r.entry) +
       '<br>Liquidation ~$' +
       precisePrice(r.stop) +
-      '<br>Risk this copy · ' +
-      short(r.rate) +
-      '/s'
+      '<br>Risk this copy' +
+      (r.blocked ? '' : ' · ' + short(r.rate) + '/s → ' + short(r.boosted) + '/s · 120s')
   return (
     face(r.k, 'heroFace') +
     '<h3>' +

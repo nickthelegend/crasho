@@ -25,7 +25,8 @@ export function updateProof(g: Game, fill: (id: string, html: string) => void) {
     node = document.getElementById('built-magic')
   if (!panel || !node) return
   const load = () => {
-    if (panel.open) mountSheet(node, g.r.id, !!g.over || g.ended, weekOf(g.r.endsAt), undefined, g.seat)
+    if (panel.open)
+      mountSheet(node, g.r.id, !!g.over || g.ended, weekOf(g.r.endsAt), undefined, g.seat, g.awardPolicy)
   }
   panel.ontoggle = load
   load()

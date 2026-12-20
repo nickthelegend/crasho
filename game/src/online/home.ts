@@ -1,8 +1,10 @@
+import { compareBoards, type Submission } from '../ui/weekly'
+import { zones } from '../game/state'
 import { review } from '../ui/review'
 import { bankBar, collection, badge, upgrades, nameOf, priceButton } from '../ui/shared'
 import { time, logo, short as n } from '../ui/format'
 import { rules, CATALOG, type HomeState, type WeekState } from '@crasho/sdk'
-import { address, now, runnerName as walletName } from './network'
+import { escape, address, now, runnerName as walletName } from './network'
 import { claimButton, claimedAssets, rescueButton } from './rescue'
 import { face } from '../ui/hud'
 
@@ -30,26 +32,111 @@ export const weekLabel = (w: number) =>
     timeZone: 'UTC',
   })
 type Rankings = { board: string; rows: { owner: string; entry: string; points: number }[] }
-export function season(w: WeekState & { soar?: Rankings }) {
-  const rows = w.soar?.rows ?? []
+export function season(
+  w: WeekState & {
+    soar?: Rankings
+    solo?: WeekState
+    coverage?: { soar?: string; completeFromWeek?: number }
+    reconciliation?: Submission[]
+  },
+) {
+  const coverage = w.coverage?.completeFromWeek
+  const legacy = coverage != null && w.n < coverage
+  const comparison =
+    w.top && w.soar?.rows && w.reconciliation
+      ? compareBoards(w.top, w.soar.rows, w.reconciliation, legacy)
+      : []
+  const symbols = { matched: '✓', pending: '…', partial: '◐', unknown: '?' }
+  // Keep handles readable and leave the whole union available on a phone.
+  const pages = (rows: string[], size: number, name = 'compare') =>
+    rows.length <= size
+      ? rows.join('')
+      : '<div class="weekPages">' +
+        Array.from({ length: Math.ceil(rows.length / size) }, (_, i) => {
+          const start = i * size
+          return (
+            '<label><input type="radio" name="week-page-' +
+            name +
+            '"' +
+            (i ? '' : ' checked') +
+            '>' +
+            (start + 1) +
+            '–' +
+            Math.min(start + size, rows.length) +
+            '</label><div>' +
+            rows.slice(start, start + size).join('') +
+            '</div>'
+          )
+        }).join('') +
+        '</div>'
+  const compare = comparison.length
+    ? '<details class="weekGroup" name="board"><summary>Compare</summary>' +
+      '<small>' +
+      escape(w.coverage?.soar || 'Coverage unknown') +
+      '</small>' +
+      '<div class="boardComparison"><b>Owner</b><b>Week</b><b>SOAR</b></div>' +
+      pages(
+        comparison.map(
+          ({ owner, week, score, status }) =>
+            '<div class="boardComparison"><span>' +
+            address(owner, walletName(owner)) +
+            '</span><span>' +
+            (week ?? '—') +
+            '</span><span>' +
+            (score ?? '—') +
+            '</span><span aria-label="' +
+            status +
+            '">' +
+            symbols[status] +
+            '</span></div>',
+        ),
+        3,
+      ) +
+      '<small>✓ Matched · … Pending · ◐ Partial · ? Unknown · — Unlisted</small></details>'
+    : ''
+  const board = (name: string, rows: WeekState['top'] | undefined) =>
+    '<details class="weekGroup" name="board"><summary>' +
+    name +
+    '</summary>' +
+    (rows?.length
+      ? pages(
+          rows.map(
+            (r, i) =>
+              '<div class="rank26">#' +
+              (i + 1) +
+              portrait(i % 8) +
+              '<span>' +
+              address(r.owner, walletName(String(r.owner))) +
+              '</span>' +
+              n(r.points) +
+              '</div>',
+          ),
+          6,
+          name,
+        )
+      : 'Unavailable') +
+    '</details>'
   return (
-    rows
-      .slice(0, 8)
+    board('Competitive Week', w.top) +
+    board('Solo Week', w.solo?.top) +
+    '<details class="weekGroup" name="board"><summary>SOAR</summary>' +
+    escape(w.coverage?.soar || 'Coverage unknown') +
+    (w.soar?.rows
       .map(
         (p, i) =>
-          '<details><summary class="rank26">#' +
+          '<div class="rank26">#' +
           (i + 1) +
-          portrait(i) +
+          portrait(i % 8) +
           '<span>' +
           address(p.owner, walletName(p.owner)) +
           '</span>' +
-          n(p.points) +
-          '</summary>' +
-          address(p.entry, 'SOAR') +
-          '</details>',
+          address(p.entry, n(p.points)) +
+          '</div>',
       )
-      .join('') +
-    '<h3>Coin Wars · Game Wen</h3>' +
+      .join('') || ' · Pending') +
+    '</details>' +
+    compare +
+    '<details class="weekGroup" name="board"><summary>Coin Wars</summary><small>Game Wen</small>' +
     w.coinWen
       .map((v, i) => ({ v, i }))
       .filter((x) => x.v)
@@ -66,28 +153,59 @@ export function season(w: WeekState & { soar?: Rankings }) {
           n(v) +
           '</div>',
       )
-      .join('')
+      .join('') +
+    '</details>'
   )
 }
 type WenBalance = { mint: string; ata: string; amount: string | null }
-export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
+export function dashboard(h: HomeState & {
+  wen?: WenBalance
+  pennant?: { crew: string; room: number; equippedAt: number } | null
+  reserves?: { id: number; seat: number; pending: number; unlockAt: number; vault: string }[]
+  reserveReadIncomplete?: boolean
+}, g?: Game) {
   const u = h.upgrades,
     ids = sources(h),
     t = now()
   if (!g) {
     const best = ids.filter(Boolean).sort((a, b) => rules.rate(b) - rules.rate(a))[0] || 0
     const w = h.wen
+    const next = rules.upgradeMax
+      .flatMap((max, i) =>
+        u[i] >= max
+          ? []
+          : [{ name: ['Speed', 'Carry', 'Floor', 'Lock'][i], cost: rules.upgradeCost(i, u[i]) }],
+      )
+      .sort((a, b) => a.cost - b.cost)[0]
     return (
       '<div class="stage26">' +
+      (h.pennant?.equippedAt
+        ? '<b>' + escape(h.pennant.crew.replaceAll('_', ' ')) + ' · #' + Number(h.pennant.room) + ' pennant</b>'
+        : '') +
+      (h.reserves ?? []).map((r) =>
+        '<a href="/replay/' + Number(r.id) + '">' + Number(r.pending) + ' devnet WEN · room ' +
+        Number(r.id) + ' · seat ' + Number(r.seat) + ' · claim from ' +
+        escape(new Date(r.unlockAt * 1000).toLocaleString()) + ' ↗</a>'
+      ).join('') +
+      (h.reserveReadIncomplete ? '<small>Some reserves unavailable. Check the room replay.</small>' : '') +
       face(best, 'heroFace') +
       '<div class="numbers">' +
       icon('Coins') +
       'Game Wen ' +
       n(h.cash) +
       icon('Trophy') +
-      'Week points ' +
+      'Lifetime match points ' +
       n(h.seasonPoints) +
       '</div>' +
+      '<b>' +
+      discoveries(h).length +
+      '/' +
+      CATALOG.creatures.length +
+      ' discovered' +
+      (next
+        ? ' · ' + next.name + ' ' + (next.cost <= h.cash ? 'ready' : 'needs ' + n(next.cost - h.cash))
+        : '') +
+      '</b>' +
       '<small>Devnet WEN · no cash value</small>' +
       rescueButton(h) +
       '<details><summary>Details</summary>' +
@@ -211,6 +329,9 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
         review({
           ...base,
           lev: r.lev,
+          boosted: p
+            ? income(g.market, { ...p, lev: r.lev, levEntry: price, levUntil: t + 120 }, t, h.cycle)
+            : 0,
           entry: price / scale,
           stop: Number(line(BigInt(price), r.lev)) / scale,
           blocked: sendBlock(g, r.slot, t),
@@ -403,6 +524,13 @@ export function album(h: HomeState, filter?: number, detail = 0) {
     face(detail, 'heroFace') +
     (seen.includes(detail)
       ? '<h3>' + nameOf(detail) + '</h3>' + badge(detail) + logo(c.symbol) + c.rate + '/s'
+      : '') +
+    (c.tier < 6
+      ? (seen.includes(detail) ? '' : badge(detail)) +
+        '<b>' +
+        zones[c.tier] +
+        '</b>' +
+        btn('pinToy:' + detail, icon('MapPin') + 'Pin route', 'lime')
       : '') +
     btn('detail:0', 'Back') +
     '</div>'

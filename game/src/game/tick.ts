@@ -155,7 +155,7 @@ function plates(s: State, p: Player) {
       p.opened = Math.floor(s.t / 3600)
       score(s, p, 20, 'vault opened')
     }
-    note(s, 'vault', 'Rug Vault · 8 seconds', 0, p.i)
+    note(s, 'vault', 'Rug Vault · 8s', 0, p.i)
   }
 }
 function hazards(s: State) {

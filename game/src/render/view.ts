@@ -353,6 +353,21 @@ export function createView() {
         opt.reduce ? 1 : Math.min(1, (s.t - p.hold.start) / 14),
       )
     }
+    if (!held && !title && !opt.overview && !s.wave.active) {
+      const action = context(s, p)
+      const target =
+        action.verb === 'Grab' && action.id ? s.stock.find((o) => o.item.uid === action.id) : undefined
+      if (target)
+        hideThief = holdView(
+          cam,
+          p.x,
+          -p.d,
+          target.x,
+          -target.d,
+          p.y,
+          opt.reduce ? 1 : Math.min(1, (2.1 - dist(p, target)) * 1.8),
+        )
+    }
     measureLane()
     cam.updateProjectionMatrix()
     const reveal = framePad(

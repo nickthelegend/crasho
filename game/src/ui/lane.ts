@@ -32,7 +32,8 @@ export function announce(html: string, _ms = 2500, priority = false, event?: Fee
   const el = document.getElementById('scoreLines') ?? document.getElementById('toast')
   if (!el) return
   const tag = el.querySelector('[data-event=tag]')
-  if (priority && !tag) el.replaceChildren()
+  if (priority && !tag)
+    for (const child of Array.from(el.children)) if (!child.querySelector('[id^=yield-]')) child.remove()
   const line = document.createElement('div')
   line.innerHTML = html
   const raw = line.textContent || ''
@@ -91,6 +92,9 @@ export function announce(html: string, _ms = 2500, priority = false, event?: Fee
     line.textContent = text
     if (img) line.prepend(img)
   }
+  if (raw.startsWith('Heist +')) line.dataset.event = 'heist'
+  const bank = el.querySelector('[data-event=heist]')
+  if (bank && !event && !line.querySelector('[id^=yield-]') && !line.dataset.event) return
   if (tag && event?.kind !== 'tag') tag.after(line)
   else el.prepend(line)
   while (el.children.length > 2) el.lastElementChild!.remove()

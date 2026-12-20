@@ -5,7 +5,11 @@ import { Buffer } from 'buffer'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 import { CATALOG, FEEDS, P, PROGRAM_ID, publicRouter } from '@crasho/sdk'
 import { escape, read } from './network'
-import { baseReceipts, indexed, rollupHistory } from '../replay/history'
+import { Connection } from '@solana/web3.js'
+import { verifyAwards } from '../replay/awards'
+import { awardComplete, boardWeek } from '../ui/weekly'
+import { finishRows } from '../ui/finish'
+import { baseReceipts, indexed } from '../replay/history'
 import type { Link } from '../replay/receipts'
 
 const tee = encodeURIComponent('https://devnet-tee.magicblock.app')
@@ -86,26 +90,30 @@ export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: str
         '</details>',
     )
     .join('')
-  const prize =
-    seat === undefined
-      ? /prize|withdrawal/i
-      : new RegExp('^WEN · seat ' + seat + ' · [0-9]+ withdrawal$')
-  const highlights = [/Crash VRF|Rollup VRF callback/i, /settlement$/i, prize]
-    .map((re, i) => {
-      const item = [...groups].find(([label]) => re.test(label))
-      if (!item) return ''
-      const label = [
-        item[0].includes('request')
-          ? 'Crash request'
-          : item[0].startsWith('Wave ')
-            ? item[0].split(' · ')[0] + ' source'
-            : 'VRF callback',
-        'Settlement',
-        'Prize',
-      ][i]
-      return [...item[1].values()]
-        .at(-1)!
-        .replace('View ' + escape(item[0]) + '</span>', label + '</span>')
+  const highlights = links
+    .filter((l) => valid(l))
+    .filter(
+      ({ label }) =>
+        /^(Wave 1 · Crash VRF source|Hydra · Bell|eHydra · scoring Bell|Recovery or unverified Bell|Host recovery Bell)$|settlement$/i.test(
+          label,
+        ) ||
+        (seat === undefined && /^WEN · seat \d+$/.test(label)),
+    )
+    .map((link) => {
+      const { label } = link
+      const name = label.startsWith('Wave')
+        ? 'Wave 1 source'
+        : label === 'Recovery or unverified Bell'
+          ? 'Unverified Bell'
+          : label === 'Host recovery Bell'
+            ? 'Recovery Bell'
+            : label.endsWith('Bell')
+              ? 'Scoring Bell'
+              : label.startsWith('WEN')
+                ? 'WEN · #' + (Number(label.split(' ').at(-1)) + 1)
+                : 'Settlement'
+      return receipt(link, true)
+        .replace('View ' + escape(label) + '</span>', name + '</span>')
         .replace(/<code>[^<]*<\/code>/, '')
     })
     .join('')
@@ -113,13 +121,15 @@ export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: str
     highlights +
     (pending ? '<p>Pending · ' + pending + '</p>' : '') +
     (saved?.errors?.length ? '<p>Unavailable · ' + saved.errors.length + '</p>' : '') +
-    '<details><summary>Receipts · ' +
+    '<details class="receiptList"><summary>Receipts · ' +
     groups.size +
     '</summary>' +
     (router ? '<div class="weekProof">' + router + '</div>' : '') +
     (rows || 'Unavailable') +
     '</details>' +
-    (groups.has('Hydra · tick') || groups.has('Hydra · schedule and start')
+    (groups.has('eHydra · tick sample') ||
+    groups.has('Hydra · tick') ||
+    groups.has('Hydra · schedule and start')
       ? '<details class="oracles"><summary>Oracle · ' +
         FEEDS.length +
         '</summary>' +
@@ -136,6 +146,68 @@ export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: str
   )
 }
 
+// Share only immutable, room-bound history. A missing or invalid index is
+// retried on the next poll, never promoted to a partial rollup scan.
+type History = Awaited<ReturnType<typeof indexed>>
+const historyByRoom = new Map<number, Promise<History>>()
+export function indexedRoom(id: number, saved?: Saved) {
+  const existing = historyByRoom.get(id)
+  if (existing) return existing
+  const request = (async () => {
+    const proof = saved ?? (await read('/proof/' + id))
+    if (proof?.id !== id || !proof.index) throw Error('Indexing')
+    return indexed(id, proof.index)
+  })()
+  historyByRoom.set(id, request)
+  void request.catch(() => historyByRoom.delete(id))
+  return request
+}
+export async function finalizedAwards(id: number, week: number) {
+  const proof = await indexedRoom(id)
+  if (!proof.result || !proof.owners?.length) throw Error('Incomplete roster')
+  return verifyAwards(id, proof.result, week, proof.owners)
+}
+
+async function boardReceipt(week: number, solo: boolean) {
+  const n = boardWeek(week, solo),
+    key = P.week(n)
+  const label = (solo ? 'Solo ' : 'Competitive ') + 'Week ' + week
+  let source = 'Router',
+    response
+  try {
+    response = await (await publicRouter()).getAccountInfoAndContext(key, 'confirmed')
+    if (!response.value) throw Error()
+  } catch (e) {
+    const code = (e as { code?: number })?.code
+    source = 'Direct base · Router ' + (typeof code === 'number' ? code : 'unavailable')
+    response = await new Connection(
+      'https://rpc.magicblock.app/devnet',
+      'finalized',
+    ).getAccountInfoAndContext(key)
+  }
+  const a = response.value
+  const disc = idl.accounts.find((a) => a.name === 'Week')!.discriminator
+  if (
+    !a?.owner.equals(PROGRAM_ID) ||
+    a.data.length !== 1088 ||
+    !a.data.subarray(0, 8).equals(Buffer.from(disc)) ||
+    a.data.readBigUInt64LE(8) !== BigInt(n)
+  )
+    throw Error('Week pending')
+  return (
+    receipt({
+      kind: 'account',
+      value: String(key),
+      label: label + ' · ' + a.data.readUInt32LE(a.data.length - 8) + ' rooms',
+    }) +
+    '<small>' +
+    source +
+    ' · slot ' +
+    response.context.slot +
+    '</small>'
+  )
+}
+
 export function mountSheet(
   node: HTMLElement,
   id: number,
@@ -143,17 +215,23 @@ export function mountSheet(
   week?: number,
   history?: Link[],
   seat?: number,
+  policy?: number,
 ) {
-  if (node.id === 'replay-sheet') arrangeDraws(node)
-  if (node.dataset.phase === String(ended)) return
+  const replay = node.id === 'replay-sheet'
+  if (replay) arrangeDraws(node)
+  if (node.dataset.phase === String(ended) && node.dataset.policy === String(policy)) return
   node.dataset.phase = String(ended)
-  const active = () => node.isConnected && node.dataset.phase === String(ended)
-  let scan = '',
-    verifying = false
+  node.dataset.policy = String(policy)
+  const active = () =>
+    node.isConnected && node.dataset.phase === String(ended) && node.dataset.policy === String(policy)
   let saved: Saved | undefined,
+    links = history || [],
     routed = '',
-    links = history || []
-  let drops = ''
+    drops = '',
+    scan = ended && !history ? 'Indexing…' : ''
+  let data: History | undefined,
+    complete = false
+  let previousHTML = ''
   const paint = () => {
     if (!active()) return
     const open = new Set(
@@ -161,127 +239,150 @@ export function mountSheet(
         s.textContent?.split(' · ').slice(0, -1).join(' · '),
       ),
     )
-    node.innerHTML =
+    const html =
       (scan ? '<small role="status">' + escape(scan) + '</small>' : '') +
       drops +
       sheetHTML(id, links, saved, routed, seat)
+    if (previousHTML === html) return
+    previousHTML = html
+    const chosen = node.querySelector<HTMLSelectElement>('.receiptList select')?.value
+    node.innerHTML = html
+    if (!replay) {
+      const list = node.querySelector('.receiptList')!
+      const groups = Array.from(list.querySelectorAll(':scope > details'))
+      if (groups.length) {
+        const picker = document.createElement('select')
+        picker.setAttribute('aria-label', 'Receipt type')
+        for (const group of groups) {
+          const text = group.querySelector('summary')!.textContent!
+          picker.add(new Option(text, text))
+        }
+        list.insertBefore(picker, groups[0])
+        if (chosen && [...picker.options].some((o) => o.value === chosen)) picker.value = chosen
+        const choose = () =>
+          groups.forEach((group, i) => {
+            group.toggleAttribute('hidden', i !== picker.selectedIndex)
+            group.toggleAttribute('open', i === picker.selectedIndex)
+          })
+        picker.onchange = choose
+        choose()
+      }
+    }
     node.querySelectorAll('details > summary').forEach((s) => {
-      if (open.has(s.textContent?.split(' · ').slice(0, -1).join(' · ')))
+      if (
+        !s.closest('.receiptList details') &&
+        open.has(s.textContent?.split(' · ').slice(0, -1).join(' · '))
+      )
         s.parentElement!.setAttribute('open', '')
     })
   }
+  let boardReady = false,
+    loadingBoard = false
+  const route = async (solo: boolean) => {
+    if (boardReady || loadingBoard || week === undefined) return
+    loadingBoard = true
+    routed = (solo ? 'Solo ' : 'Competitive ') + 'Week ' + week + ' · Pending'
+    try {
+      routed = await boardReceipt(week, solo)
+      boardReady = true
+    } catch {
+    } finally {
+      loadingBoard = false
+      paint()
+    }
+  }
+  if (policy) void route(policy === 4)
   const update = async (attempt = 0) => {
     if (!active()) return
     const next = await read('/proof/' + id).catch(() => undefined)
     if (!active()) return
     if (next?.id === id) saved = next
-    if (ended && !history && !verifying) {
-      if (saved?.index || attempt >= 2) void verify()
-      else scan = 'Index pending'
-    }
-    if (saved?.id === id && saved.week !== undefined && week === undefined) {
-      week = saved.week
-      route(week)
-    }
-    paint()
-    if (
-      active() &&
-      attempt < 36 &&
-      ((ended && !history && !verifying && attempt < 2) ||
-        (!saved && attempt < 2) ||
-        (saved &&
-          (!ended || !saved.results || saved.results.some((x) => !x.ranked || (x.prize && !x.paid)))))
-    )
-      setTimeout(
-        () => void update(attempt + 1),
-        ended ? (!verifying && attempt < 2 ? 1800 : 5000) : 15000,
-      )
-  }
-  void update()
-  const refreshBase = async (attempt = 0) => {
-    if (!active()) return
-    const rows = await baseReceipts(id).catch(() => [])
-    const settled = rows.find((r) => r.label.endsWith('settlement'))
-    if (week === undefined && settled?.week !== undefined) {
-      week = settled.week
-      route(week)
-    }
-    links = [...links, ...rows]
-    paint()
-    if (active() && ended && !settled && attempt < 3)
-      setTimeout(() => void refreshBase(attempt + 1), 15000)
-  }
-  if (!ended || history) void refreshBase()
-  if (week !== undefined) route(week)
-  function route(week: number) {
-    const key = P.week(week)
-    void publicRouter()
-      .then((c) => c.getAccountInfo(key))
-      .then((a) => {
-        const disc = idl.accounts.find((a) => a.name === 'Week')!.discriminator
-        if (
-          a?.owner.equals(PROGRAM_ID) &&
-          a.data.length === 1088 &&
-          a.data.subarray(0, 8).equals(Buffer.from(disc)) &&
-          a.data.readBigUInt64LE(8) === BigInt(week)
-        ) {
-          routed = receipt({
-            kind: 'account',
-            value: String(key),
-            label: 'Week ' + week + ' · ' + a.data.readUInt32LE(a.data.length - 8),
-          })
-          paint()
-        }
-      })
-      .catch(() => {})
-  }
-  async function verify() {
-    verifying = true
-    const progress = (s: string) => {
-      scan = s
-      paint()
-    }
-    const append = (data: { links: Link[]; receipts: { signature: string }[] }) => {
-      links = [
-        ...links,
-        ...data.links,
-        ...data.receipts.map((r) => ({
-          label: 'Rollup VRF callback',
-          kind: 'er' as const,
-          value: r.signature,
-        })),
-      ]
-    }
-    if (saved?.index) {
-      progress('Checking index')
+    if (ended && !data && saved?.index) {
+      if (!history) {
+        scan = 'Checking index'
+        paint()
+      }
       try {
-        const data = await indexed(id, saved.index)
-        links.push(
+        data = await indexedRoom(id, saved)
+        if (!active()) return
+        week ??= data.links.find((l) => l.week !== undefined)?.week
+        links = [
+          ...data.links,
           ...(data.waveLinks ?? []).flatMap((w) =>
             [
               { label: 'Wave ' + w.wave + ' · VRF request', value: w.request },
               { label: 'Wave ' + w.wave + ' · Crash VRF source', value: w.callback },
               { label: 'Wave ' + w.wave + ' · Siren', value: w.event },
               { label: 'Wave ' + w.wave + ' · Next reseed', value: w.next },
-            ].flatMap((x) => (x.value ? [{ label: x.label, kind: 'er' as const, value: x.value }] : [])),
+              { label: 'Wave ' + w.wave + ' · Outcome', value: w.clear },
+            ].flatMap((x) => (x.value ? [{ label: x.label, value: x.value, kind: 'er' as const }] : [])),
           ),
-        )
-        append(data)
-        drops = (data.drops ?? []).map((d) => '<p>' + escape(d) + '</p>').join('')
-        progress('Indexed receipts')
-        return
+          ...data.receipts.map((r) => ({
+            label: 'Rollup VRF callback',
+            kind: 'er' as const,
+            value: r.signature,
+          })),
+          { label: 'Released street', kind: 'tx', value: data.signature },
+        ]
+        if (!history && data.drops?.length)
+          drops =
+            '<details><summary>Drops · ' +
+            data.drops.length +
+            '</summary>' +
+            data.drops.map((d) => '<p>' + escape(d) + '</p>').join('') +
+            '</details>'
+        scan = history ? '' : 'Indexed receipts'
+        if (data.result) {
+          const el = document.getElementById('runnerFinish')
+          if (replay && el) el.innerHTML = finishRows(data.result, [], data.owners)
+        }
+        paint()
       } catch {
-        if (!active()) return
+        scan = 'Index verification pending · Retrying'
       }
     }
-    progress('Reading history')
-    void refreshBase()
-    const room = P.room(id)
-    try {
-      append(await rollupHistory(room, P.secret(room), progress, false))
-      progress('')
-    } catch {
-      progress('History unavailable')
+    if (replay && data?.result && week !== undefined && !complete) {
+      try {
+        const rows = await finalizedAwards(id, week)
+        if (!active()) return
+        complete = rows.every(awardComplete)
+        void route(rows[0].solo)
+        const el = document.getElementById('runnerFinish')
+        if (el) el.innerHTML = finishRows(data.result, rows, data.owners)
+        for (const row of rows)
+          for (const [name, value] of [
+            ['SOAR', row.ranked],
+            ['WEN', row.paid],
+          ])
+            if (value && !links.some((l) => l.value === value))
+              links.push({ label: name + ' · seat ' + row.seat, kind: 'tx', value })
+        scan = complete ? '' : 'Awards pending · Retrying'
+      } catch {
+        scan = 'Awards pending · Retrying'
+      }
     }
+    if (replay && complete && !boardReady && data?.owners?.length) void route(data.owners.length === 1)
+    if (policy && !boardReady) void route(policy === 4)
+    paint()
+    if (
+      active() &&
+      (!ended ||
+        (!data && (!history || saved?.index)) ||
+        (replay && data && (!complete || !boardReady)) ||
+        (policy && !boardReady) ||
+        saved?.results?.some((x) => !x.ranked || (x.prize && !x.paid)))
+    )
+      setTimeout(() => void update(attempt + 1), !ended || attempt > 35 ? 15000 : data ? 5000 : 2500)
   }
+  paint()
+  void update()
+  if (!ended || (replay && history?.length === 0))
+    void baseReceipts(id)
+      .then((rows) => {
+        if (!data) {
+          links = [...links, ...rows]
+          paint()
+        }
+      })
+      .catch(() => {})
 }

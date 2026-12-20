@@ -1,7 +1,8 @@
+import bs58 from 'bs58'
 import { btn, ico, icon } from './icons'
 
 const choices = [
-  ['bots', 'Solo vs 7 bots', 'Devnet'],
+  ['bots', 'Solo vs 7 bots · No WEN', 'Devnet'],
   ['pvp', 'PvP', 'Devnet'],
   ['practice', 'Practice', 'Local'],
 ] as const
@@ -80,22 +81,70 @@ export function syncTitle() {
   const input = document.querySelector<HTMLInputElement>('#dialog input[type=datetime-local]')
   if (input && !input.dataset.zone) {
     input.dataset.zone = 'true'
+    const choose = document.querySelector('#dialog [data-go=chooseNight]')
+    if (choose && !choose.textContent?.includes('wallet')) choose.prepend('Choose wallet · ')
     const label = input.closest('label')!
+    const body = label.parentElement!
+    const pair = body.querySelector('#night-pair')
+    if (pair) {
+      // Keep the commercial offer separate from the devnet wallet review.
+      body.querySelector('div:has(>a[href$="/order"])')?.remove()
+      const offer = body.querySelector('a[href$="/order"]')
+      if (offer) offer.textContent = '$79 pilot ↗'
+      const title = body.querySelector('strong')
+      if (title) title.textContent = 'Devnet · No cash value'
+      const players = label.nextElementSibling
+      if (players?.lastChild?.nodeType === Node.TEXT_NODE) players.lastChild.textContent = ' 0–4 · 5 min'
+      if (pair.nextSibling) pair.nextSibling.textContent = ' Repeat +7 days'
+      const crew = body.querySelector('#night-crew')?.closest('label')
+      if (crew?.firstChild?.nodeType === Node.TEXT_NODE) crew.firstChild.textContent = ''
+      body.querySelector('#night-crew')?.setAttribute('aria-label', 'Crew')
+    }
     const caption = document.createElement('small')
     caption.textContent =
-      'Street banner · ' + Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_', ' ')
+      (pair ? '' : 'Street banner · ') +
+      Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_', ' ')
     label.before(caption)
     const terms = label.parentElement?.querySelector('small:last-of-type')
-    if (terms?.textContent?.includes('Full refund') && terms.textContent.length > 90) {
+    if (
+      terms?.textContent &&
+      /Full refund|program escrow/.test(terms.textContent) &&
+      terms.textContent.length > 90
+    ) {
       const detail = document.createElement('details')
       const summary = document.createElement('summary')
-      summary.textContent = 'Under 4 ready? Refund · Operator custody'
+      summary.textContent = pair ? 'Escrow terms' : 'Refunds · Operator custody'
       terms.replaceWith(detail)
       detail.append(summary, terms)
+      if (pair) {
+        detail.className = 'escrowTerms'
+        const pages = (terms.textContent || '').match(/[^.]+\./g) ?? []
+        if (pages.length >= 3) {
+          terms.replaceChildren()
+          for (const [i, sentence] of pages.entries()) {
+            const section = document.createElement('details')
+            section.setAttribute('name', 'nightTerms')
+            const title = document.createElement('summary')
+            title.textContent = ['Entry', 'Payment', 'Release', 'Refund', 'Fees'][i] ?? 'Details'
+            section.append(title, sentence.trim())
+            terms.append(section)
+          }
+        }
+      }
     }
   }
   const solo = document.querySelector('#dialog [data-go="bots"]')
-  if (solo?.textContent === 'START') solo.textContent = 'Start Solo'
+  if (solo?.textContent === 'START') {
+    solo.textContent = 'Start Solo'
+    solo.previousElementSibling?.insertAdjacentHTML(
+      'beforeend',
+      '<b>Bring a toy home to earn Game Wen</b><small>Solo has no WEN</small>',
+    )
+  }
+  const receipt = document.querySelector<HTMLInputElement>(
+    '#dialog #night-payment:not(.receiptField input)',
+  )
+  if (receipt) receiptField(receipt)
   const tabs = document.querySelector('#dialog nav:has([data-go="weekly"])')
   if (!tabs || !booking || tabs.parentElement?.querySelector('.hostHeist')) return
   tabs.querySelector('[data-go=allTime]')?.append(' Wins')
@@ -106,4 +155,41 @@ export function syncTitle() {
   )
   const trigger = tabs.nextElementSibling as HTMLButtonElement
   host(trigger)
+}
+
+function receiptField(input: HTMLInputElement) {
+  const body = input.closest('.net-scroll')!
+  const message = body.querySelector('p')
+  if (message)
+    message.textContent = body.querySelector('[data-go^=historyNight]')
+      ? 'Sign to list bookings, or paste a receipt.'
+      : 'Paste your receipt below.'
+  const label = document.createElement('label')
+  label.htmlFor = input.id
+  label.className = 'receiptField'
+  label.textContent = 'Payment signature'
+  input.replaceWith(label)
+  const error = document.createElement('small')
+  error.id = 'receiptIssue'
+  error.role = 'status'
+  input.setAttribute('aria-describedby', error.id)
+  input.autocomplete = 'off'
+  input.spellcheck = false
+  label.append(input, error)
+  const button = body.querySelector<HTMLButtonElement>('[data-go=lookupNight]')!
+  const validate = () => {
+    const value = input.value.trim()
+    let valid = false
+    try {
+      valid = value.length >= 64 && value.length <= 88 && bs58.decode(value).length === 64
+    } catch {}
+    button.disabled = !valid
+    input.setAttribute('aria-invalid', String(!!value && !valid))
+    error.textContent = value && !valid ? 'Invalid signature · Check the full receipt.' : ''
+  }
+  input.oninput = validate
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter') button.click()
+  }
+  validate()
 }

@@ -93,7 +93,7 @@ export function marketPage(
     return quote(symbol, read(symbol), false, detail)
   })
   return (
-    '<div class="marketKey">60s · Pad income (Δ)</div><div class="prices26">' +
+    '<div class="marketKey">60s · ±0.20% neutral · ↑1.5× ↓0.7×</div><div class="prices26">' +
     cards.join('') +
     '</div><nav class="marketPages"><button aria-label="Previous prices" data-go="prices:' +
     ((page + pages - 1) % pages) +
@@ -105,4 +105,41 @@ export function marketPage(
     ((page + 1) % pages) +
     '">›</button></nav>'
   )
+}
+
+export type Yield = {
+  slot: number
+  id: number
+  rate: number
+  mood: number
+  live: boolean
+  basis: string
+}
+export function thresholdWatcher() {
+  let previous = new Map<number, Yield>()
+  let caption = '',
+    until = 0
+  return (rows: Yield[], now: number) => {
+    for (const row of rows) {
+      const old = previous.get(row.slot)
+      if (
+        old?.live &&
+        row.live &&
+        old.id === row.id &&
+        old.basis === row.basis &&
+        old.mood !== row.mood &&
+        old.rate !== row.rate
+      ) {
+        caption = '#' + (row.slot + 1) + ' · ' + short(old.rate) + '→' + short(row.rate) + '/s'
+        until = now + 2800
+        break
+      }
+    }
+    previous = new Map(rows.map((row) => [row.slot, row]))
+    return now < until ? caption : ''
+  }
+}
+export function carryYield(rate: number, base: number, state = '') {
+  const delta = rate - base
+  return short(rate) + '/s ' + (state || (delta > 0 ? '+' : '') + short(delta))
 }

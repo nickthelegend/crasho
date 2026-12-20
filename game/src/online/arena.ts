@@ -380,6 +380,7 @@ export async function arena() {
   const collision = springArm(MAP.bases.map(([x, z]) => [x / 10, z / 10])),
     subject = new T.Vector3()
   let rise = 0
+  let seenPennants = -1
   function draw(
     room: RoomState,
     bases: HomeState[],
@@ -397,6 +398,10 @@ export async function arena() {
     preferred?: number,
     highlightedRefuge?: XY,
   ) {
+    if (seenPennants !== room.id) {
+      seenPennants = room.id
+      void import('./bookingInvite').then((m) => m.showPennants(world, room)).catch(console.warn)
+    }
     moodMap = prices
     stageTime.value = store.prefs.reduce ? 0 : t
     const dt = Math.min(0.12, t - last)
@@ -477,6 +482,35 @@ export async function arena() {
         store.prefs.reduce ? 1 : Math.min(1, holdTime * 4),
       )
     } else holdTime = 0
+    let nearest: XY | undefined,
+      distance = Infinity,
+      nearestIndex = -1
+    if (!overview && !thief.level && thief.carrying < rules.carryCap(bases[seat].upgrades[1])) {
+      for (let i = 0; i <= MAP.insiderSlot; i++) {
+        const insider = i === MAP.insiderSlot
+        const o = insider ? room.insider : room.street[i]
+        if (!o.creature || (o.airdrop && o.listedAt > sec)) continue
+        const pt: XY = insider ? [room.insiderX, room.insiderZ] : sockets[o.socket]
+        const behindDoor = pt[1] <= MAP.vaultWallZ
+        if (room.vaultOpenUntil <= sec && behindDoor !== pos[1] <= MAP.vaultWallZ) continue
+        const d = length(pos, pt)
+        if (d < distance) {
+          nearest = pt
+          distance = d
+          nearestIndex = i
+        }
+      }
+      if (!alarm && !thief.yoinkSeat && nearest && distance <= MAP.grabRadius)
+        hideThief = holdView(
+          cam,
+          x,
+          z,
+          nearest[0] / 10,
+          nearest[1] / 10,
+          high,
+          store.prefs.reduce ? 1 : Math.min(1, (MAP.grabRadius + 1 - distance) / 6),
+        )
+    }
     measureLane()
     const reveal = framePad(
       cam,
@@ -612,20 +646,6 @@ export async function arena() {
         const { at } = runaway(o, sec)
         show(o.creature, at[0] / 10, 0.6, at[1] / 10, 1.3, t, -yaw, length(pos, at) / 10)
       }
-    const nearest = [...room.street, room.insider]
-      .map((o, i) => {
-        const pt: XY = i === MAP.insiderSlot ? [room.insiderX, room.insiderZ] : sockets[o.socket]
-        return {
-          i,
-          d:
-            o.creature &&
-            (!o.airdrop || o.listedAt <= sec) &&
-            (room.vaultOpenUntil > sec || pt[1] <= MAP.vaultWallZ === pos[1] <= MAP.vaultWallZ)
-              ? length(pos, pt)
-              : Infinity,
-        }
-      })
-      .sort((a, b) => a.d - b.d)[0]
     pillar.visible = false
     for (let i = 0; i <= MAP.insiderSlot; i++) {
       const o = i === MAP.insiderSlot ? room.insider : room.street[i]
@@ -645,11 +665,7 @@ export async function arena() {
       if (
         !overview &&
         !left &&
-        ((nearest.i === i &&
-          nearest.d <= 120 &&
-          !av[seat].level &&
-          av[seat].carrying < rules.carryCap(bases[seat].upgrades[1])) ||
-          (goal && length(pt, goal) < 1))
+        ((nearestIndex === i && distance <= 120) || (goal && length(pt, goal) < 1))
       ) {
         const c = rules.creature(id)
         label(

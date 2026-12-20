@@ -30,6 +30,7 @@ import {
   home,
   names,
   needed,
+  zones,
   pinned,
   price,
   printed,
@@ -529,6 +530,7 @@ export function panels(
               slot: a.slot,
               rate: rate(s, p, a),
               lev: level,
+              boosted: rate(s, p, a) * level,
               entry: last?.price || 0,
               stop: (last?.price || 0) * (1 - 0.01 / level),
               blocked: reason,
@@ -664,7 +666,7 @@ export function panels(
             '<div class="actions">' +
             ico('detail:' + (id === 1 ? 64 : id - 1), 'Previous', 'ChevronLeft') +
             btn('bookBack', 'Back') +
-            (cast[id].tier === 6 && !seen ? '' : btn('pin:' + id, 'Pin route', 'lime')) +
+            (cast[id].tier >= 6 ? '' : btn('pin:' + id, 'Pin ' + zones[cast[id].tier], 'lime')) +
             ico('detail:' + ((id % 64) + 1), 'Next', 'ChevronRight') +
             '</div>',
         )
@@ -994,6 +996,7 @@ export function panels(
     } else if (['goShop', 'goBase', 'pin'].includes(cmd)) {
       Object.assign(nav, {
         pin: cmd === 'pin' ? n : 0,
+        listing: cmd === 'pin' ? s.stock.find((o) => o.item.k === n && !o.landing)?.item.uid : undefined,
         base: cmd === 'goBase' ? n : -1,
         pawn: cmd === 'goShop',
       })

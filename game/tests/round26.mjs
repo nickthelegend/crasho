@@ -7,7 +7,8 @@ import { createServer } from 'node:http'
 import { resolve, extname } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
-const round30 = process.env.ROUND30_DIR
+const round32 = process.env.ROUND32_DIR
+const round30 = round32 || process.env.ROUND30_DIR
 const evidence = round30 || process.env.ROUND28_DIR
 const capture = !!evidence || process.argv.includes('--capture'),
   before = process.env.ROUND26_BEFORE
@@ -66,6 +67,7 @@ try {
                 readFileSync('tests/round28-fixture.js', 'utf8') +
                   '\n' +
                   readFileSync('tests/round30-page.js', 'utf8') +
+                  (round32 ? readFileSync('tests/round32-page.js', 'utf8') : '') +
                   '\nwindow.show =',
               )
           if (round30 && (id.endsWith('/replay/history.ts') || id.endsWith('/online/sheet.ts')))
@@ -121,14 +123,19 @@ try {
             return code
               .replace(
                 'export function guest(): Identity {',
-                'export function guest(): Identity {throw Error("No QA guest keys");',
+                round32
+                  ? 'export function guest(): Identity {return {owner:PublicKey.default};'
+                  : 'export function guest(): Identity {throw Error("No QA guest keys");',
               )
               .replace(
                 'export async function read(path: string) {',
                 `export async function read(path: string) {
+      if(path.startsWith('/wen/'))return window.reserveFixture
+      if(path==='/health' && window.rewardRules)return {rewardRules:window.rewardRules}
       if(path.startsWith('/proof/'))return window.proofFixture
       if(path.startsWith('/home/'))return window.fixtureHome
       if(path==='/leaderboard')return Array.from({length:8},(_,i)=>({owner:'P'+(i+1)+'xyz',wins:60-i,best:3210}))
+      if(path.startsWith('/week') && window.weekBoard)return window.weekBoard
       if(path.startsWith('/week'))return {n:2911,key:'Week',coinWen:[1000,500],soar:{board:'Board',rows:[{owner:'Runner1',points:230,entry:'Entry'}]}}
       throw Error('Offline')`,
               )
@@ -172,7 +179,11 @@ try {
     await p.goto(base + '/?' + (capture ? 'capture' : 'test'))
     await p.waitForFunction(() => !!window.show, null, { timeout: 30000 })
     if (evidence) {
-      const harness = round30 ? await import('./round30.mjs') : await import('./round28.mjs')
+      const harness = round32
+        ? await import('./round32.mjs')
+        : round30
+          ? await import('./round30.mjs')
+          : await import('./round28.mjs')
       await harness.capture(p, base, evidence, prefix, !!before)
       await browser.close()
       browser = undefined
@@ -376,7 +387,13 @@ try {
     writeFileSync(before ? '/tmp/before26.json' : '/tmp/after26.json', JSON.stringify(counts))
   assert.deepEqual(errors, [])
   if (evidence)
-    console.log(round30 ? 'Round 30A captured at both sizes' : 'Round 28 captured at both sizes')
+    console.log(
+      round32
+        ? 'Round 32A captured at both sizes'
+        : round30
+          ? 'Round 30A captured at both sizes'
+          : 'Round 28 captured at both sizes',
+    )
   else
     console.log(
       before ? 'Baseline measured' : 'Word budgets passed',

@@ -158,9 +158,12 @@ export const rankRow = (
     'rank26 ' + (mine ? 'mine' : ''),
   )
 export const scoreInfo = () =>
-  row(icon('ShoppingBag') + 'Heist', '+220–400') +
+  row(icon('Hand') + 'Grab', '+5') +
+  row(icon('ArrowDownToLine') + 'Delivery', '+20–150') +
+  row(icon('Coins') + 'Collected Wen', '+1 / 5,000') +
+  row(icon('ShoppingBag') + 'Heist', '+220–400 + rate/10 ≤300') +
   row(icon('Trophy') + 'Top raid', '+100') +
   row(icon('BookOpen') + 'Collection', '+100') +
   row(icon('Target') + 'Tag', '+80') +
-  row(icon('Waves') + 'Ride', '+35') +
+  row(icon('Waves') + 'Ride', '+35 +15/rider +50 Mega') +
   row(icon('House') + 'Bank', '+25')

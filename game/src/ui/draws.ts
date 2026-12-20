@@ -1,3 +1,4 @@
+import { arrangeFinish } from './finish'
 export function arrangeDraws(node: HTMLElement) {
   const article = node.closest('article'),
     status = document.querySelector('#status')
@@ -80,6 +81,8 @@ export function arrangeDraws(node: HTMLElement) {
       ' · ' + (block.childElementCount - 1) + (block.childElementCount === 2 ? ' draw' : ' draws'),
     )
   const receipt = article.querySelector(':scope > a')
+  const manifest = document.querySelector('main > a[href*="/release/"]')
+  if (manifest) article.prepend(manifest)
   if (receipt) article.prepend(receipt)
   const summaries = article.querySelectorAll(':scope > details > summary')
   for (const s of summaries) {
@@ -137,7 +140,11 @@ export function arrangeDraws(node: HTMLElement) {
     const settlement = document.createElement('details')
     const summary = document.createElement('summary')
     summary.textContent = 'Final scores and rewards'
+    const refresh = awards.nextElementSibling
     settlement.append(summary, result, awards)
+    if (refresh?.matches('button') && refresh.textContent === 'Refresh awards')
+      settlement.append(refresh)
+    arrangeFinish(result, awards)
     const copy = article.querySelector(':scope > details:not(.siren)')
     if (copy) copy.before(settlement)
     else article.append(settlement)

@@ -1,3 +1,4 @@
+import { attestRoom } from './attest'
 import { preferences } from '../ui/preferences'
 import { PublicKey } from '@solana/web3.js'
 import '@fontsource/lilita-one/latin-400.css'
@@ -113,7 +114,9 @@ export function start(mode: Mode) {
         ' · Solana devnet</p>' +
         (crew
           ? '<small>Public queue · Seats unreserved</small>' + btn('copyRematch', 'Copy invite')
-          : '<small>Deliver or bank a heist to qualify</small>') +
+          : mode === 'bots'
+            ? '<small>Deliver or bank for Solo points · No WEN</small>'
+            : '<small>WEN requires 2 qualifiers · Deliver or bank</small>') +
         (connected && selected >= 0
           ? btn('wallet:' + selected, escape(walletLabel(connected)), 'yellow')
           : '') +
@@ -252,7 +255,7 @@ export function start(mode: Mode) {
       launchError = undefined
       screen(
         'Finding runners',
-        '<small id="net-attempt"></small><p id="net-status" role="status"></p><div class="net-loader"></div><small>Devnet · <time id="waitTime">0s</time></small><div id="net-seats"></div>' +
+        '<small id="net-attempt"></small><p id="net-status" role="status"></p><div class="net-loader"></div><small>Devnet · <time id="waitTime">0s</time></small><div id="net-seats"></div><small role="status" id="entryTEE"></small>' +
           btn('cancel', 'Cancel'),
       )
       try {
@@ -288,6 +291,13 @@ export function start(mode: Mode) {
         assigned = m
         phase = 'join'
         progress('Checking seat ' + m.seat + ' in room #' + m.roomId)
+        fill('entryTEE', 'TEE pending')
+        const check = attestRoom(access.client.er.rpcEndpoint, new PublicKey(m.room)).catch(
+          () => false as const,
+        )
+        void check.then((result) => {
+          if (assigned === m && !cancelled) fill('entryTEE', result ? 'TEE verified' : 'TEE failed')
+        })
         stage ??= arena().catch((e) => {
           stage = undefined
           throw e
@@ -304,7 +314,7 @@ export function start(mode: Mode) {
           if (cancelled) return
           if (launchError) throw launchError
           if (state.r.status === 'live' && state.r.winner === 254) {
-            game = new Game(access, m, draw, sound)
+            game = new Game(access, m, draw, sound, check)
             game.start(state)
             phase = 'play'
             const music = setInterval(() => {
@@ -320,7 +330,7 @@ export function start(mode: Mode) {
           if (state.r.status === 'ended' || state.r.status === 'settled')
             throw Error('This room has ended.')
           if (Date.now() > until) throw Error('Rollup start timed out.')
-          progress('Room #' + m.roomId + ' delegated', 'Waiting for the rollup to start')
+          progress('Room #' + m.roomId + ' delegated', 'Waiting for start')
           await wait(800)
         }
       } catch (e) {

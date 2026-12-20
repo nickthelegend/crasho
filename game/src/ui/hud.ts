@@ -1,3 +1,4 @@
+import { carryYield, thresholdWatcher } from './marketHud'
 import { crashClock } from '../game/crashClock'
 import { escapeTimes, destination, stockGoal, waypoint, raidTarget, lessonProgress } from '../game/guide'
 import { MAP, rules } from '@crasho/sdk'
@@ -19,12 +20,13 @@ import {
   zones,
   amt,
   income,
+  rate,
   type Point,
   type State,
 } from '../game/state'
 import { holdTicks } from '../game/home'
 import { mood } from '../market/oracle'
-import { loaded, context, eta, rideCandle, safe } from '../game/physics'
+import { clearIn, loaded, context, eta, rideCandle, safe } from '../game/physics'
 import { store } from '../save'
 import { logo, art, short } from './format'
 import { icon, btn, ico } from './icons'
@@ -50,7 +52,7 @@ export function title(s: State, fly: boolean) {
  <div class="start modes">${btn('pvp', icon('Users', 30) + 'Play online (PvP)', 'play')}${btn('bots', icon('Bot', 25) + 'Solo vs 7 bots (online)', 'learn blue')}${btn('play', icon('Play', 23) + 'Practice (offline)', 'learn')}</div></div>
  </section>`
 }
-export const nav = { pin: 0, base: -1, pawn: false }
+export const nav = { pin: 0, base: -1, pawn: false, listing: undefined as number | undefined }
 export function direction(p: Point, q: Point, yaw: number) {
   const angle = Math.atan2(q.x - p.x, q.d - p.d) - yaw
   return (
@@ -67,6 +69,14 @@ export function focusGoal(s: State): [Point, string, number, number?] {
   const p = s.ps[0],
     b = incoming(s, p),
     h = home(0)
+  if (nav.pin && nav.listing !== undefined && !s.stock.some((o) => o.item.uid === nav.listing))
+    nav.pin = 0
+  if (
+    nav.pin &&
+    nav.listing === undefined &&
+    dist(p, point(0, Math.min(4, cast[nav.pin].tier) * MAP.blockLength + 10)) < 2
+  )
+    nav.pin = 0
   const coached = destination(s)
   if (coached && (escapeTimes(s) || /^(Climb|Safe)/.test(coached[1]))) return coached
   if (p.hold && !s.lesson) {
@@ -130,7 +140,10 @@ export function focusGoal(s: State): [Point, string, number, number?] {
     if (p.up[2] < 2 && amt(p.bank + p.pile) >= price(p, 2)) return [h, 'Build floor ' + (p.up[2] + 2), 0]
     return [shop, 'Pads full · Sell or Moonswap', 0]
   }
-  const a = stockGoal(s, nav.pin)
+  const a =
+    nav.pin && nav.listing !== undefined
+      ? s.stock.find((o) => o.item.uid === nav.listing)
+      : stockGoal(s, nav.pin)
   if (a)
     return [
       a,
@@ -164,6 +177,7 @@ export function fill(id: string, t: string) {
     el.dataset.txt = t
   }
 }
+const watch = thresholdWatcher()
 const progress = lessonProgress()
 export function updateHud(s: State, yaw: number, overview = false) {
   const p = s.ps[0],
@@ -223,7 +237,50 @@ export function updateHud(s: State, yaw: number, overview = false) {
     safe(s, p) && p.ground && p.d >= 0,
     s.lesson ? undefined : (s.wave.launch - t) / 60,
   )
+  const carried = p.bag.at(-1)
+  const quote = s.feed[coin]
+  const crossing = watch(
+    p.items
+      .filter((a) => a.slot >= 0)
+      .map((a) => {
+        const q = s.feed[cast[a.k].coin]
+        return {
+          slot: a.slot,
+          id: a.uid,
+          rate: rate(s, p, a),
+          mood: mood(q),
+          live: q?.length >= 61 && !q.at(-1)?.closed,
+          basis: p.r + '/' + (p.order?.uid === a.uid ? p.order.lev : 1),
+        }
+      }),
+    performance.now(),
+  )
   paint(false, {
+    plate:
+      Math.abs(p.x) < 4 && Math.min(Math.abs(p.d - 234), Math.abs(p.d - 246)) < 5
+        ? s.gate > s.t
+          ? s.gate - s.t > 480
+            ? 'Opening'
+            : 'Open ' + Math.ceil((s.gate - s.t) / 60) + 's'
+          : p.plateUsed
+            ? 'Step off'
+            : s.shut > s.t
+              ? 'Wait ' + Math.ceil((s.shut - s.t) / 60) + 's'
+              : p.plate
+                ? 'Hold ' + Math.floor((p.plate * 100) / 36) + '%'
+                : 'Stand on gold'
+        : undefined,
+    safeSeconds: s.wave.active && p.d < 0 ? clearIn(s) : undefined,
+    stun: (p.stun - t) / 60,
+    lost: p.washed.length,
+    crossing,
+    yieldText: carried
+      ? carryYield(
+          rate(s, p, { ...carried, slot: 0 }),
+          cast[carried.k].base * 1.5 ** p.r,
+          quote?.at(-1)?.closed ? 'Closed' : !quote?.length ? 'Stale' : quote.length < 61 ? '…' : '',
+        )
+      : undefined,
     p,
     goal,
     step,

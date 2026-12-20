@@ -129,7 +129,7 @@
   color: #542496;
 }
 #net-results #net-ranks {
-  max-height: 32dvh;
+  max-height: none;
   overflow: auto;
 }
 #net-results:has(.recap > details[open]) #podium {
@@ -195,11 +195,11 @@ main .row:target {
   min-height: 44px;
 }
 #net-results :is(#net-ranks, #season, #breakdown) {
-  max-height: 37dvh;
+  max-height: none;
   overflow: auto;
   overscroll-behavior: contain;
 }
-#net-results:has(.recap > details[open]) :is(#personal, #prize, #settlement, .proofBar) {
+#net-results:has(.recap > details[open]) :is(#prize, #settlement, .proofBar) {
   display: none;
 }
 #net-results [hidden] {
@@ -257,4 +257,135 @@ main article[data-arranged] .siren small {
 }
 #ui #proof .net-proof:has(#net-txs details[open]) > :is(#tee-check, #built-magic, details) {
   display: none;
+}
+.finishRows > div {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr 1fr;
+  padding: 10px 0;
+  align-items: center;
+  border-top: 1px solid #d8c497;
+  font-size: 15px;
+}
+.finishRows b:not(:first-child) {
+  text-align: right;
+}
+.finishRows small {
+  color: #714582;
+}
+.finishRows span {
+  grid-column: 1/-1;
+  color: #542496;
+  font-size: 14px;
+}
+.finishRows a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#runnerFinish + details summary {
+  line-height: 44px;
+}
+
+#net-results.net-card {
+  margin-block: auto;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+#net-results #winner {
+  font-size: clamp(23px, 5vw, 34px);
+  text-wrap: balance;
+}
+#net-results:has(.recap > details[open]) {
+  height: min(800px, 100dvh - 40px);
+}
+#net-results .recap:has(> details[open]) {
+  flex: 1;
+  overflow: hidden;
+}
+#net-results .recap > details[open] {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+#net-results .recap > details[open]::details-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+#net-results :is(#net-ranks, #breakdown, #season) {
+  min-height: 0;
+  flex: 1;
+}
+#net-results #breakdown {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#breakdown .creditList {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+#breakdown > .line {
+  background: #ffe299;
+  border-radius: 12px;
+  padding: 12px;
+  flex: none;
+}
+#breakdown .creditList:has(.sourceRule[open]) > :not([open]),
+#season:has(.weekGroup[open]) > :not(#week),
+#season:has(> details[open]) > :not([open]),
+.weekGroup:has(~ .weekGroup[open]),
+.weekGroup[open] ~ .weekGroup {
+  display: none;
+}
+#net-results .sourceRule summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-bottom: 1px solid #e1ccaa;
+}
+#net-results .sourceRule summary::before {
+  content: '+';
+  margin-right: 8px;
+  color: #542496;
+}
+#net-results .sourceRule[open] summary::before {
+  content: '−';
+}
+.sourceRule summary b {
+  margin-left: auto;
+}
+.sourceRule[open] {
+  color: #542496;
+  padding-bottom: 8px;
+}
+
+#ui #proof .receiptList select {
+  width: 100%;
+  min-height: 46px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 6px 10px;
+  font: 900 15px Nunito;
+  color: var(--ink);
+  background: var(--paper);
+}
+#ui #proof .receiptList details > summary,
+#ui #proof .receiptList details[hidden],
+#ui #proof .net-proof:has(.receiptList[open]) > :not(#built-magic, h3),
+#ui #proof #built-magic:has(.receiptList[open]) > :not(.receiptList) {
+  display: none;
+}
+
+#runnerFinish ~ button {
+  font: 900 15px Nunito;
+  min-height: 44px;
+  cursor: pointer;
+  background: #ffe299;
+  border: 2px solid #30173d;
+  border-radius: 12px;
+  padding: 6px 14px;
+  color: #30173d;
 }

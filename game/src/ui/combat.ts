@@ -106,10 +106,17 @@ export function paint(
     bases: Point[]
     seat: number
     yaw: number
+    next?: import('../online/rules').NextAction
+    plate?: string
+    safeSeconds?: number
+    stun?: number
+    lost?: number
     label: string
     rank: number
     score: number
     coin: string
+    yieldText?: string
+    crossing?: string
     price?: number
     bank: number
     pile: number
@@ -141,9 +148,17 @@ export function paint(
   radar(p, goal, yaw, bases, seat, net)
   const angle = Math.atan2(step.x - p.x, step.d - p.d) - yaw
   const tip = id('guide', 'net-tip')
-  const assisted = get(tip).classList.contains('stuck')
-  const ready = !data.disabled && ['Place', 'Grab', 'Yoink', 'Tag', 'Catch'].includes(data.verb)
-  const move = objective(data.label) + (data.label.match(/^(?:Tag|Catch)( #\d+)/)?.[1] ?? '')
+  const next = data.next
+  const stunned = (data.stun ?? 0) > 0
+  const local = next?.destination === 'here' || next?.destination === 'bank'
+  const assisted = !next && get(tip).classList.contains('stuck')
+  const ready =
+    !data.disabled && ['Place', 'Bench', 'Bank', 'Grab', 'Yoink', 'Tag', 'Catch'].includes(data.verb)
+  const move = next
+    ? (next.blocker === 'Base full' ? 'Base full · ' : '') +
+      next.action +
+      (next.persistent ? '' : ' · Room only')
+    : objective(data.label) + (data.label.match(/^(?:Tag|Catch)( #\d+)/)?.[1] ?? '')
   const distance = Math.ceil(Math.hypot(p.x - goal.x, p.d - goal.d))
   const target =
     data.toy && !['Climb', 'Safe', 'Home', 'Ride'].includes(move)
@@ -157,35 +172,91 @@ export function paint(
         : '<kbd>' + keys + '</kbd>'
       : ''
   const arrow =
-    ready || move === 'Safe' ? '' : `<i style="transform:rotate(${angle}rad)">${icon('ArrowUp', 20)}</i>`
-  const copy = assisted ? 'Guide me' : ready ? '' : data.phase === 'Stay' && move === 'Safe' ? '' : move
-  put(
-    tip,
-    arrow +
-      target +
-      copy +
-      hint +
-      (!ready && move !== 'Safe' && !hint && !assisted && move !== 'Move to toy'
-        ? ' · ' + distance + ' m'
-        : ''),
+    local || distance <= 1 || ready || move === 'Safe'
+      ? ''
+      : `<i style="transform:rotate(${angle}rad)">${icon('ArrowUp', 20)}</i>`
+  const copy = stunned
+    ? data.lost
+      ? 'Lost ' + data.lost
+      : 'Empty bag'
+    : next && !next.persistent
+      ? next.action === 'Bank'
+        ? 'Room only'
+        : move
+      : assisted
+        ? 'Guide me'
+        : ready
+          ? ''
+          : data.phase === 'Stay' && move === 'Safe'
+            ? ''
+            : move
+  const routeText =
+    (stunned ? '' : arrow + target) +
+    copy +
+    hint +
+    (!stunned &&
+    !local &&
+    distance > 1 &&
+    !ready &&
+    move !== 'Safe' &&
+    !hint &&
+    !assisted &&
+    move !== 'Move to toy'
+      ? ' · ' + distance + ' m'
+      : '')
+  const zone = Math.round(p.d / MAP.blockLength)
+  if (!stunned && data.plate) put(tip, icon('DoorOpen', 18) + data.plate)
+  else if (
+    !stunned &&
+    !data.crash &&
+    !ready &&
+    !next &&
+    zone >= 0 &&
+    zone <= 4 &&
+    Math.abs(p.d - zone * MAP.blockLength) < 5
   )
+    put(
+      tip,
+      '<span style="color:' +
+        palette[zone] +
+        '">' +
+        icon('Star', 18) +
+        '</span>' +
+        ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'][zone],
+    )
+  else put(tip, routeText)
   get(tip).hidden = !get(tip).innerHTML
   get(tip).setAttribute(
     'aria-label',
-    assisted ? 'Guide me' : net ? 'Recenter toward ' + move : 'Help · ' + move,
+    stunned || data.plate || !routeText
+      ? get(tip).textContent || move
+      : assisted
+        ? 'Guide me'
+        : net
+          ? 'Recenter toward ' + move
+          : 'Help · ' + move,
   )
   const clock = id('pClock', 'net-clock')
-  get(clock).hidden = data.seconds === undefined && data.phase !== 'Clear'
-  get(clock).classList.toggle('danger', data.crash && data.phase === 'Impact')
+  const safe = data.safeSeconds !== undefined
+  ;(get(clock) as HTMLButtonElement).disabled = safe || stunned
+  get(clock).title = stunned ? 'Stunned' : safe ? 'Street clears in' : 'Find refuge'
+  get(clock).hidden = !safe && !stunned && data.seconds === undefined && data.phase !== 'Clear'
+  get(clock).classList.toggle('danger', !safe && !stunned && data.crash && data.phase === 'Impact')
   put(
     clock,
-    icon(data.shield, 18) +
-      (data.phase || 'Next') +
-      (data.seconds === undefined ? '' : ' ' + Math.max(0, Math.ceil(data.seconds)) + 's'),
+    stunned
+      ? 'Stun ' + data.stun!.toFixed(1) + 's'
+      : safe
+        ? 'Base safe ' + Math.max(0, Math.ceil(data.safeSeconds!)) + 's'
+        : icon(data.shield, 18) +
+          (data.phase || 'Next') +
+          (data.seconds === undefined ? '' : ' ' + Math.max(0, Math.ceil(data.seconds)) + 's'),
   )
   put(
     'focusPrice',
-    logo(data.coin) + data.coin + ' ' + (data.price ? '$' + formatPrice(data.price) : '—'),
+    data.crossing ||
+      logo(data.coin) +
+        (data.yieldText || data.coin + ' ' + (data.price ? '$' + formatPrice(data.price) : '—')),
   )
   put(
     'placeRank',
@@ -193,6 +264,7 @@ export function paint(
       `<strong>#${data.rank}/8</strong><span>${short(data.score)}</span>${data.matchTime ? '<time>' + data.matchTime + '</time>' : ''}`,
   )
   const wallet = id('pBank', 'net-bank')
+  get(wallet).classList.toggle('collectNow', next?.action === 'Collect')
   get(wallet).classList.toggle('claim', data.pile > 0)
   put(
     wallet,
@@ -226,7 +298,8 @@ export function paint(
     Sell: 'Store',
     Tag: 'Target',
   }
-  const action = data.verb === 'Yoink' ? 'Hold to steal' : data.verb
+  const action =
+    data.verb === 'Yoink' ? (next?.persistent === false ? 'Hold' : 'Hold to steal') : data.verb
   const key = store.prefs.keys[5].replace('Key', '')
   put(
     hand,
@@ -237,7 +310,7 @@ export function paint(
   )
   button('use').classList.toggle('steal', data.verb === 'Yoink')
   button('use').setAttribute('aria-label', action)
-  button('use').disabled = data.disabled
+  button('use').disabled = stunned || data.disabled
   put(id('jump', 'net-jump'), icon(data.juke ? 'Rocket' : 'ChevronsUp', 30))
   button('leap').setAttribute('aria-label', data.juke ? 'Juke' : 'Jump')
 }

@@ -10,6 +10,10 @@ export function celebrate(a: Notice) {
   document.getElementById('moment')?.remove()
   const el = document.createElement('div')
   el.id = 'moment'
+  if (event === scores.heist) {
+    el.style.top = '26%'
+    el.className = 'banked'
+  }
   el.style.color = color
   el.textContent = label
   if (a.k) {
