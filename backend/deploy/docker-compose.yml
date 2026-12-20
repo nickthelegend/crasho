@@ -10,8 +10,12 @@ services:
       # Traefik's address on the coolify network (set in deploy/.env on the VPS): only its X-Forwarded-For is trusted
       # for the per-IP sponsorship caps.
       - CRASHO_TRUST_PROXY=${CRASHO_TRUST_PROXY:-}
+      # Signed release manifest (program hash, IDL hash, slot) published next to the host key; CRASHO_PAUSE=1 stops admissions.
+      - CRASHO_RELEASE=/release/release.json
+      - CRASHO_PAUSE=${CRASHO_PAUSE:-}
     volumes:
       - ../../keys/host.json:/keys/host.json:ro
+      - ../../release:/release:ro
       # Durable recovery journal (rooms being recovered survive restarts) and sponsorship budgets.
       - crasho-data:/app/data
     mem_limit: 512m

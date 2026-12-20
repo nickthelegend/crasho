@@ -12,3 +12,5 @@ scripts/*
 .env*
 !scripts/reward-policy.ts
 !scripts/index-proofs.ts
+!scripts/setup-reserve.ts
+!scripts/guest.ts
