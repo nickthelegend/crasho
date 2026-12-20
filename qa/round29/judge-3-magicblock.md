@@ -1,0 +1,101 @@
+# Round 29 · Judge 3 · MagicBlock
+
+**8.7/10.** I could follow my heist from a sealed street to a real token credit, but the featured Crash receipt points to the wrong randomness and players still have to trust important parts of the market and payout story.
+
+**Showcase verdict.** Shortlist it. The strongest demo is [room 114](https://crasho.vercel.app/replay/114). I [put creature 14 on my pad](judge3/bank.jpg), finished eighth overall and first of one human, and earned [five devnet WEN for a qualifying delivery](judge3/paid.jpg). The rollup ran the game, the Bell triggered settlement, and the settled award constrained two external programs. Show those steps together. The 236 matching comparisons cover draws. They do not certify every price, score or transfer.
+
+I played one hosted Solo guest room on 20 December 2026 UTC after checking zero live rooms. I used the requested Chromium launcher, inspected public RPC accounts and transactions, and read source at `backend-v2` / `79909cb` before comparing [round 27](../round27/judge-3-magicblock.md), [28a](../round28a/REPORT.md) and [28b](../round28b/REPORT.md). All devnet transactions came from normal guest play. I did not test human PvP, an outage or wallet custody. Rust paths below start at `backend/programs/crasho/src/`, server paths at `backend/server/src/`, and client paths at `game/src/`. ER Explorer links use the TEE custom cluster. Private transactions can return empty instructions and logs.
+
+## What to keep
+
+| Product | Verdict and independent devnet evidence |
+|---|---|
+| Private ER, permission and TDX | **Essential for hidden draws.** [Browser verification](judge3/tee.jpg) showed the quote time, MRTD and both delegation addresses. I independently matched getIdentity, Config and both 96-byte delegation records to MTEW…3xzo and the delegated program to CRASHO. At ER slot 1098622315 a public reader got the 2,160-byte Room and 362-byte Avatar, null for RoomSecret 6bF5…vQMV and its permission, and zero secret signatures during play. After release I found 616 successful secret signatures. The [seal][seal] remains redacted. The empty membership list comes from `lib.rs:455–474,676–680`. A null read alone cannot prove it. |
+| Base VRF | **Load-bearing for bot starts.** [Open and request][open] at 535035588, [SeedCallback][base] at 535035591. Three transactions, starting with [this batch][bot], set up seven Homes, three pads each. The verifier checks order and recomputes the pads. All-human rooms get little from that seed. |
+| ER VRF | **Essential.** [Opening callback][initial] and four reseeds matched the released transcript. The browser checks the oracle signature, VRF parent, room, secret and ordered outputs in `replay/oracle.ts:33–78`. [Room 114](judge3/mobile114.jpg) had five refreshes, four waves and a contested drop. |
+| Hydra | **Essential.** 602 successful signatures touched both secret and Avatar 0, consistent with [StartRoom][start], [ArmBell][arm] and 600 ticks. I sampled first and [last ticks][tick] and decoded four distinct Hydra CrankReseeds. Only the opening used RequestReseed successfully. [Bell][bell] scheduled intent 213834 one second after the deadline. |
+| Session keys | **Essential.** [Sponsored CreateSessionV2 and SOAR enrollment][sponsor] → [JoinHome][join] → [Step][step] → [Grab][grab] → [Place][place]. The [144-byte session][session] contained my guest, CRASHO and the distinct H751…7jBG signer at offsets 8, 40 and 72. Both action events name seat 0 and creature 14. No repeated prompts. |
+| Magic Actions | **Essential to normal settlement.** [Version 1 Solana transaction][settlement] at 535036932 shows ProcessUndelegation then SettleRoom at depth two under the delegation program. Block time was end +2 seconds. [CloseRoom][close] followed 24 slots later. The [481-byte award][awards] survived closure with Week 2971, delta and total 130, sequence 1, qualified and attended true, five units and consumed mask 3. |
+| Pricing oracle | **Essential.** [Hydra MarketTick][market] ran on ER. At slot 1098635827 all 33 feeds were PriCe…jppd owned with Full tags. 28 were 0–1 second old, three equities and two metals were over 28 hours old. Keep the freshness gate. [Room 113](judge3/mobile113.jpg) explicitly marked an incomplete fourth window. |
+| Ephemeral SPL | **Real delivery, secondary to play.** [Delegate][espl] invoked SPLxh1, ACL and delegation. The [private transfer][private] returned a successful redacted envelope. [Withdrawal][payout] at 535036979 invoked eSPL and CRASHO Redeem, leaving 999,985 in the backing vault, zero in the policy ATA and five in [my ATA][ata]. I reread its SPL balance as five. The final amount and owner are public. WEN has no cash value. |
+| Ephemeral Accounts | **Essential.** All eight 362-byte Avatars existed on ER at 1098635799, none on base, none on either layer after close. [Spawn][spawn] and [despawn][despawn] each invoked EphSystem eight times, moved 108,032 lamports out and back and emitted zero deprecation warnings. |
+| SOAR | **Real weekly progression.** The SDK decoded the [game's][game] sole authority as the [policy PDA][policy]. [Redeem → SubmitScore][soar] at 535036955 matched [my score list][score] and moved me to second on the three-entry SOAR board. CRASHO Week went from 67 to 68 rooms. I also checked [112's older Banked steal unlock][badge]. My flags were zero, so the new badge path remains untested live. |
+| Magic Router | **Useful public reads, replaceable.** Direct Router reads returned the 1,088-byte Week and, after release, my 912-byte Home. During play the same Home E55Y…4dcN and Market CoRJ…WQfR returned −32604, unknown ER node MTEW. Direct TEE reads worked. Credit Router for public reads only. |
+
+## Top 10 fixes to reach 9/10
+
+Ranked by impact. S means a focused change, M spans components, L changes protocol or infrastructure.
+
+1. **Link each wave to the randomness that actually produced it · M.** The checked [Crash roll](judge3/highlight.jpg) opens [5j74…RRT][last] at ER slot 1098647683. I decoded [CrashSiren 4][siren] at **1098647663** with v 534 and speed 14,000 mm/s. [CrankReseed][crank] ran at 1098647681. The highlighted callback came 20 slots too late to choose that wave. `online/sheet.ts:92–108` selects the last link. At each siren, retain the current seed history through the [preceding callback][prior], draw position, roll and event signature. Link “Wave 4” to that event and mark the later callback “Next reseed”. Test delayed callbacks and multiple draws per seed.
+
+2. **Explain and reproduce the market decision · L.** [The first wave](judge3/mobile114.jpg) reads “SOL −0.03% in 30 s → Fast”. In `game.rs:933–963` and `logic.rs:427–446`, 60-second volatility selected calm odds of 60/30/10 and roll 97 selected Fast. The 30-second return is context. The displayed 710 bp is a normalized fraction of the 0.6% cap, about 4.26 bp of realized volatility. Show odds, roll and the player's save or sweep. Archive the accepted closes and gaps once per shared window, commit their digest in the trace and recompute `market.rs:54–77` in replay. Keep incomplete distinct from flat. Today `replay.rs:43–56` retains only a summary.
+
+3. **Verify both rewards in the browser · M.** [My payout](judge3/paid.jpg) was correct. `online/ui.ts:555–605` accepts server flags and a matching label, and [Proof](judge3/complete.jpg) gives the prize a link icon. Derive the award PDA, verify owner, room, seat, week and consumption bits, then match the finalized Redeem CPIs to the policy mint, recipient ATA delta and SOAR board, sequence and total. Show “+130 weekly points” and “+5 devnet WEN” independently with pending, confirmed or unavailable states. Recover by PDA when the journal lacks a signature.
+
+4. **Guarantee funding for earned WEN · L.** The [payout][payout] left the policy ATA empty. The host funds and signs both sides of the private relay in `wen.ts:147–165,174–235`. The program fixes destination and units but cannot make that worker pay. Reserve the maximum eligible liability before opening from a program-controlled funded pool. Preserve private distribution where supported, add a timed permissionless base claim against the same consumed bit, and atomically reconcile late relay funding. Test stopped workers and two competing redemptions. Keep the host funding dependency explicit until then.
+
+5. **Make the privacy check portable · M.** [TEE Details](judge3/tee.jpg) correctly says build approval unknown. `online/attest.ts:79–118` discards the raw quote and nonce, and `products.ts:127–161` persists a sentence. Offer a local, token-free export of quote, nonce, room, identity, verification time, collateral references and public delegation snapshots with slots. Supply a verifier and distinguish challenge validity, delegation match, permission evidence and build approval. Only show approval under an authenticated measurement policy. Explain the redacted seal in place.
+
+6. **Use the indexed evidence in both proof views · M.** [Results](judge3/finalProof.jpg) initially omitted the Crash, then [showed a request](judge3/complete.jpg). The [replay](judge3/highlight.jpg) showed a callback. `online/sheet.ts:184–236` still walks full history on ended rooms, while `replay/history.ts:198–235` ignores the indexed tick. Share one cached verifier. Index ArmBell, sampled ticks, siren events, crank requests and the actual scoring Bell. Verify Hydra provenance, room, event and settlement parent before labeling them. Poll a pending index briefly, retain the full scan with progress and mirror the public index for recovery.
+
+7. **Preserve the decisive actions and confirm the drop winner · M.** [Actions](judge3/session.jpg) repeated the same Step signature twice. Five sends evict Place in `online/match.ts:874–884`. `replay/draw.ts:270–285` recomputes the drop but prints the recorded seat. I independently found [seat 2 grabbing creature 23 in slot 21][drop] at 1098629703. Deduplicate by signature, retain successful Grab, Place and heist events separately from movement, and bind each contested pickup to the active drop, room, avatar and listing. Show the player's qualifying action beside the award.
+
+8. **Make the autonomous finish survive a host interruption · L.** [StartRoom][start] landed at 1098619662 and [ArmBell][arm] at 1098619683. `host.ts:361–379,469–498` exposes a live state before arming, then depends on host cleanup. Persist an on-chain armed marker and allow an idempotent keeper retry with fixed task, time and accounts. Gate gameplay readiness on arming. Test termination between the two sends and after settlement, with independent recovery of Homes and release of the draw archive. Keep the existing delayed fallback.
+
+9. **Shorten and accurately measure room startup · M.** [Finding runners](judge3/queue.jpg) masked 24 seconds from sponsorship to start by block time. The API's 16,719 ms seed metric includes preparation and delegation (`rooms.ts:62–70`). Base VRF itself took three slots, about one second. Split timings by phase and expose the current phase. Trace [the immutable opening retry][retry] separately. For all-human play, version the opening so it can omit unused bot randomness and its wait while still requiring private ER seeding. Update the verifier's mandatory base fields together with `host.ts:224–243` and `lib.rs:557–578`.
+
+10. **Make Router fallback observable and safe across ownership changes · S.** The live −32604 above is swallowed at `backend/sdk/src/index.ts:379–391`. `online/network.ts:121–130` infers the layer from the returned owner and rereads it. Return source, slot and fallback reason with public reads, and recheck base delegation before selecting a connection for recovery. Show “Router · Week” or “Direct TEE · Home” in expanded proof. Test the same Home before delegation, while delegated and after return. Keep private writes pinned.
+
+## Round 27 disposition
+
+| # | Status | Retest |
+|---|---|---|
+| 1 · Versioning | **Fixed** | [91](judge3/mobile91.jpg) and [109](judge3/mobile109.jpg) now pass 216/216 on v1. [110](judge3/mobile110.jpg) passes 216/216 on v2. 113 and 114 pass 236/236 on v3. Bounded legacy slots and a catalog digest are enforced in `replay/draw.ts:19–32`. |
+| 2 · Phone proof | **Fixed** | Visible action and layer, accessible link names, grouped receipts and [33/33 loaded logos](judge3/oracle.jpg). The wrong highlight is a separate semantic issue. |
+| 3 · Market causality | **Partly** | Wave rolls, speeds and missing windows are visible. Raw windows and personal outcomes remain absent. |
+| 4 · Reward authority | **Fixed** | Live positive redemption, sole SOAR policy authority and both consumed bits verified. Treasury availability is still host-dependent. |
+| 5 · Evidence labels | **Partly** | Decoded and saved links differ, and settlement checks its parent. Private redactions, source fallback and reward verification remain unclear. |
+| 6 · Attestation | **Partly** | All requested fields and the build caveat are visible. No portable quote bundle. |
+| 7 · Base and drop | **Partly** | Starter order and drop draw recompute. Winner is recorded, and the all-human wait remains. |
+| 8 · Prize meaning | **Partly** | The lobby disclosed qualification. [Pending](judge3/resultEarly.jpg) became [paid](judge3/paid.jpg) with rank and delivery count. The client still lacks independent credit checks and a separate SOAR delta. |
+| 9 · Index | **Partly** | [Proof 91](https://crasho.201-18-198-162.sslip.io/proof/91) works. At 390 × 844, first verdicts took 0.89–1.56 s across 91, 109, 110, 113 and 114, with 10 or 13 transaction reads. Results still use the expensive path. |
+| 10 · EphSystem | **Fixed** | Both 113 and 114 used the new lifecycle with exact rent reversal and no deprecation warnings. |
+
+**Reliability check.** Using the round 28b denominator of unique finalized ER signatures touching the Room, I counted 7/3,519 failures in 113 (0.199%) and 7/3,776 in 114 (0.185%). Both beat 0.5%. All seven in 114 preceded StartRoom, six in the VRF program and one in RequestReseed, all Immutable. This excludes preflight-only failures. [Room 114's proof](https://crasho.201-18-198-162.sslip.io/proof/114) was indexed by my poll at end +11 seconds and marked paid by +15. The ledger credit landed at +12. I would use this qualifying room for the demo and keep 113 as the ineligible control.
+
+[open]: https://explorer.solana.com/tx/47nA3pxrxRGxiqv43a2DZt3MdE61vsGiCnoRVw7iKiB5DwKGFpjJaYBgFe3JBAoEyCVGQbDeV1LG1ETYCYyLBFTf?cluster=devnet
+[join]: https://explorer.solana.com/tx/3VtbjWVfgL7iW4Z4qkQoaZk8b5HLhLs4hvBcv5qLaTAkrwjm2V8oSVuCDvj49b3GsNXCLRjih5LX3jttf2Hb1XBo?cluster=devnet
+[spawn]: https://explorer.solana.com/tx/2H5KRMGEM6Fi4mm5AbHqssmT3gG4CG6k1hysTth6zqBMjLgtgK3ELpf5Aih4gZgXag8FdKfB4FuM9asrKPSV1HT9?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[session]: https://explorer.solana.com/address/5pzFq2QscrEKskG5Zk8HzGpBWQZtCizDFJdHjfWWjaeb?cluster=devnet
+[seal]: https://explorer.solana.com/tx/4Ah3DiWyDKVaHLTqfL8QvnDMBBdfGzX8qjJe3Gn4sknw3n5XzoShh2YW4Q3CGjdRBkUuUDgnPhxxgJWerCuJASrk?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[start]: https://explorer.solana.com/tx/4d7Z7Z4XuU53c2W6LXdVTJx1UtSsYsy2ALEvNDxmQeE2DWfN2AhgEE4cx77ZUTv4S3fWXn3txW6ttgNBAPH52YYz?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[awards]: https://explorer.solana.com/address/6iMAFNHnTNRwuz8jLxtqk9rkTeNvgVkVRqw1drYAc7np?cluster=devnet
+[despawn]: https://explorer.solana.com/tx/4aJqToR6jUN6k4o8cK4LXB6tGn2pdeifyLGGHUPVk3W48YKudiezNgqWzkRJMioDoXzsHqpgXuDDKn2xXjjsBN3q?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[soar]: https://explorer.solana.com/tx/61SuVmmxeDAs36hHHQ96g6k4YfPhLd6KX68Axfv93F8Zrem81kJCbCESbQG5EzewajmVNsvucWgp8CXVz9NgSiwQ?cluster=devnet
+[score]: https://explorer.solana.com/address/CkAPsmg1HoDXmLzJAwpdFANdKYTTLNCqfcnQjW187EH2?cluster=devnet
+[close]: https://explorer.solana.com/tx/58BYY2sxnRP5hfithSoC7rbAAe8tF3K4FHdbxxTMTQNgWjgvugCdCFVy9VyS4iLUKkWN6ex9LwtvgdGgrgRV5iMU?cluster=devnet
+[espl]: https://explorer.solana.com/tx/psHvAyfJknbukHP1wpoAZ6eyw8ePoqBWyVhsQp4oXz5GB5Y5FRPtWdHiv8ubvB1czBycU5yimtUyHWFriuU9gL9?cluster=devnet
+[private]: https://explorer.solana.com/tx/3G1YqWgT53J7Mxo7QHX2CcuqGXsXnYWSTsPZN8i5PQjNgSZZPZrLqnDNQaf74pZQnNUx15FMvgJGGBmr5hJ6k2FF?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[payout]: https://explorer.solana.com/tx/2ocdEBNZSgtuD4g7CGxgFFBpQW82BNh9T1gs2575Mv8qcqQbXmpM3G4Sve34Er5yagEPEHTrVoXB4HUeW5WmETku?cluster=devnet
+[ata]: https://explorer.solana.com/address/F4oKpu8atZMBwxj28V2S8UfZkf8GLmmfkfND8r6FNkVN?cluster=devnet
+[sponsor]: https://explorer.solana.com/tx/idmr44z2wb6SZCRzmHgGUhaaoaCqesCgKCBcUcgMNB41MkvEZcMVCRMM2UFLJro264q9921XpkVqMRVe9pD7FC1?cluster=devnet
+[market]: https://explorer.solana.com/tx/h7MeFecYJz2UAvDcR8UgHDT7dLnDcGVZcNxWsmngiSCTGDZ6Ui9FFtX7ha3gDcybtYf2ofQhuTRdk2RLUyNRDTX?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[grab]: https://explorer.solana.com/tx/29P3PTgdwLiGPW6u8NPsB89kHPZesmN3a6cgzZJM5yAR2MDYMKtSRiBxuiu82JNqFnwgyhWJbqBsYrfaoxdSgpeX?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[place]: https://explorer.solana.com/tx/4PrYbFmqFVxhuQ1oxdLaMP8JV3RMasmDXbVEdbtkxoXut7TYoKkvP1x3iic1JX6N3KFnzeXNpfHxa3Dub997cxZr?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[drop]: https://explorer.solana.com/tx/5548Dwd595sJhewjgVdo6y5zswpphumJDzhksHgDmMbuxJ4RTWRRfFHEMhvUSbcde4ujMxk7FWTKux1Ne2B3vkW2?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[siren]: https://explorer.solana.com/tx/51h4xRF5V2ysv9zfvum7jfBo39UqQnSRag4eAQWQEbaayNhxxXepW9n7umePpVtJTiTscrPFVTUtqa48VsfBZcrd?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[crank]: https://explorer.solana.com/tx/2pLwfPmEFzrKZxvDASCVUvgwykhLAYgNyfyZR3RgvU1y34A9JQPg7QdDF2vi3Jgt8LBUtdzHUN6jHnSu6NaMAtNH?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[step]: https://explorer.solana.com/tx/5DQNWkCsvN49c9uNoCTnpweuNEKNXTQaSiQ4QWMNKgAinhM83Gc9iMDTuX4rvf7uH1e5AYjArbyHepVoTQ48XHqm?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[base]: https://explorer.solana.com/tx/4mChaXK1XsKKKY6HRJ1xu5D1BcpE1pZwvKxHxJpZQQh1Y9v3MZefj6QtgeagsKQVAGpfL8DPs5rRCs9Vi21e7kTH?cluster=devnet
+[bell]: https://explorer.solana.com/tx/EGKCfsh8wH2LguknE3rvcfxwa36oW3HkNkvA2D22UpS27x1ebttPGxzTTpZBmZpLKLuUZmUULh19effNe2WJE2V?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[tick]: https://explorer.solana.com/tx/xxQS7TQHcrnV6Yo72ebYyVGvEPKwN3JdaYyenK6qK9NAqzQ9g7VASeTcjJfw1ARnnMZM949U1AkbKWEMatQfZqc?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[settlement]: https://explorer.solana.com/tx/2kyFscmbyYUVQtXAS9eVoy4kGiT31qgknzRfou4qSm91tBkaYv7Ky1WVFXga8tiYbd9etgHpDGxm6UNoCNzWfbmh?cluster=devnet
+[initial]: https://explorer.solana.com/tx/35KcGJxZFtyKu45grR5FgtXsYEeHqTr8SUiyatSifGaqxAp3y3i5jW7DfAsCcHiCkczXdVvxjhBteEFy6V7r36S7?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[prior]: https://explorer.solana.com/tx/328EsM63U5tPYA1kKUrfUrWmA1zcjvZRGVzHKANYBXzjdRLdG4rUExxZMh6dy8RZkRAu5K81qq9cycVvYGN3m2Vo?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[last]: https://explorer.solana.com/tx/5j74KoaqkfVCvmfnh1CnBQcKiQk8JetP4D1ai1H4kfEcCJq6NyDBdCrDturvZxCucf5R2ThAMxZAduaPUGySbRRT?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[bot]: https://explorer.solana.com/tx/5KZcqttp5eNuktDpshskC4DZkESMaEzZTND9VUmUjedr5JL2htWMJXwyoQvB67mpxdM4tQNHzgNSoz22YekSaxko?cluster=devnet
+[arm]: https://explorer.solana.com/tx/4zn7hRCnMiWNiBC3g7JupU9Ho7PBBaEr1i4iSDKrRL25SYLvuYRKYDWHJsKZQW2kkGXugBcR9DVdqA6GGaNMC8dJ?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[retry]: https://explorer.solana.com/tx/3K7m46enxA1rYsrNP4y75PLP6iv51uHJPLCcuGu1i8PjT7TvFNfD4bYbM9sRTvVstPxJ1VgdHcTMzMYvDry3CMU3?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app
+[policy]: https://explorer.solana.com/address/23f5onaDqQpm2udyqmBWxLH2529uQxyzQAGgtrf8x6X1?cluster=devnet
+[game]: https://explorer.solana.com/address/8kVCoYvHH5iLx5cyerKYxsW4eneMEREfFARnPmXUh7DU?cluster=devnet
+[badge]: https://explorer.solana.com/tx/5MLz2mehudn4LnphUtorAT34ZDA2rsq7oyVbbu7hdaDfRbomMWgC2Ua4vU2jEj1tRYmKcznAfcmjVK67yVZxaEGz?cluster=devnet
