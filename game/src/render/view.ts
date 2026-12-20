@@ -1,6 +1,6 @@
 import { fitSigns } from './sightline'
 import { focusGoal } from '../ui/hud'
-import { auras, framePad, dropHeight, armFade } from './payoff'
+import { protectSurface, padMarkers, auras, framePad, dropHeight, armFade } from './payoff'
 import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
 import { holdView, keepRunnerInFrame, springArm, stackLift } from './boom'
@@ -17,6 +17,8 @@ import { levels } from './lod'
 import { toy, rigId } from './toys'
 import { town } from './town'
 import {
+  preferred,
+  reserved,
   cast,
   visibleTo,
   dist,
@@ -32,7 +34,7 @@ import {
   type State,
   type Item,
 } from '../game/state'
-import { front, clamp, nearDeck, safe, groundedHeight, context } from '../game/physics'
+import { front, clamp, nearDeck, safe, refuge, groundedHeight, context } from '../game/physics'
 import { mood } from '../market/oracle'
 import { short } from '../ui/format'
 export type Options = { low: boolean; reduce: boolean; shake: boolean; overview?: boolean }
@@ -68,6 +70,7 @@ export function createView() {
     // samples per pixel on Auto even after it has stepped down to Low.
     antialias: innerWidth >= 768 && store.prefs.quality === 'High',
     alpha: false,
+    stencil: true,
     powerPreference: 'high-performance',
   })
   const canvas = renderer.domElement
@@ -86,6 +89,7 @@ export function createView() {
   pm.dispose()
   env.dispose()
   const updateTown = town(world),
+    markers = padMarkers(world),
     glow = auras(world)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
@@ -125,6 +129,8 @@ export function createView() {
   const lod = toys.map((m) => levels(m.mesh).map((l) => pool(world, l, 112)))
   const rigs = new Map([...toys, ...lod.flat(), ...special].map((o) => [o, animate(o.mesh)]))
   const props = pool(world, disc(), 160)
+  props.mesh.material = (props.mesh.material as T.Material).clone()
+  protectSurface(props.mesh, true)
   props.mesh.castShadow = true
   toys.forEach((o) => (o.mesh.castShadow = true))
   const coin = pool(
@@ -373,6 +379,21 @@ export function createView() {
     sun.position.set(px - 24, 36, pz + 18)
     sun.target.position.set(px, 0, pz)
     const houses = updateTown(s, cam, !!opt.overview, opt.reduce)
+    markers(
+      !title && !!p.bag.length && dist(home(0), p) < 19,
+      preferred(s, p),
+      (j) =>
+        j < rules.padCap(p.up[2]) &&
+        !reserved(s, p, j) &&
+        rules.floorOf(j) <= Math.floor(p.floor + 0.02),
+      (j) => {
+        const q = pad(0, j)
+        return [q.x, houses[0].height(rules.floorOf(j)) + 0.51, -q.d]
+      },
+      t,
+      opt.reduce,
+      (j) => !title && !held && dist(home(0), p) < 19 && p.items.some((a) => a.slot === j),
+    )
     frustum.setFromProjectionMatrix(
       clipMatrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
     )
@@ -507,8 +528,8 @@ export function createView() {
     const target = context(s, p),
       aim = !title ? focusGoal(s)[0] : null
     if (alarm && !safe(s, p)) {
-      const d = p.d > 240 ? 252 : Math.min(222, nearDeck(p.d))
-      for (const j of [Math.sign(aim?.x || p.x || 1)]) {
+      const { d, x } = refuge(p)
+      for (const j of [Math.sign(x)]) {
         for (let n = 0; n < 10; n++) {
           const x = 4.2 + n * 0.63,
             y = groundedHeight(s, point(x, d)) + 0.52
@@ -551,12 +572,14 @@ export function createView() {
         h = home(i)
       m.root.visible =
         (!i && falling) || (distB < range && b.stun <= s.t && (!i || distB > 1.18 || title))
-      if (!i && hideThief) m.root.visible = false
+
       m.root.rotation.z = 0
       if (i && !inside(b.x, b.y + 1.1, -b.d)) m.root.visible = false
       if (m.root.visible) {
         const moving = Math.min(1, Math.hypot(b.vx, b.vd) / 5)
         m.root.position.set(b.x, b.y + 0.03, -b.d)
+        if (!i && hideThief)
+          m.root.position.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), -1.16)
         m.root.rotation.y = PI - b.yaw
         if (!i && falling) {
           const k = (72 - b.stun + s.t) / 16
@@ -608,7 +631,9 @@ export function createView() {
           q.x,
           0.5 + lift + (own && a.slot === reveal ? dropHeight() : 0),
           q.d,
-          (-side(i) * PI) / 2,
+          held === a || (own && a.slot === reveal)
+            ? Math.atan2(cam.position.x - q.x, cam.position.z + q.d)
+            : (-side(i) * PI) / 2,
           1,
         )
         if (target.id === a.uid || (aim && dist(aim, q) < 0.1))

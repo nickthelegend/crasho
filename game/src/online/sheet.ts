@@ -5,13 +5,14 @@ import { Buffer } from 'buffer'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 import { CATALOG, FEEDS, P, PROGRAM_ID, publicRouter } from '@crasho/sdk'
 import { escape, read } from './network'
-import { baseReceipts, rollupHistory } from '../replay/history'
+import { baseReceipts, indexed, rollupHistory } from '../replay/history'
 import type { Link } from '../replay/receipts'
 
 const tee = encodeURIComponent('https://devnet-tee.magicblock.app')
 type Saved = {
   id: number
   week?: number
+  index?: Parameters<typeof indexed>[1]
   links: Link[]
   attestation?: string
   errors?: string[]
@@ -89,22 +90,23 @@ export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: str
     seat === undefined
       ? /prize|withdrawal/i
       : new RegExp('^WEN · seat ' + seat + ' · [0-9]+ withdrawal$')
-  const highlights = [/Crash VRF|Rollup VRF callback/i, /settlement/i, prize]
+  const highlights = [/Crash VRF|Rollup VRF callback/i, /settlement$/i, prize]
     .map((re, i) => {
       const item = [...groups].find(([label]) => re.test(label))
       if (!item) return ''
       const label = [
         item[0].includes('request')
           ? 'Crash request'
-          : item[1].size === 1 && item[0] === 'Rollup VRF callback'
-            ? 'VRF callback'
-            : 'Crash roll',
+          : item[0].startsWith('Wave ')
+            ? item[0].split(' · ')[0] + ' source'
+            : 'VRF callback',
         'Settlement',
         'Prize',
       ][i]
       return [...item[1].values()]
         .at(-1)!
-        .replace('View ' + escape(item[0]) + '</span>', 'View ' + label + '</span>')
+        .replace('View ' + escape(item[0]) + '</span>', label + '</span>')
+        .replace(/<code>[^<]*<\/code>/, '')
     })
     .join('')
   return (
@@ -146,9 +148,12 @@ export function mountSheet(
   if (node.dataset.phase === String(ended)) return
   node.dataset.phase = String(ended)
   const active = () => node.isConnected && node.dataset.phase === String(ended)
+  let scan = '',
+    verifying = false
   let saved: Saved | undefined,
     routed = '',
     links = history || []
+  let drops = ''
   const paint = () => {
     if (!active()) return
     const open = new Set(
@@ -156,7 +161,10 @@ export function mountSheet(
         s.textContent?.split(' · ').slice(0, -1).join(' · '),
       ),
     )
-    node.innerHTML = sheetHTML(id, links, saved, routed, seat)
+    node.innerHTML =
+      (scan ? '<small role="status">' + escape(scan) + '</small>' : '') +
+      drops +
+      sheetHTML(id, links, saved, routed, seat)
     node.querySelectorAll('details > summary').forEach((s) => {
       if (open.has(s.textContent?.split(' · ').slice(0, -1).join(' · ')))
         s.parentElement!.setAttribute('open', '')
@@ -165,7 +173,12 @@ export function mountSheet(
   const update = async (attempt = 0) => {
     if (!active()) return
     const next = await read('/proof/' + id).catch(() => undefined)
+    if (!active()) return
     if (next?.id === id) saved = next
+    if (ended && !history && !verifying) {
+      if (saved?.index || attempt >= 2) void verify()
+      else scan = 'Index pending'
+    }
     if (saved?.id === id && saved.week !== undefined && week === undefined) {
       week = saved.week
       route(week)
@@ -174,11 +187,15 @@ export function mountSheet(
     if (
       active() &&
       attempt < 36 &&
-      ((!saved && attempt < 2) ||
+      ((ended && !history && !verifying && attempt < 2) ||
+        (!saved && attempt < 2) ||
         (saved &&
           (!ended || !saved.results || saved.results.some((x) => !x.ranked || (x.prize && !x.paid)))))
     )
-      setTimeout(() => void update(attempt + 1), ended ? 5000 : 15000)
+      setTimeout(
+        () => void update(attempt + 1),
+        ended ? (!verifying && attempt < 2 ? 1800 : 5000) : 15000,
+      )
   }
   void update()
   const refreshBase = async (attempt = 0) => {
@@ -194,7 +211,7 @@ export function mountSheet(
     if (active() && ended && !settled && attempt < 3)
       setTimeout(() => void refreshBase(attempt + 1), 15000)
   }
-  void refreshBase()
+  if (!ended || history) void refreshBase()
   if (week !== undefined) route(week)
   function route(week: number) {
     const key = P.week(week)
@@ -218,21 +235,53 @@ export function mountSheet(
       })
       .catch(() => {})
   }
-  if (ended && !history) {
+  async function verify() {
+    verifying = true
+    const progress = (s: string) => {
+      scan = s
+      paint()
+    }
+    const append = (data: { links: Link[]; receipts: { signature: string }[] }) => {
+      links = [
+        ...links,
+        ...data.links,
+        ...data.receipts.map((r) => ({
+          label: 'Rollup VRF callback',
+          kind: 'er' as const,
+          value: r.signature,
+        })),
+      ]
+    }
+    if (saved?.index) {
+      progress('Checking index')
+      try {
+        const data = await indexed(id, saved.index)
+        links.push(
+          ...(data.waveLinks ?? []).flatMap((w) =>
+            [
+              { label: 'Wave ' + w.wave + ' · VRF request', value: w.request },
+              { label: 'Wave ' + w.wave + ' · Crash VRF source', value: w.callback },
+              { label: 'Wave ' + w.wave + ' · Siren', value: w.event },
+              { label: 'Wave ' + w.wave + ' · Next reseed', value: w.next },
+            ].flatMap((x) => (x.value ? [{ label: x.label, kind: 'er' as const, value: x.value }] : [])),
+          ),
+        )
+        append(data)
+        drops = (data.drops ?? []).map((d) => '<p>' + escape(d) + '</p>').join('')
+        progress('Indexed receipts')
+        return
+      } catch {
+        if (!active()) return
+      }
+    }
+    progress('Reading history')
+    void refreshBase()
     const room = P.room(id)
-    void rollupHistory(room, P.secret(room), () => {}, false)
-      .then(({ links: rows, receipts }) => {
-        links = [
-          ...links,
-          ...rows,
-          ...receipts.map((r) => ({
-            label: 'Rollup VRF callback',
-            kind: 'er' as const,
-            value: r.signature,
-          })),
-        ]
-        paint()
-      })
-      .catch(() => {})
+    try {
+      append(await rollupHistory(room, P.secret(room), progress, false))
+      progress('')
+    } catch {
+      progress('History unavailable')
+    }
   }
 }

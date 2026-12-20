@@ -7,7 +7,8 @@ import { createServer } from 'node:http'
 import { resolve, extname } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
-const evidence = process.env.ROUND28_DIR
+const round30 = process.env.ROUND30_DIR
+const evidence = round30 || process.env.ROUND28_DIR
 const capture = !!evidence || process.argv.includes('--capture'),
   before = process.env.ROUND26_BEFORE
 const root = mkdtempSync(tmpdir() + '/round26-')
@@ -57,6 +58,19 @@ try {
           }
         },
         transform(code, id) {
+          if (round30 && id.endsWith('/round26-page.js'))
+            return code
+              .replace('        7,', '        tick28+=0.1,')
+              .replace(
+                'window.show =',
+                readFileSync('tests/round28-fixture.js', 'utf8') +
+                  '\n' +
+                  readFileSync('tests/round30-page.js', 'utf8') +
+                  '\nwindow.show =',
+              )
+          if (round30 && (id.endsWith('/replay/history.ts') || id.endsWith('/online/sheet.ts')))
+            return code
+
           if (evidence && id.endsWith('/round26-page.js'))
             return code
               .replace('        7,', '        tick28+=0.1,')
@@ -73,7 +87,7 @@ try {
               .replace(
                 'export async function history(id: number, progress: (s: string) => void) {',
                 `export async function history(id: number, progress: (s: string) => void) {
-            return {version:3,waves:[],drops:[],checks:[{label:'Refresh 1 · Slot 1',expected:'#1',ok:true},{label:'Refresh 3 · Insider',expected:'#59 @ -35, -1459',actual:'#59 @ -35, -626',ok:false},{label:'SHA-256 blocks',expected:'4',ok:true},{label:'Final seed',expected:'0011',ok:true}],count:3,outputs:['0011'],crashes:1,signature:'1'.repeat(88),receipts:[],links:[]};`,
+            return {version:3,waves:[],waveLinks:[],drops:[],checks:[{label:'Refresh 1 · Slot 1',expected:'#1',ok:true},{label:'Refresh 3 · Insider',expected:'#59 @ -35, -1459',actual:'#59 @ -35, -626',ok:false},{label:'SHA-256 blocks',expected:'4',ok:true},{label:'Final seed',expected:'0011',ok:true}],count:3,outputs:['0011'],crashes:1,signature:'1'.repeat(88),receipts:[],links:[]};`,
               )
           if (evidence && id.endsWith('/online/sheet.ts'))
             return code.replace(
@@ -91,13 +105,13 @@ try {
               .replace(
                 'export async function history(id: number, progress: (s: string) => void) {',
                 `export async function history(id: number, progress: (s: string) => void) {
-      return {version:3,waves:[],drops:[],checks:[{label:'Slot 1',expected:'1',ok:true},{label:'Slot 2',expected:'2',ok:true}],count:2,outputs:[],crashes:0,signature:'',receipts:[],links:[]};`,
+      return {version:3,waves:[],waveLinks:[],drops:[],checks:[{label:'Slot 1',expected:'1',ok:true},{label:'Slot 2',expected:'2',ok:true}],count:2,outputs:[],crashes:0,signature:'',receipts:[],links:[]};`,
               )
           if (id.endsWith('/online/index.ts'))
             return code
               .replace(
                 '  choose()\n',
-                '  Object.assign(window,{errors26:error,progress26:progress,find26:begin})\n  choose()\n',
+                '  Object.assign(window,{errors26:error,progress26:progress,find26:begin,roster26:typeof showRoster==="function"?showRoster:null})\n  choose()\n',
               )
               .replace(
                 '        const index = Number(choice.split',
@@ -158,7 +172,8 @@ try {
     await p.goto(base + '/?' + (capture ? 'capture' : 'test'))
     await p.waitForFunction(() => !!window.show, null, { timeout: 30000 })
     if (evidence) {
-      await (await import('./round28.mjs')).capture(p, base, evidence, prefix, !!before)
+      const harness = round30 ? await import('./round30.mjs') : await import('./round28.mjs')
+      await harness.capture(p, base, evidence, prefix, !!before)
       await browser.close()
       browser = undefined
       continue
@@ -360,7 +375,8 @@ try {
   if (!evidence && (capture || before))
     writeFileSync(before ? '/tmp/before26.json' : '/tmp/after26.json', JSON.stringify(counts))
   assert.deepEqual(errors, [])
-  if (evidence) console.log('Round 28 captured at both sizes')
+  if (evidence)
+    console.log(round30 ? 'Round 30A captured at both sizes' : 'Round 28 captured at both sizes')
   else
     console.log(
       before ? 'Baseline measured' : 'Word budgets passed',

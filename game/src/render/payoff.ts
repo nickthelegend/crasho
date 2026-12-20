@@ -64,14 +64,17 @@ export function armFade(cam: T.Camera, x: number, y: number, z: number, off: boo
 }
 
 let count = 0,
+  reduced = false,
   start = -Infinity,
   slot = -1
 export function placed(index: number, rate: number, reduce: boolean) {
-  if (index < 0 || rate <= 0 || count++ >= 3) return
+  if (index < 0 || rate <= 0) return
   slot = index
-  start = reduce ? -Infinity : performance.now()
+  count++
+  reduced = reduce
+  start = performance.now()
   const id = 'yield-' + count
-  announce('<strong id="' + id + '">+' + short(rate) + ' Wen/s</strong>', 1450)
+  announce('<strong id="' + id + '">+' + short(rate) + ' Wen/s · #' + (index + 1) + '</strong>', 1450)
   if (reduce) return
   const queued = performance.now()
   let first = 0
@@ -80,7 +83,8 @@ export function placed(index: number, rate: number, reduce: boolean) {
     if (label) {
       first ||= t
       const p = Math.min(1, (t - first) / 690)
-      label.textContent = '+' + short(Math.max(Math.min(1, rate), rate * (1 - (1 - p) ** 3))) + ' Wen/s'
+      label.textContent =
+        '+' + short(Math.max(Math.min(1, rate), rate * (1 - (1 - p) ** 3))) + ' Wen/s · #' + (index + 1)
       if (p === 1) return
     }
     if (t - queued < 12000) requestAnimationFrame(roll)
@@ -110,40 +114,146 @@ export function framePad(
   savedPosition.copy(cam.position)
   const fits = () => {
     cam.updateMatrixWorld()
-    screen.copy(aim).project(cam)
-    const x = ((1 + screen.x) * innerWidth) / 2,
-      y = ((1 - screen.y) * innerHeight) / 2
-    const margin = Math.min(innerWidth * 0.14, 92)
+    const bounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }
+    for (const dx of [-1.18, 1.18])
+      for (const dy of [-1, 2])
+        for (const dz of [-1.18, 1.18]) {
+          screen.set(dx, dy, dz).add(aim).project(cam)
+          if (Math.abs(screen.z) >= 1) return false
+          const x = ((1 + screen.x) * innerWidth) / 2,
+            y = ((1 - screen.y) * innerHeight) / 2
+          bounds.left = Math.min(x, bounds.left)
+          bounds.right = Math.max(x, bounds.right)
+          bounds.top = Math.min(y, bounds.top)
+          bounds.bottom = Math.max(y, bounds.bottom)
+        }
     return (
-      Math.abs(screen.z) < 1 &&
-      x > margin &&
-      x < innerWidth - margin &&
-      y > margin &&
-      y < innerHeight - margin &&
-      !behindLane({ left: x - margin, right: x + margin, top: y - margin, bottom: y + margin })
+      bounds.left > 10 &&
+      bounds.right < innerWidth - 10 &&
+      bounds.top > 10 &&
+      bounds.bottom < innerHeight - 10 &&
+      !behindLane(bounds)
     )
   }
-  if (!fits()) {
-    start = -Infinity
-    return -1
-  }
-  const a = Math.sin(Math.PI * p) ** 2
   original.copy(cam.quaternion)
-  offset.subVectors(cam.position, aim)
-  if (offset.length() > 4) cam.position.lerp(offset.setLength(4).add(aim), a * 0.72)
-  cam.lookAt(aim)
-  cam.quaternion.slerp(original, 1 - a)
-  if (!fits()) {
+  const restore = () => {
     cam.position.copy(savedPosition)
     cam.quaternion.copy(original)
     cam.updateMatrixWorld()
-    start = -Infinity
-    return -1
+  }
+  const a = reduced ? 0 : Math.sin(Math.PI * p) ** 2
+  offset.subVectors(savedPosition, aim)
+  if (offset.length() > 5) cam.position.lerp(offset.clone().setLength(5).add(aim), a * 0.55)
+  cam.lookAt(aim)
+  cam.quaternion.slerp(original, 1 - a)
+  if (!fits()) {
+    // A doorway or the action cluster can cut off the nearest corner.
+    // Try a wider shoulder on each side before conceding the camera.
+    const axis = new T.Vector3(0, 1, 0)
+    let framed = false
+    for (const turn of [0, 0.34, -0.34]) {
+      cam.position
+        .copy(offset)
+        .applyAxisAngle(axis, turn)
+        .setLength(Math.max(offset.length(), innerWidth < 768 ? 9 : 7))
+        .add(aim)
+      cam.lookAt(aim)
+      if (fits()) {
+        framed = true
+        break
+      }
+    }
+    if (!framed) {
+      restore()
+      return -1
+    }
   }
   revealing = true
   return slot
 }
 export function dropHeight() {
+  if (reduced) return 0
   const p = (performance.now() - start) / 1000
   return p < 0.5 ? 0.72 * (1 - 4 * p * p) : 0.19 * Math.sin(Math.min(1, (p - 0.5) * 4) * Math.PI)
+}
+
+// Opaque signs and pad tops mark their visible pixels before street furniture
+// draws. Preserve normal depth testing against runners, houses and toys.
+export function protectSurface(mesh: T.Mesh, pad = false) {
+  mesh.renderOrder = -2
+  Object.assign(mesh.material, {
+    stencilWrite: true,
+    stencilRef: pad ? 2 : 1,
+    stencilZPass: T.ReplaceStencilOp,
+  })
+}
+export const streetMaterial = solid.clone()
+streetMaterial.onBeforeCompile = fadeMaterial.onBeforeCompile
+streetMaterial.stencilWrite = true
+streetMaterial.stencilRef = 0
+streetMaterial.stencilFunc = T.EqualStencilFunc
+// Floors and decks still occlude pads below them. Signs stay legible.
+export const structureMaterial = streetMaterial.clone()
+structureMaterial.onBeforeCompile = fadeMaterial.onBeforeCompile
+structureMaterial.stencilRef = 1
+structureMaterial.stencilFunc = T.NotEqualStencilFunc
+
+export function padMarkers(scene: T.Scene) {
+  const markers = new Map<number, T.Sprite>()
+  const ring = new T.Mesh(
+    new T.RingGeometry(1, 1.12, 48),
+    new T.MeshBasicMaterial({ color: 0xcaff48, side: T.DoubleSide }),
+  )
+  ring.rotation.x = -Math.PI / 2
+  scene.add(ring)
+  return (
+    active: boolean,
+    selected: number | undefined,
+    available: (j: number) => boolean,
+    at: (j: number) => [number, number, number],
+    t: number,
+    reduce: boolean,
+    occupied: (j: number) => boolean,
+  ) => {
+    ring.visible = false
+    for (const marker of markers.values()) marker.visible = false
+    const steady = !revealing && performance.now() - start < 1450 && occupied(slot)
+    if (!active && !steady) return
+    if (steady) selected = slot
+    for (let j = 0; j < 12; j++) {
+      if (!(steady && j === slot) && (!active || !available(j))) continue
+      let marker = markers.get(j)
+      if (!marker) {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 128
+        const ctx = canvas.getContext('2d')!
+        ctx.fillStyle = '#281738'
+        ctx.beginPath()
+        ctx.arc(64, 64, 58, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.lineWidth = 7
+        ctx.strokeStyle = '#fff4cb'
+        ctx.stroke()
+        ctx.fillStyle = '#fff4cb'
+        ctx.textAlign = 'center'
+        ctx.font = '76px "Lilita One"'
+        ctx.fillText(String(j + 1), 64, 90)
+        const map = new T.CanvasTexture(canvas)
+        map.colorSpace = T.SRGBColorSpace
+        marker = new T.Sprite(new T.SpriteMaterial({ map, depthWrite: false }))
+        scene.add(marker)
+        markers.set(j, marker)
+      }
+      const [x, y, z] = at(j)
+      marker.visible = true
+      marker.position.set(x, y + (steady && j === slot ? 2.5 : 0.66), z)
+      marker.scale.setScalar(j === selected ? 0.97 : 0.76)
+      marker.material.color.setHex(j === selected ? 0xcaff48 : 0xffffff)
+      if (j === selected) {
+        ring.visible = true
+        ring.position.set(x, y + 0.03, z)
+        ring.scale.setScalar(reduce ? 1.08 : 1.08 + 0.08 * Math.sin(t * 6))
+      }
+    }
+  }
 }

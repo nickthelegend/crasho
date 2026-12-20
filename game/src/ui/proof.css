@@ -182,3 +182,79 @@ main .row:target {
 #ui #proof .net-proof:has(#tee-check details[open]) > :is(#net-txs, #built-magic, details) {
   display: none;
 }
+#net-results .recapTabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+#net-results .recapTabs button {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  padding: 4px;
+  min-height: 44px;
+}
+#net-results :is(#net-ranks, #season, #breakdown) {
+  max-height: 37dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#net-results:has(.recap > details[open]) :is(#personal, #prize, #settlement, .proofBar) {
+  display: none;
+}
+#net-results [hidden] {
+  display: none !important;
+}
+
+main article[data-arranged] > details {
+  margin: 0;
+}
+main article[data-arranged] > a,
+main article[data-arranged] > details > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  border-top: 1px solid #d8c497;
+  cursor: pointer;
+  padding: 7px 0;
+  gap: 8px;
+}
+main article[data-arranged] > details > summary::after {
+  content: '＋';
+  margin-left: auto;
+}
+main article[data-arranged] > details[open] > summary::after {
+  content: '−';
+}
+main article[data-arranged] > details.siren summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 9px;
+  color: #30173d;
+  font-size: 15px;
+}
+main article[data-arranged] .siren summary time {
+  font-variant-numeric: tabular-nums;
+  color: #6226a1;
+}
+main article[data-arranged] .siren p {
+  font: 900 14px/1.55 Nunito;
+  overflow-wrap: anywhere;
+}
+main article[data-arranged] .siren small {
+  display: block;
+  font-size: 13px;
+}
+#ui #proof #exportQuote {
+  display: block;
+  min-height: 44px;
+  width: 100%;
+  margin-top: 12px;
+  color: #271338;
+  background: #baff45;
+}
+#ui #proof .net-proof:has(#net-txs details[open]) > :is(#tee-check, #built-magic, details) {
+  display: none;
+}

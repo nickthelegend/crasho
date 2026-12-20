@@ -1,3 +1,4 @@
+import { crashClock } from '../game/crashClock'
 import { lessonProgress } from '../game/guide'
 import { proof, updateProof } from './proof'
 import { moonReveal, rankRow, scoreInfo, row } from '../ui/shared'
@@ -9,13 +10,26 @@ import { traditional } from '../market/accounts'
 import { sendBlock, dashboard, season, album } from './home'
 
 import { picker } from '../ui/floors'
-import { rules, CATALOG, MAP, weekOf } from '@crasho/sdk'
+import { P, rules, CATALOG, MAP, weekOf } from '@crasho/sdk'
 import { icon, btn, ico } from '../ui/icons'
 import { short as amount } from '../ui/format'
 import { store } from '../save'
 import type { Game } from './match'
 import { address, now, escape, read } from './network'
-import { nextListing, income, settled, sources, minuteChange, ranks, homeRate, xy } from './rules'
+import {
+  rematchUrl,
+  decodeAward,
+  refuges,
+  length,
+  nextListing,
+  income,
+  settled,
+  sources,
+  minuteChange,
+  ranks,
+  homeRate,
+  xy,
+} from './rules'
 
 export function phoneSeal(attestation: Game['attestation']) {
   if (attestation === undefined) return 'Checking TEE…'
@@ -167,6 +181,18 @@ function panel(g: Game) {
       body = dashboard(g.base, g)
   }
   const title = titles[g.panel]
+  const raid = ['base', 'item', 'inventory', 'pawn', 'book', 'swapShop', 'lockInfo'].includes(g.panel)
+    ? '<div class="raidStrip"><time>' +
+      icon('Clock3', 17) +
+      time(Math.max(0, g.r.endsAt - now())) +
+      '</time>' +
+      (g.defence >= 0
+        ? btn('defend:' + g.defence, 'Defend pad ' + (g.defence + 1), 'lime')
+        : g.raidOutcome
+          ? btn('ackRaid', escape(g.raidOutcome) + icon('Check', 16))
+          : '') +
+      '</div>'
+    : ''
   return (
     '<section class="net-pop"><article role="dialog" aria-modal="true" aria-label="' +
     title +
@@ -174,7 +200,9 @@ function panel(g: Game) {
     title +
     (g.panel === 'scores' ? ico('rules', 'Rules', 'Info') : '') +
     ico('dismiss', 'Close', 'X') +
-    '</header><div class="net-scroll">' +
+    '</header>' +
+    raid +
+    '<div class="net-scroll">' +
     body +
     '</div></article></section>'
   )
@@ -195,10 +223,33 @@ export function hud(g: Game) {
       g.dirty = true
       return
     }
+    if (k === 'ackRaid') {
+      g.raidOutcome = ''
+      g.dirty = true
+      return
+    }
+    if (k === 'defend') {
+      if (g.defence !== +j) return
+      g.changePanel('')
+      g.overview = false
+      const chase = g.goal
+      if (chase?.defend) {
+        g.yaw = Math.atan2(chase.at[0] - g.xy.x, g.xy.z - chase.at[1])
+        g.auto = true
+      }
+      return
+    }
     if (k === 'market') g.marketPage = 0
     if (k === 'auto') {
       g.auto = !g.auto
       g.dirty = true
+    } else if (k === 'refuge') {
+      const pos = xy(g.xy)
+      const at = [...refuges].sort((a, b) => length(pos, a) - length(pos, b))[0]
+      g.overview = false
+      g.highlightedRefuge = at
+      g.yaw = Math.atan2(at[0] - pos[0], pos[1] - at[1])
+      g.toast('Green stairs')
     } else if (k === 'proof') {
       if (g.panel) g.changePanel('')
       const el = get('proof') as HTMLDetailsElement
@@ -210,8 +261,10 @@ export function hud(g: Game) {
       g.itemSlot = +j
       g.changePanel('item')
     } else if (k === 'pinBase') {
-      g.pinnedBase = +j
       g.changePanel('')
+      g.routeShop = false
+      g.pinnedBase = +j
+      g.auto = true
     } else if (k === 'skip') g.coaching = false
     else if (k === 'undoPromotion') g.undoPromotion()
     else if (k === 'filter' || k === 'detail') {
@@ -254,8 +307,9 @@ export function hud(g: Game) {
     )
       g.changePanel(k)
     else if (k === 'routeShop') {
-      g.routeShop = true
       g.changePanel('')
+      g.pinnedBase = -1
+      g.routeShop = true
       g.auto = true
     } else if (k === 'send' || k === 'sell') {
       const slot = +j,
@@ -309,11 +363,12 @@ export function hud(g: Game) {
     const coin = a.carrying ? rules.creature(a.carry[a.carrying - 1]).symbol : 'SOL'
     const nextGift = nextListing(r, t)
     lock.disabled = !home || b.cash < 500 || b.lockReady > t || b.lockUntil > t || g.busy || g.stale
-    const arrival = rules.arrivalMs(a.z, r.crashKind)
-    const impact =
-      arrival === null ? null : r.crashAt + MAP.crash.warn + arrival / 1000 - Date.now() / 1000
-    const clear = impact === null || impact <= 0 || a.level === 4
-    const remaining = impact === null ? r.crashEnd - t : impact + (clear ? MAP.crash.tailMs / 1000 : 0)
+    const arrival = rules.arrivalMs(Math.min(a.z, MAP.streetTop), r.crashKind)!
+    const clock = crashClock(
+      alarm ? r.crashAt + MAP.crash.warn + arrival / 1000 - t : null,
+      a.level === 4,
+      r.crashAt > t && r.crashAt < r.endsAt ? r.crashAt - t : undefined,
+    )
     const refuge = g.refugeAction
     const verb =
       refuge ||
@@ -358,14 +413,7 @@ export function hud(g: Game) {
       bank: b.cash,
       pile: b.pile,
       rate: homeRate(g.market, b, t),
-      phase: alarm ? (clear ? 'Clear' : 'Impact') : 'Next',
-      seconds: alarm
-        ? remaining > 0
-          ? remaining
-          : undefined
-        : r.crashAt > t && r.crashAt < r.endsAt
-          ? r.crashAt - t
-          : undefined,
+      ...clock,
       crash: alarm,
       shield: g.attestation ? 'ShieldCheck' : g.attestation === undefined ? 'Clock3' : 'ShieldAlert',
       gift: nextGift === undefined ? 0 : nextGift - t,
@@ -428,6 +476,15 @@ function patch(a: Node, b: Node) {
   nodes.forEach((v, i) => (a.childNodes[i] ? patch(a.childNodes[i], v) : a.appendChild(v)))
   while (a.childNodes.length > nodes.length) a.lastChild!.remove()
 }
+function centerRank() {
+  const list = get('net-ranks')
+  const me = list.querySelector<HTMLElement>('.mine')
+  if (me && list.clientHeight)
+    list.scrollTop +=
+      me.getBoundingClientRect().top -
+      list.getBoundingClientRect().top -
+      (list.clientHeight - me.offsetHeight) / 2
+}
 export function results(g: Game) {
   const authoritative = g.r.status === 'ended' || g.r.status === 'settled'
   const winner = g.over?.winner ?? (authoritative ? g.r.winner : undefined)
@@ -438,20 +495,36 @@ export function results(g: Game) {
     ui.innerHTML =
       '<div class="net-screen final"><section id="net-results" class="net-card"><h2 id="winner"></h2><div id="podium"></div><div id="personal"></div><div id="prize"></div><div id="settlement"></div><div class="proofBar"><div id="replay-link"></div>' +
       btn('proof', icon('ShieldCheck', 18) + 'Proof') +
-      '</div><div class="recap"><details><summary>Details</summary><div id="net-ranks"></div><details class="extraStats"><summary>Season</summary><div id="week"></div><div id="net-profile"></div><div id="net-leaders"></div></details></details></div><div class="net-actions">' +
-      btn('again', icon('RotateCw') + 'Play again', 'lime') +
+      '</div><div class="recap"><details><summary>Details</summary><nav class="recapTabs">' +
+      btn('tab:net-ranks', 'Standings', 'lime') +
+      btn('tab:breakdown', 'Points') +
+      btn('tab:season', 'Season') +
+      '</nav><div id="net-ranks"></div><div id="breakdown" hidden></div><div id="season" hidden><div id="week"></div><details><summary>Career</summary><div id="net-profile"></div></details><details><summary>Wins</summary><div id="net-leaders"></div></details></div></details></div><div class="net-actions">' +
+      (g.r.mode === 'pvp' || new URLSearchParams(location.search).has('night')
+        ? btn('rematch', icon('RotateCw') + 'Rematch', 'lime')
+        : btn('again', icon('RotateCw') + 'Again', 'lime')) +
       btn('home', 'Home') +
       '</div></section>' +
       proof(g) +
       '</div>'
     ui.onclick = (e) => {
       const a = (e.target as Element).closest('button')?.dataset.go
+      if (a?.startsWith('tab:')) {
+        for (const key of ['net-ranks', 'breakdown', 'season']) {
+          get(key).hidden = a !== 'tab:' + key
+          document
+            .querySelector('[data-go="tab:' + key + '"]')
+            ?.classList.toggle('lime', !get(key).hidden)
+        }
+        centerRank()
+      }
       if (a?.startsWith('expand:')) {
         const seat = Number(a.split(':')[1])
         g.expanded = g.expanded === seat ? -1 : seat
         fill('net-ranks', standings(g))
       }
       if (a === 'proof') (get('proof') as HTMLDetailsElement).open = true
+      if (a === 'rematch') location.assign(rematchUrl(new URL(location.href), g.r.id))
       if (a === 'again') location.reload()
       if (a === 'home') location.replace(location.pathname)
     }
@@ -464,6 +537,19 @@ export function results(g: Game) {
       .sort((a, b) => b.points - a.points || g.r.deliveries[b.i] - g.r.deliveries[a.i] || a.i - b.i),
     humanRank = humans.findIndex((row) => row.i === g.seat) + 1,
     drops = g.r.deliveries[g.seat]
+  const eligible = humans.filter(
+    ({ i, points }) => points > 0 && (g.r.deliveries[i] > 0 || !!((g.r.badges?.[i] || 0) & 8)),
+  )
+  const place = eligible.findIndex((row) => row.i === g.seat) + 1
+  let rest = rows[rank - 1].points
+  const credits = []
+  for (const [name, value] of g.credits) {
+    if (value <= 0 || value > rest) continue
+    credits.push(row(name, '+' + value))
+    rest -= value
+  }
+  if (rest) credits.push(row('Unattributed', '+' + rest))
+  fill('breakdown', credits.join('') + row('Total', String(rows[rank - 1].points)))
   fill(
     'winner',
     winner === g.seat ? 'Victory!' : (authoritative || g.over ? 'Rank ' : 'Provisional ') + '#' + rank,
@@ -478,6 +564,11 @@ export function results(g: Game) {
       drops +
       (drops === 1 ? ' delivery' : ' deliveries') +
       (!drops && (g.r.badges?.[g.seat] || 0) & 8 ? ' · Heist banked' : '') +
+      (authoritative || g.over
+        ? place
+          ? ' · Eligible #' + place + '/' + eligible.length
+          : ' · Unqualified'
+        : '') +
       '</div>',
   )
   fill(
@@ -495,10 +586,7 @@ export function results(g: Game) {
       )
       .join(''),
   )
-  fill(
-    'net-ranks',
-    (!authoritative && g.ended && !g.over?.points ? '<small>Provisional</small>' : '') + standings(g),
-  )
+  fill('net-ranks', standings(g))
   fill(
     'settlement',
     g.r.status === 'settled' || g.over?.settledBy ? 'Settled' : g.offline ? 'Unconfirmed' : 'Pending',
@@ -507,7 +595,7 @@ export function results(g: Game) {
     'replay-link',
     '<a href="/replay/' +
       g.r.id +
-      '" target="_blank" rel="noopener">Draw verification #' +
+      '" target="_blank" rel="noopener" aria-label="Draw verification">Draws #' +
       g.r.id +
       ' ↗</a>',
   )
@@ -523,7 +611,10 @@ export function results(g: Game) {
   const recap = document.querySelector<HTMLDetailsElement>('#net-results .recap details')
   if (recap)
     recap.ontoggle = () => {
-      if (recap.open) refreshWeek()
+      if (recap.open) {
+        centerRank()
+        refreshWeek()
+      }
     }
   void read('/leaderboard')
     .then((rows: any[]) => {
@@ -548,61 +639,71 @@ export function results(g: Game) {
       )
     })
     .catch(() => fill('net-leaders', 'Leaderboard unavailable'))
-  if (!final) return
+  if (!final && !authoritative) return
   const prize = get('prize')
   if (prize && !prize.dataset.room) {
     prize.dataset.room = String(g.r.id)
     const showPrize = async (attempt = 0) => {
       if (!prize.isConnected) return
-      const proof = await read('/proof/' + g.r.id).catch(() => null)
-      const seat =
-        proof?.id === g.r.id &&
-        proof.results?.find(
-          (x: { owner: string; seat: number }) =>
-            x.seat === g.seat && x.owner === String(g.me.authority),
-        )
-      if (!prize.isConnected) return
-      if (seat && (!seat.prize || seat.paid)) {
-        const withdrawal = proof.links?.find(
-          (link: { kind: string; label: string; value: string }) =>
-            link.kind === 'tx' &&
-            link.label === 'WEN · seat ' + g.seat + ' · ' + Number(seat.prize) + ' withdrawal' &&
-            /^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(link.value),
-        )
-        const amount = '+' + Number(seat.prize) + ' Devnet WEN · no cash value'
-        fill(
-          'prize',
-          seat.paid && seat.prize
-            ? withdrawal
-              ? '<a target="_blank" rel="noopener" href="https://explorer.solana.com/tx/' +
-                withdrawal.value +
-                '?cluster=devnet">' +
-                amount +
-                ' ↗</a>'
-              : amount
-            : seat.qualified === false
-              ? 'Deliver or bank a heist'
-              : 'No prize',
-        )
-        if (seat.ranked) {
-          refreshWeek()
-          return
+      const key = P.awards(P.room(g.r.id))
+      let retry = true
+      let message = 'Rewards pending'
+      try {
+        const info = await g.access.client.base.getAccountInfo(key, 'finalized')
+        if (!prize.isConnected) return
+        const award =
+          info && decodeAward(info, g.r.id, g.key, weekOf(g.r.endsAt), g.seat, g.me.authority)
+        if (award) {
+          const { delta, units, policy } = award
+          let { weekly, wen } = award
+          if (weekly || wen) {
+            // A decoded consumed bit is not enough for a tick: the finalized Redeem / payment receipts must match.
+            try {
+              const v = (g.verifiedAwards ??= (async () => {
+                const { history } = await import('../replay/history')
+                const { verifyAwards } = await import('../replay/awards')
+                const proof = await history(g.r.id, () => {})
+                if (!proof.result) throw Error('Scoring receipt unavailable')
+                return verifyAwards(g.r.id, proof.result, weekOf(g.r.endsAt), proof.owners)
+              })())
+              const mine = (await v).find((x) => x.seat === g.seat && x.owner === String(g.me.authority))
+              if (!mine || Number(mine.delta) !== Number(delta) || Number(mine.units) !== Number(units))
+                throw Error('Award mismatch')
+              weekly = weekly && !!mine.ranked
+              wen = wen && !!mine.paid
+            } catch {
+              g.verifiedAwards = undefined
+              weekly = wen = false
+            }
+          }
+          const week =
+            policy === 4
+              ? '+' + delta + ' Solo points'
+              : '+' + delta + ' weekly points ' + (weekly ? '✓' : 'pending')
+          const reward = units ? '+' + units + ' Devnet WEN ' + (wen ? '✓' : 'pending') : 'No WEN'
+          retry = (!weekly && policy !== 4) || !!(units && !wen)
+          message = week + ' · ' + reward
+          if (weekly || policy === 4) refreshWeek()
+          g.awardHTML =
+            '<details><summary>Rewards</summary>' +
+            message +
+            '<p>Week ' +
+            weekOf(g.r.endsAt) +
+            ' · #' +
+            award.sequence +
+            ' · Total ' +
+            award.total +
+            '</p>' +
+            address(key, 'Award account') +
+            ' · No cash value</details>'
+          updateProof(g, fill)
         }
-        if (attempt < 36) setTimeout(() => void showPrize(attempt + 1), 5000)
-        return
+      } catch {
+        message = 'Rewards unavailable'
       }
-      const message = proof?.errors?.find((s: string) => s.includes('seat ' + g.seat))
-      fill(
-        'prize',
-        message
-          ? 'Payout error'
-          : !seat
-            ? 'Prize receipt unavailable'
-            : seat.prize && !seat.paid
-              ? 'WEN payout pending'
-              : 'SOAR score pending',
-      )
-      if (attempt < 36) setTimeout(() => void showPrize(attempt + 1), 5000)
+      if (!prize.isConnected) return
+      fill('prize', message)
+      if (retry && attempt < 36) setTimeout(() => void showPrize(attempt + 1), 5000)
     }
     void showPrize()
   }

@@ -19,7 +19,7 @@ export function controls(net: boolean) {
   return `<div class="combat ${touchUI() ? 'coarse' : ''}">
     <div id="radar"></div>
     <button class="objective" id="${id('guide', 'net-tip')}" data-go="${net ? 'recenter' : 'goal'}"></button>
-    <div class="countdown"><button id="${id('pClock', 'net-clock')}" data-go="${net ? 'proof' : 'report'}" title="Crash"></button>
+    <div class="countdown"><button id="${id('pClock', 'net-clock')}" data-go="refuge" title="Find refuge"></button>
     <button id="focusPrice" data-go="market" title="Live market"></button></div>
     <div class="north">
       <button id="placeRank" data-go="scores" title="Standings"></button>
@@ -43,7 +43,7 @@ export function controls(net: boolean) {
       <button class="use" id="${id('interact', 'net-action')}"></button>
       <button class="leap" id="${id('jump', 'net-jump')}" aria-label="Jump"></button>
       <button class="padlock" id="${id('pLock', 'net-lock')}" data-go="lock" title="Diamond Lock">${icon('LockKeyhole', 25)}</button>
-      ${ico('auto', 'Auto', 'Bot', 'robot')}
+      ${ico('auto', net ? 'Movement only' : 'Continuous Auto', 'Bot', 'robot')}
     </div></div>`
 }
 function radar(p: Point, goal: Point, yaw: number, bases: Point[], seat: number, net: boolean) {
@@ -115,7 +115,7 @@ export function paint(
     pile: number
     rate: number
     seconds?: number
-    phase?: 'Next' | 'Impact' | 'Clear'
+    phase?: 'Next' | 'Impact' | 'Stay' | 'Clear'
     matchTime?: string
     toy?: number
     crash: boolean
@@ -143,13 +143,13 @@ export function paint(
   const tip = id('guide', 'net-tip')
   const assisted = get(tip).classList.contains('stuck')
   const ready = !data.disabled && ['Place', 'Grab', 'Yoink', 'Tag', 'Catch'].includes(data.verb)
-  const move = objective(data.label)
+  const move = objective(data.label) + (data.label.match(/^(?:Tag|Catch)( #\d+)/)?.[1] ?? '')
   const distance = Math.ceil(Math.hypot(p.x - goal.x, p.d - goal.d))
   const target =
     data.toy && !['Climb', 'Safe', 'Home', 'Ride'].includes(move)
       ? '<img alt="" src="' + art(data.toy) + '">'
       : ''
-  const keys = net ? 'WASD' : [0, 2, 1, 3].map((i) => store.prefs.keys[i].replace('Key', '')).join('')
+  const keys = [0, 2, 1, 3].map((i) => store.prefs.keys[i].replace('Key', '')).join('')
   const hint =
     move === 'Move to toy' && !ready && !assisted && data.lesson
       ? touchUI()
@@ -158,7 +158,7 @@ export function paint(
       : ''
   const arrow =
     ready || move === 'Safe' ? '' : `<i style="transform:rotate(${angle}rad)">${icon('ArrowUp', 20)}</i>`
-  const copy = assisted ? 'Guide me' : ready ? '' : move
+  const copy = assisted ? 'Guide me' : ready ? '' : data.phase === 'Stay' && move === 'Safe' ? '' : move
   put(
     tip,
     arrow +
@@ -175,11 +175,13 @@ export function paint(
     assisted ? 'Guide me' : net ? 'Recenter toward ' + move : 'Help · ' + move,
   )
   const clock = id('pClock', 'net-clock')
-  get(clock).hidden = data.seconds === undefined
+  get(clock).hidden = data.seconds === undefined && data.phase !== 'Clear'
   get(clock).classList.toggle('danger', data.crash && data.phase === 'Impact')
   put(
     clock,
-    icon(data.shield, 18) + (data.phase || 'Next') + ' ' + Math.max(0, Math.ceil(data.seconds || 0)),
+    icon(data.shield, 18) +
+      (data.phase || 'Next') +
+      (data.seconds === undefined ? '' : ' ' + Math.max(0, Math.ceil(data.seconds)) + 's'),
   )
   put(
     'focusPrice',
@@ -225,7 +227,7 @@ export function paint(
     Tag: 'Target',
   }
   const action = data.verb === 'Yoink' ? 'Hold to steal' : data.verb
-  const key = net ? 'E' : store.prefs.keys[5].replace('Key', '')
+  const key = store.prefs.keys[5].replace('Key', '')
   put(
     hand,
     icon(glyph[data.verb] || 'Hand', 32) +

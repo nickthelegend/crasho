@@ -61,6 +61,17 @@ export function requireValidator(identity: PublicKey, config: Account, room: Acc
 // service key. Verify the same DCAP quote whose MRTD we show, with a fresh
 // room- and identity-specific challenge. Never forward an auth token to Proof.
 export async function attestRoom(endpoint: string, room: PublicKey) {
+  let evidence:
+    | {
+        quote: string
+        nonce: string
+        challenge: string
+        roomAddress: string
+        collateral: string
+        slot: number
+        accounts: { address: string; owner: string; data: string; lamports: number }[]
+      }
+    | undefined
   let validator = '',
     measurement = ''
   const time = await attest(endpoint, async (origin) => {
@@ -93,27 +104,83 @@ export async function attestRoom(endpoint: string, room: PublicKey) {
     ])
     if (!result.ok) throw Error('TEE quote unavailable')
     const raw = Buffer.from((await result.json()).quote, 'base64')
-    const collateral = await getCollateral('https://pccs.phala.network/tdx/certification/v4', raw)
+    const source = 'https://pccs.phala.network/tdx/certification/v4'
+    const collateral = await getCollateral(source, raw)
     verify(raw, collateral, Math.floor(Date.now() / 1000))
     const report = Quote.parse(raw).report
     const td = report.asTd10() ?? report.asTd15()?.base
     if (!td || !challenge.equals(Buffer.from(td.reportData))) throw Error('Invalid TDX challenge')
     const base = new Connection('https://rpc.magicblock.app/devnet', 'confirmed')
-    const [config, r, secret] = await base.getMultipleAccountsInfo([
-      P.config,
-      record(room),
-      record(P.secret(room)),
-    ])
+    const addresses = [P.config, record(room), record(P.secret(room))]
+    const { context, value } = await base.getMultipleAccountsInfoAndContext(addresses)
+    const [config, r, secret] = value
     if (!(await readIdentity()).equals(identity)) throw Error('TEE identity changed')
     requireValidator(identity, config, r, secret)
+    // Allowlist public fields. No RPC endpoint, session or authorization
+    // object is retained. These are delegation records, never secret state.
+    evidence = {
+      quote: raw.toString('base64'),
+      nonce: Buffer.from(nonce).toString('base64'),
+      challenge: challenge.toString('base64'),
+      roomAddress: String(room),
+      collateral: source,
+      slot: context.slot,
+      accounts: value.map((account, i) => ({
+        address: String(addresses[i]),
+        owner: String(account!.owner),
+        data: account!.data.toString('base64'),
+        lamports: account!.lamports,
+      })),
+    }
     validator = String(identity)
     measurement = Buffer.from(td.mrTd).toString('hex')
   })
   return {
     time,
+    evidence,
     validator,
     measurement,
     room: String(record(room)),
     secret: String(record(P.secret(room))),
   }
+}
+
+export function exportAttestation(t: Awaited<ReturnType<typeof attestRoom>>) {
+  if (!t.evidence) return
+  const { time, validator, measurement, evidence } = t
+  const file = new Blob(
+    [
+      JSON.stringify(
+        {
+          version: 1,
+          time,
+          validator,
+          measurement,
+          quote: evidence.quote,
+          nonce: evidence.nonce,
+          challenge: evidence.challenge,
+          roomAddress: evidence.roomAddress,
+          collateral: evidence.collateral,
+          slot: evidence.slot,
+          accounts: evidence.accounts.map(({ address, owner, data, lamports }) => ({
+            address,
+            owner,
+            data,
+            lamports,
+          })),
+          encoding: 'base64',
+          challengeFormat: 'SHA-512(nonce || room || validator)',
+          buildApproval: 'unknown',
+        },
+        null,
+        2,
+      ),
+    ],
+    { type: 'application/json' },
+  )
+  const link = document.createElement('a')
+  link.download = 'crasho-attestation-' + evidence.roomAddress + '.json'
+  link.href = URL.createObjectURL(file)
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }

@@ -174,6 +174,7 @@ export function panels(
     sel: number[] = [],
     trade = false,
     step = 0,
+    bindPage = 0,
     filter = -1,
     out: Awaited<ReturnType<typeof card>> | undefined,
     yes = false,
@@ -335,7 +336,7 @@ export function panels(
           ? { captions: 'Captions' }
           : display
             ? { reduce: 'Reduce motion', shake: 'Shake', flash: 'Flashes', contrast: 'Contrast' }
-            : { mirror: 'Left hand', big: 'Big buttons', invert: 'Invert Y' }
+            : { mirror: 'Left hand', big: 'Big buttons', invert: 'Invert Y · Practice' }
         return (
           tabs(['settings', 'display', 'inputs'], page) +
           (sound
@@ -377,9 +378,10 @@ export function panels(
       }
       case 'bind':
         return (
-          '<div class="bindingGrid">' +
+          '<div class="bindingGrid"><header><b>Action</b><b>Keyboard</b><b>Controller</b></header>' +
           settingsLabels
             .map((label, i) => {
+              if (Math.floor(i / 6) !== bindPage) return ''
               const symbol: Icon = (
                 [
                   'ArrowUp',
@@ -404,17 +406,24 @@ export function panels(
                 '<div title="' +
                 label +
                 '">' +
-                icon(symbol, 20) +
+                '<span>' +
+                icon(symbol, 18) +
+                ' ' +
+                (i === 9 ? 'Auto' : label) +
+                '</span>' +
                 btn('bindkey:' + i, listen === i ? '…' : alias(i)) +
                 (i >= 4
                   ? btn('bindpad:' + i, listen === i + 20 ? '…' : String(pf.buttons[i - 4]))
-                  : '') +
+                  : '<span>—</span>') +
                 '</div>'
               )
             })
             .join('') +
-          '</div>' +
-          btn('inputs', 'Back', 'wide')
+          '</div><div class="actions">' +
+          ico('bindPage:' + ((bindPage + 2) % 3), 'Previous', 'ChevronLeft') +
+          btn('inputs', 'Back · ' + (bindPage + 1) + '/3') +
+          ico('bindPage:' + ((bindPage + 1) % 3), 'Next', 'ChevronRight') +
+          '</div>'
         )
       case 'home':
       case 'upgrade':
@@ -926,7 +935,10 @@ export function panels(
         return
       }
     } else if (cmd === 'backHelp') step = Math.max(0, step - 1)
-    else if (cmd === 'expand') {
+    else if (cmd === 'bindPage') {
+      bindPage = n
+      listen = -1
+    } else if (cmd === 'expand') {
       id = id === n ? 0 : n
     } else if (cmd === 'bookBack') return open('book', 0, true)
     else if (cmd === 'filter') filter = n

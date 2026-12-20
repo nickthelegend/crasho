@@ -1,4 +1,13 @@
-import { fadeMaterial, auras, framePad, dropHeight, armFade } from '../render/payoff'
+import {
+  structureMaterial,
+  protectSurface,
+  padMarkers,
+  streetMaterial,
+  auras,
+  framePad,
+  dropHeight,
+  armFade,
+} from '../render/payoff'
 import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
 import { holdView, keepRunnerInFrame, springArm, stackLift } from '../render/boom'
@@ -87,7 +96,7 @@ function buildTown(world: T.Scene) {
     const bars = group(new T.Group())
     for (let j = 0; j < 3; j++)
       ring(bars, 0x1feaff, 0, 0.4 + j * 0.55, 0, 8, 0.061, 48).rotation.x = pi / 2
-    const mesh = bake(bars, solid)
+    const mesh = bake(bars, streetMaterial)
     mesh.position.set(x / 10, 0, z / 10)
     world.add(mesh)
     lockGates.push(mesh)
@@ -100,10 +109,13 @@ function buildTown(world: T.Scene) {
     cyl(base, 0x4e3d6b, 0, 0.228, 0, 1.565, 0.133, 1.61, 28)
     ring(base, colors[tier], 0, 0.282, 0, 1.5, 0.11, 32).rotation.x = pi / 2
     const end = MAP.blockStart[tier + 1]
-    stamp(
-      world,
-      bake(base, solid),
-      sockets.slice(start, end).map(([x, z]) => [x / 10, 0, z / 10]),
+    protectSurface(
+      stamp(
+        world,
+        bake(base, solid.clone()),
+        sockets.slice(start, end).map(([x, z]) => [x / 10, 0, z / 10]),
+      ),
+      true,
     )
   }
   for (const [px, pz, pr] of [MAP.vaultPlate, MAP.vaultPlateIn]) {
@@ -122,7 +134,7 @@ function buildTown(world: T.Scene) {
   ring(doorGroup, gold, 0, 3.4, 0.4, 2.1, 0.27, 30)
   for (let k = 0; k < 6; k++)
     box(doorGroup, gold, 0, 3.4, 0.424, 0.23, 4.25, 0.22).rotation.z = (pi * k) / 6
-  const door = bake(doorGroup, solid)
+  const door = bake(doorGroup, streetMaterial)
   world.add(door)
   for (const side of [-1, 1]) {
     const deck = new T.Group()
@@ -165,7 +177,7 @@ function buildTown(world: T.Scene) {
       )
     stamp(
       world,
-      bake(deck, solid),
+      bake(deck, structureMaterial),
       MAP.refugeZ.map((z) => [centre, 0, z / 10]),
     )
   }
@@ -173,12 +185,16 @@ function buildTown(world: T.Scene) {
     box(g, ink, i, 0.04, -208.5, 1.98, 0.08, 3)
     box(g, gold, i, 0.13, -208.5, 0.34, 0.14, 3)
   }
-  world.add(streetBatch(g, fadeMaterial))
+  world.add(streetBatch(g, streetMaterial))
   return { door, lockGates, homes }
 }
 export async function arena() {
   await prepareLOD
-  const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  const renderer = new T.WebGLRenderer({
+    stencil: true,
+    antialias: false,
+    powerPreference: 'high-performance',
+  })
   document.querySelector('#world')!.append(renderer.domElement)
   const world = new T.Scene(),
     cam = new T.PerspectiveCamera(55, 1, 0.1, 240)
@@ -191,6 +207,7 @@ export async function arena() {
     await (await import('./bookingInvite')).installStreetBanner(world).catch(console.warn)
   }
   const { door, lockGates, homes } = buildTown(world),
+    markers = padMarkers(world),
     glow = auras(world)
   const pillar = dropBeam(world)
   const lava = bearWave(world, 120)
@@ -224,6 +241,10 @@ export async function arena() {
   )
   beam.rotation.x = -pi / 2
   world.add(beam)
+  const steps = new T.Group()
+  for (let j = 0; j < 6; j++) box(steps, 0xe1ff71, j * 0.5, j * 0.623, 0, 0.51, 0.055, 1.94)
+  const climb = bake(steps, solid)
+  world.add(climb)
   const drops = new T.InstancedMesh(
     new T.CylinderGeometry(0.132, 0.132, 0.059, 8),
     new T.MeshBasicMaterial({ color: 0x59ff19 }),
@@ -373,6 +394,8 @@ export async function arena() {
     goal: XY | null,
     floor: number,
     overview: boolean,
+    preferred?: number,
+    highlightedRefuge?: XY,
   ) {
     moodMap = prices
     stageTime.value = store.prefs.reduce ? 0 : t
@@ -479,6 +502,13 @@ export async function arena() {
     n = 0
     used.length = 0
     pointer.position.set(x, high + 0.039, z)
+    const stairs =
+      goal && MAP.refugeZ.includes(goal[1]) && rules.onHighGround(goal) ? goal : highlightedRefuge
+    climb.visible = !!stairs && thief.level !== 4
+    if (climb.visible && stairs) {
+      climb.scale.x = Math.sign(stairs[0])
+      climb.position.set(climb.scale.x * (MAP.refugeX[0] / 10 - 2.75), 0.71, stairs[1] / 10)
+    }
     beam.visible = !!goal
     if (goal) beam.position.set(goal[0] / 10, height(goal) + 0.12, goal[1] / 10)
     for (const [i, a] of av.entries()) {
@@ -492,14 +522,16 @@ export async function arena() {
       b.z += (target.z - b.z) * k
       b.respawns = a.respawns
       const d = length(pos, xy(b)) / 10
-      b.root.visible = b.shadow.visible = d < 58 && !(own && hideThief)
+      b.root.visible = b.shadow.visible = d < 58
       if (!b.root.visible) continue
       b.floor = own ? floor : a.level === 4 ? 0 : Math.max(0, a.level - 1)
       const groundY = height(xy(b)) + 0.11 + b.floor * storey,
         y = groundY + (own ? jump : 0),
         speed = Math.min(1, Math.hypot(b.x - px, b.z - pz) / Math.max(0.01, dt * 55))
       b.root.position.set(b.x / 10, y, b.z / 10)
-      b.shadow.position.set(b.x / 10, groundY + 0.015, b.z / 10)
+      if (own && hideThief)
+        b.root.position.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), -1.16)
+      b.shadow.position.set(b.root.position.x, groundY + 0.015, b.root.position.z)
       if (speed > 0.1) b.root.rotation.y = Math.atan2(b.x - px, b.z - pz)
       else if (own) b.root.rotation.y = pi - yaw
       const heavy = loot(a)
@@ -533,6 +565,22 @@ export async function arena() {
       house.root.visible = d < 64
       if (!house.root.visible) continue
       house.update(b.upgrades[2], t, cut, cam, store.prefs.reduce, false)
+      if (i === seat)
+        markers(
+          !!thief.carrying && d < 19,
+          preferred,
+          (j) =>
+            j < rules.padCap(b.upgrades[2]) &&
+            !b.pads[j].creature &&
+            rules.floorOf(j) === Math.max(0, thief.level - 1),
+          (j) => {
+            const [px, pz] = spotXZ(j)
+            return [ox + px, 0.51 + house.height(rules.floorOf(j)), oz + pz]
+          },
+          t,
+          store.prefs.reduce,
+          (j) => d < 19 && !!b.pads[j]?.creature && !b.pads[j].lifted && rules.floorOf(j) <= cut,
+        )
       for (const [j, p] of b.pads.entries()) {
         const f = rules.floorOf(j)
         if (!p.creature || p.lifted || f > cut) continue
@@ -548,7 +596,11 @@ export async function arena() {
           az,
           1.15,
           t,
-          overview ? 0 : -yaw,
+          overview
+            ? 0
+            : (thief.yoinkSeat === i + 1 && thief.yoinkPad === j) || (i === seat && j === reveal)
+              ? Math.atan2(cam.position.x - ax, cam.position.z - az)
+              : -yaw,
           d,
         )
       }

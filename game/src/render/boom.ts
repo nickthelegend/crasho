@@ -107,8 +107,8 @@ export function followYaw(yaw: number, heading: number, dt: number) {
   return yaw + Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 4.8))
 }
 
-// Look across the line from the thief to the toy. Hide the local mesh when
-// the two occupy the same spot, where no orbit can separate them.
+// Centre both subjects. Signal overlap so the renderer can stage the runner
+// alongside the toy without changing the authoritative movement position.
 export function holdView(
   cam: PerspectiveCamera,
   x: number,
@@ -119,18 +119,22 @@ export function holdView(
   weight: number,
 ) {
   const angle = Math.atan2(px - x, pz - z)
-  const aim = new Vector3(px, y + 1.15, pz)
+  const gap = Math.hypot(px - x, pz - z)
+  const aim = new Vector3((px + x) / 2, y + 1.15, (pz + z) / 2)
   const side = new Vector3(Math.cos(angle), 0, -Math.sin(angle))
   if (side.dot(cam.position.clone().sub(aim)) < 0) side.negate()
   const old = cam.quaternion.clone()
   cam.position.lerp(
     aim
       .clone()
-      .addScaledVector(side, 4.6)
+      .addScaledVector(
+        side,
+        Math.max(4.6, (gap * 0.5 + 1.65) / (cam.aspect * Math.tan((cam.fov * Math.PI) / 360))),
+      )
       .add(new Vector3(0, 2.1, 0)),
     weight,
   )
   cam.lookAt(aim)
   cam.quaternion.slerp(old, 1 - weight)
-  return Math.hypot(px - x, pz - z) < 1.2
+  return gap < 1.2
 }

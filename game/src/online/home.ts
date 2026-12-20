@@ -49,7 +49,7 @@ export function season(w: WeekState & { soar?: Rankings }) {
           '</details>',
       )
       .join('') +
-    '<h3>Coin Wars</h3>' +
+    '<h3>Coin Wars · Game Wen</h3>' +
     w.coinWen
       .map((v, i) => ({ v, i }))
       .filter((x) => x.v)
@@ -57,7 +57,14 @@ export function season(w: WeekState & { soar?: Rankings }) {
       .slice(0, 8)
       .map(
         ({ v, i }, j) =>
-          '<div class="rank26">#' + (j + 1) + logo(CATALOG.coins[i].symbol) + n(v) + '</div>',
+          '<div class="rank26">#' +
+          (j + 1) +
+          logo(CATALOG.coins[i].symbol) +
+          '<span>' +
+          CATALOG.coins[i].symbol +
+          '</span>' +
+          n(v) +
+          '</div>',
       )
       .join('')
   )
@@ -214,7 +221,7 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
       const j = g.itemSlot,
         k = ids[j],
         p = h.pads[j]
-      if (!k) return btn('inventory', 'Inventory')
+      if (!k) return art((g.lastLoss || 'Copy moved') + btn('inventory', 'Inventory'))
       const c = rules.creature(k),
         ready = at && settled(h, j)
       const head =
@@ -267,7 +274,9 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
                     : p.insuredUntil > t
                       ? 'Covered ' + time((p.insuredUntil - t) * 60)
                       : h.cash < rules.premium(k)
-                        ? 'Need ' + n(rules.premium(k) - h.cash)
+                        ? h.cash + h.pile >= rules.premium(k)
+                          ? btn('collect', 'Collect ' + n(h.pile), 'yellow')
+                          : 'Need ' + n(rules.premium(k) - h.cash)
                         : '') +
                   (cold ? ' · Storage full' : '') +
                   '</small>'
@@ -320,6 +329,15 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
                     .join(' · ') +
                   '</b>'
                 : '') +
+        (inv && !ids.some(Boolean)
+          ? art(
+              (g.defence >= 0
+                ? 'Raid in progress'
+                : g.raidOutcome
+                  ? 'No producers'
+                  : g.lastLoss || 'No creatures yet') + btn('dismiss', 'Back to street', 'lime'),
+            )
+          : '') +
         (!inv && !swap ? '<h3>' + icon('Store') + ' Sell</h3>' : '') +
         '<div class="lootGrid">' +
         ids
@@ -362,6 +380,9 @@ export function dashboard(h: HomeState & { wen?: WenBalance }, g?: Game) {
       return (
         tabs +
         cash +
+        (!rules.atBase(xy(g.me), g.seat)
+          ? btn('pinBase:' + g.seat, icon('Navigation') + 'Return home', 'wide blue')
+          : '') +
         upgrades(u, rules.upgradeMax, (i) => rules.upgradeCost(i, u[i]), h.cash, at, 'upgrade') +
         '<div class="actions">' +
         btn('cycleInfo', icon('Orbit') + 'Cycle ' + (h.cycle + 1), 'blue') +

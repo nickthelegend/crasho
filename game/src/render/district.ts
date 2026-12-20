@@ -1,3 +1,4 @@
+import { streetMaterial } from './payoff'
 import * as T from 'three'
 import { C, PI, bake, ball, box, cyl, group, lathe, solid, stamp, streetBatch, tube, cut } from './kit'
 const { red, white, cream, gold, leaf, sky, violet, lime, cyan, honey, ink, orange } = C
@@ -10,7 +11,7 @@ function planter() {
     ball(p, i % 2 ? leaf : 0x81c529, x, 0.49, 0.013, 0.6, 0.518, 0.63, 7)
     ball(p, [white, red, gold][i % 3], x, 0.651, 0.164, 0.216, 0.212, 0.222, 6)
   }
-  return bake(p, solid)
+  return bake(p, streetMaterial)
 }
 function lamp() {
   const p = new T.Group()
@@ -20,7 +21,7 @@ function lamp() {
   ball(p, 0xfff4a6, 0, 2.977, 0, 0.621, 0.686, 0.621, 10)
   cyl(p, ink, 0, 3.286, 0, 0.077, 0.206, 0.291, 8)
   ball(p, gold, 0, 3.436, 0, 0.145)
-  return bake(p, solid)
+  return bake(p, streetMaterial)
 }
 function parasol() {
   const p = new T.Group()
@@ -33,7 +34,7 @@ function parasol() {
     ball(g, c, 0.43, -0.033, 1.296, 0.876, 0.376, 0.38, 6).rotation.y = 0.315
   }
   ball(p, gold, 0, 3.11, 0, 0.187)
-  return bake(p, solid)
+  return bake(p, streetMaterial)
 }
 function shapeCone(p: T.Group, c: number) {
   const a = ball(p, c, 0, 0, 0, 0.01)
@@ -71,7 +72,7 @@ function spray() {
     ball(g, white, 0.655, 0.97, 0, 0.096, 0.183, 0.09, 6)
   }
   ball(p, sky, 0, 1.578, 0, 0.334)
-  return bake(p, solid)
+  return bake(p, streetMaterial)
 }
 export function district(world: T.Scene, high: T.Group) {
   const flowers: number[][] = [],
@@ -122,7 +123,7 @@ export function district(world: T.Scene, high: T.Group) {
       const z = 2.5 + i * 4.2
       ball(p, 0x55b741, j * 32.92, 0.586, z, 2.29, 2.144, 4.85, 8)
     }
-  world.add(streetBatch(p))
+  world.add(streetBatch(p, streetMaterial))
   stamp(
     world,
     planter(),

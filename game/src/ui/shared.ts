@@ -93,6 +93,7 @@ export function upgrades(
           ).join('') +
           '</div>' +
           priceButton(cmd + ':' + i, cost, !at || balance < cost, max) +
+          (at && !max && cost > balance ? '<small>Need ' + short(cost - balance) + '</small>' : '') +
           '</div>'
         )
       })
@@ -159,6 +160,7 @@ export const rankRow = (
 export const scoreInfo = () =>
   row(icon('ShoppingBag') + 'Heist', '+220–400') +
   row(icon('Trophy') + 'Top raid', '+100') +
+  row(icon('BookOpen') + 'Collection', '+100') +
   row(icon('Target') + 'Tag', '+80') +
   row(icon('Waves') + 'Ride', '+35') +
   row(icon('House') + 'Bank', '+25')

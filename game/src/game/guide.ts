@@ -101,9 +101,9 @@ export function destination(s: State): Destination | null {
     s.wave.active &&
     p.d >= 0 &&
     eta(s, p) > -2.5 &&
-    (escape || s.lesson === 6 || (!p.bag.length && eta(s, p) < 7))
+    (escape || s.lesson === 6 || (safe(s, p) && p.ground) || (!p.bag.length && eta(s, p) < 7))
   )
-    return safe(s, p) && Math.abs(p.x) > 9.8
+    return safe(s, p) && p.ground && Math.abs(p.x) > 9.8
       ? [p, 'Safe · Stay here', 0]
       : [
           refuge(p),

@@ -1,7 +1,7 @@
 import { registerSign } from './sightline'
 import { houseWidth } from '../game/home'
 import { MAP } from '@crasho/sdk'
-import { fadeMaterial } from './payoff'
+import { structureMaterial, protectSurface, streetMaterial } from './payoff'
 import { makeHouse } from './homes'
 import * as T from 'three'
 import {
@@ -127,7 +127,7 @@ export function building(col: number, kind: number) {
     ball(p, gold, 0, h + 3, 0, 0.601)
   }
   awning(p, col, 7.92, 2.788, 3.638, 11)
-  return bake(p, solid)
+  return bake(p, streetMaterial)
 }
 export function tree() {
   const p = new T.Group()
@@ -139,7 +139,7 @@ export function tree() {
     [0, 2.45, -0.67, 1.76],
   ])
     ball(p, y > 3 ? 0x98d832 : 0x58b333, x, y, z, r, r * 1.04, r, 8)
-  return bake(p, fadeMaterial)
+  return bake(p, streetMaterial)
 }
 export function tower() {
   const p = new T.Group()
@@ -165,7 +165,7 @@ export function tower() {
   ])
   ball(p, red, 0, 15.47, 0, 5.83, 4, 5.83, 18)
   ball(p, gold, 0, 17.67, 0, 0.78)
-  return bake(p, solid)
+  return bake(p, streetMaterial)
 }
 export function market() {
   const p = new T.Group()
@@ -185,7 +185,7 @@ export function market() {
         6,
       )
   awning(p, red, 4.956, 3.14, 0)
-  return bake(p, solid)
+  return bake(p, streetMaterial)
 }
 function base(i: number, color: number) {
   const p = new T.Group(),
@@ -202,7 +202,7 @@ function base(i: number, color: number) {
     ball(p, gold, sg * 15.13, 2.785, z + j * 2, 0.54)
   }
   box(p, sky, sg * 14.5, 0.031, z, 1, 0.044, 4)
-  return bake(p, fadeMaterial)
+  return bake(p, streetMaterial)
 }
 function stairs() {
   const p = new T.Group()
@@ -243,7 +243,7 @@ function stairs() {
     a.rotation.y = -PI / 2
     arrow(a, 0, 0, 0, 1.27)
   }
-  return bake(p, solid)
+  return bake(p, structureMaterial)
 }
 export function floatSign(
   p: T.Object3D,
@@ -270,11 +270,12 @@ export function floatSign(
   ctx.fillText(title, 320, 89, 602)
   const sign = put(
     p,
-    new T.Mesh(new T.PlaneGeometry(w, w * 0.197), new T.MeshBasicMaterial({ map, transparent: true })),
+    new T.Mesh(new T.PlaneGeometry(w, w * 0.197), new T.MeshBasicMaterial({ map, alphaTest: 0.4 })),
     x,
     y,
     z,
   )
+  protectSurface(sign)
   sign.rotation.y = a
   if (p instanceof T.Scene) registerSign(p, sign, w, title.startsWith('BASE'))
   return sign
@@ -420,16 +421,16 @@ export function town(world: T.Scene) {
   ring(door, honey, 0, 4, 0.266, 1.373, 0.24)
   for (let j = 0; j < 4; j++) box(door, gold, 0, 4, 0.421, 0.25, 4.2, 0.236).rotation.z = (j * PI) / 4
   ball(door, gold, 0, 4, 0.441, 1.43, 1.43, 0.6)
-  const gate = put(world, bake(door), 0, 0, -240)
+  const gate = put(world, bake(door, streetMaterial), 0, 0, -240)
   const desk = new T.Group()
   for (const j of [-1, 1]) cyl(desk, honey, 2.426 * j, 1.83, 0, 0.088, 3.66)
   box(desk, violet, 0, 0.418, 0, 4.92, 0.836, 0.71, 0.132)
   box(desk, gold, 0, 0.913, 0, 5.175, 0.163, 0.932, 0.069)
   awning(desk, violet, 5.512, 3.382, 0, 9)
-  const counter = put(world, bake(desk, solid), 0, 0, 18)
+  const counter = put(world, bake(desk, streetMaterial), 0, 0, 18)
   for (const j of [-1, 1])
     floatSign(world, 0, 3.966, 18 + j * 0.505, j < 0 ? PI : 0, 'PAWN SHOP', '#7b229b', 5.085)
-  world.add(streetBatch(deco, fadeMaterial))
+  world.add(streetBatch(deco, streetMaterial))
   const clouds = new T.Group()
   for (let i = 0; i < 6; i++)
     ball(clouds, white, (i - 3) * 2, Math.sin(i * 3) * 0.76, 0, 6 + (i % 3), 4 + (i % 3), 5, 7)

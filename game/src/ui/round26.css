@@ -999,10 +999,22 @@ body:has(#modal article, .net-pop, #proof[open]) :is(.combat, #labels, #moment) 
     left: var(--pad);
     right: auto;
     transform-origin: bottom left;
-    scale: -1 1;
   }
-  & .actions26 button {
-    scale: -1 1;
+  & .actions26 button.use {
+    left: 8px;
+    right: auto;
+  }
+  & .actions26 .leap {
+    left: 0;
+    right: auto;
+  }
+  & .actions26 .padlock {
+    left: 83px;
+    right: auto;
+  }
+  & .actions26 .robot {
+    right: 0;
+    left: auto;
   }
   & .joystick,
   & .extras,
@@ -1029,7 +1041,7 @@ body:has(#modal article, .net-pop, #proof[open]) :is(.combat, #labels, #moment) 
   right: var(--pad);
 }
 #ui :is(#net-play, #hud) .combat.coarse.southpaw .actions26 button:active {
-  scale: -0.93 0.93;
+  scale: 0.93;
 }
 
 #ui :is(#net-play, #hud) .combat .spot-picker > div {
@@ -1228,4 +1240,78 @@ body:has(#moment) .combat:has(#scoreLines > div + div) kbd {
   & > details > :not(summary, .stash:has(details[open] [data-claim])) {
     display: none;
   }
+}
+
+#modal .bindingGrid {
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+#modal .bindingGrid > :is(header, div) {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  align-items: center;
+  text-align: center;
+  font: 900 15px Nunito;
+  gap: 6px;
+  padding: 6px;
+}
+#modal .bindingGrid > header {
+  background: none;
+  color: var(--ink);
+  border: none;
+  font-size: 14px;
+}
+#modal .bindingGrid > div span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+#modal .bindingGrid > div:nth-child(3) svg {
+  rotate: 180deg;
+}
+#modal .bindingGrid button {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+#net-overlay .raidStrip {
+  background: #311745;
+  color: #fff4cb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 16px;
+  min-height: 38px;
+  font: 900 17px Nunito;
+}
+.raidStrip time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+#net-overlay .raidStrip button {
+  min-height: 44px;
+  font-size: 16px;
+  padding: 5px 12px;
+}
+#scoreLines [data-event='tag'] {
+  color: #ffe872;
+}
+#scoreLines [data-event='pickup'] {
+  color: #f4b6ff;
+}
+#dialog article:has(input[type='datetime-local']) details summary {
+  cursor: pointer;
+  min-height: 44px;
+  font: 900 14px Nunito;
+  padding: 12px 0;
+}
+#dialog input[type='datetime-local'] {
+  min-height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 4px;
 }

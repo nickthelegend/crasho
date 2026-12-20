@@ -2,12 +2,18 @@ import { short } from './format'
 
 export type FeedEvent =
   | { kind: 'collected'; amount: number }
+  | { kind: 'pickup'; actor: number; item: number; local: number }
+  | { kind: 'tag'; actor: number; victim: number; item: number; local: number }
   | { kind: 'drop'; seconds: number }
   | { kind: 'stolen'; rate?: number }
 export function feedText(event: FeedEvent) {
   switch (event.kind) {
     case 'collected':
       return 'Collected +' + event.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
+    case 'pickup':
+      return (event.actor === event.local ? 'You' : '#' + (event.actor + 1)) + ' took drop'
+    case 'tag':
+      return event.actor === event.local ? 'Tag · bag recovered' : 'Tagged · bag lost'
     case 'drop':
       return 'Drop ' + Math.max(0, Math.ceil(event.seconds)) + 's'
     case 'stolen':
@@ -25,7 +31,8 @@ export function clearLane() {
 export function announce(html: string, _ms = 2500, priority = false, event?: FeedEvent) {
   const el = document.getElementById('scoreLines') ?? document.getElementById('toast')
   if (!el) return
-  if (priority) el.replaceChildren()
+  const tag = el.querySelector('[data-event=tag]')
+  if (priority && !tag) el.replaceChildren()
   const line = document.createElement('div')
   line.innerHTML = html
   const raw = line.textContent || ''
@@ -33,6 +40,11 @@ export function announce(html: string, _ms = 2500, priority = false, event?: Fee
   if (event) {
     line.textContent = feedText(event)
     line.dataset.event = event.kind
+    if ('actor' in event) {
+      line.dataset.actor = String(event.actor)
+      line.dataset.item = String(event.item)
+      if ('victim' in event) line.dataset.victim = String(event.victim)
+    }
   } else if (passed)
     line.textContent =
       'Passed ' +
@@ -79,9 +91,10 @@ export function announce(html: string, _ms = 2500, priority = false, event?: Fee
     line.textContent = text
     if (img) line.prepend(img)
   }
-  el.prepend(line)
+  if (tag && event?.kind !== 'tag') tag.after(line)
+  else el.prepend(line)
   while (el.children.length > 2) el.lastElementChild!.remove()
-  window.setTimeout(() => line.remove(), 2500)
+  window.setTimeout(() => line.remove(), event?.kind === 'tag' ? 3500 : _ms || 2500)
 }
 type Bounds = Pick<DOMRect, 'left' | 'right' | 'bottom' | 'top'>
 let covers: Bounds[] = []

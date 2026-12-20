@@ -1,3 +1,4 @@
+import { exportAttestation } from './attest'
 import { mountSheet, receipt } from './sheet'
 import { PROGRAM_ID, weekOf } from '@crasho/sdk'
 import { icon } from '../ui/icons'
@@ -24,7 +25,7 @@ export function updateProof(g: Game, fill: (id: string, html: string) => void) {
     node = document.getElementById('built-magic')
   if (!panel || !node) return
   const load = () => {
-    if (panel.open) mountSheet(node, g.r.id, !!g.over, weekOf(g.r.endsAt), undefined, g.seat)
+    if (panel.open) mountSheet(node, g.r.id, !!g.over || g.ended, weekOf(g.r.endsAt), undefined, g.seat)
   }
   panel.ontoggle = load
   load()
@@ -42,18 +43,42 @@ export function updateProof(g: Game, fill: (id: string, html: string) => void) {
           ]
             .map(([name, value]) => '<dt>' + name + '</dt><dd>' + escape(value) + '</dd>')
             .join('') +
-          '</dl>Quote verified · Build approval unknown</details>'
+          '</dl>Quote verified · Build approval unknown' +
+          (t.evidence ? '<button id="exportQuote">Export attestation</button>' : '') +
+          '</details>'
       : t === undefined
         ? 'Checking TEE…'
         : 'TEE unverified',
   )
-  if (!panel.open && !g.ended && !g.grabReceipt) return
-  const actions = [{ sig: g.access.signature, name: 'Sponsor' }, ...g.sigs]
-    .map((s, i) => receipt({ kind: i ? 'er' : 'tx', label: s.name, value: s.sig }))
-    .join('')
+  const download = document.getElementById('exportQuote')
+  if (download && t) download.onclick = () => exportAttestation(t)
+  if (!panel.open && !g.ended && !g.grabReceipt && !g.dropWinners.length) return
+  const decisive = g.sigs.filter((s) => ['Place', 'Grab', 'Steal'].includes(s.name))
+  if (g.grabReceipt && !decisive.some((s) => s.sig === g.grabReceipt))
+    decisive.push({ name: 'Grab', sig: g.grabReceipt })
+  const recent = g.sigs.filter((s) => !decisive.includes(s))
+  const rows = (list: typeof g.sigs) =>
+    list.map((s) => receipt({ kind: 'er', label: s.name, value: s.sig })).join('')
+  const other = rows(recent) + receipt({ kind: 'tx', label: 'Sponsor', value: g.access.signature })
+  const actions =
+    rows(decisive) + (other ? '<details><summary>Other receipts</summary>' + other + '</details>' : '')
   fill(
     'net-txs',
-    (g.grabReceipt ? receipt({ kind: 'er', label: 'your grab', value: g.grabReceipt }) : '') +
+    g.awardHTML +
+      (g.ended
+        ? ''
+        : g.dropWinners
+            .map(
+              (d) =>
+                '<p>Drop #' +
+                d.item +
+                ' · ' +
+                (d.seat === g.seat ? 'You' : '#' + (d.seat + 1)) +
+                ' (seat ' +
+                d.seat +
+                ')</p>',
+            )
+            .join('')) +
       (actions ? '<details><summary>Actions</summary>' + actions + '</details>' : ''),
   )
 }

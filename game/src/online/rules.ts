@@ -1,3 +1,7 @@
+import { Buffer } from 'buffer'
+import { PublicKey, type AccountInfo } from '@solana/web3.js'
+import { P, PROGRAM_ID } from '@crasho/sdk'
+import idl from '../../../backend/sdk/src/idl/crasho.json'
 import {
   MAP,
   rules,
@@ -467,4 +471,93 @@ export function collectedCredit(
 ) {
   const amount = after.cash - before.cash
   return amount > 0 && (before.collectRem + amount) % 5000 === after.collectRem ? amount : 0
+}
+
+// Anchor Entitlements is Borsh (no C padding). The two consumed bits and
+// their external writes commit atomically in Redeem. Policy 2 is reserved
+// before settlement and must never be interpreted as an earned zero.
+export function decodeAward(
+  account: Pick<AccountInfo<Buffer>, 'data' | 'owner'>,
+  id: number,
+  room: PublicKey,
+  week: number,
+  seat: number,
+  owner: PublicKey,
+) {
+  const data = account.data
+  const disc = idl.accounts.find((a) => a.name === 'Entitlements')!.discriminator
+  if (
+    !Number.isSafeInteger(id) ||
+    id < 0 ||
+    !P.room(id).equals(room) ||
+    !account.owner.equals(PROGRAM_ID) ||
+    !Number.isInteger(seat) ||
+    seat < 0 ||
+    seat > 7 ||
+    ![481, 489].includes(data.length) ||
+    !data.subarray(0, 8).equals(Buffer.from(disc)) ||
+    !data.subarray(8, 40).equals(room.toBuffer())
+  )
+    throw Error('Wrong award account')
+  const policy = data[48]
+  if (policy === 0 || policy === 2) return null
+  const off = 49 + 54 * seat
+  if (
+    ![1, 3, 4].includes(policy) ||
+    data.readBigUInt64LE(40) !== BigInt(week) ||
+    owner.equals(PublicKey.default) ||
+    !data.subarray(off, off + 32).equals(owner.toBuffer()) ||
+    data[off + 32] !== seat ||
+    data[off + 51] > 1 ||
+    data[off + 52] > 1 ||
+    data[off + 53] > 3
+  )
+    throw Error('Wrong award')
+  const delta = data.readUInt32LE(off + 33),
+    total = data.readBigUInt64LE(off + 37),
+    sequence = data.readUInt32LE(off + 45),
+    units = data[off + 50],
+    consumed = data[off + 53]
+  if (
+    !sequence ||
+    total < BigInt(delta) ||
+    ![0, 1, 3, 5].includes(units) ||
+    (units && !data[off + 51]) ||
+    (!units && consumed & 2) ||
+    (policy === 4 && (units || consumed))
+  )
+    throw Error('Invalid award state')
+  return {
+    policy,
+    delta,
+    total,
+    sequence,
+    units,
+    qualified: !!data[off + 51],
+    weekly: !!(consumed & 1),
+    wen: !!(consumed & 2),
+  }
+}
+
+export function rematchUrl(current: URL, id: number) {
+  const params = current.searchParams
+  const crew = params.get('night') || params.get('crew')
+  const next = new URL(current.pathname, current.origin)
+  next.searchParams.set('online', 'pvp')
+  // Preserve the same public invite across rematches. Reusing a settled
+  // night as a registration would try to enter a closed booking.
+  next.searchParams.set('crew', crew && /^(?:[a-f0-9]{32}|[0-9]{1,16})$/.test(crew) ? crew : String(id))
+  const invite = params.get('invite')
+  if (invite && /^[a-zA-Z0-9_-]{1,64}$/.test(invite)) next.searchParams.set('invite', invite)
+  return next
+}
+
+export function retainActions(list: { name: string; sig: string }[], name: string, sig: string) {
+  if (list.some((x) => x.sig === sig)) return list
+  const action =
+    ({ grab: 'Grab', place: 'Place', finish: 'Steal' } as Record<string, string>)[name] || name
+  let recent = 0
+  return [{ name: action, sig }, ...list].filter(
+    (x) => ['Grab', 'Place', 'Steal'].includes(x.name) || ++recent <= 5,
+  )
 }

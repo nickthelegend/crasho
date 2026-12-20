@@ -207,7 +207,12 @@ function interact(s: State, p: Player, i: Input) {
       if (prize) {
         p.lastGift = a.k
         p.airBag = a.uid
-        note(s, 'incoming', names[p.i] + ' grabbed the Airdrop!', a.k)
+        note(s, p.i ? 'rivalDrop' : 'gift', names[p.i] + ' grabbed the Airdrop!', a.k, 0, undefined, {
+          kind: 'pickup',
+          actor: p.i,
+          local: 0,
+          item: a.k,
+        })
       }
       p.bag.push(a)
       p.lastE = s.t + 15
@@ -307,8 +312,23 @@ function tags(s: State, p: Player) {
           p.raid = -1
         }
       }
-      if (!v.i) note(s, 'return', 'Tagged! Bag recovered.' + (v.score > before ? ' +80 pts' : ''), a.k)
-      note(s, 'tag', 'Tagged! Bags returned.', a.k, p.i)
+      if (!v.i)
+        note(
+          s,
+          'return',
+          'Tagged! Bag recovered.' + (v.score > before ? ' +80 pts' : ''),
+          a.k,
+          0,
+          undefined,
+          { kind: 'tag', actor: v.i, victim: p.i, local: 0, item: a.k },
+        )
+      note(s, 'tag', 'Tagged! Bags returned.', a.k, p.i, undefined, {
+        kind: 'tag',
+        actor: v.i,
+        victim: p.i,
+        local: 0,
+        item: a.k,
+      })
     }
   }
 }

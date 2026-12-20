@@ -21,9 +21,25 @@ export function preferences(state: State, audio: Sound, after: () => void) {
     reset: () => {},
     gaming: () => false,
   })
+  let polling = false
+  function capturePad() {
+    if (!modal.querySelector('.bindingGrid')) {
+      polling = false
+      return
+    }
+    polling = true
+    const pad = navigator.getGamepads?.()?.find((p) => p?.connected)
+    const button = pad?.buttons.findIndex((b) => b.pressed) ?? -1
+    if (button >= 0) prefs.rebind(button)
+    requestAnimationFrame(capturePad)
+  }
   modal.onclick = (e) => {
     const k = (e.target as HTMLElement).closest('button')?.dataset.go
-    if (k) void prefs.run(k).then(sync)
+    if (k)
+      void prefs.run(k).then(() => {
+        sync()
+        if (k === 'bind' && !polling) capturePad()
+      })
     else if (e.target === modal) prefs.close()
   }
   modal.oninput = (e) => {

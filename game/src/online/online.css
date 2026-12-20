@@ -906,3 +906,26 @@ body:has(#net-play) #toast {
   cursor: pointer;
   line-height: 44px;
 }
+#net-lobby .net-loader {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  margin: 16px auto;
+  border: 5px solid #e1c89d;
+  border-top-color: #7024ad;
+  background: none;
+  animation: roomSpin 0.9s linear infinite;
+}
+@keyframes roomSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #net-lobby .net-loader {
+    animation: none;
+  }
+}
+#net-status small {
+  margin-top: 5px;
+}

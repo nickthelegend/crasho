@@ -1,3 +1,4 @@
+import { keyId } from './ui/guide'
 import { pointToast, pointLane, rankGain } from './ui/points'
 import { announce, clearLane, notifyFeed } from './ui/lane'
 import { steering, followYaw } from './render/boom'
@@ -12,7 +13,7 @@ import './ui/round14.css'
 import './ui/marketHud.css'
 import './ui/dialogs'
 import { dist, empty, home, incoming, point, shop } from './game/state'
-import { context, loaded, clamp } from './game/physics'
+import { context, loaded, clamp, refuge } from './game/physics'
 import { action } from './game/economy'
 import { waypoint } from './game/guide'
 import { tick } from './game/tick'
@@ -250,6 +251,12 @@ function event(raw: string) {
     else ui.open('help')
     return
   }
+  if (raw === 'refuge') {
+    const q = refuge(p)
+    yaw = Math.atan2(q.x - p.x, q.d - p.d)
+    toast('Green stairs')
+    return
+  }
   if (raw === 'report') {
     toast(s.report || 'The first Crash has yet to hit.')
     return
@@ -262,7 +269,10 @@ function event(raw: string) {
   if (raw === 'auto') {
     if (ui.page) ui.close()
     if (s.auto) autoOff()
-    else s.auto = true
+    else {
+      s.auto = true
+      toast('Continuous Auto')
+    }
     s.usedAuto ||= s.auto
     reset()
     return
@@ -299,13 +309,9 @@ function keyAction(n: number) {
       ],
     )
 }
-function keyId(code: string) {
-  const n = pf.keys.indexOf(code)
-  return n >= 0 ? n : ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(code)
-}
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.altKey || e.ctrlKey) return
-  const n = keyId(e.code)
+  const n = keyId(pf.keys, e.code)
   if (ui.rebind(e.code)) {
     e.preventDefault()
     return
@@ -351,7 +357,7 @@ window.addEventListener('keydown', (e) => {
   keyAction(n)
 })
 window.addEventListener('keyup', (e) => {
-  const n = keyId(e.code)
+  const n = keyId(pf.keys, e.code)
   keys.delete(n)
   if (n === 5 && hand === -1) input.e = false
   if (n === 4) ui.stopHold()
@@ -556,6 +562,10 @@ function effects() {
   for (const a of s.notices.splice(0)) {
     if (a.i) {
       if (a.kind === 'rug' && a.i !== p.i && p.bag.some((o) => o.from === a.i)) sound.shout('rug')
+      continue
+    }
+    if (a.kind === 'rivalDrop' && a.feed) {
+      notifyFeed(a.feed)
       continue
     }
     if (a.kind === 'points') {

@@ -1,5 +1,5 @@
 import { clampLabel, reserveSign } from '../ui/lane'
-import { fadeMaterial } from './payoff'
+import { structureMaterial, streetMaterial, protectSurface } from './payoff'
 import * as T from 'three'
 import { rules } from '@crasho/sdk'
 import { spotXZ, storey, buildText } from '../game/home'
@@ -56,10 +56,7 @@ function sign(l: number) {
     ctx.textBaseline = 'middle'
     ctx.fillStyle = '#ffef88'
     ctx.fillText(buildText(l), 384, 65, 720)
-    signage.set(
-      l,
-      new T.MeshBasicMaterial({ map, transparent: true, side: T.DoubleSide, alphaTest: 0.3 }),
-    )
+    signage.set(l, new T.MeshBasicMaterial({ map, side: T.DoubleSide, alphaTest: 0.3 }))
   }
   return new T.Mesh(new T.PlaneGeometry(7.65, 1.26), signage.get(l))
 }
@@ -68,6 +65,7 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
   root.rotation.y = rotation
   const floors = Array.from({ length: rules.maxPads / rules.padsPerFloor }, (_, f) => {
     const slab = new T.Group(),
+      posts = new T.Group(),
       frame = new T.Group(),
       stairs = new T.Group()
     box(slab, ink, 0, -0.055, 0, 7.98, 0.32, 8.38, 0.12)
@@ -78,9 +76,9 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
       for (const m of [-1, 1]) {
         const sx = k * 3.76,
           sz = m * 3.94
-        cyl(slab, hue, sx, 1.8, sz, 0.139, 3.42)
-        cyl(slab, gold, sx, 0.44, sz, 0.22, 0.47)
-        cyl(slab, white, sx, 3.36, sz, 0.21, 0.36)
+        cyl(posts, hue, sx, 1.8, sz, 0.139, 3.42)
+        cyl(posts, gold, sx, 0.44, sz, 0.22, 0.47)
+        cyl(posts, white, sx, 3.36, sz, 0.21, 0.36)
         cyl(frame, 0xffbd3b, sx, 1.83 - storey, sz, 0.078, 3.67)
         box(frame, 0xffeb9e, sx, -0.14, 0, 0.096, 0.11, 7.93)
         box(frame, 0xffbe35, 0, -0.14, sz, 7.65, 0.14, 0.12)
@@ -88,12 +86,13 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
           box(frame, 0xe08d29, sx, -1.86, 0, 0.07, 0.086, 8.34).rotation.x = dir * 0.395
       }
     }
+    const pads = new T.Group()
     for (let j = 0; j < 4; j++) {
       const [u, v] = spotXZ(j)
-      cyl(slab, ink, u, 0.31, v, 0.983, 0.16, 1.04, 24)
-      cyl(slab, hue, u, 0.406, v, 0.877, 0.081, 0.94, 24)
-      ring(slab, 0xcaff48, u, 0.456, v, 0.843, 0.083, 24).rotation.x = Math.PI / 2
-      ring(slab, white, u, 0.455, v, 0.677, 0.032, 24).rotation.x = Math.PI / 2
+      cyl(pads, ink, u, 0.31, v, 0.983, 0.16, 1.04, 24)
+      cyl(pads, hue, u, 0.406, v, 0.877, 0.081, 0.94, 24)
+      ring(pads, 0xcaff48, u, 0.456, v, 0.843, 0.083, 24).rotation.x = Math.PI / 2
+      ring(pads, white, u, 0.455, v, 0.677, 0.032, 24).rotation.x = Math.PI / 2
     }
     if (f > 0) {
       const sx = f === 1 ? 4.88 : -4.88
@@ -124,12 +123,18 @@ export function makeHouse(parent: T.Object3D, x: number, z: number, hue: number,
       box(slab, hue, 1.01, 5.27, -3.92, 2.02, 1.05, 0.11, 0.04)
       box(slab, white, 0.36, 5.27, -3.85, 0.15, 1.04, 0.025)
     }
-    const mesh = bake(slab, fadeMaterial),
-      wire = bake(frame, fadeMaterial)
+    const mesh = bake(slab, structureMaterial),
+      wire = bake(frame, streetMaterial)
     const banner = f ? sign(f - 1) : undefined
+    const padMesh = bake(pads, solid.clone())
+    protectSurface(padMesh, true)
+    mesh.add(padMesh, bake(posts, streetMaterial))
     root.add(mesh, wire)
-    if (banner) root.add(banner)
-    const ramp = f ? bake(stairs, fadeMaterial) : undefined
+    if (banner) {
+      protectSurface(banner)
+      root.add(banner)
+    }
+    const ramp = f ? bake(stairs, structureMaterial) : undefined
     if (ramp) root.add(ramp)
     return { mesh, wire, banner, ramp }
   })

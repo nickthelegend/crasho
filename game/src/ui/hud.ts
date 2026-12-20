@@ -1,3 +1,4 @@
+import { crashClock } from '../game/crashClock'
 import { escapeTimes, destination, stockGoal, waypoint, raidTarget, lessonProgress } from '../game/guide'
 import { MAP, rules } from '@crasho/sdk'
 import { picker } from './floors'
@@ -23,7 +24,7 @@ import {
 } from '../game/state'
 import { holdTicks } from '../game/home'
 import { mood } from '../market/oracle'
-import { loaded, context, eta, rideCandle, clearIn } from '../game/physics'
+import { loaded, context, eta, rideCandle, safe } from '../game/physics'
 import { store } from '../save'
 import { logo, art, short } from './format'
 import { icon, btn, ico } from './icons'
@@ -217,9 +218,11 @@ export function updateHud(s: State, yaw: number, overview = false) {
   const coin = p.bag.length ? cast[p.bag.at(-1)!.k].coin : 'SOL'
   const lock = locked(s, p)
   ;($('pLock') as HTMLButtonElement).disabled = !atHome(p) || lock || t < p.ready || amt(p.bank) < 500
-  const arrival = eta(s, p)
-  const clear = p.d < 0 || label.startsWith('Safe') || arrival <= 0
-  const remaining = p.d < 0 ? clearIn(s) : arrival + (clear ? MAP.crash.tailMs / 1000 : 0)
+  const clock = crashClock(
+    s.wave.active ? eta(s, p) : null,
+    safe(s, p) && p.ground && p.d >= 0,
+    s.lesson ? undefined : (s.wave.launch - t) / 60,
+  )
   paint(false, {
     p,
     goal,
@@ -236,14 +239,7 @@ export function updateHud(s: State, yaw: number, overview = false) {
     bank: amt(p.bank),
     pile: amt(p.pile),
     rate: income(s, p),
-    phase: !s.wave.active ? 'Next' : clear ? 'Clear' : 'Impact',
-    seconds: s.wave.active
-      ? remaining > 0
-        ? remaining
-        : undefined
-      : s.lesson
-        ? undefined
-        : (s.wave.launch - t) / 60,
+    ...clock,
     crash: s.wave.active,
     shield: t < 36000 || lock ? 'ShieldCheck' : 'ShieldAlert',
     gift: (s.nextDrop - t) / 60,

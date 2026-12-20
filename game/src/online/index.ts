@@ -99,15 +99,21 @@ export function start(mode: Mode) {
   const choose = () => {
     phase = 'wallet'
     listed = wallets()
+    const crew = mode === 'pvp' && new URLSearchParams(location.search).get('crew')
     const connected = sessionStorage.getItem('crasho.wallet')
     const selected = listed.findIndex((w) => w.name === connected)
     screen(
       new URLSearchParams(location.search).has('disconnected')
         ? 'Wallet disconnected'
-        : 'Pick your wallet',
+        : crew
+          ? 'Crew rematch'
+          : 'Pick your wallet',
       '<p>' +
         (mode === 'bots' ? 'Solo vs 7 bots' : 'PvP') +
-        ' · Solana devnet</p><small>Deliver or bank a heist for prizes</small>' +
+        ' · Solana devnet</p>' +
+        (crew
+          ? '<small>Public queue · Seats unreserved</small>' + btn('copyRematch', 'Copy invite')
+          : '<small>Deliver or bank a heist to qualify</small>') +
         (connected && selected >= 0
           ? btn('wallet:' + selected, escape(walletLabel(connected)), 'yellow')
           : '') +
@@ -148,6 +154,21 @@ export function start(mode: Mode) {
   choose()
   ui.onclick = (e) => {
     const a = (e.target as Element).closest('button')?.dataset.go
+    if (a === 'copyRematch') {
+      const button = (e.target as Element).closest('button')!
+      const invite = new URL(location.pathname, location.origin)
+      const params = new URLSearchParams(location.search)
+      for (const k of ['online', 'crew', 'invite']) {
+        const value = params.get(k)
+        if (value && /^[a-zA-Z0-9_-]{1,64}$/.test(value)) invite.searchParams.set(k, value)
+      }
+      if (!navigator.clipboard) button.textContent = 'Copy unavailable'
+      else
+        void navigator.clipboard.writeText(invite.href).then(
+          () => (button.textContent = 'Copied'),
+          () => (button.textContent = 'Copy unavailable'),
+        )
+    }
     if (a === 'cancel') back()
     if (a === 'practice' && phase === 'error') location.replace('?practice')
     if (a === 'retry' && phase === 'error') void begin()
@@ -183,19 +204,35 @@ export function start(mode: Mode) {
         '[data-go="' + (picked === 'guest' ? 'guest' : 'wallet:' + i) + '"]',
       )?.click()
   }
-  function progress(text: string, _detail = '') {
+  let elapsedTimer = 0
+  function showRoster(players: number, bots: number) {
+    phase = 'opening'
+    progress('Waiting for Solana confirmation')
+    fill(
+      'net-seats',
+      icon('Users') +
+        players +
+        (players === 1 ? ' human' : ' humans') +
+        ' · ' +
+        icon('Bot') +
+        bots +
+        (bots === 1 ? ' bot' : ' bots'),
+    )
+  }
+  function progress(text: string, detail = '') {
     step = text
     fill('net-attempt', attempt > 1 ? attempt + '/' + attempts : '')
-    fill(
-      'net-status',
-      /wallet/i.test(text)
-        ? 'Wallet'
-        : /human|bot|runner/i.test(text)
-          ? 'Matchmaking'
-          : /Solana|session/i.test(text)
-            ? 'Solana devnet'
-            : 'Connecting',
-    )
+    const title = ui.querySelector('#net-lobby h2')
+    if (title)
+      title.textContent =
+        phase === 'opening' || text.startsWith('Opening room')
+          ? 'Opening room'
+          : phase === 'join'
+            ? 'Joining room'
+            : phase === 'queue' || text.startsWith('Queue position')
+              ? 'Finding runners'
+              : 'Getting ready'
+    fill('net-status', escape(text) + (detail ? '<small>' + escape(detail) + '</small>' : ''))
   }
   function closeTicket() {
     clearInterval(probe)
@@ -204,11 +241,18 @@ export function start(mode: Mode) {
   }
   async function begin() {
     phase = 'auth'
+    const started = performance.now()
+    clearInterval(elapsedTimer)
+    elapsedTimer = window.setInterval(() => {
+      const el = document.getElementById('waitTime')
+      if (!el || cancelled) return clearInterval(elapsedTimer)
+      el.textContent = Math.floor((performance.now() - started) / 1000) + 's'
+    }, 500)
     for (attempt = 1; attempt <= attempts && !cancelled; attempt++) {
       launchError = undefined
       screen(
         'Finding runners',
-        '<small id="net-attempt"></small><p id="net-status" role="status"></p><div class="net-loader"></div><div id="net-seats"></div>' +
+        '<small id="net-attempt"></small><p id="net-status" role="status"></p><div class="net-loader"></div><small>Devnet · <time id="waitTime">0s</time></small><div id="net-seats"></div>' +
           btn('cancel', 'Cancel'),
       )
       try {
@@ -259,7 +303,7 @@ export function start(mode: Mode) {
           )
           if (cancelled) return
           if (launchError) throw launchError
-          if (state.r.status === 'live') {
+          if (state.r.status === 'live' && state.r.winner === 254) {
             game = new Game(access, m, draw, sound)
             game.start(state)
             phase = 'play'
@@ -455,10 +499,13 @@ export function start(mode: Mode) {
                 }
               })
               .catch(fail)
+          } else if (msg.type === 'phase' && matched) {
+            timer = window.setTimeout(timeout, 115000)
+            progress('Opening room', msg.status)
           } else if (msg.type === 'queued') {
             timer = window.setTimeout(timeout, 55000)
             progress(
-              'Queue position #' + msg.position,
+              Number.isInteger(msg.position) ? 'Queue position #' + msg.position : 'Finding runners',
               msg.blocked
                 ? 'Waiting for the room on this wallet or network to finish'
                 : mode === 'pvp'
@@ -468,11 +515,9 @@ export function start(mode: Mode) {
           } else if (msg.type === 'matched' && !matched) {
             roster = msg.players
             matched = true
-            phase = 'opening'
             uncertainUntil = Date.now() + 95000
             timer = window.setTimeout(timeout, 115000)
-            progress('Opening room on Solana')
-            fill('net-seats', icon('Users') + msg.players.length + ' ' + icon('Bot') + msg.bots)
+            showRoster(msg.players.length, Number(msg.bots))
             let busy = false,
               known: number | undefined
             probe = window.setInterval(async () => {

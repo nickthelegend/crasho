@@ -1,3 +1,4 @@
+import { keyId } from '../ui/guide'
 import { attestRoom } from './attest'
 import { store } from '../save'
 import { pointLane, bankMessage, rankGain, pointToast, scoreLines } from '../ui/points'
@@ -23,6 +24,7 @@ import { decode, sensible } from '../market/oracle'
 import { escape, now, runnerName, reason, type Access, type Match, type Over } from './network'
 import {
   mood,
+  retainActions,
   collectedCredit,
   income,
   refuges,
@@ -70,6 +72,10 @@ export class Game {
   av: AvatarState[] = []
   seat: number
   names: string[]
+  dropWinners: { seat: number; slot: number; item: number; listedAt: number }[] = []
+  private drop?: { slot: number; item: number; listedAt: number }
+  awardHTML = ''
+  verifiedAwards?: Promise<Awaited<ReturnType<typeof import('../replay/awards').verifyAwards>>>
   grabReceipt = ''
   sigs: { name: string; sig: string }[] = []
   xy = { x: 0, z: 0 }
@@ -86,8 +92,17 @@ export class Game {
   swapResult = 0
   level = 0
   pinnedBase = -1
+  highlightedRefuge?: XY
   challenge?: { seat: number; pad: number; start: number }
   defended = 0
+  raidOutcome = ''
+  lastLoss = ''
+  get defence() {
+    const lifted = this.base.pads.findIndex((p) => !!p.lifted)
+    if (lifted >= 0) return lifted
+    return this.av.find((a) => a.yoinkSeat === this.seat + 1)?.yoinkPad ?? -1
+  }
+  readonly credits = new Map<string, number>()
   private raid = -1
   get actor(): Seat {
     return {
@@ -147,7 +162,8 @@ export class Game {
     )
   }
 
-  keys = new Set<string>()
+  keys = new Set<number>()
+  private padInput = (_dt: number) => [0, 0]
   stick = [0, 0]
   jump = 0
   held = 0
@@ -161,7 +177,37 @@ export class Game {
   offline = false
   lastUpdate = 0
   decimals = new Map<number, number>()
-  auto = false
+  private leg = ''
+  private guidedOnce = false
+  get auto() {
+    return !!this.leg
+  }
+  set auto(enabled: boolean) {
+    if (!enabled && !this.leg) return
+    this.leg = enabled ? this.routeKey() : ''
+    if (!this.leg) {
+      this.routeShop = false
+      this.pinnedBase = -1
+    }
+    if (this.leg && !this.guidedOnce) {
+      this.guidedOnce = true
+      announce('Movement only')
+    }
+    this.dirty = true
+  }
+  private routeKey() {
+    const goal = this.destination
+    if (!goal || this.stale || this.panel || this.held || this.busy || this.refugeAction === 'Safe')
+      return ''
+    const moving = goal.defend || goal.label.startsWith('Steal it back')
+    return JSON.stringify([
+      goal.actor ?? goal.label.split(' · ')[0],
+      goal.id,
+      moving ? null : goal.at,
+      this.me.carrying,
+      this.me.carryFrom[this.me.carrying - 1],
+    ])
+  }
   expanded = -1
   marketPage = 0
   itemSlot = 0
@@ -231,12 +277,19 @@ export class Game {
           this.promoted = { ...u, expires: performance.now() + 15000 }
         })
     }
-    if (prev && this.live)
+    const slot = next.r.street.findIndex((o) => o.airdrop && o.creature)
+    if (slot >= 0) {
+      const o = next.r.street[slot]
+      this.drop = { slot, item: o.creature, listedAt: o.listedAt }
+    }
+    if (prev && this.live && this.drop && slot < 0) {
       for (const b of next.av) {
         const j = airBag(b)
-        if (j >= 0 && airBag(prev.av[b.seat]) < 0)
-          this.toast(this.names[b.seat] + ' grabbed the Airdrop!', 'gift', b.carry[j])
+        if (j < 0 || !prev.av[b.seat] || airBag(prev.av[b.seat]) >= 0 || !b.room.equals(this.key))
+          continue
+        if (b.carry[j] === this.drop.item && now() >= this.drop.listedAt) this.dropWon(b.seat)
       }
+    }
     if (prev) for (const { name, data } of deriveEvents(this.seat, prev, next)) this.event(name, data)
   }
   attestation?: Awaited<ReturnType<typeof attestRoom>> | false
@@ -348,6 +401,7 @@ export class Game {
     label: string
     id?: number
     priority?: boolean
+    actor?: string
     defend?: boolean
     eta?: number
   } | null {
@@ -376,13 +430,20 @@ export class Game {
       }
     }
     if (thief)
-      return { priority: true, defend: true, at: xy(thief), label: 'Catch ' + this.names[thief.seat] }
+      return {
+        priority: true,
+        defend: true,
+        actor: 'chase:' + thief.seat,
+        at: xy(thief),
+        label: 'Catch #' + (thief.seat + 1),
+      }
     if (raider)
       return {
         priority: true,
         defend: true,
         at: xy(raider),
-        label: 'Tag ' + this.names[raider.seat] + ' · Pad ' + (raider.yoinkPad + 1),
+        actor: 'tag:' + raider.seat + ':' + raider.yoinkPad,
+        label: 'Tag #' + (raider.seat + 1) + ' · Pad ' + (raider.yoinkPad + 1),
       }
     if (this.challenge && this.av[this.challenge.seat]) {
       const { seat, pad, start } = this.challenge
@@ -391,6 +452,7 @@ export class Game {
         priority: true,
         defend: true,
         at: xy(this.av[seat]),
+        actor: 'challenge:' + seat + ':' + pad,
         label:
           this.names[seat] +
           ' is coming for pad ' +
@@ -399,7 +461,7 @@ export class Game {
           (left > 0 ? ' ' + left + 's' : ''),
       }
     }
-    if (a.carrying)
+    if (a.carrying && !this.routeShop)
       return {
         at:
           a.z <= MAP.vaultWallZ && r.vaultOpenUntil <= now()
@@ -432,6 +494,7 @@ export class Game {
       return {
         priority: true,
         at: xy(courier),
+        actor: 'courier:' + courier.seat,
         id: courier.carry[airBag(courier)],
         label: 'Steal it back · Touch ' + this.names[courier.seat],
       }
@@ -796,8 +859,12 @@ export class Game {
         this.names,
       )
       if (gain) pointToast(gain)
-      for (const line of scoreLines(total - this.shownPoints, r.credits?.[this.seat]))
+      for (const line of scoreLines(total - this.shownPoints, r.credits?.[this.seat])) {
+        const [amount, category] = line.split(' · ')
+        if (category !== 'match points')
+          this.credits.set(category, (this.credits.get(category) || 0) + Number(amount))
         this.points(performance.now(), true, line)
+      }
     }
     this.shownPoints = Math.max(this.shownPoints ?? 0, total)
     this.r = r
@@ -874,8 +941,7 @@ export class Game {
   private transaction(name: string, sig: string) {
     if (name === 'Step') this.unchecked.add(sig)
     if (name === 'grab') this.grabReceipt = sig
-    this.sigs.unshift({ name, sig })
-    this.sigs.length = Math.min(this.sigs.length, 5)
+    this.sigs = retainActions(this.sigs, name, sig)
     this.dirty = true
   }
   // The SDK may confirm an already processed transaction if its cached
@@ -953,13 +1019,21 @@ export class Game {
     const dt = Math.min(0.15, (t - this.lastFrame) / 1000)
     this.lastFrame = t
     if (!this.live) return
-    const key = (a: string, b: string) => +(this.keys.has(a) || this.keys.has(b))
-    let h = key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft') + this.stick[0],
-      v = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown') + this.stick[1]
+    const [padX, padZ] = this.padInput(dt)
+    let h = +this.keys.has(3) - +this.keys.has(2) + this.stick[0] + padX,
+      v = +this.keys.has(0) - +this.keys.has(1) + this.stick[1] + padZ
     if (h || v || this.panel || this.held || this.stale || document.querySelector('#proof[open]'))
       this.auto = false
     // Assist movement only. The player still chooses every interaction.
-    if (this.auto && this.refugeAction === 'Safe') this.auto = false
+    if (this.auto) {
+      const cmd = this.intent.cmd
+      const here = this.routeShop
+        ? rules.atShop(xy(this.me))
+        : this.pinnedBase >= 0
+          ? rules.atBase(xy(this.me), this.pinnedBase)
+          : !!cmd && ['grab', 'place', 'tag', 'yoink', 'runaway'].includes(cmd)
+      if (here || this.leg !== this.routeKey()) this.auto = false
+    }
     const target = this.auto ? this.goal?.at : null
     if (target) {
       const dx = target[0] - this.xy.x,
@@ -1036,7 +1110,10 @@ export class Game {
       this.goal?.at ?? null,
       this.floor,
       this.overview,
+      this.preferred,
+      this.highlightedRefuge,
     )
+    if (a.level === 4) this.highlightedRefuge = undefined
     this.points(t, rules.atBase(xy(this.me), this.seat))
     if (t - this.lastUi > 90 || this.dirty) {
       this.drawUI()
@@ -1083,10 +1160,33 @@ export class Game {
       this.toast('LIQUIDATED · ' + this.names[seat], 'liquid', creature),
     )
   }
+  private dropWon(seat: number) {
+    const drop = this.drop
+    if (!drop || !this.av[seat] || !this.ledger.once('drop:' + drop.slot + ':' + drop.listedAt)) return
+    this.dropWinners.push({ ...drop, seat })
+    const feed = { kind: 'pickup' as const, actor: seat, local: this.seat, item: drop.item }
+    notifyFeed(feed)
+    if (seat === this.seat) {
+      const notice = { kind: 'gift', msg: 'You grabbed the Airdrop!', k: drop.item, i: seat, feed }
+      this.sound.event(notice)
+      if (!this.panel) celebrate(notice)
+    }
+    this.dirty = true
+  }
   private event(name: string, d: any) {
     if (!this.ledger.accept(name, d)) return
     const i = this.seat,
       k = Number(d.creature || 0)
+    if (
+      name === 'grabbed' &&
+      this.drop &&
+      d.room?.equals(this.key) &&
+      d.slot === this.drop.slot &&
+      k === this.drop.item &&
+      now() >= this.drop.listedAt &&
+      this.av[d.seat]?.room.equals(this.key)
+    )
+      this.dropWon(d.seat)
     if (name === 'crashSiren') this.siren(Number(d.launch) - 5, d.mega, d.kind)
     if (name === 'greenCandleRain') this.rain(Number(d.start))
     if (name === 'moonswapLanded' && Number(d.seat) === i && k && this.swapInputs.length === 3) {
@@ -1115,24 +1215,34 @@ export class Game {
     if (name === 'listed') this.toast('Listed! Fresh bags on the street.', 'listed')
     // The avatar update carries the exact sweep slot, even when a log arrives first.
     if (name === 'yoinked' && d.victim === i)
-      this.toast('Catch ' + this.names[d.thief] + '! Tag to recover.', 'rug', k)
+      this.toast('Catch #' + (d.thief + 1) + '! Tag to recover.', 'rug', k)
     if (name === 'rugged' && d.victim === i) {
       const pad = this.base.pads.find((p) => p.creature === k && p.lifted === d.thief + 1)
       const rate = pad
         ? income(this.market, { ...pad, lifted: 0 }, now(), this.base.cycle)
         : this.lostRates.get(k)
+      this.lastLoss = 'Stolen by #' + (d.thief + 1)
+      this.raidOutcome = this.lastLoss + (rate ? ' −' + rate + '/s' : '')
       notifyFeed({ kind: 'stolen', rate })
       this.lostRates.delete(k)
       this.sound.event({ kind: 'rug', msg: 'Stolen', i, k })
     }
     if (name === 'rugged' && d.thief === i) this.toast(bankMessage(d.bonus), 'win', k)
-    if (name === 'tagged' && d.owner === i) this.defended++
-    if (name === 'tagged' && (d.owner === i || d.thief === i))
-      this.toast(
-        d.owner === i ? 'Tagged! Bag recovered. +80 pts' : 'Tagged! Bag returned.',
-        d.owner === i ? 'return' : 'hit',
+    if (name === 'tagged' && d.owner === i) {
+      this.defended++
+      this.raidOutcome = 'Bag recovered'
+    }
+    if (name === 'tagged' && (d.owner === i || d.thief === i)) {
+      const feed = { kind: 'tag' as const, actor: d.owner, victim: d.thief, item: k, local: i }
+      notifyFeed(feed)
+      this.sound.event({
+        kind: d.owner === i ? 'return' : 'hit',
+        msg: d.owner === i ? 'Bag recovered' : 'Bag lost',
+        i,
         k,
-      )
+        feed,
+      })
+    }
     if (name === 'liquidated') this.liquidation(Number(d.runaway), Number(d.seat), k)
     if (name === 'sentIt' && d.seat === i)
       this.toast(
@@ -1161,6 +1271,7 @@ export class Game {
   }
   interact() {
     if (this.stale || this.held || this.busy || this.panel || this.ended) return
+    this.auto = false
     const c = this.intent
     if (this.refugeAction || (!c.cmd && this.me.carrying)) {
       this.auto = this.refugeAction !== 'Safe'
@@ -1172,6 +1283,7 @@ export class Game {
   }
   async act(cmd: string, id = 0, arg = 0) {
     if (!this.live || this.busy || this.ended || this.stale || now() >= this.r.endsAt) return
+    this.auto = false
     const c = this.access.client,
       s = this.actor,
       r = this.r,
@@ -1383,6 +1495,16 @@ export class Game {
     )
   }
   changePanel(v: string) {
+    if (
+      this.panel &&
+      (!v || this.panel === v) &&
+      this.raidOutcome &&
+      document.querySelector('[data-go=ackRaid]')
+    ) {
+      announce(this.raidOutcome)
+      this.raidOutcome = ''
+    }
+    this.auto = false
     this.keys.clear()
     this.stick = [0, 0]
     this.release()
@@ -1413,7 +1535,10 @@ export class Game {
       'click',
       (event) => {
         const target = (event.target as HTMLElement).dataset.crown
-        if (target && !this.panel) this.pinnedBase = Number(target)
+        if (target && !this.panel) {
+          this.auto = false
+          this.pinnedBase = Number(target)
+        }
       },
       o,
     )
@@ -1428,49 +1553,81 @@ export class Game {
       }
       if (performance.now() > this.jump) this.jump = performance.now() + 570
     }
+    const press = (n: number) => {
+      if (n === 15) {
+        this.changePanel(this.panel ? '' : 'exit')
+        return
+      }
+      if (this.panel) return
+      if (n >= 10) {
+        this.changePanel(['base', 'cycleInfo', 'book', 'scores', 'market'][n - 10])
+        return
+      }
+      if (n === 9) this.auto = !this.auto
+      else this.auto = false
+      if (n === 4) jump()
+      if (n === 5) this.interact()
+      if (n === 6) void this.act('lock')
+      if (n === 7) void this.act('collect')
+      if (n === 8) this.yaw = 0
+    }
+    const blocked = () => !!document.querySelector('#modal article,#proof[open]')
+    let heldPad = new Set<number>()
+    this.padInput = (dt) => {
+      const pad = navigator.getGamepads?.()?.find((p) => p?.connected)
+      const next = new Set<number>()
+      pad?.buttons.forEach((button, j) => {
+        if (!button.pressed) return
+        next.add(j)
+        const n = store.prefs.buttons.indexOf(j)
+        if (n >= 0 && !heldPad.has(j) && !blocked()) press(n + 4)
+      })
+      const hand = store.prefs.buttons[1]
+      if (heldPad.has(hand) && !next.has(hand)) this.release()
+      heldPad = next
+      if (!pad || this.panel || blocked()) return [0, 0]
+      const axis = (j: number) => (Math.abs(pad.axes[j] || 0) > 0.15 ? pad.axes[j] : 0)
+      if (axis(2)) {
+        this.manualUntil = performance.now() + 900
+        this.yaw -= axis(2) * dt * 2.88 * store.prefs.sens
+        this.auto = false
+      }
+      return [axis(0), -axis(1)]
+    }
     window.addEventListener(
       'keydown',
       (e) => {
         if (e.repeat || e.altKey || e.metaKey || e.ctrlKey) return
-        const proof = document.querySelector<HTMLDetailsElement>('#proof[open]')
-        if (proof) {
-          if (e.code === 'Escape') proof.open = false
+        const n = keyId(store.prefs.keys, e.code)
+        if (blocked()) {
+          const proof = document.querySelector<HTMLDetailsElement>('#proof[open]')
+          if (proof && (n === 15 || e.code === 'Escape')) proof.open = false
           return
         }
-        if (e.code === 'Tab') e.preventDefault()
-        if (e.code === 'Escape') {
-          this.changePanel(this.panel ? '' : 'exit')
+        if (n < 0) {
+          if (e.code === 'KeyH' && !this.panel) this.overview = !this.overview
+          if (e.code === 'Escape' && this.panel) this.changePanel('')
           return
         }
-        if (e.code === 'KeyU' || e.code === 'KeyM' || e.code === 'Tab') {
-          this.changePanel(e.code === 'Tab' ? 'scores' : e.code === 'KeyU' ? 'base' : 'market')
-          return
-        }
-        if (this.panel) return
-        this.keys.add(e.code)
-        if (e.code === 'KeyH') this.overview = !this.overview
-        if (e.code === 'KeyE') this.interact()
-        if (e.code === 'KeyF') void this.act('collect')
-        if (e.code === 'KeyL') void this.act('lock')
-        if (e.code === 'Space') {
-          e.preventDefault()
-          jump()
-        }
-        if (e.code === 'KeyQ') this.yaw = 0
+        if (!this.panel) e.preventDefault()
+        if (n < 4 && !this.panel) this.keys.add(n)
+        press(n)
       },
       o,
     )
     window.addEventListener(
       'keyup',
       (e) => {
-        this.keys.delete(e.code)
-        if (e.code === 'KeyE') this.release()
+        const n = keyId(store.prefs.keys, e.code)
+        this.keys.delete(n)
+        if (n === 5) this.release()
       },
       o,
     )
     window.addEventListener(
       'blur',
       () => {
+        this.auto = false
         this.keys.clear()
         this.stick = [0, 0]
         this.release()
@@ -1498,7 +1655,10 @@ export class Game {
           hand = e.pointerId
           this.interact()
         }
-        if (el.closest('#net-jump')) jump()
+        if (el.closest('#net-jump')) {
+          this.auto = false
+          jump()
+        }
         if (el === stick || el === thumb) {
           joystick = e.pointerId
           stick.setPointerCapture(e.pointerId)
@@ -1525,7 +1685,8 @@ export class Game {
         if (e.pointerId === joystick) moveStick(e)
         if (e.pointerId === look) {
           this.manualUntil = performance.now() + 900
-          this.yaw -= (e.clientX - lx) * 0.006
+          this.auto = false
+          this.yaw -= (e.clientX - lx) * 0.006 * store.prefs.sens
           lx = e.clientX
         }
       },
