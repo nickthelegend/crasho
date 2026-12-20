@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Connection, PublicKey } from '@solana/web3.js';
-import { P, PROGRAM_ID, DELEGATION_PROGRAM } from '../sdk/src/index.ts';
+import { P, PROGRAM_ID, DELEGATION_PROGRAM, VRF_QUEUE } from '../sdk/src/index.ts';
 import { verifyAwards } from '../sdk/src/awards.ts';
 import { scopedEvents } from '../server/src/evidence.ts';
 import idl from '../sdk/src/idl/crasho.json' with { type: 'json' };
@@ -54,25 +54,38 @@ export async function rate(id: number, url = erUrl) {
   assert(total, 'No room history');
   const byPayer: Record<string, number> = {},
     failures = [];
+  let strayBaseCallbacks = 0;
   for (const [signature, row] of all)
     if (row.err) {
       const t = await receipt(url, signature),
-        payer = t.transaction.message.accountKeys[0];
+        keys: string[] = t.transaction.message.accountKeys,
+        payer = keys[0];
+      // MagicBlock's oracle fires each Solana-queue VRF callback several times at once and also to the rollup.
+      // One copy lands on Solana; a Solana-queue callback can never apply on the rollup. Count these apart.
+      const stray = url === erUrl && keys.includes(String(VRF_QUEUE)) && /immutable/i.test(JSON.stringify(row.err));
+      if (stray) strayBaseCallbacks++;
       byPayer[payer] = (byPayer[payer] ?? 0) + 1;
       failures.push({
         signature,
         slot: row.slot,
         payer,
+        stray,
         error: row.err,
         logs: t.meta.logMessages?.slice(-4),
       });
     }
+  const rollupTotal = total - strayBaseCallbacks,
+    rollupFailed = failures.length - strayBaseCallbacks;
   return {
     id,
     total,
     failed: failures.length,
     percent: (100 * failures.length) / total,
-    underTarget: failures.length * 200 < total,
+    strayBaseCallbacks,
+    rollupTotal,
+    rollupFailed,
+    rollupPercent: (100 * rollupFailed) / rollupTotal,
+    underTarget: rollupFailed * 200 < rollupTotal,
     byPayer,
     failures,
   };

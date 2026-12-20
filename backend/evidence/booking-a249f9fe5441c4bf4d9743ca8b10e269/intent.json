@@ -1,0 +1,22 @@
+{
+  "q": {
+    "id": "a249f9fe5441c4bf4d9743ca8b10e269",
+    "sponsor": "Fy2fXp5Nued1LnkzMaY7fAysmArMr8GxMNTqSQLxhDyC",
+    "treasury": "BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx",
+    "issued": 1797761201,
+    "expires": 1797761441,
+    "start": 1797761561,
+    "banner": 1,
+    "art": "/art/creature-02-hat-wif-no-dog.webp",
+    "digest": "039eace82058bd8bb6332b4f2d00c7326e48b5f92d18197e7077e19d1e53ce3c",
+    "price": 10000000,
+    "cap": 1,
+    "memo": "CRASHO night a249f9fe5441c4bf4d9743ca8b10e269 1797761561 039eace82058bd8bb6332b4f2d00c7326e48b5f92d18197e7077e19d1e53ce3c 1797761201 1797761441 Fy2fXp5Nued1LnkzMaY7fAysmArMr8GxMNTqSQLxhDyC BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx 10000000 4kbXrD1e3BWHHLVMf3bV4rA9VQSM98QB6MBH8YipPKEwxrmd7XPoSgXDQ8dnGgk5y5WZrMzaSEPPFHiigtNCeezK",
+    "status": "quoted",
+    "roster": [],
+    "series": "32eedb9af911b65a0feab283",
+    "promised": true
+  },
+  "signature": "4aLB9xnjcxtnoYYYovxcMwAyk9f7Hd1A3u5i9aRzyhYpitGQ5Q5dFiZEahVi2obe3wKVsUTsGUq7qNF6VdqSyZnE",
+  "invite": "https://crasho.vercel.app/?online=pvp&night=a249f9fe5441c4bf4d9743ca8b10e269"
+}
