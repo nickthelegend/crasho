@@ -2,17 +2,18 @@
 import { readFileSync, realpathSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { checkSignature } from '../sdk/src/manifest.ts';
+import { checkApproval } from '../sdk/src/manifest.ts';
 import { executable, idlHash } from '../server/src/release.ts';
 import { Connection, Keypair, PublicKey } from '@solana/web3.js';
 import nacl from 'tweetnacl';
 import bs58 from 'bs58';
 import assert from 'node:assert/strict';
 import { P, PROGRAM_ID } from '../sdk/src/index.ts';
-import { nightBanner } from '../sdk/src/banner.ts';
-import { payment, placementMessage, PRICE, DEVNET, banners, type Booking } from '../server/src/booking.ts';
-import { guest, join, baseUrl, sleep, server } from './guest.ts';
-import { qualify } from './qualify.ts';
+
+import { nightKey } from '../sdk/src/night.ts';
+import { payment, PRICE, DEVNET, banners, type Booking } from '../server/src/booking.ts';
+import { baseUrl, sleep, server } from './guest.ts';
+
 import { auditRoom } from './room-audit.ts';
 
 const site = 'https://crasho.vercel.app';
@@ -35,6 +36,7 @@ async function request(path: string, body?: object) {
 const post = (body: object) => request('/booking', body);
 async function run() {
   const [, , path, count = '4'] = process.argv;
+  const refund = process.env.CRASHO_REFUND_DRILL === '1';
   const n = Number(count);
   if (!path || !Number.isInteger(n) || n < 4 || n > 8 || process.argv.length > 4)
     throw Error('Usage: booking-devnet.ts <disposable-sponsor-path> [4..8]');
@@ -57,7 +59,7 @@ async function run() {
       health.release.programHash === executable(program.data.subarray(45)) &&
       health.release.slot === Number(program.data.readBigUInt64LE(4)),
   );
-  checkSignature(health.release, program.data.subarray(13, 45));
+  await checkApproval(rpc, health.release, program.data.subarray(13, 45));
   const quota = await request('/quota');
   assert(
     quota.available && Math.min(quota.ipRemaining, quota.dayRemaining) >= quota.eightFreshLamports,
@@ -65,28 +67,59 @@ async function run() {
   );
   const sponsor = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, 'utf8'))));
   const owner = String(sponsor.publicKey),
-    treasury = 'BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx';
+    treasury = process.env.CRASHO_TREASURY_ADDRESS;
+  assert(
+    treasury && health.treasury === treasury && health.host !== treasury,
+    'Pin the separate treasury address',
+  );
   const config = await rpc.getAccountInfo(P.config, 'finalized');
   assert(
     config?.owner.equals(PROGRAM_ID) && !config.data.subarray(8, 40).equals(sponsor.publicKey.toBuffer()),
   );
   assert(
-    owner !== health.host && owner !== treasury && (await rpc.getBalance(sponsor.publicKey)) >= PRICE + 5000,
+    owner !== health.host &&
+      owner !== treasury &&
+      (await rpc.getBalance(sponsor.publicKey)) >=
+        PRICE + 5000 + (await rpc.getMinimumBalanceForRentExemption(145)),
   );
   const { launch } = await import('../../game/tests/browser.mjs');
-  const browser = await launch();
+  const browser = refund ? undefined : await launch();
   try {
     const banner = 1,
       art = banners[banner];
     const bytes = Buffer.from(await (await fetch(site + art.art)).arrayBuffer());
     assert.equal(createHash('sha256').update(bytes).digest('hex'), art.digest);
     const start = Math.floor(Date.now() / 1000) + 360;
-    const q: Booking = await post({ action: 'quote', sponsor: owner, banner, start });
-    const text = ['CRASHO night', q.id, start, art.digest, q.issued, q.expires, owner, treasury, PRICE].join(
-      ' ',
-    );
+    const q: Booking = await post({
+      action: 'quote',
+      sponsor: owner,
+      banner,
+      start,
+      rehearsal: true,
+      crew: 'Hat Crew',
+    });
+    const text = [
+      'CRASHO night',
+      q.id,
+      start,
+      art.digest,
+      q.issued,
+      q.expires,
+      owner,
+      treasury,
+      PRICE,
+      'v2',
+      '-',
+      'Hat_Crew',
+      1,
+      '4-8/1-attended/2-browser/1200s',
+    ].join(' ');
     assert(
       /^[a-f0-9]{32}$/.test(q.id) &&
+        q.escrow === String(nightKey(q)) &&
+        q.deadline === q.start + 1200 &&
+        q.rehearsal &&
+        !q.pair &&
         q.price === PRICE &&
         q.start === start &&
         q.treasury === treasury &&
@@ -134,94 +167,110 @@ async function run() {
       paid.payment === signature && paid.status === 'paid',
       'Unresolved payment. Do not pay again. Check the saved signature.',
     );
-    const context = await browser.newContext({ viewport: { width: 1100, height: 400 } });
+    if (refund) {
+      const { drill } = await import('./refund-drill.ts');
+      await drill(q, rpc, sponsor, dir, read);
+      return;
+    }
+    const timings = Array.from({ length: n }, () => ({
+      guestAt: 0,
+      matchedAt: 0,
+      playableAt: 0,
+      firstInputAt: 0,
+    }));
     const pages = await Promise.all(
-      Array.from({ length: n }, async () => {
-        const p = await context.newPage();
+      Array.from({ length: n }, async (_, i) => {
+        const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: true });
+        const p = await ctx.newPage();
+        p.setDefaultTimeout(30000);
+        p.on('pageerror', (e) => console.warn('Browser', i, e.message.slice(0, 120)));
         assert((await p.goto(invite, { waitUntil: 'domcontentloaded' }))?.ok());
+        p.on('websocket', (ws) =>
+          ws.on('framereceived', ({ payload }) => {
+            try {
+              if (JSON.parse(String(payload)).type === 'matched') timings[i].matchedAt = Date.now();
+            } catch {}
+          }),
+        );
+        timings[i].guestAt = Date.now();
+        await p.locator('[data-go=guest]').click();
+        await p.waitForSelector('#net-play', {
+          timeout: Math.max(60000, start * 1000 - Date.now() + 150000),
+        });
+        timings[i].playableAt = Date.now();
         return p;
       }),
     );
-    const users = await Promise.all(
-      pages.map(async (page, i) => {
-        const g = await guest(Keypair.generate());
-        const { signer, owner } = g.session;
-        const signature = bs58.encode(
-          nacl.sign.detached(Buffer.from('CRASHO night ' + q.id + ' ' + owner), signer.secretKey),
-        );
-        await post({
-          action: 'register',
-          id: q.id,
-          owner: String(owner),
-          signer: String(signer.publicKey),
-          signature,
-        });
-        return g;
-      }),
-    );
-    const roster = users.map((g) => String(g.session.owner));
-    const games = (await Promise.all(users.map((g) => join(g, roster, q.id)))).sort(
-      (a, b) => a.me.seat - b.me.seat,
-    );
-    const { id, end, c } = games[0],
-      bound = await read();
+    const bound = await read(),
+      id = bound.room;
     assert(
-      bound.room === id &&
+      Number.isSafeInteger(id) &&
         bound.status === 'bound' &&
-        games.every((g) => g.id === id) &&
+        bound.roster.length === n &&
         bound.digest === art.digest,
     );
-    const live = await c.room(P.room(id));
-    assert(live && live.started >= start - 5 && live.started <= start + 120);
-    console.log('Live room', id, live.started, 'humans', live.humans, 'bots', 8 - live.humans);
-    // Render the identical arena texture in each headless guest's page. Label
-    // these explicitly as automated views. Browser secrets never leave Node.
+    const actions: { browser: number; at: number; control: string }[] = [];
     await Promise.all(
-      pages.map(async (page, i) => {
-        await page.setContent(
-          '<body style="background:#251333"><img hidden id="art" src="data:image/webp;base64,' +
-            bytes.toString('base64') +
-            '"></body>',
-        );
-        const img = await page.locator('#art').elementHandle();
-        await img.evaluate((el: HTMLImageElement) => el.decode());
-        const canvas = await page.evaluateHandle(nightBanner, {
-          img,
-          name: 'Sponsored by ' + owner.slice(0, 6) + '…' + owner.slice(-4),
-        });
-        await canvas.evaluate((el: HTMLCanvasElement) => {
-          document.body.append(el);
-        });
-        await page.locator('canvas').screenshot({ path: dir + '/headless-' + i + '.png' });
-        const { owner: participant, signer } = users[i].session;
-        const signature = bs58.encode(
-          nacl.sign.detached(placementMessage(bound, String(participant), 'headless'), signer.secretKey),
-        );
-        await post({
-          action: 'placement',
-          id: q.id,
-          owner: String(participant),
-          kind: 'headless',
-          signature,
-        });
+      pages.map(async (p, i) => {
+        const began = Date.now();
+        let capture = 0,
+          locked = 0;
+        while (Date.now() < began + 330000 && (await p.locator('#net-play').isVisible())) {
+          const ui = await p.evaluate(() => ({
+            hand: document.querySelector<HTMLElement>('#net-action')?.innerText ?? '',
+            ready: !!document.querySelector('#net-action:enabled'),
+            auto: document.querySelector('[data-go=auto]')?.getAttribute('aria-pressed'),
+            alarm: !!document.querySelector('#net-play.surge'),
+            challenge: document.querySelector('#net-tip')?.textContent ?? '',
+          }));
+          if (Date.now() - began > [3500, 93000, 208000][capture]) {
+            await p.screenshot({ path: dir + '/arena-' + i + '-' + capture++ + '.png' });
+          }
+          const use = ui.ready && /Grab|Place|Tag|Yoink|Steal|Catch|Climb|Hold|Bank/i.test(ui.hand);
+          const defend =
+            !use && Date.now() - locked > 60000 && /defend|incoming|coming for/i.test(ui.challenge);
+          const selector = use
+            ? '#net-action'
+            : defend
+              ? '#net-lock'
+              : ui.auto === 'false' && !ui.alarm
+                ? '[data-go=auto]'
+                : null;
+          if (selector) {
+            if (defend) locked = Date.now();
+            const button = p.locator(selector);
+            if ((await button.isVisible()) && (await button.isEnabled())) {
+              await button
+                .click({ delay: use && /yoink|steal|hold/i.test(ui.hand) ? 3300 : 80, timeout: 5000 })
+                .then(() => {
+                  timings[i].firstInputAt ||= Date.now();
+                  actions.push({ browser: i, at: Date.now(), control: use ? ui.hand : selector });
+                })
+                .catch(() => {});
+            }
+          }
+          await sleep(450);
+        }
       }),
     );
-    const actions = await qualify(games, end);
-    console.log(
-      'Confirmed guest actions',
-      actions.map((s) => txUrl(s, true)),
-    );
-    await sleep(Math.max(0, end * 1000 - Date.now()));
+    writeFileSync(dir + '/browser-inputs.json', JSON.stringify({ actions, timings }, null, 2));
     for (let i = 0; i < 120; i++) {
       const recap = await read();
       if (recap.status.startsWith('refund')) throw Error('Booking credited: ' + recap.credit);
       if (recap.status === 'delivered' && recap.awards?.every((x: any) => x.ranked && (!x.prize || x.paid))) {
         console.log('Recap', server + '/recap/' + q.id, site + '/replay/' + id, recap.kpis);
-        assert(recap.kpis.qualified === n && recap.placements === n && recap.payment === signature);
+        assert(
+          recap.kpis.qualified === n &&
+            recap.browserPlacements === n &&
+            recap.evidence.length === n &&
+            recap.release &&
+            recap.payment === signature,
+        );
         const audit = await auditRoom(id, n);
         const receipt = {
           recap,
           audit,
+          timings,
           actions,
           payment: txUrl(signature),
           settlement: txUrl(recap.settlement),
@@ -234,13 +283,24 @@ async function run() {
         };
         writeFileSync(dir + '/receipt.json', JSON.stringify(receipt, null, 2));
         console.log(JSON.stringify(receipt, null, 2));
+        assert(
+          audit.report.rawPass && audit.report.adjustedPass,
+          'Release failure threshold missed. Evidence retained.',
+        );
+        assert(
+          timings.every(
+            (t) => t.matchedAt && t.firstInputAt >= t.matchedAt && t.firstInputAt - t.matchedAt < 25000,
+          ),
+          'Matched to first input exceeded 25s or was not measured',
+        );
+        assert(audit.sustained, 'Sustained play gate missed. Evidence retained.');
         return;
       }
       await sleep(4000);
     }
     throw Error('Receipt pending. Check ' + server + '/recap/' + q.id);
   } finally {
-    await browser.close();
+    await browser?.close();
   }
 }
 run().catch((e) => {

@@ -92,7 +92,7 @@ pub fn reserve(pool:&mut Pool,policy:&Account<Policy>,vault:&AccountInfo,mint:&A
 pub fn award(r: &Room, i: usize, totals: &mut OwnerWeek) -> Award {
     let qualified =
         |j: usize| r.points[j] > 0 && (r.deliveries[j] > 0 || r.runaways[j]._pad[0] & 8 != 0);
-    let rank = |j: usize| (r.points[j], r.deliveries[j], core::cmp::Reverse(j));
+    let rank = |j: usize| game::rank(r,j);
     let above = (0..r.humans as usize)
         .filter(|&j| qualified(j) && rank(j) > rank(i))
         .count();
@@ -428,4 +428,23 @@ fn canonical_seats_solo_cap_and_competition() {
     assert_eq!(award(&r,0,&mut t).delta,0);
     r.deliveries[1]=1;
     assert_eq!(award(&r,0,&mut t).units,5);
+}
+
+#[test]
+fn vrf_ties_use_the_same_order_for_all_podium_places() {
+    use bytemuck::Zeroable;
+    let mut r = Room::zeroed();
+    let seed = solana_sha256_hasher::hashv(&[&[0;64]]).to_bytes();
+    let ranks = game::tie_ranks(Pubkey::default(), &seed);
+    assert_eq!(ranks,[2,6,7,1,3,0,5,4]);
+    r.seed[..8].copy_from_slice(&ranks);
+    r.nonce = game::TIE_V5;
+    r.humans = 8;
+    r.points = [120;8];
+    r.deliveries = [1;8];
+    let mut t = OwnerWeek {total:0,settled:0,submitted:0};
+    assert_eq!((0..8).max_by_key(|&i|game::rank(&r,i)),Some(5));
+    assert_eq!((0..8).map(|i|award(&r,i,&mut t).units).collect::<Vec<_>>(),[1,0,0,3,0,5,0,0]);
+    r.deliveries[2] += 1;
+    assert_eq!(award(&r,2,&mut t).units,5);
 }

@@ -1,9 +1,10 @@
 import { Buffer } from 'buffer'
-import { checkSignature, type Manifest } from '../../../backend/sdk/src/manifest.ts'
+import { roster, tieRanks } from '../../../backend/sdk/src/roster.ts'
+import { checkApproval, type Manifest } from '../../../backend/sdk/src/manifest.ts'
 import bs58 from 'bs58'
 import { sha256 } from '@noble/hashes/sha2'
-import { Keypair, PublicKey } from '@solana/web3.js'
-import { P, PROGRAM_ID, DELEGATION_PROGRAM, rollupUrl } from '@crasho/sdk'
+import { Connection, PublicKey } from '@solana/web3.js'
+import { P, PROGRAM_ID, DELEGATION_PROGRAM } from '@crasho/sdk'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 import { check, verifyWindow, parseTrace, prefix, rulesFor, type RecordV1 } from './draw'
 
@@ -12,6 +13,12 @@ import { callbacks, requireSeeds, type Receipt, type Tx } from './oracle'
 
 const base = 'https://rpc.magicblock.app/devnet'
 const tee = 'https://devnet-tee.magicblock.app'
+const replayServer = () =>
+  (
+    import.meta.env?.VITE_CRASHO_SERVER ||
+    (typeof window === 'undefined' && typeof process !== 'undefined' && process.env.CRASHO_SERVER) ||
+    'http://localhost:8787'
+  ).replace(/\/$/, '')
 const disc = (name: string) =>
   Buffer.from(
     [...idl.accounts, ...idl.events, ...idl.instructions].find((a) => a.name === name)!.discriminator,
@@ -86,7 +93,8 @@ export async function rollupHistory(
   progress: (s: string) => void,
   legacy: boolean,
 ) {
-  const url = await rollupUrl(tee, Keypair.generate())
+  // Historical transactions and logs are public. No ephemeral login or live secret read.
+  const url = tee
   const sigs = (await signatures(url, key)).reverse()
   // TEE does not support RPC batches. Fetch concurrently, replay strictly in ledger order.
   let cursor = 0,
@@ -111,7 +119,9 @@ export async function rollupHistory(
   )
   const links = evidence
     .flat()
-    .filter((l, i, a) => l.label !== 'Hydra · tick' || i === a.findIndex((p) => p.label === l.label))
+    .filter(
+      (l, i, a) => !l.label.includes('tick sample') || i === a.findIndex((p) => p.label === l.label),
+    )
   return { receipts: receipts.flat(), entries, links, transactions }
 }
 function legacyRecords(room: PublicKey, entries: (Buffer | string)[][]) {
@@ -178,9 +188,16 @@ async function openingSlot(room: PublicKey) {
   return t.slot
 }
 
-function verifyStarters(id: number, room: PublicKey, start: Extract<RecordV1, { kind: 'base' }>, bots: Tx[]) {
+function verifyStarters(
+  id: number,
+  room: PublicKey,
+  start: Extract<RecordV1, { kind: 'base' }>,
+  bots: Tx[],
+) {
   if (
-    bots.some((t, i) => t.meta.err || !Number.isSafeInteger(t.slot) || (i > 0 && t.slot! < bots[i - 1].slot!))
+    bots.some(
+      (t, i) => t.meta.err || !Number.isSafeInteger(t.slot) || (i > 0 && t.slot! < bots[i - 1].slot!),
+    )
   )
     throw Error('Invalid starter receipts')
   const order = bots.flatMap((t) =>
@@ -206,12 +223,43 @@ type Index = {
   bell: string
   settlement: string
   bots: string[]
+  joins?: string[]
+  actions?: string[]
+  start?: string
   requests?: string[]
   sirens?: string[]
   windows?: string[]
   outcomes?: string[]
   tick?: string
   arm?: string
+}
+async function baseHistory(room: PublicKey) {
+  const sigs = (await signatures(base, room)).reverse(),
+    all: Tx[] = []
+  for (let i = 0; i < sigs.length; i += 5)
+    all.push(...(await Promise.all(sigs.slice(i, i + 5).map((s) => tx(base, s)))))
+  return all
+}
+async function checkV5(
+  id: number,
+  version: number,
+  r: ReturnType<typeof roster>,
+  receipts: Receipt[],
+  result: ReturnType<typeof gameOver>,
+) {
+  if (version < 5) return
+  if (!result?.ranks || tieRanks(P.room(id), receipts[0].output).join() !== result.ranks.join())
+    throw Error('VRF tie order mismatch')
+  const root = replayServer()
+  const manifest = await fetch(root + '/release/' + id, { signal: AbortSignal.timeout(8000) }).then(
+    (r) => r.json(),
+  )
+  await checkApproval(new Connection(base, 'finalized'), manifest, undefined, {
+    id,
+    open: r.open.slot,
+    settle: r.settlement.slot,
+    release: r.release,
+  })
 }
 export async function indexed(id: number, index: Index) {
   const room = P.room(id),
@@ -255,31 +303,27 @@ export async function indexed(id: number, index: Index) {
       ).value
   if (!raw && retained?.owner !== String(PROGRAM_ID)) throw Error('Archive requires full history')
   const bytes = Buffer.from(raw || retained!.data[0], 'base64')
-  if (!bytes.subarray(0, 40).equals(Buffer.concat([disc('RoomSecret'), room.toBuffer()])) || bytes[245] !== 1)
+  if (
+    !bytes.subarray(0, 40).equals(Buffer.concat([disc('RoomSecret'), room.toBuffer()])) ||
+    bytes[245] !== 1
+  )
     throw Error('Wrong room archive')
   const version = rulesFor(bytes, open.slot)
   const records = parseTrace(bytes)
   const receipts = rows.flatMap((t, i) => callbacks(t, index.callbacks[i], room, key))
   requireSeeds(records, receipts)
   const seed = baseDraw ? callbacks(baseDraw, index.base, room) : []
-  const openIx = open.transaction.message.instructions.find(
-    (ix) =>
-      open.transaction.message.accountKeys[ix.programIdIndex] === String(PROGRAM_ID) &&
-      Buffer.from(bs58.decode(ix.data)).subarray(0, 8).equals(disc('open_room')),
-  )!
-  const payload = Buffer.from(bs58.decode(openIx.data))
-  const humans = payload.readUInt32LE(17)
-  if (
-    humans < 1 ||
-    humans > 8 ||
-    payload.length !== 21 + 32 * humans ||
-    payload.readBigUInt64LE(8) !== BigInt(id)
+  const evidence =
+    index.joins?.length && index.joins.length <= 8
+      ? [open, settle, ...(await Promise.all([...new Set(index.joins)].map((s) => read(base, s))))]
+      : await baseHistory(room)
+  const rosterProof = roster(id, evidence, version < 3)
+  const { owners } = rosterProof,
+    humans = owners.length
+  links.push(
+    ...evidence.flatMap((t) => roomLinks(t, String(room), 'tx')).filter((l) => l.label.includes('join')),
   )
-    throw Error('Wrong roster')
-  const owners = Array.from({ length: humans }, (_, i) =>
-    bs58.encode(payload.subarray(21 + i * 32, 53 + i * 32)),
-  )
-  const skipped = version === 4 && humans === 8 && !baseDraw
+  const skipped = version >= 4 && humans === 8 && !baseDraw
   if (!skipped && seed.length !== 1) throw Error('Base seed signature missing')
   if (version >= 3) {
     const start = records[0]
@@ -294,6 +338,7 @@ export async function indexed(id: number, index: Index) {
   }
   const result = gameOver(bell, String(room))
   if (!result) throw Error('Scoring GameOver missing')
+  await checkV5(id, version, rosterProof, receipts, result)
   const checked = check(records, bytes, version)
   const hints = [
     ...new Set(
@@ -302,12 +347,14 @@ export async function indexed(id: number, index: Index) {
         ...(index.sirens ?? []),
         ...(index.windows ?? []),
         ...(index.outcomes ?? []),
+        index.start,
+        ...(index.actions ?? []),
         index.arm,
         index.tick,
       ].filter((s): s is string => !!s),
     ),
   ]
-  if (hints.length > 600) throw Error('Invalid proof length')
+  if (hints.length > 4096) throw Error('Invalid proof length')
   const verified = new Map<string, Tx>()
   for (let i = 0; i < hints.length; i += 6)
     await Promise.all(
@@ -319,7 +366,10 @@ export async function indexed(id: number, index: Index) {
         verified.set(sig, t)
       }),
     )
+  verified.set(index.bell, bell)
+  if (version >= 5) bindDrops(records, checked, verified, room, rosterProof, bell, links)
   const waveLinks = linkWaves(checked, receipts, index, verified, room, rows, version)
+  addTimeline(links, verified, room, bell, settle)
   return {
     ...checked,
     result,
@@ -333,6 +383,26 @@ export async function indexed(id: number, index: Index) {
   }
 }
 
+function addTimeline(links: Link[], verified: Map<string, Tx>, room: PublicKey, bell: Tx, settle: Tx) {
+  const start = [...verified.values()]
+    .map((t) => eventBody(t, String(room), 'RoomStarted'))
+    .find((b) => b?.length === 8)
+  const end = start && Number(start.readBigInt64LE())
+  const intent = bell.meta.logMessages.some((l) =>
+    l.includes('ScheduleCommit: parent program id: ' + PROGRAM_ID),
+  )
+  const label = links.find((l) => l.value === bell.transaction.signatures[0] && l.label.includes('Bell'))
+  if (label) {
+    if (end) label.label += ' · ends ' + new Date(end * 1000).toISOString()
+    if (bell.blockTime) label.label += ' · scored ' + new Date(bell.blockTime * 1000).toISOString()
+    if (intent) label.label += ' · commit intent'
+  }
+  const baseLink = links.find(
+    (l) => l.value === settle.transaction.signatures[0] && l.label.includes('settlement'),
+  )
+  if (baseLink && settle.blockTime && bell.blockTime)
+    baseLink.label += ' · ' + (settle.blockTime - bell.blockTime) + ' s from scoring (bank clocks)'
+}
 function hasVrf(t: Tx) {
   return t.meta.innerInstructions?.some((g) =>
     g.instructions.some(
@@ -351,6 +421,7 @@ export function linkWaves(
   rows: Tx[],
   version: number,
 ) {
+  const scoring = [...verified.values()].find((t) => gameOver(t, String(room)))
   const witnesses = new Map<string, Buffer>()
   for (const t of verified.values())
     for (const line of scopedData(t)) {
@@ -369,7 +440,7 @@ export function linkWaves(
     const body = tick && eventBody(tick, String(room), 'CrashSiren'),
       cb = rows[w.seedIndex]
     if (!callback || !cb) throw Error('Missing wave seed')
-    if (version === 4 && (!req || !tick)) throw Error('Incomplete wave evidence')
+    if (version >= 4 && (!req || !tick)) throw Error('Incomplete wave evidence')
     if (
       req &&
       (!hasVrf(req) ||
@@ -387,19 +458,72 @@ export function linkWaves(
         (w.sample && 'speed' in w.sample && body[21] !== w.sample.speed))
     )
       throw Error('Wrong siren')
-    if (version === 4) {
+    if (version >= 4) {
       const sample = w.sample!
-      verifyWindow(sample, witnesses.get(sample.digest!) ?? Buffer.alloc(0), 60, (sample as { v: number }).v)
+      verifyWindow(
+        sample,
+        witnesses.get(sample.digest!) ?? Buffer.alloc(0),
+        60,
+        (sample as { v: number }).v,
+      )
       if (w.trigger) verifyWindow(w.trigger, witnesses.get(w.trigger.digest!) ?? Buffer.alloc(0), 300)
     }
     const clear = [...verified.entries()]
-      .map(([signature, t]) => ({ signature, body: eventBody(t, String(room), 'CrashClear'), slot: t.slot }))
+      .map(([signature, t]) => ({
+        signature,
+        body: eventBody(t, String(room), 'CrashClear'),
+        slot: t.slot,
+      }))
       .find((x) => x.body?.readUInt16LE() === w.wave)
     if (clear && tick && clear.slot! < tick.slot!) throw Error('Wrong wave outcome')
-    const outcomes =
-      clear?.body?.length === 5
+    const unfinished = [...verified.values()]
+      .map((t) => ({ t, b: eventBody(t, String(room), 'WaveAtBell') }))
+      .find((x) => x.b?.readUInt16LE() === w.wave)
+    const u = unfinished?.b
+    if (u) {
+      const result = gameOver(unfinished!.t, String(room))
+      if (
+        clear ||
+        !result ||
+        u.length !== 45 ||
+        (u[2] | u[3] | u[4]) !== 255 ||
+        u[2] & u[3] ||
+        u[4] & (u[2] | u[3]) ||
+        result.points.some((p, i) => p !== u.readUInt32LE(13 + i * 4))
+      )
+        throw Error('Invalid unfinished wave')
+    }
+    if (version >= 5 && !clear && !u) throw Error('Missing wave outcome')
+    const launched = body && Number(body.readBigInt64LE(2))
+    const duration =
+      body && body.length >= 22
+        ? Math.ceil((Math.floor(264000000 / [9100, 14000, 21000][body[21]]) + 2500) / 1000)
+        : undefined
+    const cutShort =
+      !!u ||
+      !!(
+        !clear &&
+        launched &&
+        duration &&
+        scoring?.blockTime &&
+        scoring.blockTime >= launched &&
+        scoring.blockTime < launched + duration
+      )
+    const outcomes = u
+      ? Array.from({ length: 8 }, (_, i) =>
+          u[2] & (1 << i)
+            ? 'swept'
+            : u[3] & (1 << i)
+              ? 'sheltered at Bell · no save points'
+              : 'outside band at Bell',
+        )
+      : clear?.body?.length === 5
         ? Array.from({ length: 8 }, (_, i) =>
-            clear.body![3] & (1 << i) ? 'saved' : clear.body![4] & (1 << i) ? 'swept' : 'unrecorded',
+            clear.body![3] & (1 << i)
+              ? 'scored save'
+              : clear.body![4] & (1 << i)
+                ? 'swept'
+                : 'outside band',
           )
         : undefined
     return {
@@ -408,7 +532,8 @@ export function linkWaves(
       request,
       event,
       outcomes,
-      clear: clear?.signature,
+      cutShort,
+      clear: clear?.signature ?? unfinished?.t.transaction.signatures[0],
       next: receipts[w.seedIndex + 1]?.signature,
     }
   })
@@ -416,7 +541,7 @@ export function linkWaves(
 
 export async function history(id: number, progress: (s: string) => void) {
   try {
-    const root = (import.meta.env.VITE_CRASHO_SERVER || 'http://localhost:8787').replace(/\/$/, '')
+    const root = replayServer()
     const proof = await fetch(root + '/proof/' + id, { signal: AbortSignal.timeout(1800) }).then((r) =>
       r.json(),
     )
@@ -425,8 +550,8 @@ export async function history(id: number, progress: (s: string) => void) {
       for (let i = 0; i < 3; i++) {
         progress('Waiting for finalized receipts…')
         await new Promise((r) => setTimeout(r, 1600))
-        const latest = await fetch(root + '/proof/' + id, { signal: AbortSignal.timeout(2400) }).then((r) =>
-          r.json(),
+        const latest = await fetch(root + '/proof/' + id, { signal: AbortSignal.timeout(2400) }).then(
+          (r) => r.json(),
         )
         if (latest.index) return await indexed(id, latest.index)
       }
@@ -434,6 +559,9 @@ export async function history(id: number, progress: (s: string) => void) {
     if (e instanceof Error && /Unsupported/.test(e.message)) throw e
     progress('Index unavailable · reading full history…')
   }
+  return fullHistory(id, progress)
+}
+export async function fullHistory(id: number, progress: (s: string) => void = () => {}) {
   const room = P.room(id),
     key = P.secret(room),
     header = Buffer.concat([disc('RoomSecret'), room.toBuffer()])
@@ -444,21 +572,20 @@ export async function history(id: number, progress: (s: string) => void) {
     progress('Checking oracle transactions on the TEE…')
     const { receipts, entries, links, transactions } = await rollupHistory(room, key, progress, legacy)
     const records = legacy ? legacyRecords(room, entries) : parseTrace(bytes)
+    const all = await baseHistory(room)
+    const rosterProof = roster(id, all, version < 3)
+    links.push(...all.flatMap((t) => roomLinks(t, String(room), 'tx')))
     if (version >= 3) {
       const start = records[0]
-      const sigs = (await signatures(base, room)).reverse()
-      const all: Tx[] = []
-      for (let i = 0; i < sigs.length; i += 5)
-        all.push(...(await Promise.all(sigs.slice(i, i + 5).map((sig) => tx(base, sig)))))
+
       const seeds = all.flatMap((t) => callbacks(t, t.transaction.signatures[0], room))
       if (
         start?.kind !== 'base' ||
-        (!(version === 4 && !start.pads.length && !seeds.length && start.seed.equals(Buffer.alloc(32))) &&
+        (!(version >= 4 && !start.pads.length && !seeds.length && start.seed.equals(Buffer.alloc(32))) &&
           (seeds.length !== 1 || !seeds[0].output.equals(start.seed)))
       )
         throw Error('Missing or invalid base seed')
       verifyStarters(id, room, start, all)
-      links.push(...all.flatMap((t) => roomLinks(t, String(room), 'tx')))
     }
     requireSeeds(records, receipts)
     const checked = check(records, bytes, version)
@@ -469,27 +596,67 @@ export async function history(id: number, progress: (s: string) => void) {
     const sirens = transactions
       .filter((t) => eventBody(t, String(room), 'CrashSiren'))
       .map((t) => t.transaction.signatures[0])
-    const waveLinks = linkWaves(
-      checked,
-      receipts,
-      { requests, sirens },
-      verified,
-      room,
-      receipts.map((r) => verified.get(r.signature)!),
-      version,
-    )
+    if (version >= 5)
+      for (const s of (await signatures(tee, P.actions(room))).reverse())
+        if (!verified.has(s)) verified.set(s, await tx(tee, s))
+    const readWaves = () =>
+      linkWaves(
+        checked,
+        receipts,
+        { requests, sirens },
+        verified,
+        room,
+        receipts.map((r) => verified.get(r.signature)!),
+        version,
+      )
     // Bell omits the private account. Look up the separate Avatar history.
     const unseen = (await signatures(tee, P.avatar(room, 0))).filter((s) => !verified.has(s))
     let result: ReturnType<typeof gameOver>
-    for (const s of unseen.slice(0, 16)) {
+    for (const s of unseen) {
       const t = await tx(tee, s),
         bound = roomLinks(t, String(room), 'er')
       if (bound.some((l) => l.label.includes('Bell')) && (result = gameOver(t, String(room)))) {
+        verified.set(s, t)
+        if (version >= 5) {
+          // The action PDA is a discovery hint. A non-SDK client may omit it.
+          // In that case page the Room itself and rerun every receipt check.
+          const verifyActions = () => {
+            const out: Link[] = []
+            bindDrops(records, checked, verified, room, rosterProof, t, out)
+            links.push(...out)
+          }
+          try {
+            verifyActions()
+          } catch {
+            const missing = (await signatures(tee, room)).filter((s) => !verified.has(s))
+            for (let i = 0; i < missing.length; i += 6)
+              await Promise.all(
+                missing.slice(i, i + 6).map(async (s) => {
+                  verified.set(s, await tx(tee, s))
+                }),
+              )
+            verifyActions()
+          }
+        }
         links.push(...bound)
+        addTimeline(links, verified, room, t, rosterProof.settlement)
         break
       }
     }
-    return { ...checked, version, signature, legacy, receipts, links, waveLinks, result, owners: undefined }
+    const waveLinks = readWaves()
+    if (!result) throw Error('Incomplete history · scoring Bell missing')
+    await checkV5(id, version, rosterProof, receipts, result)
+    return {
+      ...checked,
+      version,
+      signature,
+      legacy,
+      receipts,
+      links,
+      waveLinks,
+      result,
+      owners: rosterProof.owners,
+    }
   }
   const sigs = await signatures(base, key)
   let secret: Buffer | undefined,
@@ -526,12 +693,14 @@ export async function history(id: number, progress: (s: string) => void) {
     }
     if (closed && secret) break
   }
-  if (!closed) throw Error('No finalized close yet. Check again after the Home and secret return to Solana.')
+  if (!closed)
+    throw Error('No finalized close yet. Check again after the Home and secret return to Solana.')
   if (!secret || secret.length > prefix) {
-    const { value } = await rpc<{ value: { owner: string; data: string[] } | null }>(base, 'getAccountInfo', [
-      String(key),
-      { encoding: 'base64', commitment: 'finalized' },
-    ])
+    const { value } = await rpc<{ value: { owner: string; data: string[] } | null }>(
+      base,
+      'getAccountInfo',
+      [String(key), { encoding: 'base64', commitment: 'finalized' }],
+    )
     if (value?.owner === String(PROGRAM_ID)) {
       const bytes = Buffer.from(value.data[0], 'base64')
       if (matches(bytes) && bytes.length > prefix) return verify(bytes, sigs[0])
@@ -567,7 +736,7 @@ export async function verifyAdmission(m: Manifest) {
   if (!m || m.program !== String(PROGRAM_ID) || m.idlHash !== hash || !Number.isSafeInteger(m.slot))
     throw Error('Release or IDL mismatch. Refresh before joining.')
   const [build, rollup] = await Promise.all([currentBuild(), rollupBuild()])
-  checkSignature(m, build.authority)
+  await checkApproval(new Connection(base, 'finalized'), m, build.authority)
   if (build.hash !== m.programHash || build.slot !== BigInt(m.slot) || rollup !== m.programHash)
     throw Error('Runtime release mismatch. Joining paused.')
 }
@@ -586,4 +755,153 @@ export async function rollupBuild(url = tee) {
   let end = data.length
   while (end > 0 && data[end - 1] === 0) end--
   return Buffer.from(sha256(data.subarray(0, end))).toString('hex')
+}
+
+// Every v5 drop has a canonical spawn record and the Bell commits the number
+// of transitions. Hints cannot silently omit a steal or turn a grab into a win.
+function bindDrops(
+  records: RecordV1[],
+  checked: ReturnType<typeof check>,
+  txs: Map<string, Tx>,
+  room: PublicKey,
+  rosterProof: ReturnType<typeof roster>,
+  bell: Tx,
+  links: Link[],
+) {
+  const drops = records.filter((row) => row.kind === 'drop')
+  const placements = new Set<number>()
+  for (const t of txs.values()) {
+    const m = t.transaction.message,
+      k = m.accountKeys
+    for (const data of scopedData(t)) {
+      const b = Buffer.from(data, 'base64')
+      if (!b.subarray(0, 8).equals(disc('Placed')) || !b.subarray(8, 40).equals(room.toBuffer()))
+        continue
+      const seat = b[40],
+        av = String(P.avatar(room, seat))
+      if (seat >= rosterProof.owners.length || placements.has(seat)) continue
+      const ix = m.instructions.find(
+        (ix) =>
+          k[ix.programIdIndex] === String(PROGRAM_ID) &&
+          k[ix.accounts[2]] === String(room) &&
+          k[ix.accounts[3]] === av &&
+          Buffer.from(bs58.decode(ix.data)).subarray(0, 8).equals(disc('place')),
+      )
+      if (
+        !ix ||
+        t.meta.err ||
+        t.slot! > bell.slot! ||
+        ix.accounts[0] >= m.header.numRequiredSignatures ||
+        ![rosterProof.owners[seat], rosterProof.signers[seat]].includes(k[ix.accounts[0]])
+      )
+        throw Error('Invalid placement receipt')
+      const theft = eventBody(t, String(room), 'Rugged')
+      links.push({
+        kind: 'er',
+        value: t.transaction.signatures[0],
+        label: (theft?.[0] === seat ? 'Completed steal' : 'Placement') + ' · seat ' + seat,
+      })
+      placements.add(seat)
+    }
+  }
+  const deliveries = gameOver(bell, String(room))?.deliveries
+  if (rosterProof.owners.some((_, i) => deliveries?.[i] && !placements.has(i)))
+    throw Error('Incomplete placement evidence')
+  const summary = eventBody(bell, String(room), 'DropSummary')
+  const events = [...txs.values()]
+    .flatMap((t) =>
+      scopedData(t).flatMap((line) => {
+        const buf = Buffer.from(line, 'base64')
+        return buf.subarray(0, 8).equals(disc('DropAction')) &&
+          buf.subarray(8, 40).equals(room.toBuffer())
+          ? [{ t, b: buf.subarray(40) }]
+          : []
+      }),
+    )
+    .sort((x, y) => x.t.slot! - y.t.slot! || x.b[3] - y.b[3])
+  if (!summary || summary[0] !== events.length) throw Error('Incomplete drop receipts')
+  const state = new Map<number, number>()
+  for (const { t, b } of events) {
+    const [id, listing, creature, action, seat, from, slot] = b,
+      d = drops[id - 1],
+      at = Number(b.readBigInt64LE(7))
+    if (
+      t.meta.err ||
+      !d ||
+      d.dropId !== id ||
+      d.listing !== listing ||
+      listing >= 40 ||
+      creature !== d.creature ||
+      action > 3 ||
+      t.slot! > bell.slot!
+    )
+      throw Error('Wrong drop receipt')
+    const m = t.transaction.message,
+      k = m.accountKeys,
+      name = action === 1 ? 'grab' : action === 3 ? 'place' : 'tick'
+    const ix = m.instructions.find(
+      (ix) =>
+        k[ix.programIdIndex] === String(PROGRAM_ID) &&
+        k[ix.accounts[2]] === String(room) &&
+        Buffer.from(bs58.decode(ix.data)).subarray(0, 8).equals(disc(name)) &&
+        (name === 'tick' || k[ix.accounts[3]] === String(P.avatar(room, seat))),
+    )
+    if (!ix) throw Error('Drop instruction missing')
+    if (name === 'tick') {
+      if (!roomLinks(t, String(room), 'er').some((l) => l.label.includes('tick sample')))
+        throw Error('Unverified drop tick')
+    } else {
+      const actionEvent = action === 1 ? 'Grabbed' : 'Placed'
+      if (
+        !scopedData(t).some((line) => {
+          const body = Buffer.from(line, 'base64')
+          return (
+            body.subarray(0, 8).equals(disc(actionEvent)) &&
+            body.subarray(8, 40).equals(room.toBuffer()) &&
+            body.subarray(40).equals(Buffer.from([seat, creature, slot]))
+          )
+        })
+      )
+        throw Error('Missing matching action event')
+      const signer = k[ix.accounts[0]]
+      if (
+        ix.accounts[0] >= m.header.numRequiredSignatures ||
+        ![rosterProof.signers[seat] ?? rosterProof.host, rosterProof.owners[seat]].includes(signer)
+      )
+        throw Error('Unexpected drop signer')
+    }
+    if (!action) {
+      if (state.has(id) || slot !== listing || at !== d.time) throw Error('Wrong drop spawn')
+      state.set(id, 255)
+      checked.drops[id - 1] = 'Drop ' + id + ' · #' + creature + ' · listing ' + listing + ' · spawned'
+    } else {
+      if (seat > 7 || at < d.time + 10 || !state.has(id)) throw Error('Drop outside active interval')
+      if (action === 1 && (state.get(id) !== 255 || slot >= 40 || bs58.decode(ix.data)[8] !== slot))
+        throw Error('Wrong pickup')
+      if (
+        action === 2 &&
+        (state.get(id) !== from ||
+          from < rosterProof.owners.length ||
+          seat >= rosterProof.owners.length ||
+          ![seat, from].every((i) => ix.accounts.some((j) => k[j] === String(P.avatar(room, i)))))
+      )
+        throw Error('Invalid interception')
+      if (action === 3 && (state.get(id) !== seat || !gameOver(bell, String(room))?.deliveries?.[seat]))
+        throw Error('Unverified delivery')
+      state.set(id, action === 3 ? -1 : seat)
+      checked.drops[id - 1] +=
+        ' → seat ' + seat + ' ' + ['', 'grabbed', 'intercepted', 'delivered'][action]
+    }
+    links.push({
+      kind: 'er',
+      value: t.transaction.signatures[0],
+      label:
+        'Drop ' +
+        id +
+        ' · ' +
+        ['Spawn', 'Grab', 'Steal', 'Place'][action] +
+        (action ? ' · seat ' + seat : ''),
+    })
+  }
+  if (state.size !== drops.length) throw Error('Missing drop spawn')
 }

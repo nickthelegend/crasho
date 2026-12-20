@@ -356,27 +356,5 @@ async function recipientConnection(c: CrashoClient, relay: Keypair) {
   return new Connection(await rollupUrl(new URL(c.er.rpcEndpoint).origin, relay), 'confirmed');
 }
 
-// Anyone can pay fees after the ten-minute head start. The program derives the
-// actual recipient, mint, amount and consumption bit from the settled record.
-export async function claimPrize(
-  c: CrashoClient,
-  id: number,
-  seat: number,
-  player: PublicKey,
-  payer: PublicKey,
-  mint: PublicKey,
-) {
-  const target = ata(mint, player);
-  const redeem = await (c.program.methods as any)
-    .redeem(seat, true)
-    .accountsPartial({ payer, policy: P.policy, receipt: P.awards(P.room(id)) })
-    .remainingAccounts(
-      [ata(mint, P.policy, true), target, P.policy, TOKEN_PROGRAM_ID, P.pool, P.config].map((pubkey, i) => ({
-        pubkey,
-        isSigner: false,
-        isWritable: i < 2 || i === 4,
-      })),
-    )
-    .instruction();
-  return new Transaction().add(createAta(payer, target, player, mint), redeem);
-}
+export {claimPrize} from '../../sdk/src/claim.ts';
+import {claimPrize} from '../../sdk/src/claim.ts';

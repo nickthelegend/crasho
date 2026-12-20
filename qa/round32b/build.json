@@ -1,0 +1,15 @@
+{
+  "program": "CF654PLXwqzcDguVL7gyVe3DzZgssiseyNvqr6KURQeN",
+  "programData": "2avdFgM5oCCgaFia7q5FKms3mJqc7jQaoXq1aRDBXmHB",
+  "loader": "BPFLoaderUpgradeab1e11111111111111111111111",
+  "readSlot": 535124811,
+  "deployedSlot": 535058878,
+  "space": 1252693,
+  "capacity": 1252648,
+  "elf": 1329200,
+  "extra": 76552,
+  "releaseHash": "92eef84eab0c73e24bd5c85b156bcd8d0b67abf53b1f608ae129c1d3c858766a",
+  "elfHash": "02e4cfd17238a0f6d7bd1836926227a4c533554272e3635e0f6b26f14cb8b077",
+  "idlHash": "ff875a9411b75b45b5944f5aa93593d78d79984240ce3d8a615c7f1a4b8bcf5a",
+  "idlFileHash": "756fefd1d204bc704553790ed1ab8a1a2f7a3b973fc15eaf6ff4008d41ae95da"
+}

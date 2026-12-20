@@ -686,18 +686,28 @@ fn space_drop(r: &mut Room, now: i64) {
 }
 
 pub const AIR_BAG: u8 = 255; // carry_pad is otherwise unused for street grabs.
-fn intercept_drop(r: &Room, avatars: &mut [Avatar], homes: &[&mut Home], changes: &mut crate::replay::Changes) {
+// Up to twelve contests in the longest supported hour. The carry marker
+// preserves identity through inventory reordering and interception.
+pub fn drop_action(r:&mut Room,room:Pubkey,id:u8,creature:u8,action:u8,seat:u8,from:u8,slot:u8,at:i64){
+    r.seed[21]+=1;
+    emit!(crate::DropAction{room,id,listing:r.seed[8+id as usize],creature,action,seat,from,slot,at});
+}
+fn intercept_drop(room:Pubkey,now:i64,r: &mut Room, avatars: &mut [Avatar], homes: &[&mut Home], changes: &mut crate::replay::Changes) {
     let (humans, bots) = avatars.split_at_mut(r.humans as usize);
     for bot in bots {
-        let Some(k) = (0..bot.carrying as usize).find(|&k| bot.carry_from[k] == 0 && bot.carry_pad[k] == AIR_BAG) else { continue };
+        let Some(k) = (0..bot.carrying as usize).find(|&k| bot.carry_from[k] == 0 && bot.carry_pad[k] >= 243) else { continue };
         if let Some(a) = humans.iter_mut().find(|a| a.level == bot.level && a.level == 0 &&
             (a.carrying as usize) < carry_cap(homes[a.seat as usize].upgrades[1]) &&
             within((a.x,a.z),(bot.x,bot.z), GRAB_RADIUS)) {
             changes.touch(bot);
             changes.touch(a);
             let j = a.carrying as usize;
-            a.carry[j] = take_carry(bot,k).0;
-            a.carry_pad[j] = AIR_BAG;
+            let (id,_,marker,_)=take_carry(bot,k);
+            a.carry[j]=id;
+            a.carry_pad[j]=marker;
+            if r.nonce&TIE_V5!=0 {
+                drop_action(r,room,AIR_BAG-marker,id,2,a.seat,bot.seat,255,now);
+            }
             a.carry_from[j] = 0;
             a.carry_flags[j] = 0;
             a.carrying += 1;
@@ -886,7 +896,7 @@ pub fn run_tick(
         }
     }
 
-    intercept_drop(r, avatars, homes, changes);
+    intercept_drop(room,now,r, avatars, homes, changes);
     // auto-tag: an owner within 3.5 m of a thief carrying their brainrot takes it straight back
     let pos: [(i32, i32); SEATS] = core::array::from_fn(|i| (avatars[i].x, avatars[i].z));
     for t in avatars.iter_mut() {
@@ -1087,6 +1097,15 @@ pub fn run_tick(
         changes.draws.push(5);
         changes.draws.extend((now as u32).to_le_bytes());
         changes.draws.extend(street_drop(r, homes, s, now));
+        if r.nonce&TIE_V5!=0 {
+            let slot=r.street.iter().position(|l|l._pad[0]==1).unwrap();
+            let id=r.seed[8]+1;
+            r.seed[8]=id;
+            r.seed[8+id as usize]=slot as u8;
+            let creature=r.street[slot].creature;
+            changes.draws.extend([id,slot as u8]);
+            drop_action(r,room,id,creature,0,255,255,slot as u8,now);
+        }
     }
     if drop_due || siren {
         space_drop(r, now);
@@ -1109,9 +1128,39 @@ pub fn spawn_rand(r: &mut Room, slot: usize) -> [u8; 32] {
         .to_bytes()
 }
 
+// Once bot draws have been archived, Room.seed holds per-seat ranks. The
+// marker is in the unused middle of nonce, below the drop acknowledgement.
+pub const TIE_V5: u32 = 1 << 23;
+pub fn tie_ranks(room: Pubkey, seed: &[u8;32]) -> [u8;8] {
+    let mut ranks = [0,1,2,3,4,5,6,7];
+    let mut n = 8usize;
+    for counter in 0..=u8::MAX {
+        let block=solana_sha256_hasher::hashv(&[b"crasho/tie/v5",room.as_ref(),seed,&[counter]]).to_bytes();
+        for byte in block {
+            let v=byte as usize;
+            if v >= 256 - 256 % n { continue; }
+            ranks.swap(n-1,v%n);
+            n-=1;
+            if n==1 { return ranks; }
+        }
+    }
+    unreachable!()
+}
+pub fn rank(r: &Room,i:usize)->(u32,u16,core::cmp::Reverse<u8>){
+    (r.points[i],r.deliveries[i],core::cmp::Reverse(if r.nonce&TIE_V5!=0 {r.seed[i]} else {i as u8}))
+}
+
 /// The bell: carried and held brainrots go back where they came from; most session points wins (then street
-/// deliveries, then the lower seat).
+/// deliveries, then the opening VRF permutation).
 pub fn finish(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], homes: &mut [&mut Home], now: i64) {
+    if r.nonce&TIE_V5!=0 {
+        emit!(crate::DropSummary{room,count:r.seed[21]});
+        if r.crash_end!=0 {
+            let mask=|state|avatars.iter().filter(|a|a.crash_n==r.crashes && a.crash_state==state).fold(0u8,|bits,a|bits|(1<<a.seat));
+            let (swept,sheltered)=(mask(2),mask(1));
+            emit!(crate::WaveAtBell{room,wave:r.crashes,swept,sheltered,outside:!(swept|sheltered),end:r.ends_at,points:r.points});
+        }
+    }
     for a in avatars.iter_mut() {
         drop_all(r, a, homes, now, false);
         for loss in &mut a.losses {
@@ -1123,8 +1172,11 @@ pub fn finish(r: &mut Room, room: Pubkey, avatars: &mut [Avatar], homes: &mut [&
         h.season_points += r.points[i] as u64;
     }
     let (pts, del) = (r.points, r.deliveries);
-    r.winner = (0..SEATS).max_by_key(|&i| (pts[i], del[i], core::cmp::Reverse(i))).unwrap_or(0) as u8;
+    r.winner = (0..SEATS).max_by_key(|&i| rank(r,i)).unwrap_or(0) as u8;
     r.status = room_status::ENDED;
+    if r.nonce&TIE_V5!=0 {
+        emit!(crate::TieOrder {room,ranks:r.seed[..8].try_into().unwrap()});
+    }
     emit!(GameOver {
         room,
         winner: r.winner,
@@ -1505,11 +1557,11 @@ mod tests {
         av[1].carry[0] = id;
         av[1].carry_pad[0] = AIR_BAG;
         replace_listing(&mut r,slot,Listing::default());
-        intercept_drop(&r, &mut av, &refs(&mut hs), &mut Default::default());
+        intercept_drop(Pubkey::default(),0,&mut r, &mut av, &refs(&mut hs), &mut Default::default());
         assert_eq!(av[0].carrying,0);
         av[0] = avatar(0, at, 0);
         for _ in 0..2 {
-            intercept_drop(&r, &mut av, &refs(&mut hs), &mut Default::default());
+            intercept_drop(Pubkey::default(),0,&mut r, &mut av, &refs(&mut hs), &mut Default::default());
         }
         assert_eq!((av[0].carrying,av[0].carry[0],av[1].carrying),(1,id,0));
         assert_eq!(av[0].carry_pad[0],AIR_BAG);

@@ -4,6 +4,8 @@ import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { absentThrough } from './accounting.ts';
 import { Journal } from './trust.ts';
+import { fund, nightKey, refundNight, deliverNight, placed } from '../../sdk/src/night.ts';
+import { PROGRAM_ID } from '../../sdk/src/index.ts';
 import { memo } from './wen.ts';
 
 export const DEVNET = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
@@ -45,6 +47,14 @@ export type Booking = {
   series?: string;
   promised?: boolean;
   credit?: string;
+  escrow?: string;
+  deadline?: number;
+  pair?: string;
+  first?: number;
+  crew?: string;
+  rehearsal?: boolean;
+  release?: string;
+  renews?: string;
 };
 type Private = {
   q: Booking;
@@ -55,13 +65,20 @@ type Private = {
   refundSlot?: number;
   placements?: Record<string, 'browser' | 'headless'>;
   checked?: string[];
+  rsvps?: string[];
+  metrics?: Record<string, string[]>;
+  renewal?: { ref: string; at: number };
+  confirmed?: { count: number; signature: string; at: number };
+  equips?: Record<string, number>;
   intents?: string[];
   priority?: string[];
   revision?: number;
   restored?: boolean;
+  reports?: Record<string, { owner: string; signer: string; signature: string }>;
 };
 const second = () => Math.floor(Date.now() / 1000);
 export function payment(q: Booking) {
+  if (q.escrow) return fund(q);
   return new Transaction().add(
     SystemProgram.transfer({
       fromPubkey: new PublicKey(q.sponsor),
@@ -99,13 +116,34 @@ type Scan = {
   exceptions: Record<string, { reason: string; lamports: number; id?: string }>;
 };
 export const placementMessage = (q: Booking, owner: string, kind: string) =>
-  Buffer.from(['CRASHO placed', q.id, q.room, q.digest, owner, kind].join(' '));
+  q.escrow && kind === 'browser'
+    ? placed(q, owner)
+    : Buffer.from(['CRASHO placed', q.id, q.room, q.digest, owner, kind].join(' '));
 export class Bookings {
   private scanStore: Journal<Scan>;
   private scanned: Scan;
   private scanning = false;
+  blocked: (id: string, owner: string) => boolean = () => false;
   private online = new Map<string, Set<string>>();
   private signingText(q: Booking) {
+    if (q.escrow)
+      return [
+        'CRASHO night',
+        q.id,
+        q.start,
+        q.digest,
+        q.issued,
+        q.expires,
+        q.sponsor,
+        q.treasury,
+        PRICE,
+        'v2',
+        q.pair ?? '-',
+        q.crew,
+        q.rehearsal ? 1 : 0,
+        '4-8/1-attended/2-browser/1200s',
+        ...(q.renews ? [q.renews] : []),
+      ].join(' ');
     return ['CRASHO night', q.id, q.start, q.digest, q.issued, q.expires, q.sponsor, q.treasury, PRICE].join(
       ' ',
     );
@@ -123,7 +161,7 @@ export class Bookings {
       throw Error('Wrong booking cluster');
     this.journal = new Journal(dir, 'bookings');
     this.data = this.journal.read({});
-    this.scanStore = new Journal(dir, 'treasury');
+    this.scanStore = new Journal(dir, 'treasury-' + String(treasury.publicKey));
     this.scanned = this.scanStore.read({ exceptions: {} });
     if (!Object.keys(this.data).length) delete this.scanned.cursor;
   }
@@ -142,19 +180,32 @@ export class Bookings {
   }
   liability() {
     return (
-      this.all().filter((q) => q.payment && q.status !== 'delivered' && q.status !== 'refunded').length *
+      this.all().filter((q) => !q.escrow && q.payment && q.status !== 'delivered' && q.status !== 'refunded')
+        .length *
         (PRICE + 5000) +
       Object.values(this.scanned.exceptions).reduce((a, b) => a + b.lamports, 0)
     );
   }
-  async issue(sponsor: string, banner: number, start: number, guard?: () => void) {
+  async issue(
+    sponsor: string,
+    banner: number,
+    start: number,
+    guard?: () => void,
+    options: { pair?: boolean; crew?: string; rehearsal?: boolean; renews?: string } = {},
+  ) {
     // Solana block time can trail the server wall clock. Express both payment bounds in chain seconds.
     const at = await this.rpc.getBlockTime(await this.rpc.getSlot('confirmed'));
     if (!at || Math.abs(second() - at) > 45) throw Error('Cannot establish payment window');
     guard?.();
-    return this.quote(sponsor, banner, start, at);
+    return this.quote(sponsor, banner, start, at, options);
   }
-  quote(sponsor: string, banner: number, start: number, now = second()) {
+  quote(
+    sponsor: string,
+    banner: number,
+    start: number,
+    now = second(),
+    options: { pair?: boolean; crew?: string; rehearsal?: boolean; renews?: string } | null = {},
+  ) {
     const user = new PublicKey(sponsor);
     if (
       !PublicKey.isOnCurve(user.toBytes()) ||
@@ -193,12 +244,52 @@ export class Bookings {
       .update('CRASHO series ' + sponsor)
       .digest('hex')
       .slice(0, 24);
+    if (options) {
+      if (options.renews) {
+        const old = this.get(options.renews);
+        if (
+          !options.pair ||
+          old.sponsor !== sponsor ||
+          old.status !== 'delivered' ||
+          (old.pair && this.get(old.pair).status !== 'delivered')
+        )
+          throw Error('Choose a completed series from this wallet');
+        q.renews = old.id;
+      }
+      if (options.pair && this.reserved(now).some((x) => Math.abs(x.start - start - 604800) < 600))
+        throw Error('Second date reserved');
+      if (!['Bonk Club', 'Hat Crew', 'Street Kings', 'Moon Crew'].includes(options.crew ?? 'Bonk Club'))
+        throw Error('Choose an approved crew name');
+      Object.assign(q, {
+        escrow: String(nightKey(q)),
+        deadline: start + 1200,
+        series: q.id,
+        first: start,
+        crew: (options.crew ?? 'Bonk Club').replaceAll(' ', '_'),
+        rehearsal: options.rehearsal === true,
+        pair: options.pair ? randomBytes(16).toString('hex') : undefined,
+      });
+    }
     q.promised = true;
     const text = this.signingText(q);
     q.memo = text + ' ' + bs58.encode(nacl.sign.detached(Buffer.from(text), this.treasury.secretKey));
     this.data[id] = { q, opens: [], registrations: {} };
+    this.addPair(q);
     this.save();
     return q;
+  }
+  private addPair(q: Booking) {
+    if (!q.pair || this.data[q.pair]) return;
+    const mate = {
+      ...q,
+      id: q.pair,
+      pair: q.id,
+      start: q.start + 604800,
+      deadline: q.start + 604800 + 1200,
+      roster: [],
+    };
+    mate.escrow = String(nightKey(mate));
+    this.data[mate.id] = { q: mate, opens: [], registrations: {} };
   }
   reserved(now = second()) {
     return this.all().filter((q) =>
@@ -232,12 +323,16 @@ export class Bookings {
       .filter((q) => q.sponsor === owner)
       .map((q) => ({
         ...this.recap(q.id),
-        registeredOwners: Object.keys(this.entry(q.id).registrations),
+        registeredOwners: [
+          ...new Set([...Object.keys(this.entry(q.id).registrations), ...(this.entry(q.id).rsvps ?? [])]),
+        ],
+        priority: this.entry(q.id).priority ?? [],
         connected: [...(this.online.get(q.id) ?? [])],
       }));
   }
   private recoverQuote(text: string) {
-    const [, , id, time, digest, issued, expires, sponsor, treasury, price, signature] = text.split(' ');
+    const [, , id, time, digest, issued, expires, sponsor, treasury, price, ...rest] = text.split(' ');
+    const signature = rest.at(-1)!;
     const banner = banners.findIndex((b) => b.digest === digest);
     if (
       !/^[a-f0-9]{32}$/.test(id) ||
@@ -266,6 +361,19 @@ export class Bookings {
         .digest('hex')
         .slice(0, 24),
     };
+    if (rest[0] === 'v2') {
+      if (rest.length === 7 && /^[a-f0-9]{32}$/.test(rest[5])) q.renews = rest[5];
+      if (rest[1] !== '-' && !/^[a-f0-9]{32}$/.test(rest[1])) throw Error('Invalid paired date');
+      Object.assign(q, {
+        escrow: String(nightKey(q)),
+        deadline: q.start + 1200,
+        series: id,
+        first: q.start,
+        pair: rest[1] === '-' ? undefined : rest[1],
+        crew: rest[2],
+        rehearsal: rest[3] === '1',
+      });
+    }
     if (
       text !== this.signingText(q) + ' ' + signature ||
       !nacl.sign.detached.verify(
@@ -280,9 +388,12 @@ export class Bookings {
   private accept(q: Booking, sig: string, tx: any) {
     validatePayment(q, sig, tx);
     if (q.payment || this.all().some((x) => x.payment === sig)) throw Error('Payment already used');
-    q.payment = sig;
-    q.slot = tx.slot;
-    q.status = second() >= q.start ? 'refund pending' : 'paid';
+    this.addPair(q);
+    for (const date of q.pair ? [q, this.get(q.pair)] : [q]) {
+      date.payment = sig;
+      date.slot = tx.slot;
+      date.status = second() >= date.start ? 'refund pending' : 'paid';
+    }
     this.save();
     return q;
   }
@@ -355,7 +466,7 @@ export class Bookings {
           k.equals(this.treasury.publicKey),
         );
         const incoming = pos < 0 || !tx.meta ? 0 : tx.meta.postBalances[pos] - tx.meta.preBalances[pos];
-        if (incoming <= 0) continue;
+        if (incoming <= 0 && !row.memo.includes(' v2 ')) continue;
         const text = row.memo.slice(row.memo.indexOf('CRASHO night ')),
           id = text.split(' ')[2];
         try {
@@ -367,6 +478,7 @@ export class Bookings {
           this.accept(q, sig, tx);
         } catch (e) {
           if (this.data[id]?.q.payment === sig) throw e;
+          if (incoming <= 0) continue;
           this.scanned.exceptions[sig] = { id, lamports: incoming + 5000, reason: String(e) };
           console.error('ALERT treasury exception', sig, String(e));
         }
@@ -385,7 +497,7 @@ export class Bookings {
       !Array.isArray(owners) ||
       owners.length > 8 ||
       new Set(owners).size !== owners.length ||
-      owners.some((o) => !x.registrations[o]) ||
+      owners.some((o) => !x.registrations[o] && !x.rsvps?.includes(o)) ||
       x.q.status !== 'paid' ||
       second() >= x.q.start ||
       !Number.isSafeInteger(at) ||
@@ -401,6 +513,102 @@ export class Bookings {
     x.priority = owners;
     x.revision = at;
     this.save();
+  }
+  rsvp(id: string, owner: string, signature: string) {
+    const x = this.entry(id),
+      key = new PublicKey(owner);
+    if (
+      x.q.status !== 'paid' ||
+      second() >= x.q.start ||
+      !nacl.sign.detached.verify(
+        Buffer.from('CRASHO RSVP ' + id + ' ' + owner),
+        bs58.decode(signature),
+        key.toBytes(),
+      )
+    )
+      throw Error('Invalid RSVP');
+    const list = (x.rsvps ??= []);
+    if (!list.includes(owner)) {
+      if (list.length >= 64) throw Error('Event full');
+      list.push(owner);
+      this.save();
+    }
+    return this.promoted(id, owner);
+  }
+  promoted(id: string, owner: string) {
+    const x = this.entry(id),
+      list = [...(x.rsvps ?? [])].sort((a, b) => this.order(id, a) - this.order(id, b));
+    return (
+      x.q.status === 'paid' &&
+      second() < x.q.start &&
+      second() >= x.q.start - 1800 &&
+      list.slice(0, 10).includes(owner)
+    );
+  }
+  pennant(owner: string) {
+    return (
+      Object.values(this.data)
+        .filter((x) => x.q.status === 'delivered' && x.q.qualified?.includes(owner))
+        .map((x) => ({
+          id: x.q.id,
+          crew: x.q.crew ?? 'Crew',
+          room: x.q.room,
+          equippedAt: x.equips?.[owner] ?? 0,
+          start: x.q.start,
+        }))
+        .sort((a, b) => b.equippedAt - a.equippedAt || b.start - a.start)[0] ?? null
+    );
+  }
+  attest(id: string, owner: string, kind: 'confirm' | 'equip', count: number, at: number, signature: string) {
+    const x = this.entry(id),
+      q = x.q;
+    if (
+      q.status !== 'delivered' ||
+      !Number.isSafeInteger(at) ||
+      Math.abs(Date.now() - at) > 60000 ||
+      !Number.isInteger(count) ||
+      count < 0 ||
+      count > q.roster.length ||
+      !(kind === 'confirm'
+        ? owner === q.sponsor
+        : kind === 'equip' && count === 0 && q.qualified?.includes(owner)) ||
+      !nacl.sign.detached.verify(
+        Buffer.from(['CRASHO', kind, id, count, at].join(' ')),
+        bs58.decode(signature),
+        new PublicKey(owner).toBytes(),
+      )
+    )
+      throw Error('Invalid attendance confirmation');
+    if (kind === 'confirm') {
+      if ((x.confirmed?.at ?? 0) >= at) throw Error('Stale confirmation');
+      x.confirmed = { count, signature, at };
+    } else {
+      if (at < (this.pennant(owner)?.equippedAt ?? 0)) throw Error('Stale selection');
+      (x.equips ??= {})[owner] = at;
+    }
+    this.save();
+    return { saved: true };
+  }
+  interest(id: string) {
+    const order = this.get(id);
+    const x = this.entry(order.pair && order.first !== order.start ? order.pair : id);
+    if (!x.q.payment || x.q.status !== 'delivered' || (x.q.pair && this.get(x.q.pair).status !== 'delivered'))
+      throw Error('Date still pending');
+    x.renewal ??= { ref: randomBytes(8).toString('hex'), at: second() };
+    this.save();
+    return { ...x.renewal, label: 'Nonbinding interest only' };
+  }
+  metric(id: string, kind: string, token: string) {
+    if (kind !== 'share' || !/^[-a-zA-Z0-9]{12,64}$/.test(token)) throw Error('Invalid metric');
+    const x = this.entry(id),
+      list = ((x.metrics ??= {})[kind] ??= []);
+    const key = createHash('sha256')
+      .update(token + id)
+      .digest('hex');
+    if (!list.includes(key) && list.length < 10000) {
+      list.push(key);
+      this.save();
+    }
   }
   order(id: string, owner: string) {
     const i = this.entry(id).priority?.indexOf(owner) ?? -1;
@@ -422,6 +630,7 @@ export class Bookings {
   placement(id: string, owner: string, kind: 'browser' | 'headless', signature: string) {
     const x = this.entry(id),
       q = x.q;
+    if (kind === 'browser' && x.reports?.[owner]?.signature === signature) return;
     if (
       q.status !== 'bound' ||
       !q.roster.includes(owner) ||
@@ -433,6 +642,8 @@ export class Bookings {
       )
     )
       throw Error('Invalid placement acknowledgment');
+    if (q.escrow && kind !== 'browser') throw Error('Real arena placement required');
+    if (kind === 'browser') (x.reports ??= {})[owner] = { owner, signer: x.registrations[owner], signature };
     (x.placements ??= {})[owner] = kind;
     this.save();
   }
@@ -458,6 +669,7 @@ export class Bookings {
   }
   register(id: string, owner: string, signer: string, signature: string, now = second()) {
     const x = this.entry(id);
+    if (x.q.escrow && !this.promoted(id, owner)) throw Error('Free RSVP required. Waiting for promotion.');
     if (
       this.all().some(
         (q) => q.id !== id && q.status === 'paid' && this.entry(q.id).registrations[owner] === signer,
@@ -545,10 +757,14 @@ export class Bookings {
     q.review = awards.some((a) =>
       awards.some((b) => !!((a.victims ?? 0) & (1 << b.seat)) && !!((b.victims ?? 0) & (1 << a.seat))),
     );
-    if (q.promised && (!q.qualified.length || Object.keys(this.entry(id).placements ?? {}).length < 2)) {
+    if (
+      q.promised &&
+      (!q.qualified.length ||
+        Object.keys((q.escrow ? this.entry(id).reports : this.entry(id).placements) ?? {}).length < 2)
+    ) {
       q.status = 'refund pending';
       q.credit = q.qualified.length ? 'Missing placement' : 'No qualifying play';
-    } else q.status = 'delivered';
+    } else if (!q.escrow) q.status = 'delivered';
     this.save();
   }
   recap(id: string) {
@@ -567,12 +783,49 @@ export class Bookings {
         )
         .flatMap((y) => y.qualified ?? []),
     );
-    const returns = q.qualified?.filter((o) => crew.has(o)).length ?? 0;
+    const returns = q.status === 'delivered' ? (q.qualified?.filter((o) => crew.has(o)).length ?? 0) : 0;
     const placements = Object.values(x.placements ?? {});
-    const ready = this.online.get(id)?.size ?? 0;
+    const mate = q.pair ? this.get(q.pair) : undefined;
+    const first = mate && mate.start < q.start ? mate : q,
+      secondDate = first === q ? mate : q;
+    const complete = first.status === 'delivered' && secondDate?.status === 'delivered';
+    const cohort = first.status === 'delivered' ? (first.qualified ?? []) : [];
+    const repeat = complete ? (secondDate!.qualified?.filter((owner) => cohort.includes(owner)) ?? []) : [];
+    const pendingOwners = [...(this.online.get(id) ?? [])].sort(
+      (a, b) => this.order(id, a) - this.order(id, b),
+    );
+    const eligible = pendingOwners.filter((o) => !this.blocked(id, o));
+    const ready = eligible.length;
     return {
       ...q,
-      recoveryReview: !!x.restored && q.status === 'refund pending',
+      mate: mate ? { id: mate.id, start: mate.start, status: mate.status } : undefined,
+      cohort: {
+        nightOne: cohort,
+        returning: repeat,
+        newQualifiers: complete ? secondDate!.qualified?.filter((o) => !cohort.includes(o)) : null,
+        rate: complete && cohort.length ? repeat.length / cohort.length : null,
+        packagePerReturn: repeat.length ? (2 * PRICE) / repeat.length : null,
+        commercial: false,
+      },
+      eligible,
+      blocked: pendingOwners.filter((o) => !eligible.includes(o)),
+      selected: q.status === 'paid' ? eligible.slice(0, 8) : q.roster,
+      waiting: eligible.slice(8),
+      evidence: Object.values(x.reports ?? {}),
+      shares: x.metrics?.share?.length ?? 0,
+      equips: Object.keys(x.equips ?? {}).length,
+      equippedReturns: repeat.filter(
+        (o) => (this.entry(first.id).equips?.[o] ?? Infinity) < secondDate!.start * 1000,
+      ).length,
+      confirmed: x.confirmed?.count ?? null,
+      identicalCohort: !!(
+        mate?.qualified?.length &&
+        q.qualified?.length &&
+        mate.qualified.length === q.qualified.length &&
+        q.qualified.every((o) => mate.qualified!.includes(o))
+      ),
+      organizerContact: process.env.CRASHO_CONTACT?.trim() || 'Setup required',
+      recoveryReview: !q.escrow && !!x.restored && q.status === 'refund pending',
       ready: q.status === 'paid' ? Math.min(8, ready) : 0,
       waitlist: q.status === 'paid' ? Math.max(0, ready - 8) : 0,
       checkIns: x.checked?.length ?? 0,
@@ -581,12 +834,14 @@ export class Bookings {
       placements: placements.length,
       browserPlacements: placements.filter((k) => k === 'browser').length,
       headlessPlacements: placements.filter((k) => k === 'headless').length,
-      gameReturns: q.qualified?.filter((o) => previous.has(o)).length ?? 0,
+      gameReturns: q.status === 'delivered' ? (q.qualified?.filter((o) => previous.has(o)).length ?? 0) : 0,
       pricePerReturnLamports: returns && q.status === 'delivered' ? PRICE / returns : null,
       label: 'Devnet test · no monetary value',
-      sponsoredBy: 'Sponsored by ' + q.sponsor.slice(0, 6) + '…' + q.sponsor.slice(-4),
+      sponsoredBy: q.crew
+        ? q.crew.replaceAll('_', ' ')
+        : 'Sponsored by ' + q.sponsor.slice(0, 6) + '…' + q.sponsor.slice(-4),
       bots: q.joined ? 8 - q.joined : null,
-      registered: Object.keys(x.registrations).length,
+      registered: new Set([...Object.keys(x.registrations), ...(x.rsvps ?? [])]).size,
       kpis: {
         inviteOpens: x.opens.length,
         joins: q.joined ?? 0,
@@ -595,7 +850,66 @@ export class Bookings {
       },
     };
   }
+  async settleNight(id: string) {
+    const x = this.entry(id),
+      q = x.q;
+    if (!q.escrow || !q.payment || this.refunding.has(id)) return;
+    this.refunding.add(id);
+    try {
+      const key = nightKey(q),
+        info = await this.rpc.getAccountInfo(key, 'finalized');
+      if (
+        !info?.owner.equals(PROGRAM_ID) ||
+        info.data.length !== 145 ||
+        !info.data.subarray(72, 104).equals(createHash('sha256').update(q.memo).digest())
+      )
+        throw Error('Escrow mismatch');
+      const state = info.data[144];
+      if (state) {
+        const sigs = await this.rpc.getSignaturesForAddress(key, { limit: 100 }, 'finalized');
+        for (const s of sigs.filter((s) => !s.err)) {
+          const t = await this.rpc.getTransaction(s.signature, {
+            commitment: 'finalized',
+            maxSupportedTransactionVersion: 0,
+          });
+          const i = t?.transaction.message.staticAccountKeys.findIndex((k) => k.equals(key)) ?? -1;
+          if (t?.meta && i >= 0 && t.meta.preBalances[i] - t.meta.postBalances[i] === PRICE) {
+            if (state === 2) {
+              q.status = 'refunded';
+              q.refund = s.signature;
+            } else {
+              q.status = 'delivered';
+              q.release = s.signature;
+            }
+            this.save();
+            return;
+          }
+        }
+        throw Error('Terminal receipt not indexed');
+      }
+      const at = await this.rpc.getBlockTime(await this.rpc.getSlot('finalized'));
+      if (!at) return;
+      const due = at >= q.deadline!;
+      if (
+        !due &&
+        (q.status !== 'bound' ||
+          !q.settlement ||
+          !q.qualified?.length ||
+          Object.keys(x.reports ?? {}).length < 2)
+      )
+        return;
+      const tx = due ? refundNight(q) : deliverNight(q, Object.values(x.reports!).slice(0, 2));
+      tx.feePayer = this.treasury.publicKey;
+      tx.recentBlockhash = (await this.rpc.getLatestBlockhash('confirmed')).blockhash;
+      tx.sign(this.treasury);
+      const sig = await this.rpc.sendRawTransaction(tx.serialize());
+      await this.rpc.confirmTransaction(sig, 'finalized');
+    } finally {
+      this.refunding.delete(id);
+    }
+  }
   async refund(id: string) {
+    if (this.get(id).escrow) return this.settleNight(id);
     const x = this.entry(id),
       q = x.q;
     if (q.status !== 'refund pending' || !q.payment || this.refunding.has(id)) return;

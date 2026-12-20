@@ -11,7 +11,7 @@ pub fn header() -> Vec<u8> {
         rows.extend([tier, coin]);
         rows.extend(rate.to_le_bytes());
     }
-    let mut header = vec![0xff, 4];
+    let mut header = vec![0xff, 5];
     header.extend(solana_sha256_hasher::hash(&rows).to_bytes());
     header
 }

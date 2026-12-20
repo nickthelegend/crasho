@@ -29,9 +29,11 @@ export function crashStarted(seen: number, crashes: number) {
 }
 
 export class RoomRunner {
+  private matchedAt = 0;
   info: RoomInfo;
   squad: BotSquad | null = null;
   prepared: Prepared | null = null;
+  joinedAt=Date.now();
   private timers: NodeJS.Timeout[] = [];
   private crashesSeen = -1;
   private reseeding = false;
@@ -48,27 +50,29 @@ export class RoomRunner {
   progress?:(s:string)=>void;
   readonly observe = (retry: Retry) => { this.info.retries.push(retry); };
 
-  // Use the program's tie breaks: deliveries, then lower seat number.
+  // Points, deliveries, then the versioned room order.
   readonly snapshot = (r: RoomState) => {
     this.room = r;
     this.info.vrf.reseeds = Math.max(0, r.reseeds - 1);
     this.info.winner = r.winner;
     this.info.points = [...r.points];
     this.info.ranks = r.points.map((points, seat) => ({ seat, points, deliveries: r.deliveries[seat], wen: r.score[seat] }))
-      .sort((a, b) => b.points - a.points || b.deliveries - a.deliveries || a.seat - b.seat)
+      .sort((a, b) => b.points - a.points || b.deliveries - a.deliveries || (r.tieRanks?.[a.seat]??a.seat) - (r.tieRanks?.[b.seat]??b.seat))
       .map((row, i) => ({ ...row, rank: i + 1 }));
   };
 
   /** Solana half: open, VRF seed, Homes, secret, delegate. Resolves when players can be told their room. */
   async prepare(grants:Consent[]) {
 
-    await this.host.ensureWeeks();
+    const began=Date.now();
+    this.matchedAt=began;
     this.prepared = await this.host.prepare(this.players, this.mode, grants, (id, room) => {
       this.progress?.(this.players.length===8?'Seating eight owners':'Waiting for base VRF and seat signatures');
       this.info.id = id;
       this.info.room = room.toBase58();
     }, this.observe);
     this.info.timings=this.prepared.timings;
+    Object.assign(this.info.timings!,{prepareMs:Date.now()-began});
     this.info.vrf.seedMs=null; // use ledger request/callback slot delta from the receipt index
     this.info.status = 'delegated';
     return this.prepared;
@@ -78,9 +82,13 @@ export class RoomRunner {
   async play(onRaid?: BotSquad["onRaid"]): Promise<RoomInfo> {
     const p = this.prepared!;
     const room = p.room;
+    const starting=Date.now();
     await this.host.ensureMarketCrank();
+    this.info.timings!.marketMs=Date.now()-starting;
     this.info.status='sealing and arming';
     this.room = await this.host.start(p, this.observe,undefined,status=>{this.info.status=status;this.progress?.(status)});
+    this.info.timings!.joinToLiveMs=Date.now()-this.joinedAt;
+    this.info.timings!.matchedToLiveMs=Date.now()-this.matchedAt;
     this.info.status = 'live';
     this.info.startedAt = this.room.started;
     this.info.endsAt = this.room.endsAt;

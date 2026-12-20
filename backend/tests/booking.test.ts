@@ -15,7 +15,7 @@ function setup(t: any) {
     user = Keypair.generate(),
     rpc = new Connection('http://localhost:8899');
   const nights = new Bookings(dir, rpc, host);
-  const q = nights.quote(String(user.publicKey), 1, Math.floor(Date.now() / 1000) + 600);
+  const q = nights.quote(String(user.publicKey), 1, Math.floor(Date.now() / 1000) + 600,undefined,null);
   function receipt(signer = user, op = (tx: ReturnType<typeof payment>) => tx) {
     const tx = op(payment(q));
     tx.recentBlockhash = String(Keypair.generate().publicKey);
@@ -173,7 +173,7 @@ test('priority replacements, placement quorum and organizer-specific returns', (
     at = Math.floor(Date.now() / 1000);
   const everyone = keys.map((k) => String(k.publicKey));
   for (const [i, sponsor] of [user, Keypair.generate(), user].entries()) {
-    const order = i ? nights.quote(String(sponsor.publicKey), 0, q.start + 700 * i) : q;
+    const order = i ? nights.quote(String(sponsor.publicKey), 0, q.start + 700 * i,undefined,null) : q;
     const { id } = order;
     order.status = 'paid';
     keys.forEach((k, j) => {

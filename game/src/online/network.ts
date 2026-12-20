@@ -15,8 +15,12 @@ import type {
   StandardEventsFeature,
   StandardDisconnectFeature,
 } from '@wallet-standard/features'
-import type { SolanaSignTransactionFeature, SolanaSignMessageFeature } from '@solana/wallet-standard-features'
+import type {
+  SolanaSignTransactionFeature,
+  SolanaSignMessageFeature,
+} from '@solana/wallet-standard-features'
 import bs58 from 'bs58'
+import nacl from 'tweetnacl'
 import {
   SolanaMobileWalletAdapterWalletName,
   createDefaultAuthorizationCache,
@@ -140,6 +144,10 @@ export function guest(): Identity {
   if (!old) localStorage.setItem(key, bs58.encode(kp.secretKey))
   return {
     owner: kp.publicKey,
+    signBooking: async (text) => {
+      if (!/^CRASHO (RSVP|equip) /.test(text)) throw Error('Invalid RSVP')
+      return bs58.encode(nacl.sign.detached(new TextEncoder().encode(text), kp.secretKey))
+    },
     sign: async (tx) => {
       tx.partialSign(kp)
       return tx
@@ -167,7 +175,9 @@ export const walletLabel = (name: string) =>
   name === SolanaMobileWalletAdapterWalletName ? 'Phone wallet' : name.split(/\s+/).slice(0, 2).join(' ')
 export const walletList = (buttons: string[]) =>
   buttons.slice(0, 4).join('') +
-  (buttons.length > 4 ? '<details><summary>More</summary>' + buttons.slice(4).join('') + '</details>' : '')
+  (buttons.length > 4
+    ? '<details><summary>More</summary>' + buttons.slice(4).join('') + '</details>'
+    : '')
 const registry = getWallets()
 export const wallets = () =>
   registry.get().filter((w) => w.features['standard:connect'] && w.features['solana:signTransaction'])
@@ -227,7 +237,8 @@ export async function connect(
     wallet: w.name,
     valid,
     signBooking: async (text) => {
-      if (!valid() || !/^CRASHO (bookings|priority) /.test(text)) throw Error('Invalid booking message')
+      if (!valid() || !/^CRASHO (bookings|priority|RSVP|confirm|equip) /.test(text))
+        throw Error('Invalid booking message')
       const feature = (w.features as Partial<SolanaSignMessageFeature>)['solana:signMessage']
       if (!feature)
         throw Error('Use a wallet with message signing, or find the payment signature in your wallet.')
@@ -239,7 +250,8 @@ export async function connect(
       // A phone wallet reports its real capabilities only after it connects; one that can only sign-and-send
       // would broadcast the sponsor's transaction itself, so refuse it plainly instead.
       const signer = (w.features as Partial<SolanaSignTransactionFeature>)['solana:signTransaction']
-      if (!signer) throw Error('This wallet can’t sign without sending. Use Seed Vault, Phantom or Solflare.')
+      if (!signer)
+        throw Error('This wallet can’t sign without sending. Use Seed Vault, Phantom or Solflare.')
       const [signed] = await signer.signTransaction({
         account,
         chain: 'solana:devnet',
@@ -304,12 +316,23 @@ export async function authorize(user: Identity, step: (text: string) => void) {
   const night = invited()
     ? await read('/booking/' + new URLSearchParams(location.search).get('night'))
     : undefined
-  if (night && (night.status !== 'paid' || night.start <= now() || night.start > now() + 1800))
+  if (
+    night &&
+    (night.status !== 'paid' || night.start <= now() || (!night.escrow && night.start > now() + 1800))
+  )
     throw Error('Check in during the final 30 minutes. Practice is available before then.')
+  if (night?.escrow) {
+    const owner = String(user.owner)
+    const signature = await user.signBooking!('CRASHO RSVP ' + night.id + ' ' + owner)
+    const { bookingRequest } = await import('./booking')
+    const { promoted } = await bookingRequest({ action: 'rsvp', id: night.id, owner, signature })
+    if (night.start > now() + 1800) throw Error('Free RSVP saved. Check in during the final 30 minutes.')
+    if (!promoted) throw Error('Free RSVP saved. Waiting for organizer promotion.')
+  }
   const validThrough = night ? night.start + 420 : now() + 360
   step('Checking the game server')
-  const quota = await read('/quota').catch(() => null)
-  if (quota?.available === false) throw Error(restMessage(quota.resetSeconds))
+  const quota = await read('/quota?wallet=' + user.owner).catch(() => null)
+
   const health = await read('/health').catch(() => {
     throw Error('Game server offline')
   })
@@ -322,6 +345,10 @@ export async function authorize(user: Identity, step: (text: string) => void) {
   let session: Session | undefined
   let signature = ''
   const previous = JSON.parse(sessionStorage.getItem(cache) || 'null')
+  const admission =
+    previous?.expires > validThrough && previous.server === server ? quota?.returning : quota?.fresh
+  if (!night && (admission?.available ?? quota?.available) === false)
+    throw Error(restMessage(quota.resetSeconds))
   if (previous?.expires > validThrough && previous.server === server) {
     const signer = Keypair.fromSecretKey(bs58.decode(previous.key))
     session = { signer, owner, token: P.sessionToken(signer.publicKey, owner) }
@@ -334,7 +361,13 @@ export async function authorize(user: Identity, step: (text: string) => void) {
       if (!offer || offer.baseUrl !== health.baseUrl) {
         step('Requesting a sponsored session')
         offer = {
-          request: await CrashoClient.requestSponsoredSession(server, health.baseUrl, owner),
+          request: await CrashoClient.requestSponsoredSession(
+            server,
+            health.baseUrl,
+            owner,
+            3600,
+            night?.id,
+          ),
           baseUrl: health.baseUrl,
         }
         unsigned.set(user, offer)
@@ -372,7 +405,7 @@ export async function authorize(user: Identity, step: (text: string) => void) {
       }),
     )
   }
-  if (invited()) await (await import('./bookingInvite')).registerNight(session)
+  if (invited()) await (await import('./bookingInvite')).registerNight(session, user)
   step('Connecting to the MagicBlock rollup')
   const client = await deadline(
     CrashoClient.connect({

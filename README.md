@@ -1,11 +1,13 @@
 # CRASHO
 
 
-**Round 30B rules, pending release.** Two or more humans must each earn positive points and bank a delivery or a permanent steal for PvP points and podium prizes. Qualifiers rank by points, then deliveries, then lower seat. The first three earn 5, 3 and 1 devnet WEN. Solo and a one-human PvP fallback use a separate board with up to 500 points in each of the first three rooms per Week and no WEN. Historical rooms keep their original rules. See [Host a heist](BUSINESS.md) and the [release report](qa/round30b/REPORT.md).
+**Round 32B rules, pending release.** Two or more humans must each earn positive points and bank a delivery or a permanent steal for PvP points and podium prizes. Qualifiers rank by points, then deliveries, then a reproducible shuffle from the room’s first private VRF output. The first three earn 5, 3 and 1 devnet WEN. Solo and a one-human PvP fallback use a separate board with up to 500 points in each of the first three rooms per Week and no WEN. Historical rooms keep their original rules. See [Host a heist](BUSINESS.md) and the [release report](qa/round32b/REPORT.md).
 
 A Solana devnet heist game for MagicBlock Solana Blitz v11, *Play the Market*. Steal creatures, defend your Base and ride a Crash driven by the SOL price. Guests play with their own browser wallet. Podium WEN is a devnet token with no monetary value, separate from the in-game Wen economy.
 
 [Play CRASHO](https://crasho.vercel.app) · [Game client](game/) · [Program, matchmaker and SDK](backend/README.md)
+
+[Rehearsal 117](https://crasho.vercel.app/replay/117) used four automated guests and four bots. [The finalized invoice](qa/round32b/invoice-117.json) separates the test payment from operating costs. [The audit](qa/round32b/room-117-audit.json) counted five failed rollup transactions out of 706 (0.7082%). All five were failed base-queue oracle attempts. Excluding them from both counts gives 0/701. Both gates require strictly below 0.5%, so this room fails the raw gate.
 
 ## Built on MagicBlock
 

@@ -12,7 +12,7 @@ export function executable(data: Buffer) {
   return hash(data.subarray(0, end));
 }
 export const idlHash = hash(JSON.stringify(idl));
-import { checkSignature, type Manifest } from '../../sdk/src/manifest.ts';
+import { checkApproval, type Manifest } from '../../sdk/src/manifest.ts';
 export type { Manifest };
 export async function verifyRelease(c: CrashoClient) {
   const m: Manifest = JSON.parse(readFileSync(process.env.CRASHO_RELEASE || 'release.json', 'utf8'));
@@ -62,7 +62,7 @@ export async function verifyRelease(c: CrashoClient) {
   )
     throw Error('Runtime hash or deployment slot mismatch');
   if (a.data[12] !== 1) throw Error('Release authority unavailable');
-  checkSignature(m, a.data.subarray(13, 45));
+  await checkApproval(c.base,m,a.data.subarray(13,45));
   // Rollup: MagicBlock loads the program into its bank as a LoaderV4 account holding the ELF. Its cloned
   // ProgramData copy is not what runs and can lag an upgrade, so hash the executable the rollup actually runs.
   const er = await c.er.getAccountInfo(PROGRAM_ID, 'confirmed');

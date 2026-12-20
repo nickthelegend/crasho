@@ -60,7 +60,7 @@ export function results(r: RoomState): Result[] {
       prize: 0,
     }))
     .filter((x) => !(r.bots & (1 << x.seat)))
-    .sort((a, b) => b.points - a.points || r.deliveries[b.seat] - r.deliveries[a.seat] || a.seat - b.seat)
+    .sort((a, b) => b.points - a.points || r.deliveries[b.seat] - r.deliveries[a.seat] || (r.tieRanks?.[a.seat]??a.seat) - (r.tieRanks?.[b.seat]??b.seat))
     .map((x) => {
       const qualified = x.points > 0 && (r.deliveries[x.seat] > 0 || !!(x.flags & 8));
       return {
@@ -113,6 +113,15 @@ export class Products {
   }
   sheet(id: number) {
     return this.store.rooms[id];
+  }
+  // The journal only locates candidates. The finalized entitlement decides
+  // whether an independent claim is still available.
+  reserveCandidates(owner: string) {
+    return Object.values(this.store.rooms)
+      .flatMap(r => (r.results ?? []).filter(x => x.owner === owner && x.prize > 0 && !x.paid)
+        .map(x => ({ id: r.id, seat: x.seat })))
+      .sort((a, b) => b.id - a.id)
+      .slice(0, 8);
   }
   private room(id: number) {
     return (this.store.rooms[id] ??= { id, links: [] });

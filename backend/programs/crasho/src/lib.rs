@@ -35,6 +35,10 @@ pub mod state;
 mod safety;
 mod ownership;
 mod replay;
+mod booking;
+use booking::*;
+mod releases;
+use releases::*;
 mod rewards;
 use rewards::*;
 
@@ -96,6 +100,12 @@ pub struct Stored { pub room: Pubkey, pub seat: u8, pub from: u8, pub to: u8 }
 #[event]
 pub struct SecretSealed { pub room: Pubkey, pub permission: Pubkey }
 #[event]
+pub struct DropAction {pub room:Pubkey,pub id:u8,pub listing:u8,pub creature:u8,pub action:u8,pub seat:u8,pub from:u8,pub slot:u8,pub at:i64}
+#[event]
+pub struct DropSummary {pub room:Pubkey,pub count:u8}
+#[event]
+pub struct WaveAtBell {pub room:Pubkey,pub wave:u16,pub swept:u8,pub sheltered:u8,pub outside:u8,pub end:i64,pub points:[u32;8]}
+#[event]
 pub struct Grabbed { pub room: Pubkey, pub seat: u8, pub creature: u8, pub slot: u8 }
 #[event]
 pub struct Placed { pub room: Pubkey, pub seat: u8, pub creature: u8, pub pad: u8 }
@@ -136,6 +146,8 @@ pub struct YoinkAlert { pub room: Pubkey, pub thief: u8, pub victim: u8, pub pad
 pub struct YoinkBroken { pub room: Pubkey, pub thief: u8, pub victim: u8, pub pad: u8 }
 #[event]
 pub struct LockedUp { pub room: Pubkey, pub seat: u8, pub until: i64 }
+#[event]
+pub struct TieOrder { pub room:Pubkey, pub ranks:[u8;8] }
 #[event]
 pub struct GameOver { pub room: Pubkey, pub winner: u8, pub points: [u32; 8], pub wen: [u64; 8], pub deliveries: [u16;8] }
 
@@ -299,6 +311,50 @@ pub mod crasho {
         rewards::maintenance(ctx,data)
     }
 
+    pub fn fund_night(ctx:Context<FundNight>,_id:[u8;16],start:i64,expires:i64,quote:[u8;32])->Result<()> {
+        let a=ctx.accounts;
+        let now=Clock::get()?.unix_timestamp;
+        require!(now<expires && expires<=start && start<=now+15*86400 && a.sponsor.key()!=a.treasury.key(),CrashoError::WrongStatus);
+        a.night.set_inner(Night{sponsor:a.sponsor.key(),treasury:a.treasury.key(),quote,start,room:Pubkey::default(),disposition:0});
+        anchor_lang::system_program::transfer(CpiContext::new(a.system_program.to_account_info(),
+            anchor_lang::system_program::Transfer{from:a.sponsor.to_account_info(),to:a.night.to_account_info()}),booking::PRICE)
+    }
+    pub fn refund_night(ctx:Context<RefundNight>)->Result<()> {
+        booking::pay(&mut ctx.accounts.night,&ctx.accounts.sponsor,true)
+    }
+    pub fn deliver_night(ctx:Context<DeliverNight>)->Result<()> {booking::deliver(ctx.accounts)}
+
+    pub fn init_council(ctx:Context<InitCouncil>,reviewers:[Pubkey;3])->Result<()> {
+        for (i,k) in reviewers.iter().enumerate(){
+            require!(*k!=Pubkey::default() && !reviewers[..i].contains(k),CrashoError::Unauthorized);
+        }
+        ctx.accounts.council.reviewers=reviewers;
+        Ok(())
+    }
+    pub fn approve_release(ctx:Context<ApproveRelease>,digest:[u8;32],slot:u64,authority:Pubkey)->Result<()> {
+        let a=ctx.accounts;
+        let pair=[a.first.key(),a.second.key()];
+        // Allow reviewers to pre-approve the governance PDA before handover.
+        // Activation still requires the loader to name exactly that authority.
+        require!(quorum(&a.council,pair) && slot==a.program_data.slot && authority!=Pubkey::default(),CrashoError::Unauthorized);
+        a.release.set_inner(Release{digest,deployed:slot,after:Clock::get()?.unix_timestamp+86400,activated:0,retired:0,
+            reviewers:pair,authority});
+        Ok(())
+    }
+    pub fn activate_release(ctx:Context<ActivateRelease>)->Result<()> {
+        let a=ctx.accounts;
+        let clock=Clock::get()?;
+        require!(a.release.activated==0 && clock.unix_timestamp>=a.release.after && a.release.deployed==a.program_data.slot &&
+            a.program_data.upgrade_authority_address==Some(a.release.authority),CrashoError::WrongStatus);
+        if let Some(old)=&mut a.previous {
+            require!(old.key()==a.council.active && old.deployed<a.release.deployed,CrashoError::WrongStatus);
+            old.retired=a.release.deployed;
+        } else {require!(a.council.active==Pubkey::default(),CrashoError::WrongStatus);}
+        a.release.activated=clock.slot;
+        a.council.active=a.release.key();
+        Ok(())
+    }
+
     pub fn open_room(ctx: Context<OpenRoom>, id: u64, mode: u8, players: Vec<Pubkey>) -> Result<()> {
         require!(!players.is_empty() && players.len() <= SEATS, CrashoError::BadSeats);
         require!(mode == 0 || (mode == 1 && players.len()==1), CrashoError::WrongStatus);
@@ -312,6 +368,17 @@ pub mod crasho {
         ctx.accounts.config.rooms = id + 1;
         let mut r = ctx.accounts.room.load_init()?;
         ctx.accounts.receipt.room = room_key;
+        let release=&ctx.accounts.release;
+        require!(release.activated>0 && release.retired==0 && release.deployed==ctx.accounts.program_data.slot && ctx.accounts.program_data.upgrade_authority_address==Some(release.authority),CrashoError::WrongStatus);
+        let receipt=ctx.accounts.receipt.to_account_info();
+        let mut bytes=receipt.try_borrow_mut_data()?;
+        bytes[497..529].copy_from_slice(&release.digest);
+        bytes[529..537].copy_from_slice(&Clock::get()?.slot.to_le_bytes());
+        drop(bytes);
+        require!(ctx.remaining_accounts.len()<=1,CrashoError::BadSeats);
+        if let Some(night)=ctx.remaining_accounts.first(){
+            booking::bind(night,room_key,now,players.len())?;
+        }
         for (i, owner) in players.iter().enumerate() {
             require!(*owner != Pubkey::default() && *owner != host && !players[..i].contains(owner), CrashoError::BadSeats);
         }
@@ -697,6 +764,13 @@ pub mod crasho {
         let week = ctx.accounts.week.load()?;
         safety::week(ctx.accounts.week.key(), week.n, now + c.match_secs as i64)?;
         for l in &mut r.street { l._pad = [0;6]; }
+        // Preserve the deployed Room layout. The public starter seed is already in the sealed transcript.
+        if ctx.accounts.secret.to_account_info().try_borrow_data()?.get(SECRET_SPACE+3)==Some(&5) {
+            let ranks=game::tie_ranks(room_key,&ctx.accounts.secret.load()?.seed);
+            r.seed=[0;32];
+            r.seed[..8].copy_from_slice(&ranks);
+            r.nonce|=game::TIE_V5;
+        }
         r.status = room_status::LIVE;
         r.winner = 255; // unarmed until the one fixed Bell task commits
         r.started = now;
@@ -1139,8 +1213,11 @@ pub mod crasho {
         let k = a.carrying as usize;
         a.carry[k] = id;
         a.carry_from[k] = 0;
-        if prize { r.nonce |= ((a.seat as u32)+1)<<24; }
-        a.carry_pad[k] = if prize { game::AIR_BAG } else { 0 };
+        a.carry_pad[k] = if prize && r.nonce&game::TIE_V5!=0 {
+            let drop=r.seed[8];
+            game::drop_action(&mut r,room_key,drop,id,1,a.seat,255,slot,Clock::get()?.unix_timestamp);
+            game::AIR_BAG-drop
+        } else if prize { r.nonce |= ((a.seat as u32)+1)<<24; game::AIR_BAG } else { 0 };
         a.carry_flags[k] = 0;
         a.carrying += 1;
         game::award(&mut r, a.seat as usize, game::PICKUP_PTS, game::Source::Grab);
@@ -1178,6 +1255,9 @@ pub mod crasho {
             game::award(&mut r, seat, discovery, game::Source::Discovery);
             game::award(&mut r, seat, game::tier_pts(&game::STREET_PTS, id), game::Source::Place);
             r.deliveries[seat] += 1;
+            if from_pad>=243 && r.nonce&game::TIE_V5!=0 {
+                game::drop_action(&mut r,room_key,game::AIR_BAG-from_pad,id,3,a.seat,255,destination as u8,now);
+            }
         } else {
             let victim = from as usize - 1;
             let vl = ctx.accounts.victim_home.as_ref().ok_or(error!(CrashoError::WrongHome))?;
@@ -1737,7 +1817,15 @@ pub mod crasho {
         require!(receipt.room==key && receipt.policy==2, CrashoError::WrongStatus);
         receipt.policy = if humans==1 {4} else {3};
         receipt.week = week_of(r.ends_at);
-        receipt_info.try_borrow_mut_data()?[8+Entitlements::INIT_SPACE..].copy_from_slice(&(Clock::get()?.unix_timestamp+600).to_le_bytes());
+        {
+            let mut bytes=receipt_info.try_borrow_mut_data()?;
+            let clock=Clock::get()?;
+            bytes[481..489].copy_from_slice(&(clock.unix_timestamp+600).to_le_bytes());
+            if bytes.len()>=545 {
+                bytes[489..497].copy_from_slice(&r.seed[..8]);
+                bytes[537..545].copy_from_slice(&clock.slot.to_le_bytes());
+            }
+        }
         for i in 0..humans {
             let info = &rem[humans+2+i];
             require_keys_eq!(info.key(), rewards::total_key(r.players[i],w.n));
@@ -2497,7 +2585,7 @@ pub struct OpenRoom<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(init, payer = host, space = ROOM_SPACE, seeds = [ROOM_SEED, &id.to_le_bytes()], bump)]
     pub room: AccountLoader<'info, Room>,
-    #[account(init, payer=host, space=16+Entitlements::INIT_SPACE, seeds=[b"awards",room.key().as_ref()], bump)]
+    #[account(init, payer=host, space=72+Entitlements::INIT_SPACE, seeds=[b"awards",room.key().as_ref()], bump)]
     pub receipt: Box<Account<'info, Entitlements>>,
     pub system_program: Program<'info, System>,
     #[account(init_if_needed, payer=host, seeds=[b"pool"], bump, space=8+Pool::INIT_SPACE)]
@@ -2508,7 +2596,10 @@ pub struct OpenRoom<'info> {
     pub vault: UncheckedAccount<'info>,
     /// CHECK: pinned zero-decimal mint, no issuance or freeze authority.
     pub mint: UncheckedAccount<'info>,
-
+    #[account(seeds=[b"release",&release.digest],bump)]
+    pub release: Box<Account<'info,Release>>,
+    #[account(seeds=[crate::ID.as_ref()],bump,seeds::program=anchor_lang::solana_program::bpf_loader_upgradeable::ID)]
+    pub program_data: Box<Account<'info,ProgramData>>,
 }
 
 #[derive(Accounts)]

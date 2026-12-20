@@ -98,6 +98,8 @@ const le64 = (n: number | bigint) => new BN(n.toString()).toArrayLike(Buffer, 'l
 const pda = (...seeds: (Buffer | Uint8Array)[]) => PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
 export const P = {
   programData: PublicKey.findProgramAddressSync([PROGRAM_ID.toBuffer()],new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111'))[0],
+  council:pda(Buffer.from('council')),
+  release:(digest:Uint8Array)=>pda(Buffer.from('release'),digest),
   pool: pda(Buffer.from('pool')),
   pending: pda(Buffer.from('pending')),
   policy: pda(Buffer.from('policy')),
@@ -110,6 +112,7 @@ export const P = {
   market: pda(Buffer.from('market')),
   week: (n: number | bigint) => pda(Buffer.from('week'), le64(n)),
   room: (id: number | bigint) => pda(Buffer.from('room'), le64(id)),
+  actions:(room:PublicKey)=>pda(Buffer.from('actions'),room.toBuffer()),
   secret: (room: PublicKey) => pda(Buffer.from('secret'), room.toBuffer()),
   avatar: (room: PublicKey, seat: number) => pda(Buffer.from('avatar'), room.toBuffer(), Buffer.from([seat])),
   avatars: (room: PublicKey) => Array.from({ length: SEATS }, (_, i) => P.avatar(room, i)),
@@ -190,7 +193,7 @@ export type RoomState = {
   created: number; started: number; endsAt: number; nextListing: number; lastIncome: number; crashAt: number; crashEnd: number;
   rainStart: number; vaultOpenUntil: number; sol: { price: number; ts: number }; homes: PublicKey[]; score: number[];
   prod: number[]; coinWen: number[]; gateUntil: number[]; runaways: { start: number; x: number; z: number; id: number; creature: number; from: number }[];
-  badges?: number[]; victims?: number[];
+  tieRanks?:number[]; badges?: number[]; victims?: number[];
   credits?: {source: number; points: number}[][];
   street: Listing[]; insider: Listing; insiderX: number; insiderZ: number; players: PublicKey[]; seed: number[];
   points: number[]; ticks: number; yoinks: number[]; rugged: number[]; liquidated: number[]; swept: number[];
@@ -211,6 +214,7 @@ export function decodeRoom(program: Program, key: PublicKey, data: Buffer): Room
   const r = plain(raw);
   // Listing._pad[0], independent of Anchor's handling of leading underscores.
   r.street.forEach((l: Listing, i: number) => { l.airdrop = data[8 + 1048 + 16*i + 10] === 1; });
+  if(r.nonce & (1<<23))r.tieRanks=Array.from(r.seed).slice(0,8);
   r.victims = Array.from({length:8}, (_,i)=>data[8+856+24*i+23]);
   r.badges = Array.from({ length: 8 }, (_, i) => data[8 + 856 + 24*i + 22]);
   r.credits = Array.from({length: 8}, (_, seat) => Array.from({length: 5}, (_, j) => {
@@ -530,7 +534,7 @@ export class CrashoClient {
 
   /** A user who dismisses the prompt may explicitly sign the same still-valid
    * sponsored transaction on Retry. No new sponsor request or signer. */
-  static async requestSponsoredSession(server: string, baseUrl: string, owner: PublicKey, secs = 3600) {
+  static async requestSponsoredSession(server: string, baseUrl: string, owner: PublicKey, secs = 3600,booking?:string) {
     const signer = Keypair.generate();
     const r = await fetch(`${server.replace(/\/$/, '')}/session`, {
       method: 'POST',
@@ -564,7 +568,7 @@ export class CrashoClient {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
-        body: JSON.stringify({ signed: partial.serialize({ requireAllSignatures: false }).toString('base64') }),
+        body: JSON.stringify({ booking,signed: partial.serialize({ requireAllSignatures: false }).toString('base64') }),
       });
       const receipt = await response.json();
       if (!response.ok) throw Error(receipt.error || 'Session sponsorship refused.');
@@ -786,14 +790,14 @@ export class CrashoClient {
   }
 
   /** Grab a street listing (`slot` 0-39; 40 = the Insider once revealed). */
-  grab(me: Seat, slot: number) { return this.run(this.act('grab', me, [slot]), me); }
+  grab(me: Seat, slot: number) { return this.run(this.act('grab', me, [slot]).remainingAccounts([{pubkey:P.actions(me.room),isWritable:false,isSigner:false}]), me); }
   grabRunaway(me: Seat, index: number) { return this.run(this.act('grabRunaway', me, [index]), me); }
   /** Place the last brainrot you carry on `spot` (255 = first free on your floor; overflow goes to the Bench). A yoinked
    * one needs the victim's Home. */
   async place(me: Seat, spot = 255, victimHome: PublicKey | null = null, victimSeat?: number) {
     const seat = victimHome ? (victimSeat ?? (await this.home(victimHome, 'er'))?.seat) : undefined;
     const victimAvatar = seat === undefined ? null : P.avatar(me.room, seat);
-    return this.run(this.act('place', me, [spot], { victimHome, victimAvatar }), me);
+    return this.run(this.act('place', me, [spot], { victimHome, victimAvatar }).remainingAccounts([{pubkey:P.actions(me.room),isWritable:false,isSigner:false}]), me);
   }
   yoinkStart(me: Seat, victim: number, pad: number, victimHome: PublicKey) { return this.run(this.act('yoinkStart', me, [victim, pad], { victimHome }), me); }
   yoinkFinish(me: Seat, victimHome: PublicKey) { return this.run(this.act('yoinkFinish', me, [], { victimHome }), me); }

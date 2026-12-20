@@ -41,6 +41,11 @@ const metas = (keys: PublicKey[], isWritable = true) => keys.map((pubkey) => ({ 
 /** Market crank parts: the catalog's feeds split so each scheduled market_tick stays well inside a transaction. */
 export const MARKET_PARTS = [FEEDS.slice(0, 11), FEEDS.slice(11, 22), FEEDS.slice(22)];
 
+// Drain every write before recovery can inspect or release a partially opened room.
+async function finishWrites(writes:Promise<unknown>[]){
+ const settled=await Promise.allSettled(writes);
+ for(const row of settled)if(row.status==='rejected')throw row.reason;
+}
 export type Prepared = { id: number; room: PublicKey; homes: PublicKey[]; botSeats: number[]; timings?:Record<string,number> };
 
 export class Host {
@@ -138,8 +143,10 @@ export class Host {
   /** Opens this week's and next week's season tables if missing, so every settle can write into one. */
   async ensureWeeks() {
     const now = weekOf(Math.floor(Date.now() / 1000));
-    for (const n of [now, now + 1, now+1e9,now+1e9+1]) {
-      if (await this.c.base.getAccountInfo(P.week(n))) continue;
+    const weeks=[now,now+1,now+1e9,now+1e9+1];
+    const known=await this.c.base.getMultipleAccountsInfo(weeks.map(n=>P.week(n)),'confirmed');
+    for(const [i,n] of weeks.entries()){
+      if(known[i])continue;
       const ix = await this.m.openWeek(new BN(n)).accountsPartial({ payer: this.host.publicKey, week: P.week(n) }).instruction();
       await this.base([ix]);
       log(`season week ${n} opened`);
@@ -217,15 +224,19 @@ export class Host {
     return infos.every((i) => i?.owner.equals(DELEGATION_PROGRAM));
   }
 
+  night?:()=>string|undefined;
   reserve?: (id:number,tx:Transaction,slot:number)=>Promise<void>;
   private async open(players: PublicKey[], mode: 'pvp' | 'bots', observe?: Observer) {
     const id = await retryPhase(-1, 'base-room-id', () => this.nextId(), observe);
-    if (await retryPhase(id, 'base-room-check', () => this.c.base.getAccountInfo(P.room(id)), observe)) throw Error("Room counter changed. Retry matchmaking.");
-    const room = P.room(id);
-    const {mint}=await (this.c.program.account as any).policy.fetch(P.policy);
+    const room=P.room(id),night=this.night?.();
+    const [exists,{mint},{active}]=await Promise.all([
+      retryPhase(id,'base-room-check',()=>this.c.base.getAccountInfo(room),observe),
+      (this.c.program.account as any).policy.fetch(P.policy),
+      (this.c.program.account as any).council.fetch(P.council)]);
+    if(exists)throw Error('Room counter changed. Retry matchmaking.');
     const open = await this.m.openRoom(new BN(id), mode === 'bots' ? 1 : 0, players).accountsPartial({
-      host: this.host.publicKey, config: P.config, room, receipt:P.awards(room), pool:P.pool, policy:P.policy,mint,vault:ata(mint,P.policy,true),
-    }).instruction();
+      host: this.host.publicKey, config: P.config, room, receipt:P.awards(room), pool:P.pool, policy:P.policy,mint,vault:ata(mint,P.policy,true), release:active,programData:P.programData,
+    }).remainingAccounts(night?metas([new PublicKey(night)]):[]).instruction();
     const seed = await this.m.requestSeed([...randomBytes(32)]).accountsPartial({
       host: this.host.publicKey, config: P.config, room, oracleQueue: this.queues.base,
     }).instruction();
@@ -242,29 +253,30 @@ export class Host {
 
   private async seat({ id, room, t0,openedAt }: { id: number; room: PublicKey; t0: number;openedAt:number }, players: PublicKey[], grants:Consent[], observe?: Observer): Promise<Prepared> {
     const av = P.avatars(room);
-    if(players.length<8)await until('the VRF seed', 45_000, async () => (await this.c.room(room, 'base'))?.status === 'seeded');
+    const [r,{blockhash},prior]=await Promise.all([
+      until('the VRF seed',45_000,async()=>{const r=await this.c.room(room,'base');return r?.status==='seeded'&&r},250),
+      retryPhase(id,'base-blockhash',()=>this.c.base.getLatestBlockhash('confirmed'),observe),
+      this.c.base.getMultipleAccountsInfo(players.map(p=>P.home(p)),'confirmed')]);
     const seeded=Date.now();
 
     // seat the Homes: humans bring their persistent Home, bots get a throwaway one with starter pads from the seed
-    const r = await retryPhase(id, 'base-read-room', async () => {
-      const state = await this.c.room(room, 'base');
-      if (!state) throw Error('fetch failed: seeded room not readable yet');
-      return state;
-    }, observe);
     const botSeats = Array.from({ length: SEATS }, (_, s) => s).filter((s) => r.bots & (1 << s));
     const seatIx: TransactionInstruction[] = [];
-    const { blockhash } = await retryPhase(id, 'base-blockhash', () => this.c.base.getLatestBlockhash('confirmed'), observe);
+
     // Each player signs their join once; a retry re-broadcasts the same signed bytes (same signature).
     const joins = await Promise.all(
       players.map((owner, seat) => signedJoin(this.c, this.host, owner, { id, seat, blockhash }, grants[seat])),
     );
     // Only after all exact joins are co-signed do we reserve persistent rent (both steps skip what already exists).
-    await retryPhase(id, 'base-profiles', () => this.ensureProfiles(players, grants), observe);
-    await retryPhase(id, 'base-homes', () => this.ensureHomes(players, grants), observe);
-    for (let s = 0; s < joins.length; s++) {
+    const signedAt=Date.now();
+    await finishWrites([retryPhase(id,'base-profiles',()=>this.ensureProfiles(players,grants),observe),
+      retryPhase(id,'base-homes',()=>this.ensureHomes(players,grants),observe)]);
+    const homesAt=Date.now();
+    await finishWrites(joins.map(async (_,s)=>{
       await landOnce(id, `base-join-${s}`, async () => !!(await this.c.home(P.home(players[s]), 'base'))?.inRoom.equals(room),
         async () => log('room', id, 'signed join', this.receipt(id,'Session join · seat '+s,await this.c.sendSignedBase(joins[s]))), observe);
-    }
+    }));
+    const joinedAt=Date.now();
     const seatKeys: PublicKey[] = [];
     for (const s of botSeats) {
       seatIx.push(await this.m.openBotHome(new BN(id), s).accountsPartial({ host: this.host.publicKey, config: P.config, room, home: P.botHome(room, s) }).instruction());
@@ -292,15 +304,22 @@ export class Host {
     del.push({ key: P.secret(room), ix: await this.m.delegateSecret(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room, secret: P.secret(room) }).instruction() });
     const batches: (typeof del)[] = [];
     for (let i = 0; i < del.length; i += 2) batches.push(del.slice(i, i + 2));
-    await Promise.all(batches.map((b, n) => landOnce(id, `base-delegate-${n}`, () => this.delegated(b.map((d) => d.key)),
-      () => this.base(b.map((d) => d.ix)), observe)));
+    const timings:Record<string,number>={freshSeats:prior.filter(x=>!x).length,consentMs:signedAt-seeded,profileHomeMs:homesAt-signedAt,joinsMs:joinedAt-homesAt,botsAndSecretMs:seated-joinedAt};
+    await finishWrites(batches.map(async (b,n)=>{
+      const sent=Date.now();
+      await landOnce(id,'base-delegate-'+n,()=>this.delegated(b.map(d=>d.key)),()=>this.base(b.map(d=>d.ix)),observe);
+      timings['delegateBatch'+n+'Ms']=Date.now()-sent;
+    }));
+    const delegatedAt=Date.now();
     const delRoom = await this.m.delegateRoom(new BN(id)).accountsPartial({ host: this.host.publicKey, config: P.config, room }).instruction();
     await landOnce(id, 'base-delegate-room', () => this.delegated([room]), async () => this.receipt(id,'Rollup delegation',await this.base([delRoom])), observe);
+    const landed=Date.now();
     const all = [room, ...homes, P.secret(room)];
     await until('the rollup to see the room, Homes and RoomSecret', 45_000, async () => {
       const infos = await this.c.er.getMultipleAccountsInfo(all, 'confirmed');
       return infos.every((i) => i && i.owner.equals(this.c.program.programId));
     });
+    const propagated=Date.now();
     const spawn = await this.runners(room);
     await landOnce(id, 'spawn-runners', async () =>
       (await this.c.er.getMultipleAccountsInfo(av)).every(a=>a?.owner.equals(this.c.program.programId)),
@@ -310,7 +329,7 @@ export class Host {
     void this.products?.attest(id).catch(()=>log('TEE evidence unavailable',id));
     this.playersProof(id,players,grants);
     log(`room ${id} delegated to the rollup (${Date.now() - t0} ms since open)`);
-    return { id, room, homes, botSeats,timings:{openMs:openedAt-t0,baseSeedWaitMs:players.length===8?0:seeded-openedAt,seatMs:seated-seeded,delegateMs:Date.now()-seated} };
+    return { id, room, homes, botSeats,timings:{...timings,delegateRoomMs:landed-delegatedAt,propagationMs:propagated-landed,spawnMs:Date.now()-propagated,openMs:openedAt-t0,baseSeedWaitMs:players.length===8?0:seeded-openedAt,seatMs:seated-seeded,delegateMs:Date.now()-seated} };
   }
 
   /**
@@ -351,11 +370,9 @@ export class Host {
     }, 500);
     phase?.('Starting scheduler');
     const erSeeded=Date.now();
-    const cfg = await this.c.config();
-    await this.ensureWeeks();
+    const [cfg,roster]=await Promise.all([this.c.config(),read(),this.ensureWeeks()]);
     const n = weekOf(Math.floor(Date.now() / 1000) + Number(cfg.matchSecs));
     const week = P.week(n);
-    const roster = await read();
     await this.ensureTotals(roster.players.slice(0,roster.humans),n+(roster.humans===1?1e9:0));
     if (!(await this.c.base.getAccountInfo(week, 'confirmed'))?.owner.equals(this.c.program.programId))
       throw Error('Cannot start until the settlement Week is open.');

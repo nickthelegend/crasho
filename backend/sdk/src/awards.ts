@@ -24,7 +24,7 @@ const key = (b: Buffer, i: number) => new PublicKey(b.subarray(i, i + 32));
 const pda = (program: PublicKey, ...seeds: Buffer[]) => PublicKey.findProgramAddressSync(seeds, program)[0];
 export async function verifyAwards(
   id: number,
-  bell: { points: number[]; deliveries?: number[] },
+  bell: { points: number[]; deliveries?: number[]; ranks?: number[] },
   week: number,
   owners?: string[],
 ) {
@@ -70,13 +70,19 @@ export async function verifyAwards(
   }).filter((x) => !x.owner.equals(PublicKey.default));
   const eligible = rows.filter((r) => r.qualified).length;
   if (!rows.length || (owners && rows.length !== owners.length)) throw Error('Award roster mismatch');
+  const ranks = a.data.length >= 497 ? [...a.data.subarray(489, 497)] : undefined;
+  if (
+    ranks &&
+    (ranks.slice().sort().join() !== '0,1,2,3,4,5,6,7' || (bell.ranks && ranks.join() !== bell.ranks.join()))
+  )
+    throw Error('Incorrect VRF order');
   const podium = rows
     .filter((r) => r.qualified)
     .sort(
       (x, y) =>
         bell.points[y.seat] - bell.points[x.seat] ||
         (bell.deliveries?.[y.seat] ?? 0) - (bell.deliveries?.[x.seat] ?? 0) ||
-        x.seat - y.seat,
+        (ranks?.[x.seat] ?? x.seat) - (ranks?.[y.seat] ?? y.seat),
     );
   if ((a.data[48] === 4 && rows.length !== 1) || (a.data[48] === 3 && rows.length < 2))
     throw Error('Incorrect reward board');
@@ -228,6 +234,7 @@ export async function verifyAwards(
         total: String(r.total),
         paid,
         ranked,
+        unlockAt: a.data.length >= 489 ? Number(a.data.readBigInt64LE(481)) : undefined,
         solo: a.data[48] === 4,
         ata: String(ata),
         entry: String(entry),

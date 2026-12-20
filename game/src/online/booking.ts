@@ -1,11 +1,14 @@
 import { Buffer } from 'buffer'
-import { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js'
+import { fund, nightKey, refundNight } from '../../../backend/sdk/src/night.ts'
+import { nightBanner } from '../../../backend/sdk/src/banner.ts'
+import { Connection, PublicKey } from '@solana/web3.js'
 import bs58 from 'bs58'
 import nacl from 'tweetnacl'
 import { btn, ico, icon } from '../ui/icons'
 import { connect, escape, read, reason, server, walletLabel, wallets } from './network'
 
-const treasury = 'BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx'
+export const treasury =
+  import.meta.env.VITE_CRASHO_TREASURY || 'BGjDQKRS5qVLb3AZ4ucWLjiEQwomypDcgo25t7LhB1Nx'
 const price = 10_000_000
 export const art = ['/art/creature-01-bonkcussion.webp', '/art/creature-02-hat-wif-no-dog.webp']
 export const hashes = [
@@ -38,6 +41,10 @@ export function openBooking(): void {
     '</header><div class="net-scroll stage26" style="padding-inline:14px"></div></article>'
   root.replaceChildren(sheet)
   const body = sheet.querySelector<HTMLElement>('.net-scroll')!
+  const crews = ['Bonk Club', 'Hat Crew', 'Street Kings', 'Moon Crew']
+  let renews: string | undefined
+  let pair = false,
+    crew = crews[0]
   let selected = 0,
     time = localDate(Date.now() + 900000),
     busy = false
@@ -47,9 +54,16 @@ export function openBooking(): void {
     body.innerHTML =
       '<strong>Devnet test · No monetary value</strong>' + html + '<output aria-live="polite"></output>'
   }
-  const offer = () =>
+  const offer = () => {
     display(
-      '<div style="display:flex;gap:10px;justify-content:center">' +
+      '<div style="position:sticky;top:0;z-index:1;background:#281736;padding:5px">0.01 devnet SOL per date · <a href="' +
+        escape(server + '/order') +
+        '" target="_blank" rel="noopener">$79 pilot ↗</a></div>' +
+        (renews ? '<p>New series linked to ' + escape(renews.slice(0, 8)) + '</p>' : '') +
+        '<div id="night-preview"></div><label>Crew <select id="night-crew">' +
+        crews.map((c) => '<option ' + (c === crew ? 'selected' : '') + '>' + c + '</option>').join('') +
+        '</select></label>' +
+        '<div style="display:flex;gap:10px;justify-content:center">' +
         art
           .map((src, i) =>
             btn(
@@ -78,13 +92,28 @@ export function openBooking(): void {
         icon('Users') +
         ' 4–8 ' +
         icon('Bot') +
-        ' 0–4 · 1 PvP room</div><small>Five minutes, free entry. Full refund below four ready players, no qualifying play or fewer than two signed placement reports. Devnet operator custody.</small>' +
-        btn('chooseNight', icon('Wallet') + ' 0.01 SOL', 'wide lime') +
+        ' 0–4 · One five-minute room per date · ' +
+        escape(Intl.DateTimeFormat().resolvedOptions().timeZone) +
+        '</div>' +
+        '<label><input type="checkbox" id="night-pair" ' +
+        (pair ? 'checked' : '') +
+        '> Add a second date exactly seven days later</label>' +
+        '<small>Free entry. Each payment stays in program escrow. Release needs four joined, settled play, one delivery or qualifying steal and two signed browser reports. Anyone can refund unreleased principal 20 minutes after the scheduled start. Network fees and receipt rent are extra.</small>' +
+        btn('chooseNight', icon('Wallet') + (pair ? ' 0.02 SOL' : ' 0.01 SOL'), 'wide lime') +
         btn('findNight', 'My bookings', 'wide') +
         '<a target="_blank" rel="noopener" href="' +
         escape(server + '/order') +
         '">$79 two-date pilot ↗</a>',
     )
+    const img = new Image(),
+      mount = body.querySelector<HTMLElement>('#night-preview')!
+    img.onload = () => {
+      const sign = nightBanner({ img, name: crew })
+      sign.style.width = 'min(300px,100%)'
+      mount.replaceChildren(sign)
+    }
+    img.src = art[selected]
+  }
   const invite = (id: string) => location.origin + '/?online=pvp&night=' + id
   async function status() {
     const { id, signature } = saved!
@@ -140,6 +169,18 @@ export function openBooking(): void {
         '<a target="_blank" rel="noopener" href="' +
         escape(server + '/recap/' + id) +
         '">Public recap ↗</a>' +
+        (q.mate
+          ? '<a target="_blank" rel="noopener" href="' +
+            escape(invite(q.mate.id)) +
+            '">Other date · ' +
+            escape(new Date(q.mate.start * 1000).toLocaleString()) +
+            ' ↗</a>'
+          : '') +
+        (q.escrow && q.deadline <= Date.now() / 1000 && !['delivered', 'refunded'].includes(q.status)
+          ? list
+              .map((w, i) => btn('refundNight' + i, 'Refund via ' + escape(walletLabel(w.name))))
+              .join('')
+          : '') +
         btn('refreshNight', 'Refresh', 'wide') +
         btn('findNight', 'My bookings', 'wide') +
         btn('anotherNight', 'New booking', 'wide'),
@@ -150,7 +191,7 @@ export function openBooking(): void {
       banner = selected
     const user = await connect(list[index], undefined, true)
     const sponsor = String(user.owner)
-    const q = await bookingRequest({ action: 'quote', sponsor, banner, start })
+    const q = await bookingRequest({ action: 'quote', sponsor, banner, start, pair, crew, renews })
     const text = [
       'CRASHO night',
       q.id,
@@ -161,15 +202,34 @@ export function openBooking(): void {
       sponsor,
       treasury,
       price,
+      'v2',
+      q.pair ?? '-',
+      crew.replaceAll(' ', '_'),
+      0,
+      '4-8/1-attended/2-browser/1200s',
+      ...(renews ? [renews] : []),
     ].join(' ')
     const signature = q.memo.split(' ').at(-1)
     const memo = text + ' ' + signature
     if (
-      !nacl.sign.detached.verify(Buffer.from(text), bs58.decode(signature), new PublicKey(treasury).toBytes())
+      !nacl.sign.detached.verify(
+        Buffer.from(text),
+        bs58.decode(signature),
+        new PublicKey(treasury).toBytes(),
+      )
     )
       throw Error('Unsigned booking terms')
     if (
       !/^[a-f0-9]{32}$/.test(q.id) ||
+      q.renews !== renews ||
+      q.rehearsal !== false ||
+      q.crew !== crew.replaceAll(' ', '_') ||
+      q.series !== q.id ||
+      q.escrow !== String(nightKey(q)) ||
+      q.deadline !== start + 1200 ||
+      q.first !== start ||
+      !!q.pair !== pair ||
+      (pair && (!/^[a-f0-9]{32}$/.test(q.pair) || q.pair === q.id)) ||
       q.start !== start ||
       q.price !== price ||
       q.sponsor !== sponsor ||
@@ -185,20 +245,18 @@ export function openBooking(): void {
     const rpc = new Connection('https://rpc.magicblock.app/devnet', 'confirmed')
     if ((await rpc.getGenesisHash()) !== 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG')
       throw Error('Wrong network')
-    const tx = new Transaction({ feePayer: user.owner, ...(await rpc.getLatestBlockhash()) }).add(
-      SystemProgram.transfer({ fromPubkey: user.owner, toPubkey: new PublicKey(treasury), lamports: price }),
-      new TransactionInstruction({
-        keys: [],
-        programId: new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'),
-        data: Buffer.from(memo),
-      }),
-    )
+    const tx = fund(q)
+    tx.feePayer = user.owner
+    tx.recentBlockhash = (await rpc.getLatestBlockhash()).blockhash
+    const expected = tx.serializeMessage()
     if (!sheet.isConnected) return
     const signed = await user.sign(tx)
+    if (!expected.equals(signed.serializeMessage()) || !signed.verifySignatures())
+      throw Error('Payment changed')
     if (Date.now() / 1000 > q.expires - 25) throw Error('Quote expired. Request another quote.')
     saved = { id: q.id, signature: bs58.encode(signed.signature!) }
     localStorage.setItem(key, JSON.stringify(saved))
-    display('<p>Confirming 0.01 devnet SOL…</p>' + btn('refreshNight', 'Refresh', 'wide'))
+    display('<p>Confirming devnet escrow…</p>' + btn('refreshNight', 'Refresh', 'wide'))
     localStorage.setItem(key + '.' + q.id, JSON.stringify(saved))
     await bookingRequest({ action: 'intent', ...saved })
     try {
@@ -221,7 +279,19 @@ export function openBooking(): void {
     await status()
   }
   let organizer: Awaited<ReturnType<typeof connect>> | undefined
-  let orders: { id: string; payment: string; start: number; status: string; connected: string[] }[] = []
+  let orders: {
+    id: string
+    payment: string
+    start: number
+    status: string
+    mate?: { status: string }
+    rehearsal?: boolean
+    connected: string[]
+    priority: string[]
+    registeredOwners: string[]
+    blocked: string[]
+    selected: string[]
+  }[] = []
   const fail = (e: unknown) => {
     body.querySelector('output')!.textContent = reason(e)
   }
@@ -235,6 +305,31 @@ export function openBooking(): void {
     if (!a || busy) return
     busy = true
     try {
+      if (a.startsWith('refundNight') && saved) {
+        const q = await read('/booking/' + saved.id)
+        const user = await connect(list[Number(a.slice(11))], undefined, true)
+        if (q.id !== saved.id || q.payment !== saved.signature || String(user.owner) !== q.sponsor)
+          throw Error('Connect original buyer')
+        const rpc = new Connection('https://rpc.magicblock.app/devnet', 'confirmed')
+        const tx = refundNight(q)
+        tx.feePayer = user.owner
+        tx.recentBlockhash = (await rpc.getLatestBlockhash()).blockhash
+        const bytes = tx.serializeMessage(),
+          signed = await user.sign(tx)
+        if (!bytes.equals(signed.serializeMessage())) throw Error('Unexpected refund message')
+        await rpc.sendRawTransaction(signed.serialize())
+        body.querySelector('output')!.textContent = 'Refund submitted. Refresh after finalization.'
+      }
+      if (a === 'copyDraft')
+        await navigator.clipboard.writeText(
+          crew +
+            ' · ' +
+            new Date(time).toString() +
+            (pair ? ' and ' + new Date(Date.parse(time) + 604800000).toString() : '') +
+            ' · ' +
+            server +
+            '/order',
+        )
       if (a === 'findNight') {
         display(
           '<p>Sign a message to list this wallet’s orders, or paste the payment signature.</p>' +
@@ -268,20 +363,63 @@ export function openBooking(): void {
                   escape(new Date(q.start * 1000).toLocaleString() + ' · ' + q.status),
                   'wide',
                 ) +
+                (q.status === 'delivered' && (!q.mate || q.mate.status === 'delivered') && !q.rehearsal
+                  ? btn('renewNight' + i, 'Book two more dates')
+                  : '') +
+                (q.status === 'delivered' ? btn('attestNight' + i, 'Confirm attendance') : '') +
                 (q.status === 'paid'
-                  ? q.connected
-                      .map((o) =>
+                  ? '<div id="desk' +
+                    i +
+                    '">' +
+                    q.registeredOwners
+                      .map((o, j) =>
                         btn(
-                          'preferNight' + i + '-' + q.connected.indexOf(o),
-                          'Prioritize ' + escape(o.slice(0, 6) + '…' + o.slice(-4)),
+                          'preferNight' + i + '-' + j,
+                          (q.priority.includes(o) ? q.priority.indexOf(o) + 1 + ' · ' : '') +
+                            escape(o.slice(0, 6) + '…' + o.slice(-4)) +
+                            ' · ' +
+                            (q.selected.includes(o)
+                              ? 'selected'
+                              : q.blocked.includes(o)
+                                ? 'blocked'
+                                : q.connected.includes(o)
+                                  ? 'waiting'
+                                  : 'offline'),
                           'wide',
                         ),
                       )
-                      .join('')
+                      .join('') +
+                    btn('saveNight' + i, 'Save ordered priority', 'lime') +
+                    '</div>'
                   : ''),
             )
             .join('') || 'No payments found.') + btn('returnNight', 'Back', 'wide'),
         )
+      }
+      if (a.startsWith('renewNight')) {
+        renews = orders[Number(a.slice(10))].id
+        pair = true
+        offer()
+      }
+      if (a.startsWith('attestNight')) {
+        const q = orders[Number(a.slice(11))]
+        const value = prompt('How many roster members attended? (0 to 8)')
+        if (value === null) return
+        if (!/^[0-8]$/.test(value)) throw Error('Enter a count from 0 to 8')
+        const count = Number(value),
+          at = Date.now(),
+          owner = String(organizer!.owner)
+        const signature = await organizer!.signBooking!(['CRASHO', 'confirm', q.id, count, at].join(' '))
+        await bookingRequest({
+          action: 'attest',
+          kind: 'confirm',
+          id: q.id,
+          count,
+          at,
+          signature,
+          owner,
+        })
+        alert('Attendance saved')
       }
       if (a.startsWith('openNight')) {
         const q = orders[Number(a.slice(9))]
@@ -291,9 +429,24 @@ export function openBooking(): void {
       if (a.startsWith('preferNight')) {
         const [i, j] = a.slice(11).split('-').map(Number),
           q = orders[i],
-          owners = [q.connected[j]],
+          wallet = q.registeredOwners[j]
+        if (q.priority.includes(wallet)) q.priority = q.priority.filter((o) => o !== wallet)
+        else if (q.priority.length < 8) q.priority.push(wallet)
+        else throw Error('Eight priorities maximum')
+        q.registeredOwners.forEach((o, k) => {
+          const b = body.querySelector<HTMLButtonElement>('[data-go="preferNight' + i + '-' + k + '"]')!
+          b.innerText =
+            (q.priority.includes(o) ? q.priority.indexOf(o) + 1 + ' · ' : '') +
+            b.innerText.replace(/^\d+ · /, '')
+        })
+      }
+      if (a.startsWith('saveNight')) {
+        const q = orders[Number(a.slice(9))],
+          owners = q.priority,
           at = Math.floor(Date.now() / 1000)
-        const signature = await organizer!.signBooking!(['CRASHO priority', q.id, at, ...owners].join(' '))
+        const signature = await organizer!.signBooking!(
+          ['CRASHO priority', q.id, at, ...owners].join(' '),
+        )
         await bookingRequest({ action: 'priority', id: q.id, at, owners, signature })
         body.querySelector('output')!.textContent =
           'Priority replacement saved. Other seats follow check-in order.'
@@ -306,12 +459,17 @@ export function openBooking(): void {
         if (!(Date.parse(time) > Date.now() + 300000))
           throw Error('Choose a time at least five minutes ahead.')
         display(
-          '<p>0.01 devnet SOL · ' +
+          '<p>' +
+            (pair ? '0.02' : '0.01') +
+            ' devnet SOL plus rent and fees · ' +
             escape(new Date(time).toLocaleString()) +
+            (pair ? ' and ' + escape(new Date(Date.parse(time) + 604800000).toLocaleString()) : '') +
             '</p>' +
             (list
               .map((w, i) => btn('payNight' + i, 'Pay with ' + escape(walletLabel(w.name)), 'wide lime'))
-              .join('') || 'Connect a devnet wallet.') +
+              .join('') ||
+              'Use a Solana Wallet Standard wallet with transaction and message signing on devnet.') +
+            btn('copyDraft', 'Copy draft') +
             btn('returnNight', 'Back', 'wide'),
         )
       }
@@ -321,6 +479,7 @@ export function openBooking(): void {
         body.querySelector('output')!.textContent = 'Copied'
       }
       if (a === 'refreshNight') await status()
+      if (a === 'anotherNight') renews = undefined
       if (a === 'anotherNight' || a === 'returnNight') offer()
     } catch (err) {
       fail(err)
@@ -328,8 +487,21 @@ export function openBooking(): void {
       busy = false
     }
   }
+  sheet.onchange = (e) => {
+    const field = e.target as HTMLInputElement
+    if (field.id === 'night-pair') {
+      pair = field.checked
+      if (!pair) renews = undefined
+      offer()
+    }
+    if (field.id === 'night-crew') {
+      crew = field.value
+      offer()
+    }
+  }
   sheet.oninput = (e) => {
-    if ((e.target as HTMLInputElement).type === 'datetime-local') time = (e.target as HTMLInputElement).value
+    if ((e.target as HTMLInputElement).type === 'datetime-local')
+      time = (e.target as HTMLInputElement).value
   }
   if (saved) void status().catch(fail)
   else offer()

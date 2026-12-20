@@ -19,6 +19,7 @@ import { Transaction } from '@solana/web3.js';
 import { CrashoClient, P, createSessionIx, weekOf, rules, PROGRAM_ID, decodeHome } from '../../sdk/src/index.ts';
 import { quotaError } from '../../sdk/src/quota.ts';
 import { Capacity } from './capacity.ts';
+import {releaseDigest} from '../../sdk/src/manifest.ts';
 import {verifyRelease,type Manifest} from './release.ts';
 import { Host, log } from './host.ts';
 import { diagnostic, transportFailure } from './reliability.ts';
@@ -26,6 +27,8 @@ import {scope,reconcile,openingStatus} from './accounting.ts';
 import { roomCost,Budget, Challenge, Journal, Offers, clientIp, verifySession, type Consent, type Mode } from './trust.ts';
 import { DELEGATION_PROGRAM } from '../../sdk/src/index.ts';
 import {recapPage,orderPage} from './pages.ts';
+import { reserveQuote } from '../../sdk/src/claim.ts';
+import { refundNight } from '../../sdk/src/night.ts';
 import { Bookings } from './booking.ts';
 import { Proofs } from './proofs.ts';
 import { Products } from './products.ts';
@@ -64,6 +67,7 @@ setInterval(scanTreasury,15000);
 const proofs=new Proofs(dir,BASE_URL,ER_URL);
 const products=new Products(c,dir,cfg.erValidator);
 const host = new Host(c, hostKp,products);
+host.night=()=>{const id=scope.getStore()?.booking;return id?nights.get(id).escrow:undefined};
 let release:Manifest|undefined;
 const releases=new Journal<Record<string,Manifest>>(dir,'releases');
 const roomReleases=releases.read({});
@@ -107,13 +111,15 @@ const sessionRent=await c.base.getMinimumBalanceForRentExemption(144);
 const enrollmentRent=3*await c.base.getMinimumBalanceForRentExemption(320);
 const firstRoom=roomCost(1).net+sessionRent+enrollmentRent+15_000;
 const datedCost=roomCost(8);
+const sessionCost=sessionRent+enrollmentRent+15000;
+const enrollmentHold=(id:string)=>Math.max(0,10-cuts.enrollments(id).length)*sessionCost;
 const reserved=(except?:string)=>nights.reserved().filter(q=>q.id!==except);
 function protectedFloat(except?:string){
-  return cuts.pendingSends()+reserved(except).length*datedCost.peak+(treasury.publicKey.equals(hostKp.publicKey)?nights.liability():0);
+  return cuts.pendingSends()+reserved(except).reduce((n,q)=>n+datedCost.peak+enrollmentHold(q.id),0)+(treasury.publicKey.equals(hostKp.publicKey)?nights.liability():0);
 }
 function guard(balance:number,ip:string,amount:number,except?:string,day=Math.floor(Date.now()/86400000)){
   const today=Math.floor(Date.now()/86400000);
-  const already=reserved(except).filter(q=>Math.floor(q.start/86400)===day).length*datedCost.net;
+  const already=reserved(except).filter(q=>Math.floor(q.start/86400)===day).reduce((n,q)=>n+datedCost.net+enrollmentHold(q.id),0);
   const remaining=day===today?cuts.quota(ip,0).dayRemaining:cuts.dayLimit;
   if(!release||!caughtUp||process.env.CRASHO_PAUSE==='1'||remaining<already+amount||
     balance<protectedFloat(except)+cuts.float()+amount+50000000)throw Error('Sponsorship paused or reserved for events');
@@ -122,6 +128,7 @@ host.reserve=async (id,tx,slot)=>{
   const ctx=scope.getStore();
   if(!ctx?.roster)throw Error('Missing roster');
   const manifest=await admission();
+  if(!tx.instructions.find(ix=>ix.programId.equals(PROGRAM_ID))?.keys[9]?.pubkey.equals(P.release(releaseDigest(manifest))))throw Error('Approval changed during opening');
   roomReleases[id]=manifest;releases.save(roomReleases);
   const balance=await c.base.getBalance(hostKp.publicKey,'finalized');
   if(ctx.roster.some(t=>(t as Ticket).ws.readyState!==1))throw Error('Disconnected before opening');
@@ -212,6 +219,7 @@ async function launch(tickets: Ticket[], mode: 'pvp' | 'bots') {
   const players = tickets.map((t) => t.wallet);
   tickets.forEach((t) => send(t.ws, { type: 'matched', sponsor, players: players.map((p) => p.toBase58()), bots: 8 - players.length, status: players.length===8?'opening eight-human room on Solana':'opening room on Solana + VRF seed' }));
   const runner = new RoomRunner(host, c, players, mode);
+  runner.joinedAt=Math.min(...tickets.map(t=>t.at));
   let registered = false;
   const over = (info: RoomInfo) => tickets.forEach((t) => send(t.ws, {
     type: 'over', roomId: info.id, winner: info.winner, points: info.points, ranks: info.ranks, settledBy: info.settledBy,
@@ -307,10 +315,18 @@ function positions() {
 setInterval(positions, 15000);
 
 const eventQueue:Ticket[]=[];
+nights.blocked=(id,owner)=>{
+  const ticket=eventQueue.find(t=>t.booking===id&&String(t.wallet)===owner);
+  return !ticket||ticket.ws.readyState!==1||capacity.blocked(ticket);
+};
 function eventTick(){
   const now=Math.floor(Date.now()/1000);
   for(const q of nights.all()){
-    if(q.status==='refund pending'&&caughtUp){void nights.refund(q.id).catch(e=>log('Refund pending',q.id,diagnostic(e)));continue}
+    if(q.escrow && q.payment && !['delivered','refunded'].includes(q.status) &&
+       (q.settlement||now>=q.deadline!) && caughtUp){
+      void nights.settleNight(q.id).catch(e=>log('Escrow pending',q.id,diagnostic(e)));continue;
+    }
+    if(!q.escrow&&q.status==='refund pending'&&caughtUp){void nights.refund(q.id).catch(e=>log('Refund pending',q.id,diagnostic(e)));continue}
     if(q.status==='bound'&&q.room!==undefined){
       const sheet=products.sheet(q.room),index=proofs.get(q.room);
       if(sheet?.results&&index?.settlement&&index.joins?.length===q.roster.length)nights.finish(q.id,q.room,index.settlement,sheet.results);
@@ -381,8 +397,24 @@ const server = createServer(async (req, res) => {
   try {
     const recap=url.pathname.match(/^\/recap\/([a-f0-9]{32})$/);
     if(url.pathname==='/order'||recap){
-      const html=recap?recapPage(nights.recap(recap[1])):orderPage();
+      const q=recap?nights.recap(recap[1]):undefined;
+      const html=q?recapPage(q,q.settlement&&q.room!==undefined?products.sheet(q.room)?.results:undefined,q.settlement&&q.room!==undefined?proofs.get(q.room)?.thefts:undefined):orderPage();
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});return res.end(html);
+    }
+    const prize=url.pathname.match(/^\/wen\/(\d+)\/([0-7])$/);
+    if(prize){
+      res.setHeader('Cache-Control','no-store');
+      try{return json(res,200,await reserveQuote(c,Number(prize[1]),Number(prize[2]),url.searchParams.has('payer')?new PublicKey(url.searchParams.get('payer')):undefined))}
+      catch(e){return json(res,400,{error:diagnostic(e)})}
+    }
+    const reclaim=url.pathname.match(/^\/refund\/([a-f0-9]{32})$/);
+    if(reclaim){
+      try{
+        const q=nights.get(reclaim[1]);if(!q.escrow)throw Error('Legacy booking');
+        const tx=refundNight(q);tx.feePayer=new PublicKey(url.searchParams.get('payer')||q.sponsor);
+        const recent=await c.base.getLatestBlockhash('confirmed');tx.recentBlockhash=recent.blockhash;
+        return json(res,200,{...recent,unlockAt:q.deadline,sponsor:q.sponsor,escrow:q.escrow,tx:tx.serialize({requireAllSignatures:false}).toString('base64')});
+      }catch(e){return json(res,400,{error:diagnostic(e)})}
     }
     const manifest=url.pathname.match(/^\/release\/(\d+)$/);
     if(manifest){const m=roomReleases[Number(manifest[1])];return json(res,m?200:404,m??{error:'Legacy room'})}
@@ -392,11 +424,19 @@ const server = createServer(async (req, res) => {
       try{
         const b=await readBody(req);
         if(b.action==='quote'){
+          if(!release||!caughtUp||process.env.CRASHO_PAUSE==='1')throw Error('Admission paused');
           const balance=await c.base.getBalance(hostKp.publicKey,'finalized');
           return json(res,200,await nights.issue(b.sponsor,b.banner,b.start,()=>{
             if(b.start<Date.now()/1000+480&&rooms.size+starting>=MAX_ROOMS)throw Error('All rooms occupied');
-            guard(balance,clientIp(req),datedCost.peak+8*(sessionRent+enrollmentRent+15000),undefined,Math.floor(b.start/86400));
-          }));
+            const peak=datedCost.peak+10*sessionCost;
+            guard(balance,clientIp(req),peak,undefined,Math.floor(b.start/86400));
+            if(b.pair===true)guard(balance-peak,clientIp(req),peak,undefined,Math.floor((b.start+604800)/86400));
+          },{pair:b.pair===true,crew:b.crew,rehearsal:b.rehearsal===true,renews:b.renews}));
+        }
+        if(b.action==='rsvp')return json(res,200,{promoted:nights.rsvp(b.id,b.owner,b.signature)});
+        if(b.action==='attest')return json(res,200,nights.attest(b.id,b.owner,b.kind,b.count,b.at,b.signature));
+        if(b.action==='interest')return json(res,200,nights.interest(b.id));
+        if(b.action==='metric'){nights.metric(b.id,b.kind,b.token);return json(res,200,{ok:true})
         }
         if(b.action==='priority'){nights.prioritize(b.id,b.owners,b.at,b.signature);return json(res,200,{saved:true})}
         if(b.action==='lookup')return json(res,200,{id:nights.lookup(b.signature)});
@@ -459,11 +499,15 @@ const server = createServer(async (req, res) => {
       const b = await readBody(req);
       try {
         if (typeof b.signed === 'string') {
-          const amount=sessionRent+enrollmentRent+15000;
-          guard(await c.base.getBalance(hostKp.publicKey,'finalized'),clientIp(req),amount);
-          const tx = offers.approve(b.signed, hostKp, (owner) => cuts.reserve(clientIp(req), sessionRent + enrollmentRent + 15000, owner));
+          const amount=sessionCost;
+          const balance=await c.base.getBalance(hostKp.publicKey,'finalized');
+          const tx = offers.approve(b.signed, hostKp, (owner) => {
+            if(b.booking && (!nights.promoted(b.booking,String(owner))||!enrollmentHold(b.booking)))throw Error('Replacement pool full or not promoted');
+            guard(balance,clientIp(req),b.booking?0:amount);
+            cuts.reserve(clientIp(req),amount,owner);
+          });
           const owner=Transaction.from(Buffer.from(tx,'base64')).instructions[0].keys;
-          cuts.approved(tx,amount,'session',String(owner[3].pubkey));
+          cuts.approved(tx,amount,'session',String(owner[3].pubkey),b.booking);
           return json(res, 200, { tx });
         }
         const owner = new PublicKey(b.owner),
@@ -490,16 +534,36 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/quota') {
       res.setHeader('Cache-Control', 'private, no-store');
       const q=cuts.quota(clientIp(req), firstRoom);
-      const cost=roomCost(1),float=await c.base.getBalance(hostKp.publicKey,'finalized')-cuts.float()-protectedFloat()-50_000_000;
-      return json(res,200,{...q,eightFreshLamports:datedCost.net+8*(sessionRent+enrollmentRent+15000),available:!!release&&caughtUp&&process.env.CRASHO_PAUSE!=='1'&&q.available&&float>=cost.peak,measuredLamports:cost.measured,peakLamports:cost.peak,returningLamports:cost.net});
+      const cost=roomCost(1),balance=await c.base.getBalance(hostKp.publicKey,'finalized'),ip=clientIp(req);
+      const enrollment=sessionRent+enrollmentRent+15000;
+      const wallet=url.searchParams.get('wallet');
+      const estimate=(n:number,fresh:boolean)=>{
+        const extra=fresh?n*enrollment:0, room=roomCost(n),net=room.net+extra;
+        try{
+          guard(balance,ip,net);
+          const roster=Array.from({length:n},(_,i)=>({ip,wallet:!i&&wallet?new PublicKey(wallet):P.avatar(P.config,i)}));
+          return {net,peak:room.peak+extra,...cuts.quoteRoom(-1,roster,balance-protectedFloat(),Date.now(),extra)};
+        }catch(e){return {net,peak:room.peak+extra,available:false,limitingBudget:diagnostic(e)}}
+      };
+      const fresh=estimate(1,true);
+      return json(res,200,{...q,provisional:!wallet,groupAssumption:'Eight fresh wallets on one network, subject to final roster',fresh,returning:estimate(1,false),grouped:estimate(8,true),eightFreshLamports:datedCost.net+8*enrollment,available:fresh.available,measuredLamports:cost.measured,peakLamports:cost.peak,returningLamports:cost.net});
     }
-    if (url.pathname === '/health') return json(res, 200, { ok: !!release&&caughtUp&&process.env.CRASHO_PAUSE!=='1', release, rewardRules:{minimumQualifiers:2,podium:[5,3,1],solo:'First three Solo or lone PvP rooms per UTC Week, up to 500 points each, no WEN'}, products: products.health(), host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
-    if (url.pathname === '/rooms') return json(res, 200, { live: [...rooms.values()].map((r) => r.info), recent: history, recovering: [...recovering.values()] });
+    if (url.pathname === '/health') return json(res, 200, { ok: !!release&&caughtUp&&process.env.CRASHO_PAUSE!=='1', release, treasury:String(treasury.publicKey),rewardRules:{ties:'First private VRF shuffle after points and deliveries',minimumQualifiers:2,podium:[5,3,1],solo:'First three Solo or lone PvP rooms per UTC Week, up to 500 points each, no WEN'}, products: products.health(), host: hostKp.publicKey.toBase58(), program: c.program.programId.toBase58(), baseUrl: BASE_URL, erUrl: ER_URL.replace(/token=[^&]+/, 'token=…'), queue: queue.length, live: rooms.size });
+    if (url.pathname === '/rooms') return json(res, 200, { opening:['fresh','returning'].map(cohort=>{
+      const times=history.filter(r=>r.timings?.matchedToLiveMs&&((r.timings.freshSeats>0)===(cohort==='fresh'))).map(r=>r.timings!.matchedToLiveMs).sort((a,b)=>a-b);
+      const joins=history.filter(r=>r.timings?.joinToLiveMs&&((r.timings.freshSeats>0)===(cohort==='fresh'))).map(r=>r.timings!.joinToLiveMs).sort((a,b)=>a-b);
+      return {cohort,fromQueueIncludingBookedWait:{count:joins.length,p50Ms:joins[Math.ceil(joins.length*.5)-1]??null,p95Ms:joins[Math.ceil(joins.length*.95)-1]??null},count:times.length,p50Ms:times[Math.ceil(times.length*.5)-1]??null,p95Ms:times[Math.ceil(times.length*.95)-1]??null}
+    }),live: [...rooms.values()].map((r) => r.info), recent: history, recovering: [...recovering.values()] });
+    const rates=url.pathname.match(/^\/failures\/(\d+)$/);
+    if(rates){
+      try{return json(res,200,await proofs.failures(Number(rates[1])))}
+      catch{return json(res,503,{error:'Finalized room history unavailable'})}
+    }
     const proof=url.pathname.match(/^\/proof\/(\d+)$/);
     if(proof){
       const id=Number(proof[1]);
       if(!Number.isSafeInteger(id)||id<0||id>=Number((await c.config()).rooms))return json(res,404,{error:'Unknown room'});
-      const sheet={...(products.sheet(id)??{id,links:[]}),release:roomReleases[id]};
+      const sheet={...(products.sheet(id)??{id,links:[]}),release:roomReleases[id],failureReport:'/failures/'+id};
       const index=proofs.get(id);
       if(index && !sheet.links.length){
         const links=[['Room opened',index.open,'tx'],['Base VRF callback',index.base,'tx'],
@@ -524,6 +588,8 @@ const server = createServer(async (req, res) => {
       const p = await c.profile(new PublicKey(pm[1]));
       return p ? json(res, 200, p) : json(res, 404, { error: 'no profile yet' });
     }
+    const pennant=url.pathname.match(/^\/pennant\/(\w{32,44})$/);
+    if(pennant)return json(res,200,nights.pennant(String(new PublicKey(pennant[1]))));
     const hm = url.pathname.match(/^\/home\/(\w{32,44})$/);
     if (hm) {
       const owner = new PublicKey(hm[1]), key = P.home(owner);
@@ -534,8 +600,15 @@ const server = createServer(async (req, res) => {
       if(base&&!(await c.base.getAccountInfo(key,'confirmed'))?.owner.equals(base.owner))throw Error('Home changed layer. Retry.');
       if (!h) return json(res, 404, { error: 'no Home yet: it is created on first play' });
       const rescue = await c.rescueReady(h, delegated, Math.floor(Date.now() / 1000));
-      const wen=await products.wen.balance(h.owner).catch(()=>({error:'WEN balance unavailable'}));
-      return json(res, 200, { ...h, rescue, wen, source });
+      const [wen, claims] = await Promise.all([
+        products.wen.balance(h.owner).catch(()=>({error:'WEN balance unavailable'})),
+        Promise.allSettled(products.reserveCandidates(String(owner)).map(({id, seat}) =>
+          reserveQuote(c, id, seat, undefined, false))),
+      ]);
+      const reserves = claims.flatMap(x => x.status === 'fulfilled' && x.value.owner === String(owner)
+        && x.value.pending > 0 ? [x.value] : []);
+      return json(res, 200, { ...h, rescue, wen, source, pennant:nights.pennant(String(owner)),
+        reserves, reserveReadIncomplete: claims.some(x => x.status === 'rejected') });
     }
     const wm = url.pathname.match(/^\/week(?:\/(\d+))?$/);
     if (wm) {

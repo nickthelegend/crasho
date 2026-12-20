@@ -14,9 +14,12 @@ services:
       - CRASHO_IP_LAMPORTS=${CRASHO_IP_LAMPORTS:-250000000}
       - CRASHO_DAY_LAMPORTS=${CRASHO_DAY_LAMPORTS:-1000000000}
       # Signed release manifest (program hash, IDL hash, slot) published next to the host key; CRASHO_PAUSE=1 stops admissions.
+      - CRASHO_CONTACT=${CRASHO_CONTACT:-}
+      - CRASHO_TREASURY_KEY=/keys/treasury.json
       - CRASHO_RELEASE=/release/release.json
       - CRASHO_PAUSE=${CRASHO_PAUSE:-}
     volumes:
+      - ../../keys/treasury.json:/keys/treasury.json:ro
       - ../../keys/host.json:/keys/host.json:ro
       - ../../release:/release:ro
       # Durable recovery journal (rooms being recovered survive restarts) and sponsorship budgets.

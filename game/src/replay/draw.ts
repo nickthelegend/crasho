@@ -21,7 +21,10 @@ export const catalogDigest = Buffer.from(
 const deployments = [534821625, 534830546, 534830613, 534838669, 534843932, 534850171, 534863762]
 export function rulesFor(data: Buffer, opening?: number) {
   if (data[prefix + 2] === 255) {
-    if (![3, 4].includes(data[prefix + 3]) || !data.subarray(prefix + 4, prefix + 36).equals(catalogDigest))
+    if (
+      ![3, 4, 5].includes(data[prefix + 3]) ||
+      !data.subarray(prefix + 4, prefix + 36).equals(catalogDigest)
+    )
       throw Error('Unsupported rules or catalog.')
     return Number(data[prefix + 3])
   }
@@ -134,6 +137,8 @@ export type RecordV1 =
       tier: number
       socket: number
       creature: number
+      dropId?: number
+      listing?: number
       seat?: number
     }
   | { kind: 'seed'; output: Buffer }
@@ -156,7 +161,7 @@ export function parseTrace(data: Buffer) {
   if (end > data.length) throw Error('Incomplete private draw record.')
   const records: RecordV1[] = []
   let i = prefix + 2
-  const v4 = data[i] === 255 && data[i + 1] === 4
+  const v4 = data[i] === 255 && data[i + 1] >= 4
   if (data[i] === 255) {
     rulesFor(data)
     i += 34
@@ -218,8 +223,13 @@ export function parseTrace(data: Buffer) {
       }
       records.push(drop)
       i += 9
+      if (data[prefix + 2] === 255 && data[prefix + 3] >= 5) {
+        drop.dropId = data[i++]
+        drop.listing = data[i++]
+      }
     } else if (tag === 6) {
-      if (!drop || drop.seat !== undefined || data[i] > 7) throw Error('Unbound drop winner')
+      if (drop?.dropId !== undefined || !drop || drop.seat !== undefined || data[i] > 7)
+        throw Error('Unbound drop winner')
       drop.seat = data[i++]
     } else if (tag === 7) {
       records.push({ kind: 'dump', sample: sample() })
@@ -281,7 +291,7 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
   for (const row of records) {
     if (row.kind === 'base') {
       let nonce = 0
-      if (version === 4 && row.pads.some(([seat], i) => seat !== 8 - row.pads.length + i))
+      if (version >= 4 && row.pads.some(([seat], i) => seat !== 8 - row.pads.length + i))
         throw Error('Noncanonical bot order')
       for (const [seat, ...actual] of row.pads) {
         const expected = [0, 3, 6].map((slot) => {
@@ -308,7 +318,11 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
         'Drop #' +
           row.creature +
           ' · ' +
-          (row.seat === undefined ? 'unclaimed' : 'seat ' + row.seat + ' grabbed it'),
+          (version >= 5
+            ? 'awaiting action receipts'
+            : row.seat === undefined
+              ? 'unclaimed'
+              : 'seat ' + row.seat + ' grabbed it (legacy trace)'),
       )
     } else if (row.kind === 'seed') {
       street.reseed(row.output)
@@ -389,7 +403,11 @@ export function check(records: RecordV1[], secret: Buffer, version = 2) {
       }
       for (let i = 0; i < 40; i++) {
         if (!d.ids[i] && !row.ids[i] && !row.sockets[i]) continue
-        compare(name + 'Slot ' + (i + 1), pair([d.ids[i], d.sockets[i]]), pair([row.ids[i], row.sockets[i]]))
+        compare(
+          name + 'Slot ' + (i + 1),
+          pair([d.ids[i], d.sockets[i]]),
+          pair([row.ids[i], row.sockets[i]]),
+        )
       }
       compare(name + 'Vault stock', String(!!d.vault[0]), String(row.stocked))
       // Legacy Listed recorded occupancy only. A reveal adds the ID but no socket.

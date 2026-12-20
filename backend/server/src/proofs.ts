@@ -1,4 +1,6 @@
 // Signature hints only. The browser fetches the ledger transactions itself.
+import { rate } from './failure-rate.ts';
+import { execution } from '../../sdk/src/hydra.ts';
 import { scopedEvents } from './evidence.ts';
 import historical from './historical.json' with { type: 'json' };
 import { P, PROGRAM_ID } from '../../sdk/src/index.ts';
@@ -17,6 +19,18 @@ export type ProofIndex = {
   bell?: string;
   settlement?: string;
   tick?: string;
+  thefts?: { slot: number; thief: number; victim: number; creature: number; sig: string }[];
+  actions?: string[];
+  start?: string;
+  executions?: {
+    signature: string;
+    slot: number;
+    name: string;
+    source: string;
+    scoring?: boolean;
+    time?: number;
+    commitIntent?: boolean;
+  }[];
   arm?: string;
   requests?: string[];
   sirens?: string[];
@@ -69,6 +83,19 @@ export class Proofs {
     this.journal = new Journal(dir, 'proof-index');
     this.store = { ...this.journal.read({}), ...historical };
   }
+  private rates = new Map<number, Promise<Awaited<ReturnType<typeof rate>>>>();
+  failures(id: number) {
+    if (!this.get(id)?.close) throw Error('Room history incomplete');
+    const job = this.rates.get(id);
+    if (job) return job;
+    if (this.rates.size >= 100) this.rates.delete(this.rates.keys().next().value!);
+    const pending = rate(id, this.er, 'rollup').catch((e) => {
+      this.rates.delete(id);
+      throw e;
+    });
+    this.rates.set(id, pending);
+    return pending;
+  }
   get(id: number) {
     return this.store[id];
   }
@@ -94,6 +121,8 @@ export class Proofs {
       windows: [],
       outcomes: [],
       joins: [],
+      actions: [],
+      executions: [],
     };
     const read = async (url: string, sigs: string[]) => {
       for (let i = 0; i < sigs.length; i += 5) {
@@ -110,6 +139,18 @@ export class Proofs {
           } = t.transaction;
           if (t.meta.err) continue;
           const events = scopedEvents(t.meta.logMessages, room);
+          if (events.some((e) => ['DropAction', 'Grabbed', 'Placed', 'Rugged'].includes(e.name)))
+            index.actions!.push(sig);
+          if (url === this.er)
+            for (const e of events)
+              if (e.name === 'Rugged' && e.body.length === 11)
+                (index.thefts ??= []).push({
+                  slot: t.slot,
+                  thief: e.body[0],
+                  victim: e.body[1],
+                  creature: e.body[2],
+                  sig,
+                });
           const keys = m.accountKeys;
           const ixes = [
             ...m.instructions,
@@ -120,7 +161,38 @@ export class Proofs {
             const def = names.get(Buffer.from(bs58.decode(ix.data)).subarray(0, 8).toString('hex'));
             if (!def || keys[ix.accounts[def.accounts.findIndex((a) => a.name === 'room')]] !== String(room))
               continue;
+            if (
+              [
+                'start_room',
+                'arm_bell',
+                'tick',
+                'bell',
+                'crank_reseed',
+                'end_room',
+                'request_reseed',
+              ].includes(def.name)
+            ) {
+              const source = execution(t, room, m.instructions.indexOf(ix), def.name) ?? 'unverified';
+              index.executions!.push({
+                signature: sig,
+                slot: t.slot,
+                name: def.name,
+                source,
+                time: t.blockTime,
+                ...(['bell', 'end_room'].includes(def.name)
+                  ? {
+                      scoring: events.some((e) => e.name === 'GameOver'),
+                      commitIntent: t.meta.logMessages.some((l: string) =>
+                        l.includes('ScheduleCommit: parent program id: ' + PROGRAM_ID),
+                      ),
+                    }
+                  : {}),
+              });
+            }
             switch (def.name) {
+              case 'start_room':
+                index.start = sig;
+                break;
               case 'open_room':
                 index.open = sig;
                 index.openSlot = t.slot;
@@ -185,15 +257,19 @@ export class Proofs {
     if (!base.length) throw Error('Unknown room');
     await read(this.base, base);
     if (!index.close) throw Error('Not closed');
-    const [sealed, avatars] = await Promise.all([
+    const [sealed, avatars, actions] = await Promise.all([
       signatures(this.er, secret),
       signatures(this.er, P.avatar(room, 0)),
+      signatures(this.er, P.actions(room)),
     ]);
     // Ticks touch both accounts. A callback touches the secret but never
     // an Avatar. The scoring Bell touches all Avatars and omits the secret.
-    const av = new Set(avatars),
-      hidden = new Set(sealed);
-    await read(this.er, [...sealed].reverse().concat(avatars.filter((s) => !hidden.has(s)).slice(0, 12)));
+    const hidden = new Set(sealed);
+    await read(this.er, [...sealed].reverse());
+    await read(this.er, actions.filter((s) => !hidden.has(s)).reverse());
+    const seen = new Set([...sealed, ...actions]);
+    const tail = avatars.filter((s) => !seen.has(s));
+    for (let i = 0; i < tail.length && !index.bell; i += 8) await read(this.er, tail.slice(i, i + 8));
     if (index.settlement && (!index.bell || !index.callbacks.length)) throw Error('Missing rollup receipts');
     this.store[id] = index;
     this.journal.save(this.store);

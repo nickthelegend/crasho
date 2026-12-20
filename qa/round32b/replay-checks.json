@@ -1,0 +1,373 @@
+{
+  "rooms": [
+    {
+      "id": 91,
+      "path": "indexed",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 4
+    },
+    {
+      "id": 92,
+      "path": "full history",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 7
+    },
+    {
+      "id": 93,
+      "path": "full history",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 4
+    },
+    {
+      "id": 94,
+      "path": "full history",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 3
+    },
+    {
+      "id": 95,
+      "path": "full history",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 4
+    },
+    {
+      "id": 96,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 97,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 98,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 99,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "AbortRoomBase",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 100,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 101,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 102,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 103,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 104,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 105,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 106,
+      "path": "finalized base history",
+      "instructions": [
+        "OpenRoom",
+        "JoinHome",
+        "CloseRoom"
+      ],
+      "status": "closed without settlement"
+    },
+    {
+      "id": 107,
+      "path": "full history",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 4
+    },
+    {
+      "id": 108,
+      "path": "full history",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 7
+    },
+    {
+      "id": 109,
+      "path": "indexed",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 3
+    },
+    {
+      "id": 110,
+      "path": "indexed",
+      "version": 2,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 1
+    },
+    {
+      "id": 111,
+      "path": "indexed",
+      "version": 2,
+      "owners": 1,
+      "checks": 215,
+      "differences": 0,
+      "winner": 7
+    },
+    {
+      "id": 112,
+      "path": "indexed",
+      "version": 2,
+      "owners": 1,
+      "checks": 215,
+      "differences": 0,
+      "winner": 7
+    },
+    {
+      "id": 113,
+      "path": "indexed",
+      "version": 3,
+      "owners": 1,
+      "checks": 236,
+      "differences": 0,
+      "winner": 1,
+      "awards": [
+        {
+          "seat": 0,
+          "units": 0,
+          "paid": "",
+          "ranked": "3MgHqJZ1Rj15rWUcwcKM5QitMfPk8HG28BMZ2QxWcQhat5Sf729hqQyRbMnTnsQpWRo7dN2aFjw2XaY8UZKge62i"
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "path": "indexed",
+      "version": 3,
+      "owners": 1,
+      "checks": 236,
+      "differences": 0,
+      "winner": 7,
+      "awards": [
+        {
+          "seat": 0,
+          "units": 5,
+          "paid": "2ocdEBNZSgtuD4g7CGxgFFBpQW82BNh9T1gs2575Mv8qcqQbXmpM3G4Sve34Er5yagEPEHTrVoXB4HUeW5WmETku",
+          "ranked": "61SuVmmxeDAs36hHHQ96g6k4YfPhLd6KX68Axfv93F8Zrem81kJCbCESbQG5EzewajmVNsvucWgp8CXVz9NgSiwQ"
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "path": "indexed",
+      "version": 3,
+      "owners": 1,
+      "checks": 236,
+      "differences": 0,
+      "winner": 4,
+      "awards": [
+        {
+          "seat": 0,
+          "units": 5,
+          "paid": "3Rq2Djh7igexai7gLu3r56Rb6Mzcd65jPq9a97sftUobPG65BePNi5FmmTsJcdPBFNdBEX4HnzcXTDcmMaeiGkpD",
+          "ranked": "5zsJx4QfN3dE8rerHoKPKd839f7aEL2yM5CYGeUD32qs7KSd6DUHy2vMtNbw8SqMcaj7p4umuB7UpGfwn6TFnLGN"
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "path": "indexed",
+      "version": 4,
+      "owners": 1,
+      "checks": 236,
+      "differences": 0,
+      "winner": 1,
+      "awards": [
+        {
+          "seat": 0,
+          "units": 0,
+          "paid": "",
+          "ranked": ""
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "path": "indexed",
+      "version": 4,
+      "owners": 4,
+      "checks": 240,
+      "differences": 0,
+      "winner": 0,
+      "awards": [
+        {
+          "seat": 0,
+          "units": 5,
+          "paid": "64JV6WHBYEk7on7jdDMMVoShm4FLJLuahTcL2rten9cQPTUvuCFYTrghJNQ7wVtRNcrdXTwqxPh8YDw9MRwxGrxX",
+          "ranked": "4aV8AKcu4co6LM6pPEAXhGQDYA1JTPsZx11XUEPC7GGH7g3ragmLxUkSeYNmKiFGxx3L5zjSyAW8TC6QvX8rnvEn"
+        },
+        {
+          "seat": 1,
+          "units": 3,
+          "paid": "45eV3t5uqJqP7LDcf3fCWUNe41XU8wTRnd9uLW8afe6FqM929MxEf7EUV358Cza24myUMCnqVwh3Zq2K76vKUEij",
+          "ranked": "2V64ekKzZ9Ft5qkyNgCHwfvijuHx5x6bA9qhTLku4pJ73sLzhT7jXdTxzDXuVTHQRAcKSvFQqh671EsMeWXSyKjr"
+        },
+        {
+          "seat": 2,
+          "units": 1,
+          "paid": "59gF5pvjw67qsBPhAJzwUxQPikWoEwhJ3EcDaEexykirjMxxLufNwC5pzxfbh8rAwRSRuHPfSupPMRorzUBRjyoo",
+          "ranked": "2MbFizx26CShLAYD5iijGYEX7GeKVF5jxCxJjFGSXRhEYqA6EfA57ev1iNS4RRFuNTqQC1JcKwoKfdgs3SPbrnNi"
+        },
+        {
+          "seat": 3,
+          "units": 0,
+          "paid": "",
+          "ranked": "5g2kQJMfDdPcg8niQBuzaaxtSsmgr1BnGD5bf3YTw12E2pmt2yTK4HMmzzCmno9xVoS2TmcYreRjUJX1ygpzQpU7"
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "path": "indexed",
+      "version": 4,
+      "owners": 1,
+      "checks": 236,
+      "differences": 0,
+      "winner": 4,
+      "awards": [
+        {
+          "seat": 0,
+          "units": 0,
+          "paid": "",
+          "ranked": ""
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "path": "indexed",
+      "version": 4,
+      "owners": 1,
+      "checks": 236,
+      "differences": 0,
+      "winner": 1,
+      "awards": [
+        {
+          "seat": 0,
+          "units": 0,
+          "paid": "",
+          "ranked": ""
+        }
+      ]
+    }
+  ],
+  "alsoReadInFull": [
+    {
+      "id": 91,
+      "path": "full history",
+      "version": 1,
+      "owners": 1,
+      "checks": 216,
+      "differences": 0,
+      "winner": 4,
+      "waves": 4
+    },
+    {
+      "id": 117,
+      "path": "full history",
+      "version": 4,
+      "owners": 4,
+      "checks": 240,
+      "differences": 0,
+      "winner": 0,
+      "waves": 6
+    }
+  ]
+}
