@@ -3,6 +3,8 @@
 
 **Round 32B rules, pending release.** Two or more humans must each earn positive points and bank a delivery or a permanent steal for PvP points and podium prizes. Qualifiers rank by points, then deliveries, then a reproducible shuffle from the room’s first private VRF output. The first three earn 5, 3 and 1 devnet WEN. Solo and a one-human PvP fallback use a separate board with up to 500 points in each of the first three rooms per Week and no WEN. Historical rooms keep their original rules. See [Host a heist](BUSINESS.md) and the [release report](qa/round32b/REPORT.md).
 
+**Release council (devnet).** New rooms open only under a release approved by 2 of 3 council reviewers and activated after a timelock. On devnet the timelock is 1 hour and the three reviewer keys are held by the operator, so this proves the mechanism, not independent review; mainnet plans a 24-hour timelock and independent reviewers.
+
 A Solana devnet heist game for MagicBlock Solana Blitz v11, *Play the Market*. Steal creatures, defend your Base and ride a Crash driven by the SOL price. Guests play with their own browser wallet. Podium WEN is a devnet token with no monetary value, separate from the in-game Wen economy.
 
 [Play CRASHO](https://crasho.vercel.app) · [Game client](game/) · [Program, matchmaker and SDK](backend/README.md)

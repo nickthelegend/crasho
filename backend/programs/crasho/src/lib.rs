@@ -337,7 +337,7 @@ pub mod crasho {
         // Allow reviewers to pre-approve the governance PDA before handover.
         // Activation still requires the loader to name exactly that authority.
         require!(quorum(&a.council,pair) && slot==a.program_data.slot && authority!=Pubkey::default(),CrashoError::Unauthorized);
-        a.release.set_inner(Release{digest,deployed:slot,after:Clock::get()?.unix_timestamp+86400,activated:0,retired:0,
+        a.release.set_inner(Release{digest,deployed:slot,after:Clock::get()?.unix_timestamp+RELEASE_DELAY_SECS,activated:0,retired:0,
             reviewers:pair,authority});
         Ok(())
     }

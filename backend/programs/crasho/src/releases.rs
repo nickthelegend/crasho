@@ -1,6 +1,8 @@
 //! A release id is the digest of the canonical manifest message (including
 //! loader slot). The council approves admission, never settlement or refunds.
 use super::*;
+/// Devnet timelock between council approval and activation (mainnet plan: 86,400 s).
+pub const RELEASE_DELAY_SECS: i64 = 3_600;
 #[account]
 #[derive(InitSpace)]
 pub struct Council {
