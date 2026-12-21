@@ -381,6 +381,11 @@ export async function arena() {
     subject = new T.Vector3()
   let rise = 0
   let seenPennants = -1
+  // Final camera smoothing: follow, spring arm, grab/steal framing and keep-in-frame each move the camera directly,
+  // so their hand-offs used to snap the view. The rendered camera eases toward their combined pose instead.
+  const easedPos = new T.Vector3(),
+    easedQuat = new T.Quaternion()
+  let eased = false
   function draw(
     room: RoomState,
     bases: HomeState[],
@@ -527,6 +532,18 @@ export async function arena() {
     )
     cam.updateMatrixWorld()
     if (!thief.yoinkSeat && !overview && reveal < 0) keepRunnerInFrame(cam, x, high + 1.1, z)
+    if (!eased || store.prefs.reduce || easedPos.distanceTo(cam.position) > 40) {
+      easedPos.copy(cam.position)
+      easedQuat.copy(cam.quaternion)
+      eased = true
+    } else {
+      const k = 1 - Math.exp(-dt * 7.5)
+      easedPos.lerp(cam.position, k)
+      easedQuat.slerp(cam.quaternion, k)
+      cam.position.copy(easedPos)
+      cam.quaternion.copy(easedQuat)
+    }
+    cam.updateMatrixWorld()
     fitSigns(world, cam)
     glow.reset()
     armFade(cam, x, 1.1 + rise, z, overview)
