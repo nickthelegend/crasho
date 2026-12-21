@@ -370,12 +370,16 @@ export class Host {
     }, 500);
     phase?.('Starting scheduler');
     const erSeeded=Date.now();
-    const [cfg,roster]=await Promise.all([this.c.config(),read(),this.ensureWeeks()]);
-    const n = weekOf(Math.floor(Date.now() / 1000) + Number(cfg.matchSecs));
-    const week = P.week(n);
-    await this.ensureTotals(roster.players.slice(0,roster.humans),n+(roster.humans===1?1e9:0));
-    if (!(await this.c.base.getAccountInfo(week, 'confirmed'))?.owner.equals(this.c.program.programId))
-      throw Error('Cannot start until the settlement Week is open.');
+    // Reads and idempotent Week/Totals setup: a dropped RPC request here is retried, never fatal.
+    const week = await retryPhase(id, 'week', async () => {
+      const [cfg,roster]=await Promise.all([this.c.config(),read(),this.ensureWeeks()]);
+      const n = weekOf(Math.floor(Date.now() / 1000) + Number(cfg.matchSecs));
+      const week = P.week(n);
+      await this.ensureTotals(roster.players.slice(0,roster.humans),n+(roster.humans===1?1e9:0));
+      if (!(await this.c.base.getAccountInfo(week, 'confirmed'))?.owner.equals(this.c.program.programId))
+        throw Error('Cannot start until the settlement Week is open.');
+      return week;
+    }, observe);
     const ix = await this.em.startRoom().accountsPartial({
       host: this.host.publicKey, config: P.config, week, room, market: P.market, secret, keeper: P.keeper, oracleQueue: this.queues.er,
       magicProgram: MAGIC_PROGRAM, instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
