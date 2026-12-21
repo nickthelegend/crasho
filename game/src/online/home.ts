@@ -1,4 +1,4 @@
-import { compareBoards, type Submission } from '../ui/weekly'
+import { compareBoards, ranked, type Submission } from '../ui/weekly'
 import { zones } from '../game/state'
 import { review } from '../ui/review'
 import { bankBar, collection, badge, upgrades, nameOf, priceButton } from '../ui/shared'
@@ -39,6 +39,7 @@ export function season(
     coverage?: { soar?: string; completeFromWeek?: number }
     reconciliation?: Submission[]
   },
+  lead = false,
 ) {
   const coverage = w.coverage?.completeFromWeek
   const legacy = coverage != null && w.n < coverage
@@ -46,6 +47,15 @@ export function season(
     w.top && w.soar?.rows && w.reconciliation
       ? compareBoards(w.top, w.soar.rows, w.reconciliation, legacy)
       : []
+  const place = (i: number) => '<div class="rank26 place' + (i + 1) + '">#'
+  const head = (glyph: Parameters<typeof icon>[0], name: string, open = false) =>
+    '<details class="weekGroup" name="board"' +
+    (open ? ' open' : '') +
+    '><summary><i>' +
+    icon(glyph, 22) +
+    '</i>' +
+    name +
+    '</summary>'
   const symbols = { matched: '✓', pending: '…', partial: '◐', unknown: '?' }
   // Keep handles readable and leave the whole union available on a phone.
   const pages = (rows: string[], size: number, name = 'compare') =>
@@ -70,7 +80,7 @@ export function season(
         }).join('') +
         '</div>'
   const compare = comparison.length
-    ? '<details class="weekGroup" name="board"><summary>Compare</summary>' +
+    ? head('ShieldCheck', 'Compare') +
       '<small>' +
       escape(w.coverage?.soar || 'Coverage unknown') +
       '</small>' +
@@ -94,37 +104,44 @@ export function season(
       ) +
       '<small>✓ Matched · … Pending · ◐ Partial · ? Unknown · — Unlisted</small></details>'
     : ''
-  const board = (name: string, rows: WeekState['top'] | undefined) =>
-    '<details class="weekGroup" name="board"><summary>' +
-    name +
-    '</summary>' +
-    (rows?.length
-      ? pages(
-          rows.map(
-            (r, i) =>
-              '<div class="rank26">#' +
-              (i + 1) +
-              portrait(i % 8) +
-              '<span>' +
-              address(r.owner, walletName(String(r.owner))) +
-              '</span>' +
-              n(r.points) +
-              '</div>',
-          ),
-          6,
-          name,
-        )
-      : 'Unavailable') +
-    '</details>'
+  const board = (
+    glyph: Parameters<typeof icon>[0],
+    name: string,
+    top: WeekState['top'] | undefined,
+    open = false,
+  ) => {
+    const rows = top && ranked(top)
+    return (
+      head(glyph, name, open && !!rows?.length) +
+      (rows?.length
+        ? pages(
+            rows.map(
+              (r, i) =>
+                place(i) +
+                (i + 1) +
+                portrait(i % 8) +
+                '<span>' +
+                address(r.owner, walletName(String(r.owner))) +
+                '</span>' +
+                n(r.points) +
+                '</div>',
+            ),
+            6,
+            name,
+          )
+        : 'Unavailable') +
+      '</details>'
+    )
+  }
   return (
-    board('Competitive Week', w.top) +
-    board('Solo Week', w.solo?.top) +
-    '<details class="weekGroup" name="board"><summary>SOAR</summary>' +
+    board('Trophy', 'Competitive Week', w.top, lead) +
+    board('Bot', 'Solo Week', w.solo?.top) +
+    head('Star', 'SOAR') +
     escape(w.coverage?.soar || 'Coverage unknown') +
     (w.soar?.rows
       .map(
         (p, i) =>
-          '<div class="rank26">#' +
+          place(i) +
           (i + 1) +
           portrait(i % 8) +
           '<span>' +
@@ -136,7 +153,8 @@ export function season(
       .join('') || ' · Pending') +
     '</details>' +
     compare +
-    '<details class="weekGroup" name="board"><summary>Coin Wars</summary><small>Game Wen</small>' +
+    head('Coins', 'Coin Wars') +
+    '<small>Game Wen</small>' +
     w.coinWen
       .map((v, i) => ({ v, i }))
       .filter((x) => x.v)
@@ -144,7 +162,7 @@ export function season(
       .slice(0, 8)
       .map(
         ({ v, i }, j) =>
-          '<div class="rank26">#' +
+          place(j) +
           (j + 1) +
           logo(CATALOG.coins[i].symbol) +
           '<span>' +
@@ -158,12 +176,15 @@ export function season(
   )
 }
 type WenBalance = { mint: string; ata: string; amount: string | null }
-export function dashboard(h: HomeState & {
-  wen?: WenBalance
-  pennant?: { crew: string; room: number; equippedAt: number } | null
-  reserves?: { id: number; seat: number; pending: number; unlockAt: number; vault: string }[]
-  reserveReadIncomplete?: boolean
-}, g?: Game) {
+export function dashboard(
+  h: HomeState & {
+    wen?: WenBalance
+    pennant?: { crew: string; room: number; equippedAt: number } | null
+    reserves?: { id: number; seat: number; pending: number; unlockAt: number; vault: string }[]
+    reserveReadIncomplete?: boolean
+  },
+  g?: Game,
+) {
   const u = h.upgrades,
     ids = sources(h),
     t = now()
@@ -180,14 +201,31 @@ export function dashboard(h: HomeState & {
     return (
       '<div class="stage26">' +
       (h.pennant?.equippedAt
-        ? '<b>' + escape(h.pennant.crew.replaceAll('_', ' ')) + ' · #' + Number(h.pennant.room) + ' pennant</b>'
+        ? '<b>' +
+          escape(h.pennant.crew.replaceAll('_', ' ')) +
+          ' · #' +
+          Number(h.pennant.room) +
+          ' pennant</b>'
         : '') +
-      (h.reserves ?? []).map((r) =>
-        '<a href="/replay/' + Number(r.id) + '">' + Number(r.pending) + ' devnet WEN · room ' +
-        Number(r.id) + ' · seat ' + Number(r.seat) + ' · claim from ' +
-        escape(new Date(r.unlockAt * 1000).toLocaleString()) + ' ↗</a>'
-      ).join('') +
-      (h.reserveReadIncomplete ? '<small>Some reserves unavailable. Check the room replay.</small>' : '') +
+      (h.reserves ?? [])
+        .map(
+          (r) =>
+            '<a href="/replay/' +
+            Number(r.id) +
+            '">' +
+            Number(r.pending) +
+            ' devnet WEN · room ' +
+            Number(r.id) +
+            ' · seat ' +
+            Number(r.seat) +
+            ' · claim from ' +
+            escape(new Date(r.unlockAt * 1000).toLocaleString()) +
+            ' ↗</a>',
+        )
+        .join('') +
+      (h.reserveReadIncomplete
+        ? '<small>Some reserves unavailable. Check the room replay.</small>'
+        : '') +
       face(best, 'heroFace') +
       '<div class="numbers">' +
       icon('Coins') +

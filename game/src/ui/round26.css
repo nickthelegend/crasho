@@ -778,13 +778,13 @@ body:has(#modal article, .net-pop, #proof[open]) :is(.combat, #labels, #moment) 
 .rank26 b {
   width: 32px;
 }
-:is(#modal, #ui) .rank26:nth-child(1) {
+:is(#modal, #ui) .rank26:not([class*='place']):nth-child(1) {
   background: #ffdd64;
 }
-:is(#modal, #ui) .rank26:nth-child(2) {
+:is(#modal, #ui) .rank26:not([class*='place']):nth-child(2) {
   background: #e5e0ef;
 }
-:is(#modal, #ui) .rank26:nth-child(3) {
+:is(#modal, #ui) .rank26:not([class*='place']):nth-child(3) {
   background: #ffb97e;
 }
 :is(#modal, #ui) .rank26.mine {
@@ -1375,6 +1375,71 @@ body:has(#moment) .combat:has(#scoreLines > div + div) kbd {
   padding: 6px 10px;
   border-bottom: 1px solid #d8c497;
   cursor: pointer;
+}
+/* Each weekly board is a card with its own icon, like a Room proof row. */
+.weekGroup {
+  border: 2px solid #e2b879;
+  border-radius: 16px;
+  background: linear-gradient(#fffdf2, #ffe5b2);
+  box-shadow: 0 3px #c3845166;
+  overflow: hidden;
+}
+.weekGroup + .weekGroup {
+  margin-top: 9px;
+}
+.weekGroup[open] {
+  padding: 0 10px 10px;
+}
+:is(#week, #weekly) .weekGroup > summary {
+  gap: 12px;
+  min-height: 54px;
+  padding: 5px 14px 5px 8px;
+  border-bottom: 0;
+  font: 400 19px var(--heavy);
+}
+:is(#week, #weekly) .weekGroup[open] > summary {
+  margin: 0 -10px;
+}
+.weekGroup > summary i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #382454;
+  background: #ffd75c;
+  box-shadow:
+    inset 0 3px #fff5,
+    inset 0 -4px #31145426;
+}
+.weekGroup:nth-of-type(2) > summary i {
+  background: #7bd8ff;
+}
+.weekGroup:nth-of-type(3) > summary i {
+  background: #c59bff;
+}
+.weekGroup:nth-of-type(4) > summary i {
+  background: #a7ed55;
+}
+.weekGroup:nth-of-type(5) > summary i {
+  background: #ffb85d;
+}
+.weekGroup > summary::after {
+  margin-left: auto;
+  font-size: 24px;
+}
+:is(#modal, #ui) .rank26.place1 {
+  background: linear-gradient(#fff08a, #ffd043);
+  border-color: #e0a51c;
+}
+:is(#modal, #ui) .rank26.place2 {
+  background: linear-gradient(#ffffff, #dcd8ec);
+  border-color: #b5aecb;
+}
+:is(#modal, #ui) .rank26.place3 {
+  background: linear-gradient(#ffd3a6, #f3a366);
+  border-color: #cf7f42;
 }
 .weekGroup > summary::after,
 #season > details > summary::after {

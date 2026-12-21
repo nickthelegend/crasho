@@ -58,3 +58,7 @@ export function compareBoards(
     return { owner, week, score, status } as const
   })
 }
+
+/** The Week account keeps each owner in a fixed slot, so rank by points before showing it. */
+export const ranked = <T extends { points: number }>(top: readonly T[]) =>
+  [...top].sort((a, b) => b.points - a.points)

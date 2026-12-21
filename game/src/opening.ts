@@ -276,7 +276,7 @@ function controls() {
               )
               .join('') +
             '</section><section id="weekly" hidden>' +
-            season(week) +
+            season(week, innerWidth > 700 && innerHeight > 560) +
             '</section>'
         }
         if (byId('dialog').querySelector('.loading26')) pop(title, html)
