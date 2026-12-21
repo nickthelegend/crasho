@@ -227,7 +227,22 @@ export async function arena() {
     timer.rotation.x = -pi / 2
     timer.position.set(pt[0] / 10, 0.29, pt[1] / 10)
     world.add(timer)
-    return { ...model, shadow, timer, x: pt[0], z: pt[1], respawns: -1, floor: 0 }
+    return {
+      ...model,
+      shadow,
+      timer,
+      x: pt[0] as number,
+      z: pt[1] as number,
+      respawns: -1,
+      floor: 0,
+      // Entity interpolation for other seats: the last two rollup positions and when each arrived.
+      sx: pt[0] as number,
+      sz: pt[1] as number,
+      tx: pt[0] as number,
+      tz: pt[1] as number,
+      at: 0,
+      gap: 0.25,
+    }
   })
   const pointer = new T.Mesh(
     new T.RingGeometry(0.74, 0.86, 32),
@@ -578,11 +593,27 @@ export async function arena() {
       const b = team[i],
         own = i === seat
       const target = own ? local : a
-      const k = b.respawns !== a.respawns || own ? 1 : 1 - Math.exp(-dt * 13)
       const px = b.x,
         pz = b.z
-      b.x += (target.x - b.x) * k
-      b.z += (target.z - b.z) * k
+      if (own || b.respawns !== a.respawns || Math.hypot(a.x - b.tx, a.z - b.tz) > 160) {
+        b.x = b.sx = b.tx = target.x
+        b.z = b.sz = b.tz = target.z
+        b.at = t
+      } else {
+        // Other players and bots arrive as discrete rollup steps. Glide from where they are drawn to each new
+        // position over the usual gap between updates, so they run at an even speed instead of hopping.
+        if (a.x !== b.tx || a.z !== b.tz) {
+          if (b.at) b.gap = Math.min(0.7, Math.max(0.08, b.gap * 0.75 + (t - b.at) * 0.25))
+          b.sx = b.x
+          b.sz = b.z
+          b.tx = a.x
+          b.tz = a.z
+          b.at = t
+        }
+        const f = Math.min(1, (t - b.at) / (b.gap * 1.1))
+        b.x = b.sx + (b.tx - b.sx) * f
+        b.z = b.sz + (b.tz - b.sz) * f
+      }
       b.respawns = a.respawns
       const d = length(pos, xy(b)) / 10
       b.root.visible = b.shadow.visible = d < 58
