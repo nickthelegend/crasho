@@ -31,6 +31,9 @@
   white-space: nowrap;
   z-index: 5;
 }
+#labels .bonkPop.yoinkPop {
+  color: #ff5b7d;
+}
 @media (prefers-reduced-motion: reduce) {
   #labels .bonkPop {
     transition: none;

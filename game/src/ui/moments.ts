@@ -21,7 +21,7 @@ export function celebrate(a: Notice) {
     face.src = art(a.k)
     face.alt = ''
     el.prepend(face)
-    if (event === scores.drop || event === scores.swap) {
+    if (event === scores.drop || event === scores.award || event === scores.swap) {
       el.className = 'prize'
       if (!store.prefs.reduce)
         face.animate(

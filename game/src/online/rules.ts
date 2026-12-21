@@ -214,7 +214,12 @@ export function context(
         o.listedAt <= t &&
         rules.within(pos, sockets[o.socket], MAP.grabRadius),
     )
-    if (prize >= 0) return { cmd: 'grab', label: 'Grab Airdrop', id: prize }
+    if (prize >= 0)
+      return {
+        cmd: 'grab',
+        label: r.street[prize].creature === MAP.award ? 'Grab Tolyscar' : 'Grab Airdrop',
+        id: prize,
+      }
     const loose = r.runaways.findIndex((o) => o.creature && catchable(o, pos, ms))
     if (loose >= 0) return { cmd: 'runaway', label: 'Catch', id: loose }
     if (r.insider.creature && rules.within(pos, [r.insiderX, r.insiderZ], MAP.grabRadius))

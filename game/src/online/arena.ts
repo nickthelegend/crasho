@@ -10,6 +10,7 @@ import {
 } from '../render/payoff'
 import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
+import { apart, flightAt, heistStars, knock, KNOCK, type Flight } from '../render/heist'
 import { holdView, keepRunnerInFrame, springArm, stackLift } from '../render/boom'
 import { bearWave } from '../render/candles'
 import { makeHouse } from '../render/homes'
@@ -243,6 +244,15 @@ export async function arena() {
       tz: pt[1] as number,
       at: 0,
       gap: 0.25,
+      // A bonk throws the thief away from the owner. The owner faces the thief while the bat swings.
+      hit: -10,
+      hitX: 0,
+      hitZ: 0,
+      swing: -10,
+      swingYaw: 0,
+      // Eased sideways shift that keeps two runners from standing inside each other.
+      ox: 0,
+      oz: 0,
     }
   })
   const pointer = new T.Mesh(
@@ -402,6 +412,17 @@ export async function arena() {
     document.getElementById('labels')!.append(el)
     return { el, at: -10, x: 0, y: 0, z: 0 }
   })
+  const stars = heistStars(world)
+  let flights: Flight[] = []
+  const flying = new Set<string>()
+  // What each runner held last frame: a new stolen item means a lift, a missing one with a new tag means a rescue.
+  const held: { id: number; from: number; pad: number }[][] = []
+  const pop = (i: number, text: string, t: number, x: number, y: number, z: number) => {
+    const p = bonks[i]
+    p.el.textContent = text
+    p.el.classList.toggle('yoinkPop', text !== 'BONK!')
+    Object.assign(p, { at: t, x, y, z })
+  }
   const seenTags: number[][] = []
   const hand = new T.Vector3()
   const collision = springArm(MAP.bases.map(([x, z]) => [x / 10, z / 10])),
@@ -590,6 +611,28 @@ export async function arena() {
     }
     beam.visible = !!goal
     if (goal) beam.position.set(goal[0] / 10, height(goal) + 0.12, goal[1] / 10)
+    stars.reset()
+    flights = flights.filter((f) => t < f.at + f.secs)
+    flying.clear()
+    for (const f of flights) flying.add(f.lands)
+    const padPoint = (owner: number, j: number): [number, number, number] => {
+      const [px, pz] = spotXZ(j)
+      return [
+        MAP.bases[owner][0] / 10 + px,
+        0.51 + homes[owner].height(rules.floorOf(j)),
+        MAP.bases[owner][1] / 10 + pz,
+      ]
+    }
+    const shifts = apart(
+      team.map((b, i) => ({
+        x: b.x,
+        z: b.z,
+        level: b.floor,
+        seen: i === seat || (b.root.visible && t - b.hit > KNOCK),
+      })),
+      seat,
+      [Math.cos(yaw), Math.sin(yaw)],
+    )
     for (const [i, a] of av.entries()) {
       const b = team[i],
         own = i === seat
@@ -640,45 +683,126 @@ export async function arena() {
       const groundY = height(xy(b)) + 0.11 + b.floor * storey,
         y = groundY + (own ? jump : 0),
         speed = Math.min(1, Math.hypot(b.x - px, b.z - pz) / Math.max(0.01, dt * 55))
-      b.root.position.set(b.x / 10, y, b.z / 10)
+      const eased = 1 - Math.exp(-dt * 10)
+      b.ox += (shifts[i][0] - b.ox) * eased
+      b.oz += (shifts[i][1] - b.oz) * eased
+      const thrown = store.prefs.reduce ? knock(-1) : knock(t - b.hit)
+      const bx = (b.x + b.ox) / 10 + b.hitX * thrown.out,
+        bz = (b.z + b.oz) / 10 + b.hitZ * thrown.out
+      b.root.position.set(bx, y + thrown.hop, bz)
       if (own && hideThief)
         b.root.position.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), -1.16)
       b.shadow.position.set(b.root.position.x, groundY + 0.015, b.root.position.z)
       // Turn toward the heading over a few frames, so a one-frame wobble never spins the runner around.
-      const heading = correcting ? null : speed > 0.1 ? Math.atan2(b.x - px, b.z - pz) : own ? pi - yaw : null
-      if (heading !== null) {
-        const turn = Math.atan2(Math.sin(heading - b.root.rotation.y), Math.cos(heading - b.root.rotation.y))
+      const heading = correcting
+        ? null
+        : speed > 0.1
+          ? Math.atan2(b.x - px, b.z - pz)
+          : own
+            ? pi - yaw
+            : null
+      if (t - b.swing < 0.5) b.root.rotation.y = b.swingYaw
+      else if (t - b.hit < KNOCK) b.root.rotation.y = Math.atan2(-b.hitX, -b.hitZ)
+      else if (heading !== null) {
+        const turn = Math.atan2(
+          Math.sin(heading - b.root.rotation.y),
+          Math.cos(heading - b.root.rotation.y),
+        )
         b.root.rotation.y += turn * (1 - Math.exp(-dt * 18))
       }
       const heavy = loot(a)
       b.bag.visible = heavy && !a.carrying
       b.root.rotation.order = 'YXZ'
-      b.root.rotation.x = heavy ? 0.29 : 0
-      // A new tag slot on this avatar means its owner just caught it: the owner swings, the thief gets a BONK!
+      b.root.rotation.x = thrown.tip ? -thrown.tip : heavy ? 0.29 : 0
+      const mine = Array.from({ length: a.carrying }, (_, j) => ({
+        id: a.carry[j],
+        from: a.carryFrom[j],
+        pad: a.carryPad[j],
+      }))
+      const same = (p: (typeof mine)[number]) => (q: (typeof mine)[number]) =>
+        p.id === q.id && p.from === q.from && p.pad === q.pad
+      // A new tag slot on this avatar means its owner just caught it: the owner swings, the thief goes flying and
+      // the brainrot sails home to the pad it came from.
       const tags = a.tagSlots ?? []
       if (seenTags[i])
         tags.forEach((slot, owner) => {
-          if (slot > (seenTags[i][owner] ?? 0) && team[owner]) {
-            team[owner].bonk(t)
-            Object.assign(bonks[i], { at: t, x: b.x / 10, y: y + 2.1, z: b.z / 10 })
-          }
+          if (slot <= (seenTags[i][owner] ?? 0) || !team[owner]) return
+          const o = team[owner]
+          const far = Math.hypot(b.x - o.x, b.z - o.z)
+          b.hitX = far > 2 ? (b.x - o.x) / far : dx
+          b.hitZ = far > 2 ? (b.z - o.z) / far : dz
+          b.hit = t
+          o.swing = t
+          o.swingYaw = Math.atan2(b.hitX, b.hitZ)
+          o.bonk(t)
+          pop(i, 'BONK!', t, bx, y + 4.2, bz)
+          const back = (held[i] ?? []).find((p) => p.from === owner + 1 && !mine.some(same(p)))
+          if (!back || back.pad >= rules.padCap(bases[owner].upgrades[2])) return
+          const to = padPoint(owner, back.pad)
+          const way = Math.hypot(to[0] - bx, to[2] - bz)
+          flights.push({
+            id: back.id,
+            from: [bx, y + 1, bz],
+            to,
+            at: t + 0.12,
+            secs: Math.max(1.25, Math.min(2.1, 0.55 + way / 17)),
+            height: 2.1,
+            lands: 'pad:' + owner + ':' + back.pad,
+            turns: 2,
+            hang: 0.38,
+          })
+          flying.add('pad:' + owner + ':' + back.pad)
         })
       seenTags[i] = [...tags]
+      // A stolen brainrot leaps off its pad into the thief's hand.
+      if (held[i])
+        for (const p of mine)
+          if (p.from && !held[i].some(same(p)) && p.pad < rules.padCap(bases[p.from - 1].upgrades[2])) {
+            flights.push({
+              id: p.id,
+              from: padPoint(p.from - 1, p.pad),
+              to: [bx, y + 0.95, bz],
+              at: t,
+              secs: 0.42,
+              height: 1.5,
+              lands: 'hand:' + i,
+              turns: 1,
+            })
+            flying.add('hand:' + i)
+            pop(i, 'YOINK!', t, bx, y + 4, bz)
+          }
+      held[i] = mine
+      if (t - b.hit < KNOCK && !store.prefs.reduce) {
+        stars.burst(bx, y + 1.3, bz, t - b.hit, -yaw)
+        if (t - b.hit > 0.3)
+          stars.dizzy(
+            bx + b.hitX * 1.25 * Math.sin(thrown.tip),
+            y + 0.35 + 1.45 * Math.cos(thrown.tip),
+            bz + b.hitZ * 1.25 * Math.sin(thrown.tip),
+            t,
+            -yaw,
+          )
+      }
       b.pose(t * (heavy ? 9.75 : 13) + i, speed, own && jump > 0.03, a.carrying > 0, t)
-      if (a.carrying) {
+      if (a.carrying && !flying.has('hand:' + i)) {
         b.root.updateMatrixWorld(true)
         b.grip.getWorldPosition(hand)
-        for (let j = 0; j < a.carrying; j++) show(a.carry[j], hand.x, hand.y - 0.05 + j * 0.62, hand.z, 0.58, t, -yaw, d)
+        for (let j = 0; j < a.carrying; j++)
+          show(a.carry[j], hand.x, hand.y - 0.05 + j * 0.7, hand.z, 0.72, t, -yaw, d)
       }
       if (!own && d < (phone ? 20 : 32)) {
         const idx = n
-        label(b.x / 10, y + 2.45, b.z / 10, '#' + (i + 1), a.bot ? 'bot' : 'human')
+        const yours = mine.find((p) => p.from === seat + 1)
+        if (yours)
+          label(bx, y + 2.6, bz, '#' + (i + 1) + ' has your ' + rules.creature(yours.id).name, 'robber')
+        else label(bx, y + 2.45, bz, '#' + (i + 1), a.bot ? 'bot' : 'human')
         if (!a.bot && n > idx) {
           list[idx].dataset.seat = String(i)
           list[idx].dataset.pos = xy(b).join(',')
         }
       }
     }
+    stars.commit()
     for (const p of bonks) {
       const age = t - p.at
       p.el.hidden = age < 0 || age > 0.9
@@ -721,7 +845,7 @@ export async function arena() {
         )
       for (const [j, p] of b.pads.entries()) {
         const f = rules.floorOf(j)
-        if (!p.creature || p.lifted || f > cut) continue
+        if (!p.creature || p.lifted || f > cut || flying.has('pad:' + i + ':' + j)) continue
         const [px, pz] = spotXZ(j),
           ax = bx / 10 + px,
           az = bz / 10 + pz
@@ -745,6 +869,15 @@ export async function arena() {
       if (!overview && d < (phone ? 23 : 34) && d > 8)
         label(bx / 10, 9.1, bz / 10, 'BASE 0' + (i + 1), i === seat ? 'home' : 'base')
     }
+    for (const f of flights) {
+      const p = flightAt(f, t)
+      if (!p) continue
+      show(f.id, p.x, p.y, p.z, 1, t, -yaw + p.spin, Math.hypot(p.x - x, p.z - z))
+      for (let j = 1; j < 7; j++) {
+        const q = flightAt(f, t - j * 0.045)
+        if (q) stars.trail(q.x, q.y + 0.5, q.z, j / 7, -yaw, q.spin + j)
+      }
+    }
     for (const o of room.runaways)
       if (o.creature) {
         const { at } = runaway(o, sec)
@@ -765,7 +898,19 @@ export async function arena() {
         pillar.visible = true
         pillar.position.set(pt[0] / 10, 9, pt[1] / 10)
       }
-      show(id, pt[0] / 10, 0.45 + left * 1.3, pt[1] / 10, 1.25, t, -yaw, d)
+      // The Tolyscar comes down spinning, twice the size of a listing, and lands in a burst of stars.
+      show(
+        id,
+        pt[0] / 10,
+        0.45 + left * 1.3,
+        pt[1] / 10,
+        o.airdrop ? 1.9 : 1.25,
+        t,
+        o.airdrop && left ? t * 5 : -yaw,
+        d,
+      )
+      if (o.airdrop && !left && clock - o.listedAt < 0.55)
+        stars.burst(pt[0] / 10, 1.6, pt[1] / 10, clock - o.listedAt, -yaw)
       if (
         !overview &&
         !left &&

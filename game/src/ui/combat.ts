@@ -92,6 +92,7 @@ export function objective(text: string) {
     [/place/i, 'Place'],
     [/vault|exit/i, 'Vault'],
     [/earn|collect/i, 'Collect'],
+    [/tolyscar/i, 'Tolyscar'],
     [/airdrop/i, 'Airdrop'],
   ] as const)
     if (pattern.test(text)) return name

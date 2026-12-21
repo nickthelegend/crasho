@@ -566,7 +566,11 @@ export class Game {
         at: sockets[prize.socket],
         id: prize.creature,
         label:
-          prize.listedAt > now() ? 'Airdrop · ' + (prize.listedAt - now()) + 's' : 'Grab the Airdrop!',
+          prize.listedAt > now()
+            ? (prize.creature === MAP.award ? 'The Tolyscar · ' : 'Airdrop · ') +
+              (prize.listedAt - now()) +
+              's'
+            : 'Grab ' + (prize.creature === MAP.award ? 'The Tolyscar!' : 'the Airdrop!'),
       }
     if (
       !r.crashEnd &&
@@ -662,7 +666,9 @@ export class Game {
         this.market,
       )
       // The lava street is the main move: suggest a raid only when a rival base is right here or the street is empty.
-      const streetOpen = r.street.some((o) => o.creature) && h.pads.slice(0, rules.padCap(h.upgrades[2])).some((p) => !p.creature)
+      const streetOpen =
+        r.street.some((o) => o.creature) &&
+        h.pads.slice(0, rules.padCap(h.upgrades[2])).some((p) => !p.creature)
       if (pick && (pick.seconds <= 6 || !streetOpen))
         return {
           priority: true,
@@ -910,7 +916,9 @@ export class Game {
       if (drop && !this.r.street.some((o) => o.airdrop && o.creature))
         if (drop.listedAt < r.endsAt) {
           notifyFeed({ kind: 'drop', seconds: drop.listedAt - now() })
-          this.sound.event({ kind: 'incoming', msg: 'Drop', k: drop.creature, i: this.seat })
+          const notice = { kind: 'incoming', msg: 'Drop', k: drop.creature, i: this.seat }
+          this.sound.event(notice)
+          if (!this.panel) celebrate(notice)
         }
       for (const o of r.runaways) {
         if (o.creature && !this.r.runaways.some((old) => old.id === o.id && old.creature))
@@ -982,7 +990,19 @@ export class Game {
         const points = 35 + 15 * paid.savedRiders + (this.megaWaves.has(paid.crashN) ? 50 : 0)
         this.toast('Safe! +' + points + ' pts · Candle ride', 'clear')
       })
-    if ((a.grabbedSlot || 0) > (old.grabbedSlot || 0)) this.grabReady = performance.now() + 250
+    if ((a.grabbedSlot || 0) > (old.grabbedSlot || 0)) {
+      this.grabReady = performance.now() + 250
+      // A Legendary or better in hand gets its name on screen. The Tolyscar has its own card (dropWon).
+      const k = a.carry[a.carrying - 1]
+      if (
+        k &&
+        k !== MAP.award &&
+        a.carrying > old.carrying &&
+        !a.carryFrom[a.carrying - 1] &&
+        !this.panel
+      )
+        celebrate({ kind: 'grab', msg: '', k, i: this.seat })
+    }
     a.tagSlots?.forEach((slot, victim) => {
       if (slot > (old.tagSlots?.[victim] || 0)) this.raidReady.set(victim, performance.now() + 8000)
     })
@@ -991,8 +1011,12 @@ export class Game {
     // sent (a sweep, a gate eject, a rejected step) pulls the runner back. Otherwise the runner twitches backwards.
     const ours =
       a.respawns === old.respawns &&
-      ((a.x === this.sent[0] && a.z === this.sent[1]) || this.pending.some((pt) => pt[0] === a.x && pt[1] === a.z))
-    if (!ours && (a.respawns !== old.respawns || a.level !== this.level || length(xy(a), xy(this.xy)) > 8)) {
+      ((a.x === this.sent[0] && a.z === this.sent[1]) ||
+        this.pending.some((pt) => pt[0] === a.x && pt[1] === a.z))
+    if (
+      !ours &&
+      (a.respawns !== old.respawns || a.level !== this.level || length(xy(a), xy(this.xy)) > 8)
+    ) {
       this.reset()
       // A closed gate ejects visitors and also increments respawns. Only lava stuns.
       if ((a.sweptSlot || 0) > (old.sweptSlot || 0)) {

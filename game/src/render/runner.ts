@@ -27,14 +27,11 @@ function bonkBat() {
   ring(wood, 0x5a3420, 0, -0.02, 0, 0.042, 0.016).rotation.x = Math.PI / 2
   ring(wood, 0x5a3420, 0, 0.04, 0, 0.038, 0.014).rotation.x = Math.PI / 2
   bat.add(bake(wood))
-  const coin = new T.Mesh(
-    new T.CylinderGeometry(0.105, 0.105, 0.03, 24),
-    [
-      new T.MeshStandardMaterial({ color: 0xf2a81d, metalness: 0.35, roughness: 0.4 }),
-      new T.MeshStandardMaterial({ map: bonkTexture(), roughness: 0.5 }),
-      new T.MeshStandardMaterial({ map: bonkTexture(), roughness: 0.5 }),
-    ],
-  )
+  const coin = new T.Mesh(new T.CylinderGeometry(0.105, 0.105, 0.03, 24), [
+    new T.MeshStandardMaterial({ color: 0xf2a81d, metalness: 0.35, roughness: 0.4 }),
+    new T.MeshStandardMaterial({ map: bonkTexture(), roughness: 0.5 }),
+    new T.MeshStandardMaterial({ map: bonkTexture(), roughness: 0.5 }),
+  ])
   coin.rotation.x = Math.PI / 2
   coin.position.set(0, 0.58, 0.085)
   bat.add(coin)
@@ -179,10 +176,10 @@ export function runner(i: number) {
         l.rotation.x = (j === 1 || j === 2 ? 1 : -1) * (jump ? 0.9 : Math.sin(t) * moving * 0.91)
         if (!(j % 2)) l.rotation.z = (j === 0 ? -1 : 1) * (jump ? 1.19 : 0.124)
       })
-      // One-hand carry: the right arm holds the brainrot out in front at chest height.
+      // One-hand carry: the right arm holds the brainrot out to the side, so it shows from behind as well.
       if (carrying) {
-        rightArm.rotation.x = -0.85 + Math.sin(t) * moving * 0.08
-        rightArm.rotation.z = 0.18
+        rightArm.rotation.x = -0.42 + Math.sin(t) * moving * 0.08
+        rightArm.rotation.z = 1.22
       }
       // Bat: rests on the shoulder; a catch winds up and swings down over 0.45 s.
       const s = clock - swingAt

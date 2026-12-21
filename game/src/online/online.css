@@ -345,6 +345,10 @@
   font-size: 13px;
   background: #3a205ecc;
 }
+.net-label.robber {
+  background: #e8264f;
+  color: #fff;
+}
 #labels .net-label[data-crown] {
   pointer-events: auto;
   cursor: pointer;
