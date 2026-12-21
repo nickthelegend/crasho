@@ -159,7 +159,7 @@
     --gap: 5px;
     --edge: max(7px, env(safe-area-inset-top));
   }
-  #ui .marketOn :is(#pBank, #net-bank, #pClock, #net-clock, .marketRank, .pMenu, #proof) {
+  #ui .marketOn :is(#pBank, #net-bank, #pClock, #net-clock, .marketRank, .pMenu) {
     position: fixed;
     top: var(--edge);
     height: 48px;
@@ -204,23 +204,10 @@
   .marketRank svg {
     width: 17px;
   }
-  #hud.marketOn .pMenu,
-  #net-play.marketOn #proof {
+  #hud.marketOn .pMenu {
     right: 7px;
     width: 46px;
     padding: 0;
-  }
-  #net-play.marketOn #proof summary {
-    display: grid;
-    place-items: center;
-    font-size: 0;
-    padding: 0;
-    width: 46px;
-    height: 48px;
-  }
-  #net-play.marketOn #proof .net-proof {
-    position: absolute;
-    right: 0;
   }
   #ui .marketOn :is(.marketPill, .marketGift, #guide, #net-tip) {
     position: fixed;

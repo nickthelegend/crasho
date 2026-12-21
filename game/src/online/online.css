@@ -126,7 +126,6 @@
   inset: 0;
 }
 .net-glass,
-#proof summary,
 .net-help,
 #net-tip,
 #net-alarm,
@@ -144,7 +143,6 @@
 #net-bank,
 #net-tip,
 #net-alarm,
-#proof,
 #net-ticker,
 .net-help,
 .net-dock,
@@ -186,44 +184,6 @@
 }
 #net-clock small {
   color: #ffa995;
-}
-#proof {
-  right: 17px;
-  top: 17px;
-  z-index: 8;
-  pointer-events: auto;
-}
-#proof summary {
-  display: block;
-  width: max-content;
-  margin-left: auto;
-  padding: 10px 14px;
-  cursor: pointer;
-}
-#proof summary::-webkit-details-marker {
-  display: none;
-}
-.net-proof {
-  width: min(335px, 92vw);
-  padding: 15px 18px;
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 1.75;
-  background: #201331f7;
-  color: white;
-  border-radius: 18px;
-  border: 2px solid #fff9;
-  max-height: 75dvh;
-  overflow: auto;
-  touch-action: pan-y;
-  user-select: text;
-}
-#ui .net-proof a {
-  color: #8fe9ff;
-}
-#net-txs div {
-  display: flex;
-  justify-content: space-between;
 }
 #net-tip,
 #net-alarm {
@@ -346,6 +306,7 @@
   background: #3a205ecc;
 }
 .net-label.robber {
+  max-width: 320px;
   background: #e8264f;
   color: #fff;
 }
@@ -585,15 +546,6 @@ body:has(#net-play) #toast {
   #net-clock {
     min-width: 98px;
     left: 53%;
-  }
-  #proof {
-    top: 10px;
-    right: 9px;
-  }
-  #proof summary {
-    font-size: 13px;
-    padding: 9px 10px;
-    border-radius: 13px;
   }
   #net-ticker {
     top: 91px;

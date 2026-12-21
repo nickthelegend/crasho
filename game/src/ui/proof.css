@@ -1,4 +1,4 @@
-:is(#replay-sheet, #ui #proof .net-proof) {
+#replay-sheet {
   & details {
     margin: 0;
     width: 100%;
@@ -63,38 +63,6 @@
     width: 22px;
     height: 22px;
   }
-  & dl {
-    margin: 0;
-  }
-  & dd {
-    margin: 2px 0 10px;
-    font: 13px/1.45 monospace;
-    color: #88edff;
-    overflow-wrap: anywhere;
-  }
-}
-#ui #proof .net-proof :is(#net-txs, #tee-check) {
-  display: block;
-  border: 0;
-}
-#ui #proof:not([open]) {
-  display: none;
-}
-#ui #proof[open] {
-  z-index: 120;
-}
-#ui #proof[open] > summary {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  padding: 0;
-}
-#ui #proof[open] .net-proof {
-  box-sizing: border-box;
-  width: min(94vw, 430px);
-  line-height: 1.4;
-  overscroll-behavior: contain;
 }
 #ui .net-screen:has(#proof[open]) #net-results {
   visibility: hidden;
@@ -179,9 +147,6 @@ main .drawGroup summary {
 main .row:target {
   background: #ffe6a1;
 }
-#ui #proof .net-proof:has(#tee-check details[open]) > :is(#net-txs, #built-magic, details) {
-  display: none;
-}
 #net-results .recapTabs {
   display: flex;
   gap: 6px;
@@ -246,17 +211,6 @@ main article[data-arranged] .siren p {
 main article[data-arranged] .siren small {
   display: block;
   font-size: 13px;
-}
-#ui #proof #exportQuote {
-  display: block;
-  min-height: 44px;
-  width: 100%;
-  margin-top: 12px;
-  color: #271338;
-  background: #baff45;
-}
-#ui #proof .net-proof:has(#net-txs details[open]) > :is(#tee-check, #built-magic, details) {
-  display: none;
 }
 .finishRows > div {
   display: grid;
@@ -362,23 +316,6 @@ main article[data-arranged] .siren small {
   padding-bottom: 8px;
 }
 
-#ui #proof .receiptList select {
-  width: 100%;
-  min-height: 46px;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  padding: 6px 10px;
-  font: 900 15px Nunito;
-  color: var(--ink);
-  background: var(--paper);
-}
-#ui #proof .receiptList details > summary,
-#ui #proof .receiptList details[hidden],
-#ui #proof .net-proof:has(.receiptList[open]) > :not(#built-magic, h3),
-#ui #proof #built-magic:has(.receiptList[open]) > :not(.receiptList) {
-  display: none;
-}
-
 #runnerFinish ~ button {
   font: 900 15px Nunito;
   min-height: 44px;
@@ -388,4 +325,558 @@ main article[data-arranged] .siren small {
   border-radius: 12px;
   padding: 6px 14px;
   color: #30173d;
+}
+
+/* In-game Room proof. The same cream card, purple header and square close
+   button as .net-pop, sized up on a big screen so a recording stays readable. */
+#ui #proof:not([open]),
+#ui #proof > summary {
+  display: none;
+}
+#ui #proof[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: #21093270;
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+#ui #proof[open]::details-content {
+  display: contents;
+}
+#ui .net-proof {
+  --row: 46px;
+  --title: 20px;
+  --text: 15px;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 620px);
+  max-height: min(860px, calc(100dvh - 30px));
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 30px;
+  box-shadow:
+    inset 0 4px #fff,
+    0 8px var(--ink),
+    0 30px 80px #20093988;
+  text-align: left;
+  user-select: text;
+  -webkit-user-select: text;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ui .net-proof {
+    animation: pop 0.16s ease-out;
+  }
+}
+#ui .net-proof > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  color: #fff;
+  background: linear-gradient(#a663eb, #6328af);
+  border-bottom: 3px solid var(--ink);
+}
+#ui .net-proof h3 {
+  margin: 0;
+  font: 400 calc(var(--title) + 8px) / 1.1 var(--heavy);
+  text-shadow: 0 2px #411777;
+  white-space: nowrap;
+}
+#ui .net-proof > header b {
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #3b1470;
+  color: #e9d9ff;
+  font-size: var(--text);
+  white-space: nowrap;
+}
+#ui .net-proof > header button {
+  flex: none;
+  color: var(--ink);
+}
+#ui .proofScroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y pinch-zoom;
+  padding: 14px 18px 20px;
+  display: grid;
+  align-content: start;
+  gap: 11px;
+}
+#ui .proofScroll > :is(#tee-check, #net-txs, #built-magic) {
+  display: contents;
+}
+
+/* One row: icon, title over value, state, then a chevron if it opens. */
+#ui .proofItem {
+  min-width: 0;
+  background: linear-gradient(#fffdf2, #ffe5b2);
+  border: 2px solid #e2b879;
+  border-radius: 18px;
+  box-shadow:
+    0 3px #c3845166,
+    inset 0 2px #fff;
+}
+#ui div.proofItem,
+#ui .proofItem > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+}
+#ui .proofItem > summary {
+  list-style: none;
+  cursor: pointer;
+  border-radius: 16px;
+}
+#ui .proofItem summary::-webkit-details-marker {
+  display: none;
+}
+#ui .proofItem > summary:hover {
+  background: #fff9;
+}
+#ui .proofItem > summary > svg {
+  flex: none;
+  color: #7a4c9e;
+  transition: rotate 0.15s;
+}
+#ui .proofItem[open] > summary > svg {
+  rotate: 90deg;
+}
+#ui .proofItem :is(.proofIcon, summary > img),
+#ui .proofItem > img {
+  flex: none;
+  width: var(--row);
+  height: var(--row);
+}
+#ui .proofIcon {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #7bd8ff;
+  color: #382454;
+  box-shadow:
+    inset 0 4px #fff5,
+    inset 0 -5px #31144233;
+}
+#ui .proofIcon svg {
+  width: 58%;
+  height: 58%;
+}
+#ui .tee .proofIcon {
+  background: #a7ed55;
+}
+#ui .tee:has(em.wait) .proofIcon {
+  background: #ffe06b;
+}
+#ui .tee:has(em.bad) .proofIcon {
+  background: #ffb4a8;
+}
+#ui .moves .proofIcon {
+  background: #ffb85d;
+}
+#ui :is(.receiptList, .drops) .proofIcon {
+  background: #c59bff;
+}
+#ui :is(.rewards, .accounts) .proofIcon {
+  background: #ffd75c;
+}
+#ui .proofItem > span,
+#ui .proofItem > summary > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+#ui .proofItem span > b {
+  font: 400 var(--title) / 1.12 var(--heavy);
+}
+#ui .proofItem b i {
+  font: 900 var(--text) Nunito;
+  color: #876a93;
+}
+#ui .proofItem span > small {
+  font-size: var(--text);
+  line-height: 1.25;
+  color: #5b4168;
+}
+#ui .proofItem em {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: #baff45;
+  font: 900 var(--text) / 1.15 Nunito;
+}
+#ui .proofItem em.link {
+  background: #c9efff;
+  border-color: #5fa9ca;
+}
+#ui .proofItem em.wait {
+  background: #ffe06b;
+}
+#ui .proofItem em.airdrop {
+  background: #ffc2e4;
+}
+#ui .proofItem em.bad {
+  background: #ffd3cc;
+  color: #7c1532;
+}
+#ui .proofItem.drop {
+  background: linear-gradient(#fff6ff, #f1d6ff);
+  border-color: #c594e3;
+  box-shadow:
+    0 3px #9a5fc066,
+    inset 0 2px #fff;
+}
+#ui .drop > img {
+  height: calc(var(--row) + 12px);
+  width: calc(var(--row) + 12px);
+  margin: -6px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 0 #22083b3d);
+}
+
+/* Reading one row: it takes the sheet, the others step aside. */
+#ui .proofScroll:has(.proofItem[open]) .proofItem:not([open]):not(.proofItem *),
+#ui .proofScroll:has(.proofItem[open]) .proofKeys,
+#ui .proofScroll:has(.proofItem[open]) :is(#built-magic, #net-txs) > :is(small, .proofNote) {
+  display: none;
+}
+#ui .proofBody {
+  display: grid;
+  gap: 8px;
+  padding: 4px 14px 14px;
+}
+#ui .proofBody > p {
+  margin: 0;
+  line-height: 1.4;
+}
+#ui .rewards .proofBody {
+  display: block;
+  font-size: calc(var(--text) + 1px);
+}
+#ui .rewards a.proofRow {
+  margin-top: 8px;
+}
+#ui .proofBody > a:not(.proofRow) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+#ui .net-proof a.proofRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 2px solid #e2c795;
+  border-radius: 13px;
+  background: #fffaf0;
+  color: var(--ink);
+  font: 900 calc(var(--text) + 1px) / 1.2 Nunito;
+  text-decoration: none;
+}
+#ui .net-proof a.proofRow:hover {
+  background: #fff;
+  border-color: #9a5fc0;
+}
+#ui .proofRow > * {
+  flex: none;
+}
+#ui .proofRow > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#ui .proofRow > svg:first-child {
+  color: #3585aa;
+}
+#ui .proofRow.decoded > svg:first-child {
+  color: #3f8a10;
+}
+#ui .proofRow > svg:last-child {
+  color: #7a4c9e;
+}
+#ui .proofRow > small {
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: #ecdcff;
+  color: #54208f;
+  font-size: calc(var(--text) - 1px);
+}
+#ui .proofRow > code {
+  font:
+    700 calc(var(--text) - 1px) ui-monospace,
+    monospace;
+  color: #5b4168;
+}
+#ui .net-proof .markCoin {
+  width: 36px;
+  height: 36px;
+}
+#ui .proofKeys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+}
+#ui .oracles .proofBody {
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+}
+#ui .oracles a.proofRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0 11px;
+}
+#ui .oracles .proofRow > :is(.markCoin, svg) {
+  grid-row: 1 / 3;
+}
+#ui .oracles .proofRow > svg {
+  grid-column: 3;
+}
+#ui .oracles .proofRow > code {
+  grid-area: 2 / 2;
+}
+#ui .oracles .proofRow > small {
+  display: none;
+}
+
+/* Status lines and caveats. */
+#ui .net-proof .proofNote,
+#ui #built-magic > small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 13px;
+  border-radius: 12px;
+  background: #e2ff9e;
+  font: 900 var(--text) / 1.3 Nunito;
+}
+#ui #built-magic > .wait,
+#ui .net-proof .proofNote.wait {
+  background: #ffe9a3;
+  color: #5c3a00;
+}
+#ui .net-proof .proofNote::before,
+#ui #built-magic > small::before {
+  content: '';
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #4f9d10;
+}
+#ui #built-magic > .wait::before,
+#ui .net-proof .proofNote.wait::before {
+  background: #e08600;
+}
+#ui .net-proof dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+#ui .net-proof dl > div {
+  padding: 8px 12px;
+  border: 2px solid #e2c795;
+  border-radius: 13px;
+  background: #fffaf0;
+}
+#ui .net-proof dt {
+  color: #6b4a7c;
+  font-size: calc(var(--text) - 1px);
+}
+#ui .net-proof dd {
+  margin: 2px 0 0;
+  font:
+    700 var(--text) / 1.35 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+#ui #exportQuote {
+  width: 100%;
+  min-height: 50px;
+  font: 400 var(--title) var(--heavy);
+}
+#ui .proofMore {
+  display: grid;
+}
+#ui .proofMore > summary,
+#ui .weekProof {
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #54208f;
+  font-size: calc(var(--text) + 1px);
+}
+#ui .proofMore > summary::before {
+  content: '+';
+  font: 400 22px/1 var(--heavy);
+}
+#ui .proofMore[open] > summary::before {
+  content: '−';
+}
+#ui .proofMore a.proofRow,
+#ui .receiptList .proofBody details a.proofRow {
+  margin-bottom: 8px;
+}
+#ui .weekProof {
+  cursor: auto;
+}
+#ui .weekProof a.proofRow {
+  flex: 1 1 100%;
+}
+#ui .receiptList select {
+  width: 100%;
+  min-height: 48px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font: 900 calc(var(--text) + 1px) Nunito;
+  color: var(--ink);
+  background: #fff;
+}
+#ui .receiptList .proofBody details > summary,
+#ui .receiptList .proofBody details[hidden] {
+  display: none;
+}
+
+@media (min-width: 1100px) and (min-height: 700px) {
+  #ui .net-proof {
+    --row: 58px;
+    --title: 27px;
+    --text: 19px;
+    width: 800px;
+  }
+  #ui .proofScroll {
+    gap: 12px;
+    padding: 18px 22px 24px;
+  }
+  #ui div.proofItem,
+  #ui .proofItem > summary {
+    gap: 18px;
+    padding: 11px 18px;
+  }
+  #ui .oracles .proofBody {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+}
+/* A phone on its side: two rows across. */
+@media (max-height: 500px) and (min-width: 640px) {
+  #ui .net-proof {
+    --row: 38px;
+    --title: 18px;
+    --text: 14px;
+    width: min(100%, 780px);
+    border-radius: 22px;
+  }
+  #ui .net-proof > header {
+    padding: 5px 12px;
+  }
+  #ui .proofScroll {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    padding: 10px 12px 14px;
+    gap: 9px;
+  }
+  #ui .proofItem[open],
+  #ui .proofScroll :is(.proofKeys, .proofNote, small[role='status']) {
+    grid-column: 1 / -1;
+  }
+  #ui div.proofItem,
+  #ui .proofItem > summary {
+    gap: 9px;
+    padding: 7px 10px;
+  }
+  #ui .proofItem:not([open]) em {
+    padding: 5px;
+  }
+  #ui .proofItem:not([open]) em span {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  #ui .net-proof {
+    --row: 42px;
+    --title: 18px;
+    --text: 14px;
+  }
+  #ui .net-proof > header {
+    padding: 9px 12px;
+    gap: 9px;
+  }
+  #ui .proofScroll {
+    padding: 11px 10px 16px;
+  }
+  #ui div.proofItem,
+  #ui .proofItem > summary {
+    gap: 8px;
+    padding: 9px 10px;
+  }
+  #ui .proofItem > summary > svg {
+    width: 19px;
+    margin-inline: -2px;
+  }
+  #ui .proofItem em {
+    padding: 5px 7px;
+    gap: 3px;
+  }
+  #ui .proofItem em:not(.good, .wait, .bad) span {
+    display: none;
+  }
+  #ui .proofBody {
+    padding: 2px 9px 10px;
+  }
+  #ui .oracles .proofBody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #ui .oracles a.proofRow {
+    padding: 5px 8px;
+    gap: 0 8px;
+  }
+  #ui .oracles .proofRow > .markCoin {
+    width: 28px;
+    height: 28px;
+  }
+  #ui .oracles .proofRow > svg {
+    display: none;
+  }
+  #ui :not(.oracles) > .proofBody a.proofRow {
+    display: grid;
+    grid-template-columns: 18px 1fr auto 16px;
+    gap: 3px 9px;
+  }
+  #ui :not(.oracles) > .proofBody .proofRow {
+    & > span {
+      grid-column: 2 / 4;
+    }
+    & > small {
+      grid-area: 2 / 2;
+      justify-self: start;
+    }
+    & > code {
+      grid-area: 2 / 3;
+    }
+    & > svg:last-child {
+      grid-area: 1 / 4 / 3;
+    }
+  }
 }

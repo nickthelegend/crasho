@@ -1,9 +1,10 @@
 import '../ui/proof.css'
 import { arrangeDraws } from '../ui/draws'
-import { icon } from '../ui/icons'
+import { icon, type Icon } from '../ui/icons'
 import { Buffer } from 'buffer'
 import idl from '../../../backend/sdk/src/idl/crasho.json'
 import { CATALOG, FEEDS, P, PROGRAM_ID, publicRouter } from '@crasho/sdk'
+import { cast } from '../game/cast'
 import { escape, read } from './network'
 import { Connection } from '@solana/web3.js'
 import { verifyAwards } from '../replay/awards'
@@ -22,6 +23,52 @@ type Saved = {
   errors?: string[]
   results?: { seat: number; prize: number; paid?: boolean; ranked?: boolean }[]
 }
+// One row of the in-game sheet: icon, title, one-line value and state. A row
+// with a body opens to its receipts; a row without one only reports.
+const marks = { good: 'Check', wait: 'Clock3', bad: 'ShieldAlert', link: 'Link2' } as const
+export type Mark = [keyof typeof marks, string]
+export function item(key: string, glyph: Icon, title: string, value: string, mark?: Mark, body = '') {
+  const face =
+    '<i class="proofIcon">' +
+    icon(glyph, 26) +
+    '</i><span><b>' +
+    title +
+    '</b><small>' +
+    value +
+    '</small></span>' +
+    (mark
+      ? '<em class="' + mark[0] + '">' + icon(marks[mark[0]], 16) + '<span>' + mark[1] + '</span></em>'
+      : '')
+  const open = ' class="proofItem ' + key + '" data-key="' + key + '">'
+  return body
+    ? '<details' +
+        open +
+        '<summary>' +
+        face +
+        icon('ChevronRight', 24) +
+        '</summary><div class="proofBody">' +
+        body +
+        '</div></details>'
+    : '<div' + open + face + '</div>'
+}
+export function drop(id: number, value: string) {
+  const c = cast[id]
+  return c?.art
+    ? '<div class="proofItem drop"><img alt="" src="/art/creature-' +
+        String(id).padStart(2, '0') +
+        '-' +
+        c.art +
+        '.webp"><span><b>' +
+        escape(c.name) +
+        ' <i>#' +
+        id +
+        '</i></b><small>' +
+        value +
+        '</small></span><em class="airdrop">' +
+        icon('Gift', 16) +
+        '<span>Airdrop</span></em></div>'
+    : '<p>' + value + '</p>'
+}
 const valid = (l: Link) => /^[1-9A-HJ-NP-Za-km-z]{32,90}$/.test(l.value)
 export function receipt(l: Link, decoded = false, logo = '') {
   if (!valid(l)) return ''
@@ -36,7 +83,9 @@ export function receipt(l: Link, decoded = false, logo = '') {
   const name = escape(l.label)
   const verified = decoded && l.kind !== 'account'
   return (
-    '<a class="proofRow" aria-label="Open ' +
+    '<a class="proofRow' +
+    (verified ? ' decoded' : '') +
+    '" aria-label="Open ' +
     name +
     ' · ' +
     layer +
@@ -48,7 +97,7 @@ export function receipt(l: Link, decoded = false, logo = '') {
     url +
     '">' +
     (logo || icon(verified ? 'Check' : 'Link2', 18)) +
-    '<span>View ' +
+    '<span>' +
     name +
     '</span><small>' +
     layer +
@@ -61,11 +110,19 @@ export function receipt(l: Link, decoded = false, logo = '') {
     '</a>'
   )
 }
-export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: string, seat?: number) {
+export function sheetHTML(
+  id: number,
+  links: Link[],
+  saved?: Saved,
+  router?: string,
+  seat?: number,
+  replay = false,
+) {
   if (saved?.id !== id) saved = undefined
   // Only the first array comes from roomLinks / decoded VRF history. A saved
   // signature cannot upgrade a differently labelled fact on the same transaction.
   const groups = new Map<string, Map<string, string>>()
+  let checked = 0
   for (const [list, decoded] of [
     [links, true],
     [saved?.links || [], false],
@@ -74,7 +131,11 @@ export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: str
       if (!valid(link)) continue
       const refs = groups.get(link.label) || new Map<string, string>()
       const key = link.kind + link.value
-      if (!refs.has(key)) refs.set(key, receipt(link, decoded && link.label !== 'Released street'))
+      const read = decoded && link.label !== 'Released street'
+      if (!refs.has(key)) {
+        refs.set(key, receipt(link, read))
+        if (read && link.kind !== 'account') checked++
+      }
       groups.set(link.label, refs)
     }
   const pending = saved?.results?.filter((x) => !x.ranked || (x.prize && !x.paid)).length
@@ -113,36 +174,60 @@ export function sheetHTML(id: number, links: Link[], saved?: Saved, router?: str
                 ? 'WEN · #' + (Number(label.split(' ').at(-1)) + 1)
                 : 'Settlement'
       return receipt(link, true)
-        .replace('View ' + escape(label) + '</span>', name + '</span>')
+        .replace('<span>' + escape(label) + '</span>', '<span>' + name + '</span>')
         .replace(/<code>[^<]*<\/code>/, '')
     })
     .join('')
-  return (
-    highlights +
-    (pending ? '<p>Pending · ' + pending + '</p>' : '') +
-    (saved?.errors?.length ? '<p>Unavailable · ' + saved.errors.length + '</p>' : '') +
-    '<details class="receiptList"><summary>Receipts · ' +
-    groups.size +
-    '</summary>' +
+  const list =
     (router ? '<div class="weekProof">' + router + '</div>' : '') +
-    (rows || 'Unavailable') +
-    '</details>' +
-    (groups.has('eHydra · tick sample') ||
+    (rows || (replay ? 'Unavailable' : '<p class="proofNote wait">Unavailable</p>'))
+  const feeds =
+    groups.has('eHydra · tick sample') ||
     groups.has('Hydra · tick') ||
     groups.has('Hydra · schedule and start')
-      ? '<details class="oracles"><summary>Oracle · ' +
-        FEEDS.length +
-        '</summary>' +
-        FEEDS.map((key, i) => {
+      ? FEEDS.map((key, i) => {
           const symbol = CATALOG.coins[i].symbol
           return receipt(
             { label: symbol, value: String(key), kind: 'account' },
             false,
             '<img class="markCoin" alt="" src="/art/logos/' + symbol + '.png">',
           )
-        }).join('') +
-        '</details>'
-      : '')
+        }).join('')
+      : ''
+  const unpaid = pending ? 'Rewards pending · ' + pending : '',
+    missing = saved?.errors?.length ? 'Unavailable · ' + saved.errors.length : ''
+  if (replay)
+    return (
+      highlights +
+      (unpaid && '<p>' + unpaid + '</p>') +
+      (missing && '<p>' + missing + '</p>') +
+      '<details class="receiptList"><summary>Receipts · ' +
+      groups.size +
+      '</summary>' +
+      list +
+      '</details>' +
+      (feeds &&
+        '<details class="oracles"><summary>Oracle · ' +
+          FEEDS.length +
+          '</summary>' +
+          feeds +
+          '</details>')
+    )
+  const total = [...groups.values()].reduce((n, refs) => n + refs.size, 0)
+  return (
+    (highlights && '<div class="proofKeys">' + highlights + '</div>') +
+    (unpaid && '<p class="proofNote wait">' + unpaid + '</p>') +
+    (missing && '<p class="proofNote wait">' + missing + '</p>') +
+    item(
+      'receiptList',
+      'Layers',
+      'Room receipts',
+      total ? total + (total === 1 ? ' explorer link' : ' explorer links') : 'None yet',
+      checked ? ['good', checked + ' decoded'] : total ? ['link', 'Linked'] : ['wait', 'Pending'],
+      list,
+    ) +
+    (feeds &&
+      item('oracles', 'TrendingUp', 'Prices', FEEDS.length + ' oracle feeds', ['link', 'Linked'], feeds))
   )
 }
 
@@ -234,21 +319,23 @@ export function mountSheet(
   let previousHTML = ''
   const paint = () => {
     if (!active()) return
-    const open = new Set(
-      Array.from(node.querySelectorAll('details[open] > summary'), (s) =>
-        s.textContent?.split(' · ').slice(0, -1).join(' · '),
-      ),
-    )
+    const key = (s: Element) =>
+      s.parentElement!.dataset.key ?? s.textContent?.split(' · ').slice(0, -1).join(' · ')
+    const open = new Set(Array.from(node.querySelectorAll('details[open] > summary'), key))
+    const focused = document.activeElement?.matches('summary') && node.contains(document.activeElement)
+    const held = focused ? key(document.activeElement!) : undefined
     const html =
-      (scan ? '<small role="status">' + escape(scan) + '</small>' : '') +
+      (scan
+        ? '<small role="status"' + (data ? '' : ' class="wait"') + '>' + escape(scan) + '</small>'
+        : '') +
       drops +
-      sheetHTML(id, links, saved, routed, seat)
+      sheetHTML(id, links, saved, routed, seat, replay)
     if (previousHTML === html) return
     previousHTML = html
     const chosen = node.querySelector<HTMLSelectElement>('.receiptList select')?.value
     node.innerHTML = html
     if (!replay) {
-      const list = node.querySelector('.receiptList')!
+      const list = node.querySelector('.receiptList .proofBody')!
       const groups = Array.from(list.querySelectorAll(':scope > details'))
       if (groups.length) {
         const picker = document.createElement('select')
@@ -269,11 +356,9 @@ export function mountSheet(
       }
     }
     node.querySelectorAll('details > summary').forEach((s) => {
-      if (
-        !s.closest('.receiptList details') &&
-        open.has(s.textContent?.split(' · ').slice(0, -1).join(' · '))
-      )
+      if (!s.closest('.receiptList details') && open.has(key(s)))
         s.parentElement!.setAttribute('open', '')
+      if (held && key(s) === held) (s as HTMLElement).focus({ preventScroll: true })
     })
   }
   let boardReady = false,
@@ -325,12 +410,14 @@ export function mountSheet(
           { label: 'Released street', kind: 'tx', value: data.signature },
         ]
         if (!history && data.drops?.length)
-          drops =
-            '<details><summary>Drops · ' +
-            data.drops.length +
-            '</summary>' +
-            data.drops.map((d) => '<p>' + escape(d) + '</p>').join('') +
-            '</details>'
+          drops = item(
+            'drops',
+            'Gift',
+            'Airdrops',
+            data.drops.length + ' this match',
+            ['good', 'Decoded'],
+            data.drops.map((d) => drop(Number(d.match(/#(\d+)/)?.[1]), escape(d))).join(''),
+          )
         scan = history ? '' : 'Indexed receipts'
         if (data.result) {
           const el = document.getElementById('runnerFinish')

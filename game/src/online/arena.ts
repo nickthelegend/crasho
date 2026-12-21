@@ -788,7 +788,7 @@ export async function arena() {
         b.root.updateMatrixWorld(true)
         b.grip.getWorldPosition(hand)
         for (let j = 0; j < a.carrying; j++)
-          show(a.carry[j], hand.x, hand.y - 0.05 + j * 0.7, hand.z, 0.72, t, -yaw, d)
+          show(a.carry[j], hand.x, hand.y - 0.05 + j * 0.8, hand.z, 0.84, t, -yaw, d)
       }
       if (!own && d < (phone ? 20 : 32)) {
         const idx = n

@@ -12,7 +12,7 @@ const controls = (el: HTMLElement) =>
     el.querySelectorAll<HTMLElement>(
       'button:not(:disabled),a[href],summary,input:not(:disabled),select,[tabindex="0"]',
     ),
-  ).filter((x) => x.getClientRects().length)
+  ).filter((x) => x.getClientRects().length && x.checkVisibility())
 function enter(el: HTMLElement) {
   el.tabIndex = -1
   ;(
@@ -24,7 +24,8 @@ function enter(el: HTMLElement) {
 function currentDialog() {
   return (
     document.querySelector<HTMLElement>('#modal [role=dialog]') ??
-    document.querySelector<HTMLElement>('.net-pop article')
+    document.querySelector<HTMLElement>('.net-pop article') ??
+    document.querySelector<HTMLElement>('#proof[open] > .net-proof')
   )
 }
 function sync() {
@@ -81,6 +82,6 @@ document.addEventListener(
 const observer = new MutationObserver(sync)
 for (const key of ['modal', 'ui']) {
   const root = document.getElementById(key)
-  if (root) observer.observe(root, { childList: true, subtree: true })
+  if (root) observer.observe(root, { childList: true, subtree: true, attributeFilter: ['open'] })
 }
 sync()

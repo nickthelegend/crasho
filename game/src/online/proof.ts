@@ -1,5 +1,5 @@
 import { exportAttestation } from './attest'
-import { mountSheet, receipt } from './sheet'
+import { drop, item, mountSheet, receipt } from './sheet'
 import { PROGRAM_ID, weekOf } from '@crasho/sdk'
 import { icon } from '../ui/icons'
 import type { Game } from './match'
@@ -15,9 +15,36 @@ export function proof(g: Game) {
   return (
     '<details id="proof"><summary aria-label="Proof">' +
     icon('ShieldCheck', 20) +
-    '</summary><div class="net-proof"><h3>Room proof</h3><div id="tee-check"></div><div id="net-txs"></div><div id="built-magic"></div><details><summary>Accounts · 5</summary>' +
-    links.map(([label, key]) => receipt({ kind: 'account', label, value: String(key) })).join('') +
-    '</details></div></details>'
+    '</summary><section class="net-proof" role="dialog" aria-modal="true" aria-label="Room proof"><header><h3>Room proof</h3><b>#' +
+    g.r.id +
+    ' · Devnet</b><button type="button" id="proofClose" class="icon" aria-label="Close" title="Close">' +
+    icon('X', 24) +
+    '</button></header><div class="proofScroll"><div id="tee-check"></div><div id="net-txs"></div><div id="built-magic"></div>' +
+    item(
+      'accounts',
+      'UserRound',
+      'Accounts',
+      links.length + ' on Solana',
+      ['link', 'Linked'],
+      links.map(([label, key]) => receipt({ kind: 'account', label, value: String(key) })).join(''),
+    ) +
+    '</div></section></details>'
+  )
+}
+// The award card is written by the results screen. Give it the same row, and
+// never call it verified while any part of it is still pending.
+function rewards(html: string) {
+  const [, message, rest] =
+    html.match(/^<details><summary>Rewards<\/summary>(.*?)(<p>.*)<\/details>$/s) ?? []
+  if (!message) return html
+  const settled = message.includes('✓') && !/pending/i.test(message)
+  return item(
+    'rewards',
+    'Trophy',
+    'Rewards',
+    message,
+    /pending/i.test(message) ? ['wait', 'Pending'] : settled ? ['good', 'Verified'] : undefined,
+    rest,
   )
 }
 export function updateProof(g: Game, fill: (id: string, html: string) => void) {
@@ -30,26 +57,55 @@ export function updateProof(g: Game, fill: (id: string, html: string) => void) {
   }
   panel.ontoggle = load
   load()
+  document.getElementById('proofClose')!.onclick = () => (panel.open = false)
+  panel.onkeydown = (e) => {
+    if (e.key === 'Escape') panel.open = false
+  }
+  // A new receipt must not close the row someone is reading.
+  const refill = (id: string, html: string) => {
+    const box = document.getElementById(id)!
+    if (box.dataset.html === html) return
+    const keys = () => Array.from(box.querySelectorAll<HTMLDetailsElement>('details'))
+    const open = keys().flatMap((d) => (d.open ? [d.dataset.key] : []))
+    const held = box.contains(document.activeElement)
+      ? document.activeElement!.closest('details')?.dataset.key
+      : undefined
+    fill(id, html)
+    for (const d of keys()) {
+      if (open.includes(d.dataset.key)) d.open = true
+      if (held && d.dataset.key === held) d.querySelector('summary')!.focus({ preventScroll: true })
+    }
+  }
   const t = g.attestation
-  fill(
+  refill(
     'tee-check',
     t
-      ? '<details><summary>TEE ✓ · Details</summary><dl>' +
-          [
-            ['Checked', t.time],
-            ['Validator', t.validator],
-            ['Room delegation', t.room],
-            ['Secret delegation', t.secret],
-            ['Measurement · MRTD', t.measurement],
-          ]
-            .map(([name, value]) => '<dt>' + name + '</dt><dd>' + escape(value) + '</dd>')
-            .join('') +
-          '</dl>Quote verified · Build approval unknown' +
-          (t.evidence ? '<button id="exportQuote">Export attestation</button>' : '') +
-          '</details>'
+      ? item(
+          'tee',
+          'ShieldCheck',
+          'Private rollup',
+          'TEE quote verified',
+          ['good', 'Verified'],
+          '<p class="proofNote good">Quote verified</p><p class="proofNote wait">Build approval unknown</p><dl>' +
+            [
+              ['Checked', t.time],
+              ['Validator', t.validator],
+              ['Room delegation', t.room],
+              ['Secret delegation', t.secret],
+              ['Measurement · MRTD', t.measurement],
+            ]
+              .map(([name, value]) => '<div><dt>' + name + '</dt><dd>' + escape(value) + '</dd></div>')
+              .join('') +
+            '</dl>' +
+            (t.evidence
+              ? '<button id="exportQuote" class="lime">' +
+                icon('Download', 20) +
+                'Export attestation</button>'
+              : ''),
+        )
       : t === undefined
-        ? 'Checking TEE…'
-        : 'TEE unverified',
+        ? item('tee', 'ShieldCheck', 'Private rollup', 'Reading the TEE quote', ['wait', 'Checking'])
+        : item('tee', 'ShieldAlert', 'Private rollup', 'TEE quote not verified', ['bad', 'Unverified']),
   )
   const download = document.getElementById('exportQuote')
   if (download && t) download.onclick = () => exportAttestation(t)
@@ -61,25 +117,34 @@ export function updateProof(g: Game, fill: (id: string, html: string) => void) {
   const rows = (list: typeof g.sigs) =>
     list.map((s) => receipt({ kind: 'er', label: s.name, value: s.sig })).join('')
   const other = rows(recent) + receipt({ kind: 'tx', label: 'Sponsor', value: g.access.signature })
-  const actions =
-    rows(decisive) + (other ? '<details><summary>Other receipts</summary>' + other + '</details>' : '')
-  fill(
+  const moves = decisive.length + recent.length
+  refill(
     'net-txs',
-    g.awardHTML +
+    rewards(g.awardHTML) +
       (g.ended
         ? ''
         : g.dropWinners
-            .map(
-              (d) =>
-                '<p>Drop #' +
-                d.item +
-                ' · ' +
-                (d.seat === g.seat ? 'You' : '#' + (d.seat + 1)) +
-                ' (seat ' +
-                d.seat +
-                ')</p>',
+            .map((d) =>
+              drop(
+                d.item,
+                (d.seat === g.seat ? 'You' : escape(g.names[d.seat])) + ' got it · seat ' + d.seat,
+              ),
             )
             .join('')) +
-      (actions ? '<details><summary>Actions</summary>' + actions + '</details>' : ''),
+      item(
+        'moves',
+        'Hand',
+        'Your moves',
+        moves ? moves + ' signed on the rollup' : g.ended ? 'None recorded here' : 'None yet',
+        moves ? ['link', 'Linked'] : undefined,
+        rows(decisive) +
+          (other
+            ? '<details class="proofMore" data-key="other"' +
+              (decisive.length ? '' : ' open') +
+              '><summary>Other receipts</summary>' +
+              other +
+              '</details>'
+            : ''),
+      ),
   )
 }

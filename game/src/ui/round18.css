@@ -18,8 +18,7 @@ body :focus-visible {
 .net-scroll a,
 .net-row a,
 .rankLine a,
-#net-results summary,
-#proof summary {
+#net-results summary {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -461,16 +460,6 @@ body:has(.net-pop) #toast:not(:empty) {
 #ui .net-scroll .bookTabs {
   justify-content: flex-start;
   scroll-padding-inline: 8px;
-}
-#ui #proof .net-proof a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  min-width: 44px;
-}
-#ui #proof .net-proof {
-  overflow: auto;
-  max-height: 70dvh;
 }
 #ui .net-scroll .headcash {
   margin: -12px -9px 0;

@@ -387,8 +387,13 @@ export async function capture(page, base, dir, prefix, before) {
   await shot('index')
   if (!before) {
     const summary = await page.locator('#proof').innerText()
-    assert.match(summary, /Drop #21 · seat 2 grabbed it/)
-    assert.ok((summary.match(/\p{L}+/gu) || []).length <= 25, summary)
+    // Every row says what it is, its value and its state.
+    assert.ok((summary.match(/\p{L}+/gu) || []).length <= 50, summary)
+    await click('#built-magic .drops > summary')
+    assert.match(
+      await page.locator('#built-magic .drops').innerText(),
+      /#21[\s\S]*Drop #21 · seat 2 grabbed it/,
+    )
   }
   await reload()
   await show('room-exit')
@@ -421,11 +426,11 @@ export async function capture(page, base, dir, prefix, before) {
   await click('#net-txs summary')
   await shot('actions')
   if (!before)
-    assert.deepEqual(await page.locator('#net-txs details[open] > a span').allTextContents(), [
-      'View Steal',
-      'View Place',
-      'View Grab',
-      'View Grab',
+    assert.deepEqual(await page.locator('#net-txs .moves > .proofBody > a > span').allTextContents(), [
+      'Steal',
+      'Place',
+      'Grab',
+      'Grab',
     ])
   await click('#net-txs summary')
   await click('#tee-check summary')

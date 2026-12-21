@@ -362,6 +362,19 @@ export async function capture(page, base, dir, prefix, before) {
   await page.getByText('Indexed receipts', { exact: true }).waitFor()
   await shot('bell')
   if (!before) {
+    // The sheet reads as rows, opens one at a time and closes from its own button.
+    assert.ok(((await page.locator('#proof').innerText()).match(/\p{L}+/gu) || []).length <= 50)
+    await click('#built-magic .drops > summary')
+    assert.match(
+      await page.locator('#built-magic .drops').innerText(),
+      /#24\s+Drop #24 · seat 1 grabbed it/,
+    )
+    assert.equal(await page.locator('.accounts').isVisible(), false)
+    await click('#built-magic .drops > summary')
+    await click('#proofClose')
+    assert.ok(await run(() => !document.querySelector('#proof').open))
+    await click('[data-go=proof]')
+    assert.equal(await run(() => document.activeElement.id), 'proofClose')
     assert.ok(await page.locator('#built-magic a[href*="' + room.proof.index.bell + '"]').count())
     assert.ok(
       await page.locator('#built-magic a[href*="' + room.proof.index.callbacks[0] + '"]').count(),

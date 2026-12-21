@@ -900,71 +900,6 @@ body:has(#modal article, .net-pop, #proof[open]) :is(.combat, #labels, #moment) 
     padding: 4px;
   }
 }
-#ui #proof {
-  position: fixed;
-  top: auto;
-  left: auto;
-  right: 20px;
-  bottom: 256px;
-  z-index: 4;
-}
-#ui #net-play #proof:not([open]) summary {
-  display: none;
-}
-#ui #proof[open] {
-  inset: 0;
-  background: #25144288;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-}
-#ui #proof[open] > summary {
-  position: absolute;
-  right: 18px;
-  top: 18px;
-  background: #311e4d;
-  color: white;
-  border-radius: 50%;
-  justify-content: center;
-}
-#ui #proof[open] > summary svg {
-  display: none;
-}
-#ui #proof[open] > summary:after {
-  content: '×';
-  font-size: 29px;
-}
-#ui #proof[open] .net-proof {
-  position: static;
-  width: min(86vw, 420px);
-  max-height: 78vh;
-  overflow: auto;
-  background: #301c48;
-  color: white;
-  border-radius: 24px;
-  padding: 18px;
-  border: 3px solid #1c1130;
-}
-#ui #proof .net-proof h3 {
-  font: 26px var(--heavy);
-  margin: 0 0 12px;
-}
-#ui #proof .net-proof > div:not(#built-magic),
-#built-magic > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-top: 1px solid #fff3;
-  flex-wrap: wrap;
-}
-#ui #proof .net-proof a {
-  font: 18px var(--heavy);
-  color: #ffdc75;
-  justify-content: space-between;
-  gap: 9px;
-}
-
 #modal .sheet .tabs.iconTabs,
 #ui .net-scroll .tabs.iconTabs {
   display: grid;
@@ -978,16 +913,6 @@ body:has(#modal article, .net-pop, #proof[open]) :is(.combat, #labels, #moment) 
   min-width: 0;
   width: 100%;
   flex: none;
-}
-#ui #proof .markCoin {
-  width: 23px;
-  height: 23px;
-}
-#ui #proof #built-magic details summary {
-  position: static;
-  color: white;
-  cursor: pointer;
-  padding: 10px 0;
 }
 #ui .combat button:focus-visible {
   outline: 3px solid #fff;

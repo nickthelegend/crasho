@@ -1,8 +1,7 @@
 #ui button:not(.tile),
 #modal button,
 #ui input[type='range'],
-#modal input[type='range'],
-#proof summary {
+#modal input[type='range'] {
   min-width: 44px;
   min-height: 44px;
 }
