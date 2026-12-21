@@ -480,7 +480,10 @@ export async function capture(page, base, dir, prefix, before) {
   await page.addStyleTag({
     content: readFileSync((before ? process.env.ROUND26_BEFORE : 'src') + '/ui/proof.css', 'utf8'),
   })
-  await page.getByText('Final scores and rewards', { exact: true }).evaluate((el) => el.click())
+  // The scores start open on wide screens and closed on phones.
+  await page
+    .getByText('Final scores and rewards', { exact: true })
+    .evaluate((el) => (el.closest('details').open = true))
   if (!before) await page.locator('#runnerFinish a').first().waitFor()
   await shot('07-replay')
   if (!before) assert.equal(await page.locator('#runnerFinish a').count(), 7)

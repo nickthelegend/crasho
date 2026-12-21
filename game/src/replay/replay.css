@@ -1,3 +1,6 @@
+html {
+  background: #180e2e;
+}
 body {
   margin: 0;
   background: radial-gradient(ellipse at top, #52226c, #180e2e) fixed;
@@ -92,5 +95,249 @@ code {
   }
   .row code {
     font-size: 11px;
+  }
+}
+
+/* The arranged page: one purple verdict, then the same cream cards as Room proof. */
+main:has(article[data-arranged]) {
+  width: min(960px, 92%);
+}
+main:has(article[data-arranged]) header b {
+  padding: 7px 14px;
+  border: 2px solid #ffc65055;
+  border-radius: 99px;
+  background: #150b28;
+  font-size: 14px;
+}
+main:has(article[data-arranged]) h1 {
+  margin: 18px 0 12px;
+  text-shadow: 0 3px #150a26;
+}
+main:has(article[data-arranged]) #status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 14px 22px;
+  border-bottom: 0;
+  border-radius: 21px 21px 0 0;
+  background: linear-gradient(#a663eb, #6328af);
+  color: #fff;
+  font: 400 clamp(21px, 3.6vw, 32px) / 1.1 'Lilita One';
+  text-shadow: 0 2px #411777;
+}
+main:has(article[data-arranged]) #status::before {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 3px solid #241833;
+  border-radius: 50%;
+  background: linear-gradient(#d3ff6e, #86d91f);
+  color: #1d3b04;
+  font: 900 25px/1 Nunito;
+  text-shadow: none;
+}
+main:has(article[data-arranged]) #status.bad {
+  background: linear-gradient(#ff7b8d, #b91c44);
+}
+main:has(article[data-arranged]) #status.bad::before {
+  content: '!';
+  background: #ffdfda;
+  color: #8e1130;
+}
+article[data-arranged] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 18px;
+  border-radius: 0 0 21px 21px;
+  background: linear-gradient(#fff8e6, #ffeecb);
+}
+article[data-arranged] > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+article[data-arranged] > p {
+  margin: 0;
+}
+article[data-arranged] > p:not(.drawStats) {
+  padding: 11px 16px;
+  border: 2px solid #c9a5ee;
+  border-radius: 16px;
+  background: #f3e8ff;
+}
+.drawStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.drawStats span {
+  padding: 9px 6px 11px;
+  border: 2px solid #e2b879;
+  border-radius: 16px;
+  background: linear-gradient(#fffdf2, #ffe5b2);
+  box-shadow: 0 3px #c3845166;
+  text-align: center;
+  font-size: 14px;
+}
+.drawStats b {
+  display: block;
+  color: #6328af;
+  font: 400 33px/1.05 'Lilita One';
+}
+main article[data-arranged] > a {
+  grid-column: span 1;
+  justify-content: center;
+  min-height: 50px;
+  border: 3px solid #241833;
+  border-radius: 14px;
+  background: linear-gradient(#fff, #ffecc4);
+  box-shadow: 0 4px #241833;
+  color: #241833;
+  font: 400 17px 'Lilita One';
+  text-align: center;
+  text-decoration: none;
+}
+main article[data-arranged] > a:first-of-type {
+  background: linear-gradient(#fff47d, #ffbc16);
+}
+main article[data-arranged] > details {
+  padding: 0 16px;
+  border: 2px solid #e2b879;
+  border-radius: 16px;
+  background: linear-gradient(#fffdf2, #fff1d1);
+  box-shadow: 0 3px #c3845140;
+}
+main article[data-arranged] > details > summary {
+  border-top: 0;
+  list-style: none;
+  color: #38184f;
+  font: 400 18px 'Lilita One';
+}
+main article[data-arranged] > details > summary::-webkit-details-marker {
+  display: none;
+}
+main article[data-arranged] > details > summary::after {
+  color: #6328af;
+  font: 900 20px Nunito;
+}
+main article[data-arranged] > details.siren summary {
+  font: 900 16px Nunito;
+}
+main article[data-arranged] .siren summary time {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #e9dcff;
+  font: 400 16px 'Lilita One';
+}
+main article[data-arranged] .siren summary b {
+  padding: 4px 13px;
+  border: 2px solid #241833;
+  border-radius: 12px;
+  background: #ffc34d;
+  text-align: center;
+  line-height: 1.1;
+}
+main article[data-arranged] .siren[data-speed='slow'] summary b {
+  background: #baff45;
+}
+main article[data-arranged] .siren[data-speed='fast'] summary b {
+  background: #ff8a6b;
+}
+article[data-arranged] .finishRows {
+  display: grid;
+  gap: 7px;
+  padding-bottom: 14px;
+}
+article[data-arranged] .finishRows > div {
+  grid-template-columns: 1fr 0.7fr 0.8fr minmax(0, 2.1fr);
+  gap: 0 10px;
+  min-height: 48px;
+  padding: 2px 14px;
+  border: 2px solid #ecd2a3;
+  border-radius: 12px;
+  background: #fffaf0;
+}
+article[data-arranged] .finishRows > div:first-child {
+  min-height: 0;
+  padding-block: 0;
+  border: 0;
+  background: none;
+  color: #7b5590;
+  font-size: 13px;
+}
+article[data-arranged] .finishRows > div:first-child::after {
+  content: 'Reward';
+  font-weight: 900;
+}
+article[data-arranged] .finishRows > div:nth-child(2) {
+  border-color: #d98d0c;
+  background: linear-gradient(#fff47d, #ffcf45);
+}
+article[data-arranged] .finishRows > div:nth-child(3) {
+  border-color: #a9a4c6;
+  background: linear-gradient(#fff, #dcd8ee);
+}
+article[data-arranged] .finishRows > div:nth-child(4) {
+  border-color: #b56a3a;
+  background: linear-gradient(#ffdcb8, #f2ad7c);
+}
+article[data-arranged] .finishRows b:not(:first-child) {
+  text-align: center;
+}
+article[data-arranged] .finishRows > div:not(:first-child) b {
+  font: 400 19px 'Lilita One';
+}
+article[data-arranged] .finishRows small {
+  font: 900 12px Nunito;
+}
+article[data-arranged] .finishRows span {
+  grid-column: auto;
+}
+article[data-arranged] details details {
+  margin: 8px 0;
+}
+article[data-arranged] button {
+  min-height: 44px;
+  margin: 0 0 14px;
+  padding: 4px 18px;
+  border: 3px solid #241833;
+  border-radius: 13px;
+  background: linear-gradient(#fff, #ffecc4);
+  box-shadow: 0 3px #241833;
+  color: #241833;
+  font: 400 16px 'Lilita One';
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  article[data-arranged] {
+    padding: 12px;
+  }
+  main article[data-arranged] > details {
+    padding: 0 11px;
+  }
+  main article[data-arranged] > a {
+    padding: 5px 9px;
+    font-size: 15px;
+    line-height: 1.15;
+  }
+  .drawStats {
+    gap: 7px;
+  }
+  .drawStats span {
+    font-size: 12px;
+  }
+  article[data-arranged] .finishRows > div {
+    grid-template-columns: 1.2fr 0.8fr 0.9fr;
+    padding: 5px 11px;
+  }
+  article[data-arranged] .finishRows > div:first-child::after {
+    content: none;
+  }
+  article[data-arranged] .finishRows span {
+    grid-column: 1 / -1;
   }
 }

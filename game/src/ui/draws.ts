@@ -149,5 +149,42 @@ export function arrangeDraws(node: HTMLElement) {
     if (copy) copy.before(settlement)
     else article.append(settlement)
   }
+  // Same words, laid out as tiles: the count is the first word of each part.
+  if (counts) {
+    const parts = (counts.textContent || '').split(' · ')
+    if (parts.every((part) => /^\d+ /.test(part))) {
+      counts.className = 'drawStats'
+      counts.replaceChildren(
+        ...parts.map((part) => {
+          const tile = document.createElement('span')
+          const n = document.createElement('b')
+          n.textContent = part.split(' ')[0]
+          tile.append(n, part.slice(n.textContent.length))
+          return tile
+        }),
+      )
+      article.prepend(counts)
+    }
+  }
+  const action = Array.from(article.querySelectorAll(':scope > p')).find((p) =>
+    p.textContent?.startsWith('Magic Action'),
+  )
+  const took = action?.textContent?.match(/settlement · (\d+ s) from scoring/)?.[1]
+  if (action && took) {
+    const details = document.createElement('details')
+    const summary = document.createElement('summary')
+    summary.textContent = 'Magic Action settlement · ' + took
+    action.replaceWith(details)
+    details.append(summary, action)
+  }
+  for (const wave of article.querySelectorAll<HTMLElement>(':scope > .siren')) {
+    const speed = wave.querySelector('summary b')?.firstChild?.textContent || ''
+    wave.dataset.speed = speed.trim().toLowerCase()
+  }
+  const finish = article.querySelector('#runnerFinish')?.closest('details')
+  if (finish) {
+    article.querySelector(':scope > details')?.before(finish)
+    finish.open = innerWidth > 700
+  }
   article.prepend(issues)
 }
