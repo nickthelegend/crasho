@@ -27,7 +27,7 @@ export const patrolPoint = (seat: number, now: number): P2 => {
   return [Math.round(82 * Math.cos(angle)), 900 + Math.round(82 * Math.sin(angle))];
 };
 export const canRaid = (h: HomeState, id: number) =>
-  rules.tier(id) <= 1 + (h.cycle || 0) + (h.upgrades?.[0] || 0) + (h.upgrades?.[1] || 0);
+  id === MAP.award || rules.tier(id) <= 1 + (h.cycle || 0) + (h.upgrades?.[0] || 0) + (h.upgrades?.[1] || 0);
 export function lessonPad(h: HomeState, now: number, thief?: HomeState) {
   if (now < opensAt(h)) return -1;
   let best = -1;

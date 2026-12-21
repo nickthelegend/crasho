@@ -135,6 +135,7 @@ export type RecordV1 =
       kind: 'drop'
       time: number
       weakest: number
+      award?: boolean
       cycle: number
       tier: number
       socket: number
@@ -213,9 +214,10 @@ export function parseTrace(data: Buffer) {
         return row
       })
       records.push({ kind: 'base', seed, pads })
-    } else if (tag === 5) {
+    } else if (tag === 5 || tag === 16) {
       drop = {
         kind: 'drop',
+        award: tag === 16,
         time: data.readUInt32LE(i),
         weakest: data[i + 4],
         cycle: data[i + 5],
@@ -314,10 +316,11 @@ export function check(
       const time = Buffer.alloc(8)
       time.writeUInt32LE(row.time)
       const dice = Buffer.from(sha256(Buffer.concat([Buffer.from('street drop'), street.seed, time])))
+      const socket = 6 + (dice[8] % 2)
       const tier = Math.min(row.weakest + 1, Math.max(3, Math.min(4, row.cycle) + 1))
       compare(
-        'Contested drop · tier, socket, species',
-        [tier, 6 + (dice[8] % 2), species(tier, dice.subarray(9))].join(', '),
+        row.award ? 'Award drop · tier, socket, The Tolyscar' : 'Contested drop · tier, socket, species',
+        (row.award ? [7, socket, 64] : [tier, socket, species(tier, dice.subarray(9))]).join(', '),
         [row.tier, row.socket, row.creature].join(', '),
       )
       drops.push(

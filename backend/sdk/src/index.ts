@@ -77,6 +77,8 @@ export const MAP = {
   vaultPlate: [0, dToZ(2340), 16] as const,
   vaultPlateIn: [0, dToZ(2460), 16] as const,
   vaultWallZ: dToZ(2400),
+  /** The Tolyscar: falls from the sky once a match. Any runner can carry it and any rival can steal it. */
+  award: 64,
   refugeX: [70, 140] as const,
   refugeHalf: 30,
   refugeZ: REFUGE_D.map((d) => dToZ(d * 10)),

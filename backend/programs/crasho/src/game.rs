@@ -38,8 +38,11 @@ pub fn bounty_on(r: &Room, victim: usize) -> bool {
     top > 0 && r.prod[victim] == top
 }
 
+/// The Award: once a match The Tolyscar falls from the sky. Any runner can carry it, and any rival can steal it.
+pub const AWARD: u8 = 64;
+
 pub fn can_carry_tier(h: &Home, id: u8) -> bool {
-    tier(id) as u16 <= 1 + h.cycle.min(7) + h.upgrades[0] as u16 + h.upgrades[1] as u16
+    id == AWARD || tier(id) as u16 <= 1 + h.cycle.min(7) + h.upgrades[0] as u16 + h.upgrades[1] as u16
 }
 
 /// Whether thief `a` (carry level `carry_lvl`) may hold, or keep holding, a yoink on `victim`'s pad `pad` at `now`.
@@ -647,12 +650,10 @@ fn street_drop(r: &mut Room, homes: &[&mut Home], s: &mut RoomSecret, now: i64) 
     let dice = solana_sha256_hasher::hashv(&[b"street drop", &s.seed, &now.to_le_bytes()]).to_bytes();
     let weakest = homes.iter().take(r.humans as usize).flat_map(|h| h.pads.iter())
         .filter(|p| p.creature != 0 && p.lifted == 0).map(|p| tier(p.creature)).min().unwrap_or(0);
-    let tier = (weakest + 1).min((cycle.min(4) as u8 + 1).max(3));
     let socket = 6 + dice[8] % 2;
     let slot = prize_slot(&r.street, socket);
-    let creature = species_of(tier, u64::from_le_bytes(dice[9..17].try_into().unwrap()));
-    replace_listing(r, slot, Listing { listed_at: now + 10, creature, socket, _pad: [1,0,0,0,0,0] });
-    [weakest,cycle.min(4) as u8,tier,socket,creature]
+    replace_listing(r, slot, Listing { listed_at: now + 10, creature: AWARD, socket, _pad: [1,0,0,0,0,0] });
+    [weakest,cycle.min(4) as u8,tier(AWARD),socket,AWARD]
 }
 
 // A market-triggered Mega can move the siren during the countdown.
@@ -1080,7 +1081,8 @@ pub fn run_tick(
         r.next_listing = now + LISTING_EVERY;
     }
     if drop_due {
-        changes.draws.push(5);
+        // Record 5 was the older tiered drop. 16 is the Award.
+        changes.draws.push(16);
         changes.draws.extend((now as u32).to_le_bytes());
         changes.draws.extend(street_drop(r, homes, s, now));
         if r.nonce&TIE_V5!=0 {
@@ -1212,7 +1214,8 @@ mod tests {
             let i = r.street.iter().position(|l| l._pad[0] == 1).unwrap();
             assert!(grabbable(&r,i,1099).is_none());
             let (id, _) = grabbable(&r,i,1100).unwrap();
-            assert!(tier(id) <= h.cycle as u8 + 1);
+            assert_eq!(id, AWARD);
+            assert!(matches!(r.street[i].socket, 6 | 7));
             r.street[i] = Listing::default();
             assert!(grabbable(&r,i,1100).is_none());
             assert!(h.pads.iter().all(|p| p.creature == 0));
@@ -1500,6 +1503,8 @@ mod tests {
         let mut h = home(0);
         assert!(can_carry_tier(&h, 19));
         assert!(!can_carry_tier(&h, 48));
+        assert!(can_carry_tier(&h, AWARD));
+        assert!(!can_carry_tier(&h, 63));
         h.upgrades[0] = 1;
         h.upgrades[1] = 1;
         assert!(!can_carry_tier(&h, 48));
@@ -1527,7 +1532,7 @@ mod tests {
         space_drop(&mut r,1095);
         let slot = r.street.iter().position(|l| l._pad[0] == 1).unwrap();
         let id = r.street[slot].creature;
-        assert_eq!(tier(id), 2);
+        assert_eq!(id, AWARD);
         assert_eq!(r.street[slot].listed_at,1125);
         let mut slow = room();
         slow.mode = 1;
