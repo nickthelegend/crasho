@@ -277,7 +277,7 @@ export function createView() {
     const dx = Math.sin(yaw),
       dz = -Math.cos(yaw),
       stack = stackLift(p.bag.length),
-      boom = (phone ? 7.4 : 6.4) + stack * 0.75
+      boom = (phone ? 9.6 : 8.6) + stack * 0.75
     eye.set(subject.x + dx * 0.6, sy + 1.25 + stack * 0.32, -subject.d + dz * 0.6)
     // At the blue stripe the default sightline runs straight down the row of
     // gate posts. Move the shoulder into the aisle before testing the spring

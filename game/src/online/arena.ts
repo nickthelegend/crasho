@@ -439,15 +439,16 @@ export async function arena() {
       room.crashEnd && store.prefs.shake && !store.prefs.reduce ? (!!room.crashMega ? 0.11 : 0.051) : 0
     rise += (high - rise) * (1 - Math.exp(-dt * 18))
     const stack = stackLift(av[seat].carrying)
-    let follow = (phone ? 8.35 : 7.55) + stack * 0.75
+    // Free Fire-style third person: further back and lower, so the street ahead reads, not just the player's feet.
+    let follow = (phone ? 10.6 : 9.9) + stack * 0.75
     if (z < MAP.vaultWallZ / 10 && z - dz * follow > MAP.vaultWallZ / 10 && Math.abs(x) < 6.6)
       follow = Math.max(1.2, (MAP.vaultWallZ / 10 - 0.6 - z) / -dz)
     cam.position.set(
       x - dx * follow + tremor * Math.sin(t * 71),
-      5.69 + rise + stack + tremor * Math.cos(t * 45),
+      5.2 + rise + stack + tremor * Math.cos(t * 45),
       z - dz * follow,
     )
-    cam.lookAt(x + dx * 2.65, 1.14 + rise + stack * 0.32 + lift * 2.6, z + dz * 2.65)
+    cam.lookAt(x + dx * 4.2, 1.55 + rise + stack * 0.32 + lift * 2.6, z + dz * 4.2)
     if (overview) {
       const sign = oz > 95 ? -1 : 1
       cam.position.set(ox + (phone ? 6.5 : 7.5), phone ? 11.9 : 10.6, oz + sign * (phone ? 24 : 17.4))

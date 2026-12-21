@@ -1,6 +1,7 @@
 import { syncTitle } from './titleControls'
 import './round18.css'
 import './round26.css'
+import './round33.css'
 
 // The Practice sheet, online room and lobby render into different roots. Preserve
 // the original opener when a subpage replaces the dialog without closing it.

@@ -1,0 +1,17 @@
+/* Free Fire-style HUD gutter: every HUD control sits inside an even safe margin instead of on the screen edge.
+   #net-play is the positioning root of the online controls, so insetting it moves them all in at once, matching
+   the gutter the practice #hud already has. Full-screen dialogs are position: fixed and are not affected. */
+:root {
+  --hud-gutter-x: 20px;
+  --hud-gutter-y: 16px;
+}
+@media (max-width: 767px) {
+  :root {
+    --hud-gutter-x: 12px;
+    --hud-gutter-y: 10px;
+  }
+}
+#net-play {
+  inset: max(var(--hud-gutter-y), env(safe-area-inset-top)) max(var(--hud-gutter-x), env(safe-area-inset-right))
+    max(var(--hud-gutter-y), env(safe-area-inset-bottom)) max(var(--hud-gutter-x), env(safe-area-inset-left));
+}
