@@ -645,7 +645,9 @@ export class Game {
         (i) => (this.raidReady.get(i) ?? 0) > performance.now(),
         this.market,
       )
-      if (pick)
+      // The lava street is the main move: suggest a raid only when a rival base is right here or the street is empty.
+      const streetOpen = r.street.some((o) => o.creature) && h.pads.slice(0, rules.padCap(h.upgrades[2])).some((p) => !p.creature)
+      if (pick && (pick.seconds <= 6 || !streetOpen))
         return {
           priority: true,
           at: pick.at,
