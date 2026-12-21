@@ -1,13 +1,24 @@
 # CRASHO
 
+**Steal the market.** A five-minute, eight-player 3D brainrot heist on Solana devnet, built on MagicBlock for Solana Blitz v11, *Play the Market*.
 
-**Round 32B rules, pending release.** Two or more humans must each earn positive points and bank a delivery or a permanent steal for PvP points and podium prizes. Qualifiers rank by points, then deliveries, then a reproducible shuffle from the room’s first private VRF output. The first three earn 5, 3 and 1 devnet WEN. Solo and a one-human PvP fallback use a separate board with up to 500 points in each of the first three rooms per Week and no WEN. Historical rooms keep their original rules. See [Host a heist](BUSINESS.md) and the [release report](qa/round32b/REPORT.md).
+[**Play now**](https://crasho.vercel.app) (guests need no wallet) · [Watch a verified replay](https://crasho.vercel.app/replay/132) · [Program, matchmaker and SDK](backend/README.md) · [Game client](game/)
+
+## How a match works
+
+1. **Grab a brainrot off the lava street.** Every one rides a real memecoin. The rollup's VRF decides what spawns and where.
+2. **Survive the Crash.** Every minute or so a lava wave driven by the live SOL price sweeps the street. Climb a refuge or lose what you carry.
+3. **Bring it home.** On your pad it pays Wen every second, scaled by its coin's live oracle price.
+4. **Raid and defend.** Steal from rival Bases. Catch a thief and one swing of the BONK bat sends your brainrot home, on chain. Diamond Lock seals your Base for a minute.
+5. **Race for The Tolyscar.** Once a match a gold beam marks the street and the best payer in the game lands. Anyone can grab it, and anyone can steal it.
+6. **Build your edge.** Run speed, floors, the Pawn Shop, the Cold Wallet, Moonswap (three of a tier for one rarer) and Send It (double income until your coin liquidates).
+7. **The bell.** One Magic Action settles the whole room back on Solana. Anyone can open the replay and re-run every draw in the browser.
+
+Every move is a real transaction signed by a session key on a MagicBlock private rollup, so play has no wallet pop-ups. In-game Wen is score. The podium's WEN is a devnet token with no monetary value.
+
+**Rules.** Two or more humans must each earn positive points and bank a delivery or a permanent steal for PvP points and podium prizes. Qualifiers rank by points, then deliveries, then a reproducible shuffle from the room’s first private VRF output. The first three earn 5, 3 and 1 devnet WEN. Solo and a one-human PvP fallback use a separate board with up to 500 points in each of the first three rooms per Week and no WEN. Historical rooms keep their original rules. See [Host a heist](BUSINESS.md) and the [release report](qa/round32b/REPORT.md).
 
 **Release council (devnet).** New rooms open only under a release approved by 2 of 3 council reviewers and activated after a timelock. On devnet the timelock is 1 hour and the three reviewer keys are held by the operator, so this proves the mechanism, not independent review; mainnet plans a 24-hour timelock and independent reviewers.
-
-A Solana devnet heist game for MagicBlock Solana Blitz v11, *Play the Market*. Steal creatures, defend your Base and ride a Crash driven by the SOL price. Guests play with their own browser wallet. Podium WEN is a devnet token with no monetary value, separate from the in-game Wen economy.
-
-[Play CRASHO](https://crasho.vercel.app) · [Game client](game/) · [Program, matchmaker and SDK](backend/README.md)
 
 [Rehearsal 117](https://crasho.vercel.app/replay/117) used four automated guests and four bots. [The finalized invoice](qa/round32b/invoice-117.json) separates the test payment from operating costs. [The audit](qa/round32b/room-117-audit.json) counted five failed rollup transactions out of 706 (0.7082%). All five were failed base-queue oracle attempts. Excluding them from both counts gives 0/701. Both gates require strictly below 0.5%, so this room fails the raw gate.
 
@@ -25,8 +36,8 @@ Open **Proof** in a match or visit [the replay for room 91](https://crasho.verce
 | Pricing Oracle | The Market uses Pyth Lazer prices for the wave and coin income. | [`programs/crasho/src/lib.rs`](backend/programs/crasho/src/lib.rs) · `market_tick`, [`sdk/src/index.ts`](backend/sdk/src/index.ts) · `FEEDS` | [SOL feed](https://explorer.solana.com/address/ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
 | Magic Actions | The bell commits the room and calls settlement on Solana for profiles and the Week. | [`programs/crasho/src/lib.rs`](backend/programs/crasho/src/lib.rs) · `MagicIntentBundleBuilder`, `settle_room` | [Settlement CPI](https://explorer.solana.com/tx/52DcHuSshrw2v1wxVvG1GGvhfgYKfih2EfPX5983UJeqCXqpZwiBYFW7TBeaVYnmHs7i58es3a9nwaTn9mgLfyH9?cluster=devnet) |
 | Ephemeral Accounts | Creates eight playable Avatars on the ER. Closing them returns the keeper’s deposit. | [`programs/crasho/src/lib.rs`](backend/programs/crasho/src/lib.rs) · `RoomRunners`, [`server/src/host.ts`](backend/server/src/host.ts) | [Keeper](https://explorer.solana.com/address/EPTcnKzcv82sgUk6Az1NQFhraeWMx7GBAS9SyUEsfDUi?cluster=devnet) · spawn pending upgrade |
-| Ephemeral SPL | Pays the first three eligible humans 5, 3 and 1 devnet WEN via private ER transfers and withdrawals to player ATAs. | [`server/src/wen.ts`](backend/server/src/wen.ts), [`server/src/products.ts`](backend/server/src/products.ts), [`game/src/online/home.ts`](game/src/online/home.ts) | [eSPL program](https://explorer.solana.com/address/SPLxh1LVZzEkX99H6rqYizhytLWPZVV296zyYDPagv2?cluster=devnet) · payouts pending setup |
-| SOAR | Ranks cumulative Week points and unlocks five achievements from settled results and confirmed claims. | [`server/src/soar.ts`](backend/server/src/soar.ts), [`sdk/src/enrollment.ts`](backend/sdk/src/enrollment.ts), [`server/src/products.ts`](backend/server/src/products.ts) | [SOAR program](https://explorer.solana.com/address/SoarNNzwQHMwcfdkdLc6kvbkoMSxcHy89gTHrjhJYkk?cluster=devnet) · game pending setup |
+| Ephemeral SPL | Pays the first three eligible humans 5, 3 and 1 devnet WEN via private ER transfers and withdrawals to player ATAs. | [`server/src/wen.ts`](backend/server/src/wen.ts), [`server/src/products.ts`](backend/server/src/products.ts), [`game/src/online/home.ts`](game/src/online/home.ts) | [eSPL program](https://explorer.solana.com/address/SPLxh1LVZzEkX99H6rqYizhytLWPZVV296zyYDPagv2?cluster=devnet) · [WEN mint](https://explorer.solana.com/address/EXH7RRBikastpFnqNP5fUBwCtXFHRRQm1cpYe3xRkqCG?cluster=devnet) · [room 132 paid 5, 3 and 1](https://crasho.201-18-198-162.sslip.io/recap/60a62a274b5b68f3d727a5efad1d5019) |
+| SOAR | Ranks cumulative Week points and unlocks five achievements from settled results and confirmed claims. | [`server/src/soar.ts`](backend/server/src/soar.ts), [`sdk/src/enrollment.ts`](backend/sdk/src/enrollment.ts), [`server/src/products.ts`](backend/server/src/products.ts) | [SOAR program](https://explorer.solana.com/address/SoarNNzwQHMwcfdkdLc6kvbkoMSxcHy89gTHrjhJYkk?cluster=devnet) · [CRASHO game](https://explorer.solana.com/address/8kVCoYvHH5iLx5cyerKYxsW4eneMEREfFARnPmXUh7DU?cluster=devnet) · [leaderboard](https://explorer.solana.com/address/3oY4rcEwEyfgUAiw3A9nMsyX6iVfxsopGp8nU9HUb3nb?cluster=devnet) |
 | Magic Router | Reads public Week, profile and Home data. The proof sheet checks the room’s Week via the router. | [`sdk/src/index.ts`](backend/sdk/src/index.ts) · `publicAccount`, [`game/src/online/sheet.ts`](game/src/online/sheet.ts) | [Week 2971](https://explorer.solana.com/address/3BoxXempt3F3nmN1oR3gZgNHncnzCscBbaPkNUP3zAyL?cluster=devnet) · [read trace](qa/round24/devnet-read.txt) |
 | Metaplex Core | An owner can claim an Owned copy on Solana. The server confirms the claim before awarding SOAR credit. | [`programs/crasho/src/lib.rs`](backend/programs/crasho/src/lib.rs) · `claim_owned`, [`server/src/products.ts`](backend/server/src/products.ts) | [Collection](https://explorer.solana.com/address/3UesDz4mYq2g5Xnb1jCAazQgz4Fzgc4F9zLBwdU9h2QJ?cluster=devnet) |
 
