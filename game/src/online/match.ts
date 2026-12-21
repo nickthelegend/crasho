@@ -399,6 +399,8 @@ export class Game {
   get stale() {
     return this.interrupted || Date.now() - this.lastUpdate > 4500
   }
+  // Running to a deck can push the wave's arrival back over the limit. Commit to the climb for that Crash.
+  private climbing = 0
   get refugeAction() {
     const label = this.destination?.label || ''
     if (label.startsWith('High ground')) return 'Safe'
@@ -443,7 +445,7 @@ export class Game {
     if (
       r.crashEnd &&
       a.z <= MAP.streetTop &&
-      (a.level === 4 || this.danger || arrival < 7) &&
+      (a.level === 4 || this.danger || arrival < 7 || this.climbing === r.crashAt) &&
       arrival > -MAP.crash.tailMs / 1000
     ) {
       const p = [...refuges].sort((a, b) => length(pos, [a[0], a[1]]) - length(pos, [b[0], b[1]]))[0]
@@ -1097,6 +1099,7 @@ export class Game {
     const dt = Math.min(0.15, (t - this.lastFrame) / 1000)
     this.lastFrame = t
     if (!this.live) return
+    if (this.refugeAction === 'Climb') this.climbing = this.r.crashAt
     const [padX, padZ] = this.padInput(dt)
     let h = +this.keys.has(3) - +this.keys.has(2) + this.stick[0] + padX,
       v = +this.keys.has(0) - +this.keys.has(1) + this.stick[1] + padZ
