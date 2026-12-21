@@ -13,6 +13,8 @@ services:
       # Per-IP and per-day host gas caps in lamports (defaults match the server's own).
       - CRASHO_IP_LAMPORTS=${CRASHO_IP_LAMPORTS:-250000000}
       - CRASHO_DAY_LAMPORTS=${CRASHO_DAY_LAMPORTS:-1000000000}
+      # Daily cap on solo rooms (one human + bots), in lamports of host gas.
+      - CRASHO_SOLO_LIMIT=${CRASHO_SOLO_LIMIT:-300000000}
       # Signed release manifest (program hash, IDL hash, slot) published next to the host key; CRASHO_PAUSE=1 stops admissions.
       - CRASHO_CONTACT=${CRASHO_CONTACT:-}
       - CRASHO_TREASURY_KEY=/keys/treasury.json
