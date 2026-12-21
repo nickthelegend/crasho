@@ -5,7 +5,7 @@
 
 The game runs on Solana through MagicBlock:
 - A match lives on an **Ephemeral Rollup** (about 10 ms blocks, gasless) on MagicBlock's TEE validator.
-- Its hidden street (listing bags, species decks, the Insider, the Rug Vault) sits in a **private TEE account**. It is
+- Its hidden street (listing bags, the Insider, the Rug Vault) sits in a **private TEE account**. It is
   sealed with an access-control permission that has no members, and it is seeded by **MagicBlock VRF** on the rollup.
 - The room is ticked by a **MagicBlock crank**.
 - Prices are recorded every second by a second crank from **MagicBlock's oracle**.
@@ -87,7 +87,7 @@ The session quote includes any required SOAR player and board registrations. The
 |---|---|
 | `Home` (per wallet, persistent) | 12 pads on 3 floors, bank and pile, Bench (8), Cold Wallet (2), upgrades, Cycle R, Collection, Airdrop clock, season points, hold-to-own tenure. Delegated into a match and released after it. |
 | `Room` (zero-copy) | status, 8 seats and their Homes, the visible street (40 listings + the revealed Insider), Crash, rain, vault, runaways, session points, Coin Wars totals |
-| `RoomSecret` (per room) | the seed stream, the listing bags and species decks, the hidden Insider, the vault's contents. Private on the TEE rollup during the match; committed back for audit afterwards. |
+| `RoomSecret` (per room) | the seed stream, the listing bags, the hidden Insider, the vault's contents. Private on the TEE rollup during the match; committed back for audit afterwards. |
 | `Avatar` x8 per room | ER only, sponsored by the keeper. Position, height, carry, yoink in progress. **Moves only write the avatar**, so eight players move in parallel. |
 | `Market` (one, delegated) | MagicBlock oracle observations for 33 feeds: a 301 s SOL ring and 13 five-second buckets per coin |
 | `Week` (per season week) | top 20 by session points and Coin Wars totals, written by the settle Magic Action |

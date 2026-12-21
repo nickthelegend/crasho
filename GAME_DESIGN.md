@@ -38,7 +38,7 @@ The **plaza** spans x = −32…32 and d = −48…0. The Crash stops at the 28 
 
 ### Five blocks, 264 m end to end
 
-Degen Street is 28 m wide, x = −14…14. The centre 8 m is a straight sprint lane to the Rug Vault door. Each boundary has a bright floor inlay, painted icon, overhead name and distance. Zones use floor colours. Creature rarity uses separate badges and one to five stars.
+Degen Street is 44 m wide, x = −22…22. The centre 8 m is a straight sprint lane to the Rug Vault door. Listings sit in four columns at x = ±7 m and ±20 m, so the outer pair is a long walk across the lava from the lane. Each boundary has a bright floor inlay, painted icon, overhead name and distance. Zones use floor colours. Creature rarity uses separate badges and one to five stars.
 
 | Block and depth | Floor and sign | Landmark, sound and paired refuge centres d | Listings by ID |
 |---|---|---|---|
