@@ -7,7 +7,7 @@
  */
 import { Keypair, PublicKey } from '@solana/web3.js';
 import {
-  CrashoClient, CATALOG, MAP, rules, type AvatarState, type HomeState, type RoomState, type Seat,
+  CrashoClient, CATALOG, MAP, rules, streetLane, type AvatarState, type HomeState, type RoomState, type Seat,
 } from '../../sdk/src/index.ts';
 import { log } from './host.ts';
 
@@ -227,7 +227,7 @@ export class BotSquad {
   }
 
   /** One step toward `to` at height `level` (90% of the legal stride for a beat); true when there. */
-  private async walk(b: Bot, to: P2, level = 0) {
+  private async walk(b: Bot, to: P2, level = 0, reach = Infinity) {
     const me = this.avatars[b.me.seat]!;
     b.pos=[me.x,me.z]; b.level=me.level;
     const h = this.homes[b.me.seat]!;
@@ -240,10 +240,12 @@ export class BotSquad {
     const since = b.landedAt ? Date.now() - b.landedAt - this.slotMs : 0;
     const dt = Math.min(900, Math.max(BEAT_MS, since));
     const max = Math.floor((rules.maxStep(dt, h.upgrades[0], loot) - 25) * 0.9) - (levelChange ? 22 : 0);
-    const dx = to[0] - b.pos[0];
-    const dz = to[1] - b.pos[1];
+    if (Math.hypot(to[0] - b.pos[0], to[1] - b.pos[1]) < 6 && !levelChange) return true;
+    // Same route as a player's guide: the middle of the street, and up a deck only by its stairs.
+    const aim = streetLane(b.pos, to, reach);
+    const dx = aim[0] - b.pos[0];
+    const dz = aim[1] - b.pos[1];
     const d = Math.hypot(dx, dz);
-    if (d < 6 && !levelChange) return true;
     const k = d < 1 ? 1 : Math.min(1, Math.max(max, 0) / d);
     const next: P2 = [Math.round(b.pos[0] + dx * k), Math.round(b.pos[1] + dz * k)];
     // A simultaneous delivery may have just auto-locked the target. Only
@@ -401,7 +403,7 @@ export class BotSquad {
         return void (await this.walk(b, [0, MAP.streetTop + 40]));
       // run uphill out of the street if we beat the wave there; else climb the nearest candle
       if (homeD / 70 < secsLeft - 1 && homeD < best.d) return void (await this.walk(b, [b.pos[0] * 0.5, MAP.streetTop + 40]));
-      return void (await this.walk(b, best.p, rules.onHighGround(b.pos) || best.d < 20 ? MAP.levelCandle : 0));
+      return void (await this.walk(b, best.p, rules.onHighGround(b.pos) || best.d < 20 ? MAP.levelCandle : 0, 70 * (secsLeft - 1)));
     }
     if (b.level === MAP.levelCandle) return void (await this.walk(b, b.pos, 0));
 
@@ -441,7 +443,7 @@ export class BotSquad {
         if (!stolenFrom(target, seat) || !rules.within([self.x, self.z], [target.x, target.z], MAP.tagRadius)) return;
         return void (await this.act(b, 'tag', () => this.c.tag(b.me, thief.seat), 'tag.' + thief.seat));
       }
-      return void (await this.walk(b, [thief.x, thief.z]));
+      return void (await this.walk(b, [thief.x, thief.z], 0, 0));
     }
 
     // 4. carrying: go home, climb to a floor with a free spot (the Bench takes overflow), place

@@ -15,6 +15,7 @@ import {
   CATALOG,
   type RoomState,
   type AvatarState,
+  streetLane,
 } from '@crasho/sdk'
 import { PublicKey } from '@solana/web3.js'
 import { Sound } from '../audio'
@@ -408,7 +409,20 @@ export class Game {
   get goal() {
     const goal = this.destination
     if (!goal) return null
-    return { ...goal, at: aroundGates(xy(this.xy), goal.at, this.r.gateUntil, now()) }
+    const pos = xy(this.xy),
+      a = this.me
+    // A chase goes straight at the thief. Everything else on the street keeps to the centre lane.
+    const wave =
+      this.r.crashEnd && this.refugeAction === 'Climb'
+        ? this.r.crashAt +
+          MAP.crash.warn +
+          (rules.arrivalMs(a.z, this.r.crashKind) ?? 0) / 1000 -
+          Date.now() / 1000 -
+          0.8
+        : Infinity
+    const reach = Math.max(0, wave) * 0.8 * rules.runSpeed(this.base.upgrades[0], loot(a))
+    const next = goal.defend ? goal.at : streetLane(pos, goal.at, reach)
+    return { ...goal, step: aroundGates(pos, next, this.r.gateUntil, now()) }
   }
   private get destination(): {
     at: XY
@@ -1098,13 +1112,13 @@ export class Game {
           : !!cmd && ['grab', 'place', 'tag', 'yoink', 'runaway'].includes(cmd)
       if (here || this.leg !== this.routeKey()) this.auto = false
     }
-    const target = this.auto ? this.goal?.at : null
-    if (target) {
-      const dx = target[0] - this.xy.x,
-        dz = this.xy.z - target[1]
+    const goal = this.auto ? this.goal : null
+    if (goal) {
+      const dx = goal.step[0] - this.xy.x,
+        dz = this.xy.z - goal.step[1]
       const d = Math.hypot(dx, dz)
-      if (d <= 7) this.auto = false
-      else {
+      if (length(xy(this.xy), goal.at) <= 7) this.auto = false
+      else if (d) {
         h = (dx * Math.cos(this.yaw) - dz * Math.sin(this.yaw)) / d
         v = (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / d
       }

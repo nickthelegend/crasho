@@ -1015,3 +1015,46 @@ export function createSessionIx(token: PublicKey, signer: PublicKey, payer: Publ
 }
 
 export { SYSVAR_INSTRUCTIONS_PUBKEY };
+
+type At = readonly [number, number];
+/** The flat centre lane is 4 m either side of x = 0; stairs start at its edge. */
+const LANE = 40;
+/** The green structure (stairs and deck) that covers z, if any, with a body's width to spare. */
+const bay = (z: number) => MAP.refugeZ.find((c) => Math.abs(z - c) <= MAP.refugeHalf + 4);
+const inBay = (p: At) => Math.abs(p[0]) > LANE && Math.abs(p[0]) <= MAP.refugeX[1] + 5 && bay(p[1]) !== undefined;
+const open = (a: At, b: At) => {
+  const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4);
+  for (let i = 1; i < n; i++)
+    if (inBay([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n])) return false;
+  return true;
+};
+/**
+ * The next point to run at on Degen Street: down the middle, straight across once level with the target, and up a
+ * green deck only by its stairs. `reach` is how far (dm) the runner can still get before the Crash; when the walk
+ * round to the stairs is longer than that, it goes straight for the deck. A chase passes 0 and always goes straight.
+ */
+export function streetLane(from: At, to: At, reach = Infinity): [number, number] {
+  const [x, z] = from;
+  const straight: [number, number] = [to[0], to[1]];
+  if (reach <= 0 || (z > MAP.streetTop && to[1] > MAP.streetTop)) return straight;
+  const dz = to[1] - z;
+  const away = Math.abs(x);
+  const deck = rules.onHighGround(to) ? to[1] : undefined;
+  if (deck !== undefined) {
+    const lateral = Math.max(0, away - LANE);
+    if (lateral + Math.abs(dz) + MAP.refugeX[0] - LANE > reach) return straight;
+    // On its stairs or deck already, or in the lane and level with them: climb.
+    if (Math.abs(dz) <= 12 || (inBay(from) && bay(z) === deck && x * to[0] > 0)) return straight;
+  } else if (Math.abs(dz) <= (away > LANE ? 120 : 40) && open(from, to)) return straight;
+  if (z <= MAP.streetTop && away > LANE) {
+    // Out to the lane, down the stairs if on them, or past the end of a deck when behind one.
+    const c = bay(z);
+    if (c !== undefined && away > MAP.refugeX[1] + 5) return [x, c + (dz < 0 ? -1 : 1) * (MAP.refugeHalf + 8)];
+    return [0, z];
+  }
+  const start = Math.min(z, MAP.streetTop);
+  if (to[1] > MAP.streetTop && start >= MAP.streetTop - 60) return straight;
+  const next = dz < 0 ? Math.max(to[1], start - 80) : Math.min(to[1], start + 80);
+  // Close to its stairs, hold the line instead of swinging back to the centre.
+  return [deck !== undefined && Math.abs(dz) <= 80 ? Math.max(-LANE + 5, Math.min(LANE - 5, x)) : 0, next];
+}

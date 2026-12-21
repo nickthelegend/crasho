@@ -248,7 +248,7 @@ export function hud(g: Game) {
       g.overview = false
       const chase = g.goal
       if (chase?.defend) {
-        g.yaw = Math.atan2(chase.at[0] - g.xy.x, g.xy.z - chase.at[1])
+        g.yaw = Math.atan2(chase.step[0] - g.xy.x, g.xy.z - chase.step[1])
         g.auto = true
       }
       return
@@ -280,7 +280,7 @@ export function hud(g: Game) {
       g.pinnedBase = -1
       g.routeShop = false
       g.pinToy(+j)
-      const target = g.goal?.at
+      const target = g.goal?.step
       if (target) g.yaw = Math.atan2(target[0] - g.xy.x, g.xy.z - target[1])
     } else if (k === 'pinBase') {
       g.pinnedToy = undefined
@@ -478,7 +478,7 @@ export function hud(g: Game) {
         : undefined,
       p,
       goal: target,
-      step: target,
+      step: goal ? toPoint(goal.step) : p,
       bases: MAP.bases.map(toPoint),
       seat: g.seat,
       yaw: g.yaw,
