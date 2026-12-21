@@ -7,7 +7,7 @@ export function diagnostic(error: unknown): string {
 }
 
 export function transportFailure(error: unknown): boolean {
-  return /fetch failed|failed to fetch|ECONNREFUSED|ECONNRESET|ETIMEDOUT|socket hang up|UND_ERR_SOCKET/i.test(diagnostic(error));
+  return /fetch failed|failed to fetch|aborted due to timeout|ECONNREFUSED|ECONNRESET|ETIMEDOUT|socket hang up|UND_ERR_SOCKET/i.test(diagnostic(error));
 }
 
 export function transientOpening(error: unknown): boolean {
