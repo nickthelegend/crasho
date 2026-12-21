@@ -426,7 +426,7 @@ export function refresh(s: State) {
         return point(x / 10, (MAP.streetTop - zDm) / 10)
       }),
     )
-    if (!z && !loc.slice(0, count).some((o) => o.d <= 7.5)) loc[count - 1] = loc.find((o) => o.d === 3)!
+    if (!z && !loc.slice(0, count).some((o) => o.d <= 7.5)) loc[count - 1] = loc.find((o) => o.d <= 7.5)!
     let ks: number[] = []
     for (const p of loc.slice(0, count)) {
       if (!ks.length) ks = mix(s, 'faces' + z, [...groups[z]])

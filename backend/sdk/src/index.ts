@@ -49,7 +49,9 @@ export const FEEDS = CATALOG.coins.map((c) => new PublicKey(c.feed));
 /** GD §2 Degen Street in chain decimetres: d metres from the plaza mouth (z 540) to the end wall (z -2100). */
 const dToZ = (dDm: number) => 540 - dDm;
 const mToDm = (mDm: number) => Math.trunc((mDm * 1540) / 2640);
-const DISC_X = 40;
+const DISC_X = 70;
+const ROW_D = [12, 140, 220, 300, 380, 468];
+const RED_ROW_D = [12, 140, 220, 340, 468];
 const BLOCK_START = [0, 24, 48, 72, 92, 94];
 const REFUGE_D = [10, 26, 42, 70, 86, 102, 130, 146, 162, 190, 206, 222, 252];
 
@@ -61,6 +63,7 @@ export const MAP = {
   baseRadius: 80,
   bases: [[0, 640], [184, 716], [260, 900], [184, 1084], [0, 1160], [-184, 1084], [-260, 900], [-184, 716]] as const,
   streetTop: 540,
+  streetHalfWidth: 220,
   streetEnd: dToZ(2640),
   blockStart: BLOCK_START,
   blockLength: 60,
@@ -266,7 +269,8 @@ export const rules = {
     const side = i % 2 === 0 ? -1 : 1;
     if (b === 4) return [side * DISC_X, dToZ(2580)];
     const outer = Math.trunc(i / 2) % 2;
-    return [side * (DISC_X + 80 * outer), dToZ(10 * MAP.blockLength * b + 30 + 80 * Math.trunc(i / 4) + 30 * outer)];
+    const rows = b === 3 ? RED_ROW_D : ROW_D;
+    return [side * (DISC_X + 130 * outer), dToZ(10 * MAP.blockLength * b + rows[Math.trunc(i / 4)])];
   },
   carryCap: (lvl: number) => 1 + Math.min(lvl, 2),
   padsPerFloor: 4,

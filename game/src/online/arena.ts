@@ -32,6 +32,7 @@ const pi = Math.PI
 function buildTown(world: T.Scene) {
   const g = new T.Group()
   ground(world, 120, 335, -42.5, 0xffdeb1, true)
+  const halfWidth = MAP.streetHalfWidth / 10
   const bands = sectionColors
     .map((_, i) => i * 10 * MAP.blockLength)
     .map((d, i) => [
@@ -44,15 +45,15 @@ function buildTown(world: T.Scene) {
   for (const [i, [end, start, c]] of bands.entries()) {
     section(world, g, i, end, end - start)
     const road = group(world, 0, 0.014)
-    ground(road, 28, end - start, (end + start) / 2, c)
+    ground(road, 2 * halfWidth, end - start, (end + start) / 2, c)
     for (const j of [-1, 1]) {
-      box(g, white, 14 * j, 0.037, (end + start) / 2, 0.31, 0.045, end - start)
-      for (let z = start + 2; z < end; z += 4) box(g, white, 8.9 * j, 0.031, z, 0.13, 0.02, 1.66)
+      box(g, white, halfWidth * j, 0.037, (end + start) / 2, 0.31, 0.045, end - start)
+      for (let z = start + 2; z < end; z += 4) box(g, white, 14.9 * j, 0.031, z, 0.13, 0.02, 1.66)
     }
     for (let z = start + 6; z < end; z += 10)
       for (const off of [0, 0.71]) arrow(g, 0, 0.05, z + off, 1.55)
   }
-  for (let j = -16; j < 16; j++)
+  for (let j = -halfWidth - 2; j < halfWidth + 2; j++)
     for (let i = 0; i < 2; i++) box(g, (i + j) % 2 ? white : ink, j + 0.5, 0.046, 55.5 - i, 1, 0.055, 1)
   for (const j of [-1, 1]) {
     box(g, red, 60 * j, 0.38, -42.5, 0.45, 0.76, 335)

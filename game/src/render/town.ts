@@ -280,12 +280,13 @@ export function floatSign(
   if (p instanceof T.Scene) registerSign(p, sign, w, title.startsWith('BASE'))
   return sign
 }
+const halfWidth = MAP.streetHalfWidth / 10
 export const sectionColors = [0x9bdc65, 0xffda61, 0xff994e, 0xe05d4f, 0x9261ee]
 export function section(world: T.Scene, deco: T.Group, i: number, z: number, length: number) {
   const hue = sectionColors[i]
   const dark = ['#147c48', '#ad7000', '#cb5015', '#ad153d', '#762bd2'][i]
   for (const side of [-1, 1]) {
-    const x = 14 * side
+    const x = halfWidth * side
     for (let d = 0; d <= length; d += 4) {
       cyl(deco, cream, x, 0.51, z - d, 0.16, 1.02)
       ball(deco, hue, x, 1.05, z - d, 0.24)
@@ -317,7 +318,7 @@ export function section(world: T.Scene, deco: T.Group, i: number, z: number, len
     hue,
     0.48,
     Array.from({ length: 21 }, (_, j) => [
-      14 * Math.cos((PI * j) / 20),
+      halfWidth * Math.cos((PI * j) / 20),
       5 + 2.6 * Math.sin((PI * j) / 20),
       z,
     ]),
@@ -349,12 +350,12 @@ export function town(world: T.Scene) {
   for (let i = 0; i < 5; i++) {
     const length = i === 4 ? 24 : MAP.bandLength,
       z = -MAP.blockLength * i
-    ground(world, 28, length, z - length / 2, sectionColors[i])
+    ground(world, 2 * halfWidth, length, z - length / 2, sectionColors[i])
     if (i < 4)
-      ground(world, 28, MAP.blockLength - length, z - (length + MAP.blockLength) / 2, 0xffdfb6, true)
+      ground(world, 2 * halfWidth, MAP.blockLength - length, z - (length + MAP.blockLength) / 2, 0xffdfb6, true)
     section(world, deco, i, z, length)
     for (const j of [-1, 1]) {
-      box(deco, cream, j * 14, -0.01, z - length / 2, 0.32, 0.354, length)
+      box(deco, cream, j * halfWidth, -0.01, z - length / 2, 0.32, 0.354, length)
       for (let t = 0; t < length; t += 3) box(deco, white, j * 4, 0.012, z - t - 1, 0.095, 0.016, 1.64)
     }
     for (let d = 0; d < length; d += 10) {
@@ -362,7 +363,7 @@ export function town(world: T.Scene) {
       arrow(deco, 0, 0.022, z - d - 3.27, 1.22)
     }
   }
-  for (let j = -14; j < 14; j++)
+  for (let j = -halfWidth; j < halfWidth; j++)
     for (let y = 0; y < 2; y++)
       box(deco, (j + y) % 2 ? white : ink, j + 0.5, 0.02, y * 0.56 - 0.29, 1, 0.033, 0.56)
   for (let k = 0; k < 5; k++) {
@@ -370,16 +371,16 @@ export function town(world: T.Scene) {
     for (let z = -264; z <= 40; z += 8)
       for (const j of [-1, 1]) {
         if ((Math.abs(z / 8 + 8 * j) + 6) % 5 !== k) continue
-        const x = z < 0 ? 20 : 39
+        const x = z < 0 ? halfWidth + 6 : 39
         poses.push([j * x, 0, z, (-j * PI) / 2])
-        if (z < 0 && !(z % 16)) greenery.push([j * 15.72, 0, z + 3, 0, 1.4])
+        if (z < 0 && !(z % 16)) greenery.push([j * (halfWidth + 1.72), 0, z + 3, 0, 1.4])
         if (z >= 0) poses.push([z - 20, 0, 54, PI])
       }
     stamp(world, building(roofs[k], k), poses)
   }
   for (let j = 0; j < 12; j++) greenery.push([(j - 6) * 5, 0, 48, 0, 1.13])
   for (const j of [-1, 1]) {
-    for (const d of decks) markets.push([j * 17.4, 0, -d, (-j * PI) / 2])
+    for (const d of decks) markets.push([j * (halfWidth + 3.4), 0, -d, (-j * PI) / 2])
   }
   stamp(world, market(), markets)
   stamp(world, tree(), greenery)
@@ -403,17 +404,17 @@ export function town(world: T.Scene) {
   stairSet.userData.hidden = hidden
   const bell = tower()
   stamp(world, bell, [
-    [-15, 0, -86, 0, 1.33],
-    [-18.5, 0, -17, 0, 1.13],
+    [-halfWidth - 1, 0, -86, 0, 1.33],
+    [-halfWidth - 4.5, 0, -17, 0, 1.13],
     [18, 0, 45, 0, 1.22],
   ])
-  box(deco, plum, 0, 7.65, -265, 34, 15.3, 2)
+  box(deco, plum, 0, 7.65, -265, 2 * halfWidth + 6, 15.3, 2)
   for (const j of [-1, 1]) {
-    box(deco, violet, 8.5 * j, 4.8, -240, 11, 9.6, 0.53)
+    box(deco, violet, ((halfWidth + 3) / 2) * j, 4.8, -240, halfWidth - 3, 9.6, 0.53)
     box(deco, gold, 3.22 * j, 4.42, -240, 0.37, 8.84, 0.786)
   }
   for (const d of [234, 246]) cyl(deco, gold, 0, 0.038, -d, 1.6, 0.076)
-  box(deco, plum, 0, 10.22, -240, 29, 3.54, 1)
+  box(deco, plum, 0, 10.22, -240, 2 * halfWidth + 1, 3.54, 1)
   floatSign(world, 0, 10.131, -239.47, 0, 'RUG VAULT', '#762bd2', 11)
   const door = new T.Group()
   box(door, ink, 0, 4.276, 0, 6, 8.55, 0.311)

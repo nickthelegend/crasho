@@ -22,7 +22,7 @@ const deployments = [534821625, 534830546, 534830613, 534838669, 534843932, 5348
 export function rulesFor(data: Buffer, opening?: number) {
   if (data[prefix + 2] === 255) {
     if (
-      ![3, 4, 5].includes(data[prefix + 3]) ||
+      ![3, 4, 5, 6].includes(data[prefix + 3]) ||
       !data.subarray(prefix + 4, prefix + 36).equals(catalogDigest)
     )
       throw Error('Unsupported rules or catalog.')
@@ -34,7 +34,7 @@ export function rulesFor(data: Buffer, opening?: number) {
   return start === 534863762 ? 2 : 1
 }
 
-// game.rs::SecretRng. Bags and species decks survive reseeds. Each new
+// game.rs::SecretRng. Bags and legacy decks survive reseeds. Each new
 // generator discards the previous one's partially used 32-byte block.
 const rows = [
   [
@@ -51,11 +51,11 @@ const rows = [
   ],
 ]
 export class Street {
-  constructor(readonly version = 2) {}
+  constructor(readonly version = 6) {}
   seed = Buffer.alloc(32)
   nonce = 0
   bags: number[][] = [[], [], []]
-  decks: number[][] = CATALOG.tiers.map(() => [])
+  private legacyDecks: number[][] = []
   reseed(output: Buffer) {
     this.seed = Buffer.from(sha256(Buffer.concat([this.seed, output])))
   }
@@ -79,9 +79,10 @@ export class Street {
       return a
     }
     const species = (tier: number) => {
-      if (!this.decks[tier].length)
-        this.decks[tier] = shuffle(CATALOG.creatures.filter((c) => c.tier === tier).map((c) => c.id))
-      return this.decks[tier].shift()!
+      const members = CATALOG.creatures.filter((c) => c.tier === tier).map((c) => c.id)
+      if (this.version >= 6) return members[below(members.length)]
+      if (!this.legacyDecks[tier]?.length) this.legacyDecks[tier] = shuffle(members)
+      return this.legacyDecks[tier].shift()!
     }
     return { below, shuffle, species }
   }
@@ -118,7 +119,8 @@ export class Street {
     if (below(1000) < (mega ? 300 : 150)) {
       insider[0] = species(6)
       const d = 50 + below(2300)
-      insider[1] = below(143) - 71
+      const w = this.version >= 6 ? 210 : 71 // Street half-width less the 10 dm margin.
+      insider[1] = below(2 * w + 1) - w
       insider[2] = 540 - (this.version === 1 ? Math.floor((d * 1540) / 2640) : d)
     }
     return { ids, sockets, vault: [vault, socket], insider }
@@ -256,7 +258,11 @@ export function parseTrace(data: Buffer) {
   if (i !== end) throw Error('Truncated draw record.')
   return records
 }
-export function check(records: RecordV1[], secret: Buffer, version = 2) {
+export function check(
+  records: RecordV1[],
+  secret: Buffer,
+  version = secret[prefix + 2] === 255 ? rulesFor(secret) : 2,
+) {
   const street = new Street(version)
   const checks: { label: string; expected: string; actual?: string; ok?: boolean }[] = []
   const compare = (label: string, expected: string, actual?: string) =>

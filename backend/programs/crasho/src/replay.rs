@@ -11,7 +11,7 @@ pub fn header() -> Vec<u8> {
         rows.extend([tier, coin]);
         rows.extend(rate.to_le_bytes());
     }
-    let mut header = vec![0xff, 5];
+    let mut header = vec![0xff, 6]; // Independent species draws and wider Insider range.
     header.extend(solana_sha256_hasher::hash(&rows).to_bytes());
     header
 }
@@ -128,17 +128,27 @@ mod tests {
         let mut r: Room = bytemuck::Zeroable::zeroed();
         let mut s: RoomSecret = bytemuck::Zeroable::zeroed();
         let mut changes = Changes::default();
+        changes.draws.extend(header());
+        changes.draws.extend([4, 0]); // No bot starters.
+        changes.draws.extend([0; 32]);
+        let market: Box<Market> = Box::new(bytemuck::Zeroable::zeroed());
         for (i, mode) in [0, 1, 2, 0, 2, 0, 0, 0].into_iter().enumerate() {
             let random = [i as u8 + 7; 32];
             changes.draws.push(0);
             changes.draws.extend(random);
             s.seed = solana_sha256_hasher::hashv(&[&s.seed, &random]).to_bytes();
-            SecretRng::new(&mut s).below(100);
+            let roll = SecretRng::new(&mut s).below(100);
             let mega = i % 2 == 1;
             if mega {
+                changes.draws.push(7);
+                changes.sample(&market, 1000, 300);
                 stock_whale(&mut r, &mut s);
             }
             changes.siren(mega, &s);
+            changes.draws.push(3);
+            changes.sample(&market, 1000, 30);
+            changes.draws.extend(u16::MAX.to_le_bytes());
+            changes.draws.extend([roll as u8, crate::logic::wave_kind_for(0, mega, roll), r.mode]);
             r.dump_bonus = (mode == 1) as u8;
             r.crash_mega = mega as u8;
             refresh_listings(&mut r, &mut s, Pubkey::default(), 1000, mode == 2);

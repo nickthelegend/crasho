@@ -4,7 +4,7 @@ import { protectSurface, padMarkers, auras, framePad, dropHeight, armFade } from
 import { measureLane, fadeLabels } from '../ui/lane'
 import { dropBeam } from '../render/airdrop'
 import { holdView, keepRunnerInFrame, springArm, stackLift } from './boom'
-import { rules } from '@crasho/sdk'
+import { MAP, rules } from '@crasho/sdk'
 import { store } from '../save'
 import { bearWave } from './candles'
 import { storey, holdTicks } from '../game/home'
@@ -163,7 +163,8 @@ export function createView() {
   )
   const spark = pool(world, new T.Mesh(new T.OctahedronGeometry(1), new T.MeshBasicMaterial()), 500)
   const beam = dropBeam(world)
-  const wave = bearWave(world, 28)
+  const halfWidth = MAP.streetHalfWidth / 10
+  const wave = bearWave(world, 2 * halfWidth)
   const pools = [...toys, ...lod.flat(), ...special, props, coin, halo, shadow, spark]
   const fx: {
     x: number
@@ -314,13 +315,13 @@ export function createView() {
         cam.position.x = clamp(cam.position.x, -18.7, 18.7)
         cam.position.z = clamp(cam.position.z, -p.d - 3.33, -p.d + 3.33)
       }
-      if (p.d > 0 && Math.abs(cam.position.x) > 13.9) cam.position.x = clamp(cam.position.x, -13.9, 13.9)
+      if (p.d > 0) cam.position.x = clamp(cam.position.x, -halfWidth + 0.1, halfWidth - 0.1)
       if (p.d >= 0 && Math.abs(cam.position.x) > 4 && Math.abs(p.x) < 4)
         cam.position.y += Math.min(3, (Math.abs(cam.position.x) - 4) * 0.8)
       if (p.d >= 0 && p.d < 240 && cam.position.z < -239.6) cam.position.z = -239.6
       if (!opt.reduce && opt.shake && t < shakeEnd) cam.position.x += Math.sin(t * 107) * shakeSize
       if (p.d >= 0 && Math.abs(p.x) > 4 && Math.abs(nearDeck(p.d) - p.d) > 3) {
-        cam.position.x = clamp(cam.position.x, -10.25, 10.25)
+        cam.position.x = clamp(cam.position.x, -halfWidth + 3.75, halfWidth - 3.75)
         cam.position.y = Math.max(cam.position.y, sy + 4.6)
       }
       // Keep the crest of the approaching candles in frame, fading the

@@ -489,27 +489,13 @@ impl<'a> SecretRng<'a> {
         BAG_ROWS[mode][self.s.bag[mode][pos] as usize]
     }
 
-    /// The next species of tier `t` (complete shuffled sets; the last set truncates naturally).
+    /// Draw independently with replacement, in roster order.
     pub fn species(&mut self, t: u8) -> u8 {
-        let t = t as usize;
-        let n = tier_size(t as u8) as usize;
+        let n = tier_size(t);
         if n == 0 {
             return 1;
         }
-        if self.s.deck_pos[t] == 0 {
-            let mut deck = [0u8; 16];
-            for (k, id) in tier_members(t as u8).enumerate().take(16) {
-                deck[k] = id;
-            }
-            for i in (1..n).rev() {
-                let j = self.below(i as u64 + 1) as usize;
-                deck.swap(i, j);
-            }
-            self.s.deck[t] = deck;
-        }
-        let pos = self.s.deck_pos[t] as usize;
-        self.s.deck_pos[t] = ((pos + 1) % n) as u8;
-        self.s.deck[t][pos]
+        tier_members(t).nth(self.below(n as u64) as usize).unwrap_or(1)
     }
 }
 
@@ -657,7 +643,7 @@ fn street_drop(r: &mut Room, homes: &[&mut Home], s: &mut RoomSecret, now: i64) 
     // A five-minute room gets a contest before its bell. Cross the deadline
     // once even with missed cranks. Use the lowest human Cycle for a shared prize.
     let cycle = homes.iter().take(r.humans as usize).map(|h| h.cycle).min().unwrap_or(0);
-    // A separate draw leaves the audited listing decks and replay nonce untouched.
+    // A separate draw leaves the audited listing stream and replay nonce untouched.
     let dice = solana_sha256_hasher::hashv(&[b"street drop", &s.seed, &now.to_le_bytes()]).to_bytes();
     let weakest = homes.iter().take(r.humans as usize).flat_map(|h| h.pads.iter())
         .filter(|p| p.creature != 0 && p.lifted == 0).map(|p| tier(p.creature)).min().unwrap_or(0);
@@ -1910,6 +1896,28 @@ mod tests {
             c[socket_block(l.socket as usize) as usize] += 1;
         }
         c
+    }
+
+    #[test]
+    fn wide_rows_allow_repeat_species_in_one_refresh() {
+        for i in 0..SOCKETS {
+            let (x, z) = socket_pos(i);
+            assert_eq!(z, socket_pos(i ^ 1).1, "missing partner for socket {i}");
+            for j in 0..i {
+                let (other_x, other_z) = socket_pos(j);
+                if z == other_z {
+                    assert!((x - other_x).abs() >= 120, "sockets {i} and {j} too close");
+                }
+            }
+        }
+        let (mut r, mut s) = (room(), sec());
+        refresh_listings(&mut r, &mut s, Pubkey::default(), 1_000, false);
+        // Look only within the first deck's worth of Green draws. A full refresh
+        // has more Green listings than species and would repeat even with decks.
+        let green = &r.street[..tier_size(0) as usize];
+        assert!(green.iter().enumerate().any(|(i, l)| {
+            l.creature != 0 && green[..i].iter().any(|prev| prev.creature == l.creature)
+        }));
     }
 
     #[test]

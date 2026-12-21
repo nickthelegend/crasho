@@ -26,7 +26,7 @@ export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a
 export const nearDeck = (d: number) =>
   decks.reduce((a, b) => (Math.abs(a - d) <= Math.abs(b - d) ? a : b))
 export const groundedHeight = (s: State, p: Point) =>
-  p.d >= 0 && Math.abs(nearDeck(p.d) - p.d) <= 3
+  p.d >= 0 && Math.abs(p.x) <= MAP.refugeX[1] / 10 && Math.abs(nearDeck(p.d) - p.d) <= 3
     ? clamp((Math.abs(p.x) - 4) / 6, 0, 1) * (4.6 + s.rise)
     : 0
 export const loaded = (p: Player) => p.bag.some((a) => a.from >= 0)
@@ -193,7 +193,10 @@ function allowed(s: State, p: Player, q: Point) {
     b = lot(q)
   if (q.d < -47.65 || q.d > 263.65 || Math.abs(q.x) > 31.65) return false
   if (q.d >= 0) {
-    if (Math.abs(q.x) > 13.65 || (Math.abs(q.d - 240) < 0.35 && (!gateOpen(s) || Math.abs(q.x) > 2.65)))
+    if (
+      Math.abs(q.x) > MAP.streetHalfWidth / 10 - 0.35 ||
+      (Math.abs(q.d - 240) < 0.35 && (!gateOpen(s) || Math.abs(q.x) > 2.65))
+    )
       return false
     if (groundedHeight(s, q) > Math.max(p.y, groundedHeight(s, p)) + 0.24) return false
   }

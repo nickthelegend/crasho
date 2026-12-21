@@ -33,7 +33,7 @@ pub const BASES: [(i32, i32); 8] = [
 ];
 
 /// GD §2 Degen Street: d metres from the plaza mouth (d = 0, z = STREET_TOP_Z) to the end wall (d = 264,
-/// z = STREET_END_Z), 28 m wide. Street coordinates use ten decimetres per metre.
+/// z = STREET_END_Z), 44 m wide. Street coordinates use ten decimetres per metre.
 pub const fn d_to_z(d_dm: i32) -> i32 {
     STREET_TOP_Z - d_dm
 }
@@ -41,16 +41,19 @@ pub const fn d_to_z(d_dm: i32) -> i32 {
 pub const fn m_to_dm(m_dm: i32) -> i32 {
     m_dm * 1540 / 2640
 }
-pub const STREET_HALF_W: i32 = m_to_dm(140);
+pub const STREET_HALF_W: i32 = 220;
 
-/// Four staggered columns, inner pair first. The last 12 m of each block
+/// Four columns, inner pair first. The last 12 m of each block
 /// are empty. The vault holds just one pair.
 pub const STREET_SLOTS: usize = 40;
 pub const SOCKETS: usize = 94;
 pub const BLOCKS: usize = 5;
 pub const BLOCK_START: [usize; BLOCKS + 1] = [0, 24, 48, 72, 92, 94];
 pub const VAULT_BLOCK: u8 = 4;
-const DISC_X: i32 = 40;
+const DISC_X: i32 = 70;
+// Keep the discs clear of the 6 m long refuges centred at 10, 26 and 42 m.
+const ROW_D: [i32; 6] = [12, 140, 220, 300, 380, 468];
+const RED_ROW_D: [i32; 5] = [12, 140, 220, 340, 468];
 
 pub fn socket_block(s: usize) -> u8 {
     (0..BLOCKS).find(|&b| s < BLOCK_START[b + 1]).unwrap_or(BLOCKS - 1) as u8
@@ -65,8 +68,9 @@ pub fn socket_pos(s: usize) -> (i32, i32) {
         return (side * DISC_X, d_to_z(2580));
     }
     let outer = (i / 2) % 2;
-    let d = 600 * b as i32 + 30 + 80 * (i / 4) + 30 * outer;
-    (side * (DISC_X + 80 * outer), d_to_z(d))
+    let rows: &[i32] = if b == 3 { &RED_ROW_D } else { &ROW_D };
+    let d = 600 * b as i32 + rows[(i / 4) as usize];
+    (side * (DISC_X + 130 * outer), d_to_z(d))
 }
 
 /// GD §3: each minute's counts per block (Green, Yellow, Orange, Red, Rug Vault), five rows per bag, by mode.
@@ -524,7 +528,7 @@ pub fn tier_block(t: u8) -> u8 {
     t.min(VAULT_BLOCK)
 }
 
-/// A brainrot of tier `t` picked by `r` (bot starter pads; street listings use the secret decks).
+/// A brainrot of tier `t` picked by `r` (bot starter pads; street listings use the secret RNG).
 pub fn species_of(t: u8, r: u64) -> u8 {
     let n = tier_size(t) as u64;
     tier_members(t).nth((r % n.max(1)) as usize).unwrap_or(1)
@@ -722,10 +726,11 @@ mod tests {
         for s in 0..SOCKETS {
             let b = socket_block(s) as i32;
             let (x, z) = socket_pos(s);
-            assert!(matches!(x.abs(), 40 | 120));
+            assert!(matches!(x.abs(), 70 | 200));
+            assert!(in_bounds((x, z)) && x.abs() < STREET_HALF_W);
             assert!(!on_high_ground((x, z)));
             let (top, end) = (d_to_z(600 * b), d_to_z(if b == 4 { 2640 } else { 600 * b + 480 }));
-            assert!(z <= top && z > end - 1, "socket {s} at {z} outside block {b}");
+            assert!(z <= top && z > end, "socket {s} at {z} outside block {b}");
             assert!(!on_plate((x, z)) || b == 4, "socket {s} on a plate");
         }
         assert_eq!(BLOCK_START[4] - BLOCK_START[3], 20, "Red omits two pairs");
@@ -743,7 +748,7 @@ mod tests {
         assert!(VAULT_PLATE.1 > VAULT_WALL_Z && VAULT_PLATE_IN.1 < VAULT_WALL_Z && RUNAWAY_TURN_Z > VAULT_WALL_Z);
         // refuges: 26 decks, none on the sprint lane
         assert!(on_high_ground(refuge_point(0, -1)) && on_high_ground(refuge_point(12, 1)));
-        assert!(!on_high_ground((0, d_to_z(100))) && !on_high_ground((DISC_X, d_to_z(100))));
+        assert!(!on_high_ground((0, d_to_z(100))) && !on_high_ground((REFUGE_X0 - 1, d_to_z(100))));
     }
 
     #[test]

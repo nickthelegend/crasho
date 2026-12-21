@@ -304,7 +304,7 @@ pub struct Room {
 
 /// A room's hidden state on MagicBlock's TEE rollup: delegated with the room and made private by an access-control
 /// permission with no members, so no RPC client can read it while the match runs. Holds the seed stream (re-rolled by
-/// the rollup VRF at every Crash), the listing bags and species decks, the hidden Insider and the Rug Vault's contents.
+/// the rollup VRF at every Crash), the listing bags, the hidden Insider and the Rug Vault's contents.
 pub const SECRET_SEED: &[u8] = b"secret";
 
 #[account(zero_copy)]
@@ -316,7 +316,7 @@ pub struct RoomSecret {
     pub insider_z: i32,
     /// Row order of each mode's five-row bag (normal, after a dump, Dev hour).
     pub bag: [[u8; 5]; 3],
-    /// Species order per tier, drawn in complete shuffled sets.
+    /// Legacy species decks and deck_pos are reserved to preserve the account layout.
     pub deck: [[u8; 16]; 8],
     pub bag_pos: [u8; 3],
     pub deck_pos: [u8; 8],
