@@ -377,6 +377,17 @@ export async function arena() {
       )
     return 0.126
   }
+  // BONK! pop-ups: one per seat, shown over a thief for 0.9 s when its owner catches it (the on-chain tag).
+  const bonks = MAP.bases.map(() => {
+    const el = document.createElement('div')
+    el.className = 'bonkPop'
+    el.textContent = 'BONK!'
+    el.hidden = true
+    document.getElementById('labels')!.append(el)
+    return { el, at: -10, x: 0, y: 0, z: 0 }
+  })
+  const seenTags: number[][] = []
+  const hand = new T.Vector3()
   const collision = springArm(MAP.bases.map(([x, z]) => [x / 10, z / 10])),
     subject = new T.Vector3()
   let rise = 0
@@ -590,17 +601,39 @@ export async function arena() {
       b.bag.visible = heavy
       b.root.rotation.order = 'YXZ'
       b.root.rotation.x = heavy ? 0.29 : 0
-      b.pose(t * (heavy ? 9.75 : 13) + i, speed, own && jump > 0.03)
-      for (let j = 0; j < a.carrying; j++)
-        show(a.carry[j], b.x / 10, y + 2.55 + j * 0.95, b.z / 10, 0.75, t, -yaw, d)
+      // A new tag slot on this avatar means its owner just caught it: the owner swings, the thief gets a BONK!
+      const tags = a.tagSlots ?? []
+      if (seenTags[i])
+        tags.forEach((slot, owner) => {
+          if (slot > (seenTags[i][owner] ?? 0) && team[owner]) {
+            team[owner].bonk(t)
+            Object.assign(bonks[i], { at: t, x: b.x / 10, y: y + 2.1, z: b.z / 10 })
+          }
+        })
+      seenTags[i] = [...tags]
+      b.pose(t * (heavy ? 9.75 : 13) + i, speed, own && jump > 0.03, a.carrying > 0, t)
+      if (a.carrying) {
+        b.root.updateMatrixWorld(true)
+        b.grip.getWorldPosition(hand)
+        for (let j = 0; j < a.carrying; j++) show(a.carry[j], hand.x, hand.y - 0.05 + j * 0.62, hand.z, 0.58, t, -yaw, d)
+      }
       if (!own && d < (phone ? 20 : 32)) {
         const idx = n
-        label(b.x / 10, y + 2.45 + a.carrying, b.z / 10, '#' + (i + 1), a.bot ? 'bot' : 'human')
+        label(b.x / 10, y + 2.45, b.z / 10, '#' + (i + 1), a.bot ? 'bot' : 'human')
         if (!a.bot && n > idx) {
           list[idx].dataset.seat = String(i)
           list[idx].dataset.pos = xy(b).join(',')
         }
       }
+    }
+    for (const p of bonks) {
+      const age = t - p.at
+      p.el.hidden = age < 0 || age > 0.9
+      if (p.el.hidden) continue
+      const v = proj.set(p.x, p.y + age * 0.9, p.z).project(cam)
+      p.el.hidden = v.z >= 1
+      p.el.style.transform = `translate(${((1 + v.x) * innerWidth) / 2}px, ${((1 - v.y) * innerHeight) / 2}px) translate(-50%, -50%) scale(${1 + Math.min(1, age * 6) * 0.35 - age * 0.25})`
+      p.el.style.opacity = String(Math.min(1, (0.9 - age) * 4))
     }
     for (const [i, [bx, bz]] of MAP.bases.entries()) {
       const b = bases[i],

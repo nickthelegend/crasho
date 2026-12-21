@@ -1,5 +1,45 @@
 import * as T from 'three'
 import { C, ball, bake, box, cyl, group, lathe, ring, tube } from './kit'
+// The BONK bat's coin face: the real BONK logo the market strip already uses.
+let bonkFace: T.Texture | undefined
+const bonkTexture = () => {
+  if (!bonkFace) {
+    bonkFace = new T.TextureLoader().load('./art/logos/BONK.png')
+    bonkFace.colorSpace = T.SRGBColorSpace
+  }
+  return bonkFace
+}
+/** A wooden bat with a BONK coin on the barrel, held by its grip at the origin, barrel pointing up +y. */
+function bonkBat() {
+  const bat = new T.Group()
+  const wood = new T.Group()
+  lathe(wood, 0xc98a4b, 0, 0, 0, [
+    [0, -0.12],
+    [0.045, -0.12],
+    [0.05, -0.08],
+    [0.034, -0.04],
+    [0.036, 0.22],
+    [0.075, 0.48],
+    [0.092, 0.66],
+    [0.088, 0.74],
+    [0, 0.77],
+  ])
+  ring(wood, 0x5a3420, 0, -0.02, 0, 0.042, 0.016).rotation.x = Math.PI / 2
+  ring(wood, 0x5a3420, 0, 0.04, 0, 0.038, 0.014).rotation.x = Math.PI / 2
+  bat.add(bake(wood))
+  const coin = new T.Mesh(
+    new T.CylinderGeometry(0.105, 0.105, 0.03, 24),
+    [
+      new T.MeshStandardMaterial({ color: 0xf2a81d, metalness: 0.35, roughness: 0.4 }),
+      new T.MeshStandardMaterial({ map: bonkTexture(), roughness: 0.5 }),
+      new T.MeshStandardMaterial({ map: bonkTexture(), roughness: 0.5 }),
+    ],
+  )
+  coin.rotation.x = Math.PI / 2
+  coin.position.set(0, 0.58, 0.085)
+  bat.add(coin)
+  return bat
+}
 export const coats = [C.sky, C.orange, 0x32dcbb, C.violet, 0x4169df, 0x29303c, C.yellow, C.red]
 const complexions = [C.skin, 0x9b5529, 0xffc59a, 0xe88953]
 const hats = [C.yellow, 0xd22017, 0x299e7e, 0x9222ab, C.cream, C.sky, C.red, 0xff74b4]
@@ -85,6 +125,18 @@ export function runner(i: number) {
       return pivot
     }),
   )
+  // Left hand: the BONK bat, rested on the shoulder. Right hand: the carry grip for a stolen brainrot.
+  const leftArm = limbs[0],
+    rightArm = limbs[2]
+  const bat = bonkBat()
+  bat.position.set(0, -0.3, 0.24)
+  bat.rotation.set(-0.35, 0, 0.25)
+  bat.scale.setScalar(1.4)
+  leftArm.add(bat)
+  const grip = new T.Object3D()
+  grip.position.set(0, -0.33, 0.3)
+  rightArm.add(grip)
+  let swingAt = -10
   const bag = group(root, 0, 1.12, -0.47)
   const sack = new T.Group()
   lathe(sack, 0xf75826, 0, 0, 0, [
@@ -115,13 +167,36 @@ export function runner(i: number) {
   return {
     root,
     bag,
-    pose(t: number, moving: number, jump: boolean) {
+    grip,
+    /** Swing the BONK bat (a catch). `now` is the same clock passed to pose as `clock`. */
+    bonk(now: number) {
+      swingAt = now
+    },
+    pose(t: number, moving: number, jump: boolean, carrying = false, clock = 0) {
       body.position.y = (0.012 + moving * 0.052) * Math.abs(Math.sin(t))
       body.rotation.x = moving * 0.16
       limbs.forEach((l, j) => {
         l.rotation.x = (j === 1 || j === 2 ? 1 : -1) * (jump ? 0.9 : Math.sin(t) * moving * 0.91)
         if (!(j % 2)) l.rotation.z = (j === 0 ? -1 : 1) * (jump ? 1.19 : 0.124)
       })
+      // One-hand carry: the right arm holds the brainrot out in front at chest height.
+      if (carrying) {
+        rightArm.rotation.x = -0.85 + Math.sin(t) * moving * 0.08
+        rightArm.rotation.z = 0.18
+      }
+      // Bat: rests on the shoulder; a catch winds up and swings down over 0.45 s.
+      const s = clock - swingAt
+      if (s >= 0 && s < 0.45) {
+        const wind = Math.min(1, s / 0.12),
+          hit = Math.max(0, (s - 0.12) / 0.18),
+          back = Math.max(0, (s - 0.3) / 0.15)
+        leftArm.rotation.x = -2.7 * wind + 3.4 * Math.min(1, hit) - 0.7 * Math.min(1, back)
+        leftArm.rotation.z = -0.35
+        body.rotation.y = -0.5 * wind + 0.9 * Math.min(1, hit) - 0.4 * Math.min(1, back)
+      } else {
+        leftArm.rotation.x = jump ? leftArm.rotation.x : -0.55 + Math.sin(t) * moving * 0.3
+        body.rotation.y = 0
+      }
     },
   }
 }

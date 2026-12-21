@@ -418,7 +418,7 @@ export function hud(g: Game) {
             : c.cmd === 'runaway'
               ? 'Catch'
               : c.cmd === 'tag'
-                ? 'Tag'
+                ? 'Bonk'
                 : c.cmd === 'yoink'
                   ? 'Yoink'
                   : a.carrying

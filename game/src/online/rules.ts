@@ -193,7 +193,7 @@ export function context(
     full = a.carrying >= rules.carryCap(base.upgrades[1]),
     thief = thiefOf(av, i)
   if (thief && rules.within(pos, xy(thief), MAP.tagRadius))
-    return { cmd: 'tag', label: 'Tag', id: thief.seat }
+    return { cmd: 'tag', label: 'Bonk', id: thief.seat }
   if (a.carrying && rules.atBase(pos, i) && a.level) {
     if (roomOnly(r, base, a.carryFrom[a.carrying - 1], t))
       return { cmd: 'place', label: 'Bank · Room only' }

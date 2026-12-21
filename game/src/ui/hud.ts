@@ -91,7 +91,7 @@ export function focusGoal(s: State): [Point, string, number, number?] {
       'Intercept ' + names[raid.thief],
       p.items.find((a) => a.uid === raid.uid)?.k ?? 0,
     ]
-  if (b) return [b, 'Tag ' + names[b.i], b.bag.find((a) => !a.from)?.k || 0]
+  if (b) return [b, 'Bonk ' + names[b.i], b.bag.find((a) => !a.from)?.k || 0]
   if (atHome(p) && p.bag.length) return [p, 'Place', p.bag[0].k]
   if (p.bag.some((a) => a.uid === p.airBag)) return [h, 'Bank the Airdrop', p.lastGift]
   if (coached && (s.wave.active || p.bag.length || !(nav.pin || nav.pawn || nav.base >= 0)))

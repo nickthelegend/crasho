@@ -605,12 +605,17 @@ export function createView() {
         m.bag.visible = hauling
         m.root.rotation.order = 'YXZ'
         m.root.rotation.x = hauling ? 0.28 : 0
-        m.pose(t * (moving ? (hauling ? 9 : 12) : 3) + i, moving, !!b.vy)
+        m.pose(t * (moving ? (hauling ? 9 : 12) : 3) + i, moving, !!b.vy, b.bag.length > 0, t)
         shadow.add(b.x, b.ground ? b.y + 0.061 : 0.042, -b.d, 0, 1.29, 0.94, 1, -PI / 2)
         if (!i && !falling) halo.add(b.x, b.y + 0.075, -b.d, 0, 0.97, 0.97, 1, PI / 2, 0, 0xffffff)
-        b.bag.forEach((a, j) =>
-          toyAt(a, b.x, b.y + 2.28 + 0.78 * j, -m.root.position.z, Math.PI - b.yaw + PI, 0.58, i),
-        )
+        if (b.bag.length) {
+          // One-hand carry: the toy sits in the right hand; extra toys stack on it.
+          m.root.updateMatrixWorld(true)
+          const hand = m.grip.getWorldPosition(new T.Vector3())
+          b.bag.forEach((a, j) =>
+            toyAt(a, hand.x, hand.y - 0.05 + 0.5 * j, -hand.z, Math.PI - b.yaw + PI, 0.5, i),
+          )
+        }
       }
       if (dist(h, centre) > range) continue
       const own = i === 0

@@ -83,7 +83,7 @@ export function objective(text: string) {
     [/ride/i, 'Ride'],
     [/climb|candle|won’t/i, 'Climb'],
     [/safe|stay dry/i, 'Safe'],
-    [/intercept|catch|tag|coming for/i, 'Tag'],
+    [/intercept|catch|tag|bonk|coming for/i, 'Tag'],
     [/steal|raid|unguarded|yoink/i, 'Steal'],
     [/pawn|sell|swap/i, 'Sell'],
     [/scout/i, 'Scout'],
@@ -153,7 +153,7 @@ export function paint(
   const local = next?.destination === 'here' || next?.destination === 'bank'
   const assisted = !next && get(tip).classList.contains('stuck')
   const ready =
-    !data.disabled && ['Place', 'Bench', 'Bank', 'Grab', 'Yoink', 'Tag', 'Catch'].includes(data.verb)
+    !data.disabled && ['Place', 'Bench', 'Bank', 'Grab', 'Yoink', 'Tag', 'Bonk', 'Catch'].includes(data.verb)
   const move = next
     ? (next.blocker === 'Base full' ? 'Base full · ' : '') +
       next.action +

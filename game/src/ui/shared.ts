@@ -164,6 +164,6 @@ export const scoreInfo = () =>
   row(icon('ShoppingBag') + 'Heist', '+220–400 + rate/10 ≤300') +
   row(icon('Trophy') + 'Top raid', '+100') +
   row(icon('BookOpen') + 'Collection', '+100') +
-  row(icon('Target') + 'Tag', '+80') +
+  row(icon('Target') + 'Bonk a thief', '+80') +
   row(icon('Waves') + 'Ride', '+35 +15/rider +50 Mega') +
   row(icon('House') + 'Bank', '+25')

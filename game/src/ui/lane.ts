@@ -13,7 +13,7 @@ export function feedText(event: FeedEvent) {
     case 'pickup':
       return (event.actor === event.local ? 'You' : '#' + (event.actor + 1)) + ' took drop'
     case 'tag':
-      return event.actor === event.local ? 'Tag · bag recovered' : 'Tagged · bag lost'
+      return event.actor === event.local ? 'Bonk · bag recovered' : 'Bonked · bag lost'
     case 'drop':
       return 'Drop ' + Math.max(0, Math.ceil(event.seconds)) + 's'
     case 'stolen':

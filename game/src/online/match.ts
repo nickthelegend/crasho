@@ -450,7 +450,7 @@ export class Game {
         defend: true,
         actor: 'chase:' + thief.seat,
         at: xy(thief),
-        label: 'Catch #' + (thief.seat + 1),
+        label: 'Bonk #' + (thief.seat + 1),
       }
     if (raider)
       return {
@@ -458,7 +458,7 @@ export class Game {
         defend: true,
         at: xy(raider),
         actor: 'tag:' + raider.seat + ':' + raider.yoinkPad,
-        label: 'Tag #' + (raider.seat + 1) + ' · Pad ' + (raider.yoinkPad + 1),
+        label: 'Bonk #' + (raider.seat + 1) + ' · Pad ' + (raider.yoinkPad + 1),
       }
     if (this.challenge && this.av[this.challenge.seat]) {
       const { seat, pad, start } = this.challenge
@@ -1275,7 +1275,7 @@ export class Game {
     if (name === 'listed') this.toast('Listed! Fresh bags on the street.', 'listed')
     // The avatar update carries the exact sweep slot, even when a log arrives first.
     if (name === 'yoinked' && d.victim === i)
-      this.toast('Catch #' + (d.thief + 1) + '! Tag to recover.', 'rug', k)
+      this.toast('Bonk #' + (d.thief + 1) + ' to get it back!', 'rug', k)
     if (name === 'rugged' && d.victim === i) {
       const pad = this.base.pads.find((p) => p.creature === k && p.lifted === d.thief + 1)
       const rate = pad

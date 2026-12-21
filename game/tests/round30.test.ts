@@ -82,8 +82,8 @@ test('clock covers warning, early and last-second climbs, descent and exact tail
 })
 test('both sides of a bag loss and pickup have distinct labels', () => {
   const ev = { actor: 2, victim: 0, item: 21, local: 0 }
-  assert.equal(feedText({ kind: 'tag', ...ev }), 'Tagged · bag lost')
-  assert.equal(feedText({ kind: 'tag', ...ev, local: 2 }), 'Tag · bag recovered')
+  assert.equal(feedText({ kind: 'tag', ...ev }), 'Bonked · bag lost')
+  assert.equal(feedText({ kind: 'tag', ...ev, local: 2 }), 'Bonk · bag recovered')
   assert.equal(feedText({ kind: 'pickup', ...ev }), '#3 took drop')
   assert.equal(feedText({ kind: 'pickup', ...ev, local: 2 }), 'You took drop')
 })

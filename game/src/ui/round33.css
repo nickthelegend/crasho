@@ -15,3 +15,24 @@
   inset: max(var(--hud-gutter-y), env(safe-area-inset-top)) max(var(--hud-gutter-x), env(safe-area-inset-right))
     max(var(--hud-gutter-y), env(safe-area-inset-bottom)) max(var(--hud-gutter-x), env(safe-area-inset-left));
 }
+
+/* BONK! pop-up over a caught thief (positioned per frame by the arena). */
+#labels .bonkPop {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  font: 40px var(--heavy);
+  color: #ffd23a;
+  -webkit-text-stroke: 3px #2a1742;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #2a1742;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  z-index: 5;
+}
+@media (prefers-reduced-motion: reduce) {
+  #labels .bonkPop {
+    transition: none;
+  }
+}
