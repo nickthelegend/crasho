@@ -1,0 +1,27 @@
+{
+  "q": {
+    "id": "a0fc9bcfedd3dbf1d086531458ae95ea",
+    "sponsor": "HUBMZqQiF9WtEgy6DjTmGu76AFkbpTAA3mvxU2RZboB3",
+    "treasury": "24Zgg5fDVkywg613Eyf6HPNsXEmrwpiHMKf41fy4hE7S",
+    "issued": 1797851137,
+    "expires": 1797851377,
+    "start": 1797851497,
+    "banner": 1,
+    "art": "/art/creature-02-hat-wif-no-dog.webp",
+    "digest": "039eace82058bd8bb6332b4f2d00c7326e48b5f92d18197e7077e19d1e53ce3c",
+    "price": 10000000,
+    "cap": 1,
+    "memo": "CRASHO night a0fc9bcfedd3dbf1d086531458ae95ea 1797851497 039eace82058bd8bb6332b4f2d00c7326e48b5f92d18197e7077e19d1e53ce3c 1797851137 1797851377 HUBMZqQiF9WtEgy6DjTmGu76AFkbpTAA3mvxU2RZboB3 24Zgg5fDVkywg613Eyf6HPNsXEmrwpiHMKf41fy4hE7S 10000000 v2 - Hat_Crew 1 4-8/1-attended/2-browser/1200s 2EWR7pvyj2C3CvwSgzSF3bTP8qfDyiHEmmQay8WuTdu7KDuTacXW8JvD1ZnWeRf3ks29mLRP89HaVAVKkBPwayJ1",
+    "status": "quoted",
+    "roster": [],
+    "series": "a0fc9bcfedd3dbf1d086531458ae95ea",
+    "escrow": "HLs5Pkzro43SfXKXeSQk5vVaSD2T5rmPJnz1LXQPR85G",
+    "deadline": 1797852697,
+    "first": 1797851497,
+    "crew": "Hat_Crew",
+    "rehearsal": true,
+    "promised": true
+  },
+  "signature": "447GLAUknamcrovSRus4mDjNiBDYcRytcaqxHjAJswBEqgWaxKoJaud12fkx6w2bm8ntivJLPjeEqMXyY9aJCTLi",
+  "invite": "https://crasho.vercel.app/?online=pvp&night=a0fc9bcfedd3dbf1d086531458ae95ea"
+}
