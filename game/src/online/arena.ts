@@ -595,7 +595,24 @@ export async function arena() {
       const target = own ? local : a
       const px = b.x,
         pz = b.z
-      if (own || b.respawns !== a.respawns || Math.hypot(a.x - b.tx, a.z - b.tz) > 160) {
+      let correcting = false
+      if (own && b.respawns === a.respawns) {
+        // A server correction (a rejected or timed-out step) moves our runner further than one frame of running.
+        // Ease into it instead of popping, and don't turn to face the jump.
+        const jump = Math.hypot(target.x - b.x, target.z - b.z)
+        if (jump > MAP.runSpeed * 2.6 * dt + 3 && jump < 160) {
+          const k = 1 - Math.exp(-dt * 16)
+          b.x += (target.x - b.x) * k
+          b.z += (target.z - b.z) * k
+          correcting = true
+        } else {
+          b.x = target.x
+          b.z = target.z
+        }
+        b.sx = b.tx = b.x
+        b.sz = b.tz = b.z
+        b.at = t
+      } else if (own || b.respawns !== a.respawns || Math.hypot(a.x - b.tx, a.z - b.tz) > 160) {
         b.x = b.sx = b.tx = target.x
         b.z = b.sz = b.tz = target.z
         b.at = t
@@ -626,8 +643,12 @@ export async function arena() {
       if (own && hideThief)
         b.root.position.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), -1.16)
       b.shadow.position.set(b.root.position.x, groundY + 0.015, b.root.position.z)
-      if (speed > 0.1) b.root.rotation.y = Math.atan2(b.x - px, b.z - pz)
-      else if (own) b.root.rotation.y = pi - yaw
+      // Turn toward the heading over a few frames, so a one-frame wobble never spins the runner around.
+      const heading = correcting ? null : speed > 0.1 ? Math.atan2(b.x - px, b.z - pz) : own ? pi - yaw : null
+      if (heading !== null) {
+        const turn = Math.atan2(Math.sin(heading - b.root.rotation.y), Math.cos(heading - b.root.rotation.y))
+        b.root.rotation.y += turn * (1 - Math.exp(-dt * 18))
+      }
       const heavy = loot(a)
       b.bag.visible = heavy && !a.carrying
       b.root.rotation.order = 'YXZ'
