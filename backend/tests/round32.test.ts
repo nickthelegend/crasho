@@ -262,12 +262,12 @@ test('governance PDA approval survives rotation only for intervals wholly covere
 
 import { catalogDigest, parseTrace, prefix, rulesFor } from '../../game/src/replay/draw.ts';
 test('v5 commits drop identity and listing while forbidding a trace-selected seat', () => {
-  function trace(suffix: number[]) {
+  function trace(suffix: number[], drop = [5, 90, 0, 0, 0, 1, 1, 2, 6, 19, 1, 4]) {
     const bytes = Buffer.concat([
       Buffer.alloc(prefix + 2),
       Buffer.from([255, 5]),
       catalogDigest,
-      Buffer.from([5, 90, 0, 0, 0, 1, 1, 2, 6, 19, 1, 4, ...suffix]),
+      Buffer.from([...drop, ...suffix]),
     ]);
     bytes.writeUInt16LE(bytes.length - prefix - 2, prefix);
     return bytes;
@@ -285,6 +285,10 @@ test('v5 commits drop identity and listing while forbidding a trace-selected sea
     listing: 4,
   });
   assert.throws(() => parseTrace(trace([6, 2])), /Unbound/);
+  // Tag 16 is the later rule: the drop is always The Tolyscar, and the claim still comes from action receipts.
+  const award = parseTrace(trace([], [16, 90, 0, 0, 0, 1, 1, 7, 6, 64, 1, 4]))[0];
+  assert.ok(award.kind === 'drop' && award.award === true && award.creature === 64 && award.tier === 7);
+  assert.throws(() => parseTrace(trace([6, 2], [16, 90, 0, 0, 0, 1, 1, 7, 6, 64, 1, 4])), /Unbound/);
 });
 test('renewal binds the old series without carrying its qualifiers into the new order', (t) => {
   const { q, nights, now } = setup(t);

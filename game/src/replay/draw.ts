@@ -217,7 +217,8 @@ export function parseTrace(data: Buffer) {
     } else if (tag === 5 || tag === 16) {
       drop = {
         kind: 'drop',
-        award: tag === 16,
+        // Tag 16 is the later rule: the drop is always The Tolyscar.
+        ...(tag === 16 && { award: true }),
         time: data.readUInt32LE(i),
         weakest: data[i + 4],
         cycle: data[i + 5],
