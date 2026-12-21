@@ -968,7 +968,13 @@ export class Game {
     a.tagSlots?.forEach((slot, victim) => {
       if (slot > (old.tagSlots?.[victim] || 0)) this.raidReady.set(victim, performance.now() + 8000)
     })
-    if (a.respawns !== old.respawns || a.level !== this.level || length(xy(a), xy(this.xy)) > 8) {
+    // The rollup confirms our steps a round trip late, while we keep running ahead. A confirmed position that is
+    // one of our own steps in flight is an acknowledgement, not a correction: only a respawn, or a position we never
+    // sent (a sweep, a gate eject, a rejected step) pulls the runner back. Otherwise the runner twitches backwards.
+    const ours =
+      a.respawns === old.respawns &&
+      ((a.x === this.sent[0] && a.z === this.sent[1]) || this.pending.some((pt) => pt[0] === a.x && pt[1] === a.z))
+    if (!ours && (a.respawns !== old.respawns || a.level !== this.level || length(xy(a), xy(this.xy)) > 8)) {
       this.reset()
       // A closed gate ejects visitors and also increments respawns. Only lava stuns.
       if ((a.sweptSlot || 0) > (old.sweptSlot || 0)) {
@@ -1123,7 +1129,9 @@ export class Game {
         (_, i) => this.r.gateUntil[i] > now() && rules.atBase(next, i) && !rules.atBase(xy(a), i),
       )
       const vault = this.r.vaultOpenUntil <= now() && next[1] > MAP.vaultWallZ !== a.z > MAP.vaultWallZ
-      if (!closed && !vault && length(xy(a), next) <= 16) this.xy = { x, z }
+      // Run ahead of the confirmed position by up to about half a second of steps in flight, so a slow round
+      // trip doesn't freeze the runner; each packet is still limited to a legal stride from the last one sent.
+      if (!closed && !vault && length(xy(a), next) <= 36) this.xy = { x, z }
       else if (closed || vault) this.xy = { x: a.x, z: a.z }
       const here = MAP.bases.findIndex((_, i) => rules.atBase(xy(this.xy), i))
       this.floor =
