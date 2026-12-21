@@ -603,7 +603,13 @@ export function results(g: Game) {
     get('labels').replaceChildren()
     clearLane()
     ui.innerHTML =
-      '<div class="net-screen final"><section id="net-results" class="net-card"><h2 id="winner"></h2><div id="podium"></div><div id="personal"></div><div id="prize" role="status"></div><div id="reserve"></div><div id="settlement"></div><div class="proofBar"><div id="replay-link"></div>' +
+      '<div class="net-screen final"><section id="net-results" class="net-card"><h2 id="winner"></h2><div id="podium"></div><div class="finishTiles"><div><i>' +
+      icon('House') +
+      '</i><div id="personal"></div></div><div><i>' +
+      icon('Trophy') +
+      '</i><div id="prize" role="status"></div></div><div><i>' +
+      icon('Layers') +
+      '</i><div id="settlement"></div></div></div><div id="reserve"></div><div class="proofBar"><div id="replay-link"></div>' +
       btn('proof', icon('ShieldCheck', 18) + 'Proof') +
       '</div><div class="recap"><details><summary>Details</summary><nav class="recapTabs">' +
       btn('tab:net-ranks', 'Standings', 'lime') +
@@ -689,7 +695,9 @@ export function results(g: Game) {
           (j + 1) +
           '</b>' +
           escape(g.names[rows[j].i].split(' ').slice(-2).join(' ')) +
-          '</div>',
+          '<small>' +
+          rows[j].points.toLocaleString('en-US') +
+          '</small></div>',
       )
       .join(''),
   )

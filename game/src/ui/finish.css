@@ -1,0 +1,253 @@
+/* The bell: the same purple header, cream card and icon tiles as Room proof. */
+#net-results.net-card {
+  gap: 12px;
+  width: min(640px, 100%);
+  padding: 0 20px 20px;
+}
+#net-results #winner {
+  margin: 0 -20px;
+  padding: 13px 20px 15px;
+  font: 400 clamp(24px, 4.2vw, 34px) / 1.08 var(--heavy);
+  color: #fff;
+  text-shadow: 0 2px #411777;
+  background: linear-gradient(#a663eb, #6328af);
+  border-bottom: 3px solid #241833;
+}
+#net-results #podium {
+  align-items: end;
+  gap: 10px;
+  margin: 8px 0 2px;
+}
+#net-results #podium div {
+  position: relative;
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding: 0 6px 10px;
+  border: 3px solid #241833;
+  border-radius: 16px 16px 9px 9px;
+  background: linear-gradient(#fff, #cfcbe4);
+  box-shadow:
+    inset 0 3px #fff,
+    inset 0 -5px #9d97bd88;
+  font: 900 15px/1.15 Nunito;
+  color: #4b3459;
+}
+#net-results #podium div:nth-child(2) {
+  padding: 4px 6px 24px;
+  transform: none;
+  background: linear-gradient(#fff47d, #ffbc16);
+  box-shadow:
+    inset 0 3px #fffbc7,
+    inset 0 -5px #ed8c18;
+}
+#net-results #podium div:last-child {
+  padding-bottom: 5px;
+  background: linear-gradient(#ffd3a6, #e08c55);
+  box-shadow:
+    inset 0 3px #ffe9d2,
+    inset 0 -5px #a9592f88;
+}
+#net-results #podium .runnerFace {
+  width: 58px;
+  height: auto;
+  margin: -34px auto 0;
+  filter: none;
+}
+#net-results #podium b {
+  font: 400 27px/1.1 var(--heavy);
+  color: #241833;
+}
+#net-results #podium div:nth-child(2) b {
+  font-size: 34px;
+}
+#net-results #podium small {
+  display: block;
+  margin: 4px auto 0;
+  width: fit-content;
+  padding: 1px 10px;
+  border: 2px solid #241833;
+  border-radius: 99px;
+  background: #baff45;
+  color: #241833;
+  font: 900 14px/1.3 Nunito;
+}
+.finishTiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.finishTiles > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 58px;
+  padding: 6px 10px 6px 8px;
+  border: 2px solid #e2b879;
+  border-radius: 16px;
+  background: linear-gradient(#fffdf2, #ffe5b2);
+  box-shadow: 0 3px #c3845166;
+}
+.finishTiles i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #382454;
+  background: #7bd8ff;
+  box-shadow:
+    inset 0 3px #fff5,
+    inset 0 -4px #31145426;
+}
+.finishTiles > div:nth-child(2) i {
+  background: #ffd75c;
+}
+.finishTiles > div:nth-child(3) i {
+  background: #c59bff;
+}
+#net-results .finishTiles > div > div {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+  font: 900 15px/1.2 Nunito;
+  color: #241833;
+}
+#net-results .proofBar {
+  gap: 9px;
+}
+#net-results .proofBar > *,
+#net-results .proofBar a {
+  flex: 1;
+  justify-content: center;
+}
+#net-results .proofBar a {
+  width: 100%;
+  min-height: 48px;
+  border: 3px solid #241833;
+  border-radius: 14px;
+  background: linear-gradient(#fff47d, #ffbc16);
+  box-shadow:
+    inset 0 2px #fffbc7,
+    0 4px #241833;
+  color: #241833;
+  font: 400 18px var(--heavy);
+  text-decoration: none;
+}
+#net-results .proofBar button {
+  min-height: 48px;
+  font: 400 18px var(--heavy);
+}
+#net-results .recap {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+#net-results .recap:has(> details[open]) {
+  flex-shrink: 1;
+}
+#net-results .recap > details:not([open]) > summary {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  border: 2px solid #e2c795;
+  border-radius: 14px;
+  background: #fffaf0;
+  font: 400 17px/44px var(--heavy);
+}
+#net-results .net-actions {
+  display: flex;
+  margin-top: 0;
+}
+#net-results .net-actions button {
+  flex: 1;
+  min-height: 56px;
+  margin: 0;
+  font-size: 23px;
+}
+#net-results:has(.recap > details[open]) .finishTiles,
+#net-results:has(#reserve:not(:empty)) .finishTiles > div:has(#personal) {
+  display: none;
+}
+#net-results:has(#reserve:not(:empty)) .finishTiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 560px) {
+  #net-results.net-card {
+    gap: 10px;
+    padding: 0 12px 14px;
+  }
+  #net-results #winner {
+    margin: 0 -12px;
+    font-size: 23px;
+  }
+  .finishTiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .finishTiles > div {
+    min-height: 50px;
+  }
+  #net-results #podium {
+    gap: 6px;
+  }
+  #net-results #podium div {
+    font-size: 13px;
+  }
+}
+@media (max-height: 740px) {
+  #net-results.net-card {
+    gap: 7px;
+    padding-top: 0;
+  }
+  #net-results #winner {
+    padding-block: 7px 8px;
+    font-size: 23px;
+  }
+  .finishTiles > div {
+    min-height: 44px;
+    padding-block: 3px;
+  }
+  .finishTiles i {
+    width: 32px;
+    height: 32px;
+  }
+  #net-results .net-actions button {
+    min-height: 46px;
+    font-size: 19px;
+  }
+}
+@media (max-height: 480px) {
+  /* A phone on its side: the podium's names and scores sit beside the place. */
+  #net-results.net-card {
+    width: min(720px, 100%);
+  }
+  #net-results #podium {
+    margin-top: 0;
+  }
+  #net-results #podium div,
+  #net-results #podium div:nth-child(2) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 3px 6px 5px;
+    font-size: 13px;
+  }
+  #net-results #podium .runnerFace {
+    width: 28px;
+    margin: 0;
+  }
+  #net-results #podium b,
+  #net-results #podium div:nth-child(2) b {
+    font-size: 19px;
+  }
+  #net-results #podium small {
+    margin: 0;
+  }
+  #net-results #podium :is(b, small) {
+    flex: none;
+    white-space: nowrap;
+  }
+}
