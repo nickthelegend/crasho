@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Connection, Keypair, PublicKey, Transaction } from '@solana/web3.js';
@@ -8,7 +8,8 @@ import { Program, type Idl } from '@coral-xyz/anchor';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { Bookings, DEVNET, payment, validatePayment } from '../server/src/booking.ts';
-import { recapPage, orderPage } from '../server/src/pages.ts';
+import { recapPage, orderPage, artOf } from '../server/src/pages.ts';
+import { CATALOG } from '../sdk/src/catalog.ts';
 import { Budget } from '../server/src/trust.ts';
 import { tieRanks } from '../sdk/src/roster.ts';
 import { deliverNight, refundNight, nightKey, placed } from '../sdk/src/night.ts';
@@ -143,6 +144,31 @@ test('same-order cohort, voluntary renewal, attendance pennant and safe contact 
   assert.equal(nights.interest(q.id).ref, nights.interest(q.id).ref);
   assert.match(recapPage(recap), /Request another two dates/);
   assert.match(orderPage(), /replay\/117/);
+});
+test('the recap card tells the podium, the revenge and the paid prizes, and escapes the crew', (t) => {
+  const { q, nights } = setup(t);
+  for (const c of CATALOG.creatures)
+    assert.ok(existsSync(new URL('../../game/public' + artOf(c.id), import.meta.url)), artOf(c.id));
+  Object.assign(q, { status: 'delivered', room: 7, settlement: 'settled', release: 'released' });
+  const html = recapPage(
+    { ...nights.recap(q.id), settled: true, started: true, sponsoredBy: '<b>Crew</b>' },
+    [
+      { seat: 2, points: 900, prize: 5, paid: true },
+      { seat: 0, points: 400, prize: 3, paid: false },
+    ],
+    [
+      { slot: 2, thief: 0, victim: 6, creature: 12, sig: 'later' },
+      { slot: 1, thief: 6, victim: 0, creature: 25, sig: 'first' },
+    ],
+  );
+  assert.match(html, /Room 7 · Final/);
+  assert.match(html, /class="first">.*?Seat 2<.*?900 pts.*?5 WEN<i>paid/s);
+  assert.match(html, /3 WEN<i>pending/);
+  assert.match(html, /1 of 2<\/b><span>Prizes paid/);
+  assert.match(html, /Seat 6 \(bot\) stole.*?TAOtally Sure Parrot.*?Seat 0 stole.*?Ethena Depegasus.*?Revenge!/s);
+  for (const sig of ['first', 'later', 'settled', 'released']) assert.match(html, new RegExp('/tx/' + sig));
+  assert.match(html, /cannot prove a human viewed the banner/);
+  assert.doesNotMatch(html, /<b>Crew|undefined|NaN|—/);
 });
 test('quotes do not mutate shared-network or daily budgets', (t) => {
   const { dir } = setup(t),
