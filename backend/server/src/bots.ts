@@ -119,6 +119,8 @@ type Bot = {
   busyUntil: number;
   /** When the last step was sent: once moves have settled, the chain's position is the truth. */
   stepAt: number;
+  /** When the last step call returned: its slot is no later than this, so the chain allows at least the time since. */
+  landedAt: number;
   /** The last action sent and when: the same action isn't re-sent until the chain state has caught up. */
   last: { key: string; at: number; ok: boolean };
   yoinkAt: number;
@@ -141,7 +143,7 @@ export class BotSquad {
     seats.forEach((seat, i) => {
       this.bots.push({
         me: { room: key, seat, home: homeKeys[seat] }, persona: PERSONAS[i % PERSONAS.length], name: BOT_NAMES[i % BOT_NAMES.length],
-        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, stepAt: 0, last: { key: '', at: 0, ok: false }, yoinkAt: 0, respawns: 0,
+        pos: [...MAP.bases[seat]] as P2, level: 0, busyUntil: 0, stepAt: 0, landedAt: 0, last: { key: '', at: 0, ok: false }, yoinkAt: 0, respawns: 0,
         stats: { steps: 0, rejected: 0, actions: {}, failed: {} },
       });
     });
@@ -232,7 +234,12 @@ export class BotSquad {
     const loot = me.carryFrom.slice(0, me.carrying).some((f) => f !== 0);
     // changing height costs 20 dm of running credit: change level only on a beat where we barely move
     const levelChange = level !== b.level;
-    const max = Math.floor((rules.maxStep(BEAT_MS, h.upgrades[0], loot) - 25) * 0.9) - (levelChange ? 22 : 0);
+    // The chain allows a stride for the slots since the last step landed. A round trip to the rollup takes
+    // longer than one beat, so size the stride by the real time since then (one slot and 10% spare), not by
+    // the beat, or bots crawl at a fraction of their legal speed and hop on screen.
+    const since = b.landedAt ? Date.now() - b.landedAt - this.slotMs : 0;
+    const dt = Math.min(900, Math.max(BEAT_MS, since));
+    const max = Math.floor((rules.maxStep(dt, h.upgrades[0], loot) - 25) * 0.9) - (levelChange ? 22 : 0);
     const dx = to[0] - b.pos[0];
     const dz = to[1] - b.pos[1];
     const d = Math.hypot(dx, dz);
@@ -263,7 +270,9 @@ export class BotSquad {
     b.stepAt = Date.now();
     try {
       await this.c.step(b.me,next[0],next[1],lvl,true);
+      b.landedAt = Date.now();
     } catch (e) {
+      b.landedAt = Date.now();
       b.stats.rejected++;
       b.busyUntil=Date.now()+1200;
       log('bot step rejected',me.seat,String(e).slice(0,180));
