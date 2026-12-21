@@ -346,9 +346,9 @@ export class Host {
     };
     phase?.('Sealing private street');
     const sealAt=Date.now();
-    const seal = await this.em.sealSecret().accountsPartial({
+    const seal = await retryPhase<TransactionInstruction>(id, 'seal-ix', () => this.em.sealSecret().accountsPartial({
       host: this.host.publicKey, config: P.config, room, secret, permission: P.permission(secret),
-    }).instruction();
+    }).instruction(), observe);
     await retryPhase(id, 'seal', async (attempt) => {
       const r = await read();
       if (r.status === 'live' || r.reseeds || r.vrfPending) return;
@@ -380,10 +380,11 @@ export class Host {
         throw Error('Cannot start until the settlement Week is open.');
       return week;
     }, observe);
-    const ix = await this.em.startRoom().accountsPartial({
+    // Building the instruction lets Anchor read accounts over RPC, so it is retried like every other read.
+    const ix = await retryPhase<TransactionInstruction>(id, 'start-ix', () => this.em.startRoom().accountsPartial({
       host: this.host.publicKey, config: P.config, week, room, market: P.market, secret, keeper: P.keeper, oracleQueue: this.queues.er,
       magicProgram: MAGIC_PROGRAM, instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
-    }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
+    }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction(), observe);
     const arm = async () => this.arm(p,observe);
     await refreshMarket?.();
     await retryPhase(id, 'start', async () => {
@@ -401,12 +402,12 @@ export class Host {
   }
 
   async arm(p:Prepared,observe?:Observer){
-    const {id,room}=p,secret=P.secret(room),cfg=await this.c.config();
-    const bell = await this.em.armBell().accountsPartial({
+    const {id,room}=p,secret=P.secret(room),cfg=await retryPhase(id,'bell-config',()=>this.c.config(),observe);
+    const bell = await retryPhase<TransactionInstruction>(id,'bell-ix',()=>this.em.armBell().accountsPartial({
       host: this.host.publicKey, config: P.config, room, secret, keeper: P.keeper,
       magicFeeVault: P.feeVault(cfg.erValidator), magicContext: MAGIC_CONTEXT, magicProgram: MAGIC_PROGRAM,
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
-    }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction();
+    }).remainingAccounts([...metas(P.avatars(room)), ...metas(p.homes)]).instruction(),observe);
     await retryPhase(id,'bell',async()=>{
       const r=await this.c.room(room);
       if(r?.status==='live'&&r.winner===255&&Date.now()<r.endsAt*1000)
