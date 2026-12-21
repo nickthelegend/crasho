@@ -215,9 +215,11 @@ export function paint(
     zone <= 4 &&
     Math.abs(p.d - zone * MAP.blockLength) < 5
   )
+    // The sign says which zone this is; the arrow stays, so a runner who stops here still has a direction.
     put(
       tip,
-      '<span style="color:' +
+      arrow +
+        '<span style="color:' +
         palette[zone] +
         '">' +
         icon('Star', 18) +
