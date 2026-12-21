@@ -602,7 +602,7 @@ export function createView() {
           m.root.rotation.z = k * 3
         }
         const hauling = b.bag.some((a) => a.from >= 0)
-        m.bag.visible = hauling
+        m.bag.visible = hauling && !b.bag.length
         m.root.rotation.order = 'YXZ'
         m.root.rotation.x = hauling ? 0.28 : 0
         m.pose(t * (moving ? (hauling ? 9 : 12) : 3) + i, moving, !!b.vy, b.bag.length > 0, t)

@@ -598,7 +598,7 @@ export async function arena() {
       if (speed > 0.1) b.root.rotation.y = Math.atan2(b.x - px, b.z - pz)
       else if (own) b.root.rotation.y = pi - yaw
       const heavy = loot(a)
-      b.bag.visible = heavy
+      b.bag.visible = heavy && !a.carrying
       b.root.rotation.order = 'YXZ'
       b.root.rotation.x = heavy ? 0.29 : 0
       // A new tag slot on this avatar means its owner just caught it: the owner swings, the thief gets a BONK!
