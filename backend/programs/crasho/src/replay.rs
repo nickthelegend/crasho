@@ -16,6 +16,15 @@ pub fn header() -> Vec<u8> {
     header
 }
 
+/// The rules version in a transcript's header, or 0 for an older transcript without one. Rooms from version 5 on
+/// store the VRF tie order and bind the drop to its grabs, so always compare with `>=`.
+pub fn version(secret: &[u8]) -> u8 {
+    match secret.get(SECRET_SPACE + 2..SECRET_SPACE + 4) {
+        Some([0xff, v]) => *v,
+        _ => 0,
+    }
+}
+
 // Per minute: one 88-byte refresh, two sirens and two callbacks, plus opening.
 // Sirens normally have a 48 s minimum interval. An extra Mega needs a 300 s cooldown.
 pub fn space(seconds: u32) -> usize {
@@ -122,6 +131,14 @@ pub fn publish(secret: &AccountInfo) -> Result<bool> {
 mod tests {
     use super::*;
     use anchor_lang::Discriminator;
+    #[test]
+    fn current_rooms_keep_the_vrf_tie_order() {
+        let mut data = vec![0u8; SECRET_SPACE + 2 + 64];
+        assert_eq!(version(&data), 0, "no transcript yet");
+        write(&mut data[SECRET_SPACE..], &header());
+        assert!(version(&data) >= 5, "start_room stores tie ranks from version 5 on");
+        assert_eq!(version(&data[..SECRET_SPACE + 3]), 0, "a cut header has no version");
+    }
     #[test]
     fn shared_draw_fixture() {
         use crate::game::{refresh_listings, stock_whale, SecretRng};

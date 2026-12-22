@@ -765,7 +765,7 @@ pub mod crasho {
         safety::week(ctx.accounts.week.key(), week.n, now + c.match_secs as i64)?;
         for l in &mut r.street { l._pad = [0;6]; }
         // Preserve the deployed Room layout. The public starter seed is already in the sealed transcript.
-        if ctx.accounts.secret.to_account_info().try_borrow_data()?.get(SECRET_SPACE+3)==Some(&5) {
+        if replay::version(&ctx.accounts.secret.to_account_info().try_borrow_data()?) >= 5 {
             let ranks=game::tie_ranks(room_key,&ctx.accounts.secret.load()?.seed);
             r.seed=[0;32];
             r.seed[..8].copy_from_slice(&ranks);
